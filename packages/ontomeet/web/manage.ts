@@ -1,11 +1,12 @@
+import { formatName, levelName } from "../../../shared/lang.ts";
 import { FORMATS, LEVELS } from "../../../shared/types.ts";
 import { onClock, withOffset } from "../../../shared/time.ts";
 import { api, el, lang, page, say, showAccount, when } from "../../../shared/web/common.ts";
 import { app, field, lines, message, run, subjectPicker, subjects, useSubjects } from "../../../shared/web/form.ts";
 
-const checks = <T extends string>(values: readonly T[], chosen: readonly string[] = []) => {
+const checks = <T extends string>(values: readonly T[], name: (value: T) => string, chosen: readonly string[] = []) => {
   const boxes = values.map((value) => el("input", { type: "checkbox", value, checked: chosen.includes(value) }));
-  return { box: el("span", { className: "checks" }, ...boxes.map((b, i) => el("label", {}, b, ` ${values[i]}`))), get: () => boxes.filter((b) => b.checked).map((b) => b.value) };
+  return { box: el("span", { className: "checks" }, ...boxes.map((b, i) => el("label", {}, b, ` ${name(values[i])}`))), get: () => boxes.filter((b) => b.checked).map((b) => b.value) };
 };
 
 /** `create` makes a new site. With `base`, the server holds many, and each gets an address. */
@@ -32,11 +33,11 @@ function eventForm(group: any, event: any, done: () => void) {
   const zone = group.timeZone, local = (iso?: string) => (iso ? onClock(iso, zone) : "");
   const title = el("input", { type: "text", required: true, maxLength: 80, value: event?.title || "" }), text = el("textarea", { rows: 3, value: event?.description || "" });
   const start = el("input", { type: "datetime-local", required: true, value: local(event?.starts_at) }), end = el("input", { type: "datetime-local", required: true, value: local(event?.ends_at) }), deadline = el("input", { type: "datetime-local", value: local(event?.deadline) });
-  const capacity = el("input", { type: "number", min: "1", value: event?.capacity ? String(event.capacity) : "" }), level = checks(LEVELS, event?.level), bring = el("textarea", { rows: 2, value: (event?.requires || []).join("\n") });
+  const capacity = el("input", { type: "number", min: "1", value: event?.capacity ? String(event.capacity) : "" }), level = checks(LEVELS, (l) => levelName(l, lang), event?.level), bring = el("textarea", { rows: 2, value: (event?.requires || []).join("\n") });
   const nothing = el("input", { type: "checkbox", checked: event?.requires?.length === 0 }), picker = subjectPicker(event?.subjects || []), languages = el("input", { type: "text", value: (event?.languages || []).join(", ") });
-  const format = el("select", {}, el("option", { value: "" }, "–"), ...FORMATS.map((f) => el("option", { value: f }, f)));
+  const format = el("select", {}, el("option", { value: "" }, "–"), ...FORMATS.map((f) => el("option", { value: f }, formatName(f, lang))));
   format.value = event?.format || "";
-  const share = checks(["seats", "topics"] as const, Object.entries(event?.share || { seats: true, topics: true }).filter(([, v]) => v).map(([k]) => k));
+  const share = checks(["seats", "topics"] as const, (s) => (s === "seats" ? say("Seats left", "残席") : say("Topics covered", "扱った話題")), Object.entries(event?.share || { seats: true, topics: true }).filter(([, v]) => v).map(([k]) => k));
   const iso = (input: HTMLInputElement) => (input.value ? withOffset(input.value, zone) : "");
   return el("form", { className: "panel", onsubmit: run(async () => {
     const requires = bring.value.split("\n").map((s) => s.trim()).filter(Boolean);

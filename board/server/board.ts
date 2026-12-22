@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { FEED_PATH, readFeed, type Feed } from "../../shared/feed.ts";
+import { SaidError, wordsOf } from "../../shared/server/http.ts";
 import { type Remote, remote } from "../../shared/server/remote.ts";
 import type { Site } from "../../shared/server/records.ts";
 import type { Store } from "../../shared/server/store.ts";
@@ -78,7 +79,7 @@ export class Board {
   private freeId(feed: Feed, origin: string): string {
     const host = new URL(origin).host.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
     for (const id of [feed.id, host, ...Array.from({ length: 8 }, (_, i) => `${host}-${i + 2}`)]) if (!this.sites.has(id)) return id;
-    throw new Error("No free name was found for this site.");
+    throw new SaidError("No free name was found for this site.", "このサイトに割り当てる名前が見つかりませんでした。");
   }
 
   /**
@@ -89,7 +90,7 @@ export class Board {
     const running = this.reading.get(origin);
     if (running) return running;
     const now = this.now();
-    if (now - (this.tried.get(origin) ?? -Infinity) < this.gap) return Promise.reject(new Error("This site was read a moment ago. Try again in a few seconds."));
+    if (now - (this.tried.get(origin) ?? -Infinity) < this.gap) return Promise.reject(new SaidError("This site was read a moment ago. Try again in a few seconds.", "このサイトは読んだばかりです。数秒待ってからお試しください。"));
     if (this.tried.size > 50_000) this.tried.clear();
     this.tried.set(origin, now);
     const work = this.readNow(origin).finally(() => this.reading.delete(origin));
@@ -98,21 +99,21 @@ export class Board {
   }
   private async readNow(origin: string): Promise<Site> {
     const known = [...this.sites.values()].find((s) => s.origin === origin);
-    if (known?.hidden) throw new Error("The operator removed this site from the board.");
+    if (known?.hidden) throw new SaidError("The operator removed this site from the board.", "運営が、このサイトを掲示板から取り下げています。");
     let value: unknown;
     try { value = await this.remote(origin + FEED_PATH); }
     catch (error) {
       if (known && this.now() - (this.feeds.get(known.id)?.at ?? -Infinity) > STALE_MS) { this.feeds.delete(known.id); this.place(known.id); }
-      throw new Error(`The site could not be read. ${error instanceof Error ? error.message : ""}`.trim());
+      throw new SaidError(`The site could not be read. ${wordsOf(error).en}`, `サイトを読めませんでした。${wordsOf(error).ja}`);
     }
     const feed = readFeed(value, origin, !this.config.secure);
-    if (!feed) throw new Error("This is not a study group's site made with ontomeet.");
+    if (!feed) throw new SaidError("This is not a study group's site made with ontomeet.", "ontomeetで作った勉強会のサイトではありません。");
     if (!feed.boards.includes(this.config.origin)) {
       if (known) await this.remove(known);
-      throw new Error("The organizer has not chosen to list this site here.");
+      throw new SaidError("The organizer has not chosen to list this site here.", "主催が、この掲示板への掲載を選んでいません。");
     }
     // The operator may have hidden it while it was being read.
-    if (known && !this.site(known.id)) throw new Error("The operator removed this site from the board.");
+    if (known && !this.site(known.id)) throw new SaidError("The operator removed this site from the board.", "運営が、このサイトを掲示板から取り下げています。");
     const site: Site = known ? { ...known, name: feed.name } : { id: this.freeId(feed, origin), origin, name: feed.name, hidden: false, added_at: new Date(this.now()).toISOString() };
     this.sites.set(site.id, site);
     if (!known || known.name !== site.name) await this.store.put("site", site.id, site);

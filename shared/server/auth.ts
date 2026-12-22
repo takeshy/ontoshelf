@@ -78,7 +78,7 @@ export class Auth {
     const nonce = cookie(req, this.names.nonce);
     setCookie(res, this.names.nonce, "", 0, this.secure(origin));
     if (!ticket || ticket.host !== new URL(origin).host || ticket.expires < this.now() || !nonce || !same(digest(nonce), ticket.nonce))
-      throw new HttpError(400, "This sign-in link has expired. Please sign in again.");
+      throw new HttpError(400, "This sign-in link has expired. Please sign in again.", "ログイン用リンクの期限が切れました。もう一度ログインしてください。");
     await this.signIn(res, ticket.user, origin);
     redirect(res, localPath(url.searchParams.get("next")));
   }
@@ -86,7 +86,7 @@ export class Auth {
   /** Starts Google sign-in. */
   async startGoogle(res: ServerResponse, back: { host?: string; nonce?: string; next: string }) {
     const google = this.config.google;
-    if (!google) throw new HttpError(503, "Sign-in is not set up.");
+    if (!google) throw new HttpError(503, "Sign-in is not set up.", "ログインの設定がまだ済んでいません。");
     const state = secret(), verifier = secret();
     await this.store.put("login", digest(state), { ...(back.host ? { returnHost: back.host } : {}), ...(back.nonce ? { nonce: back.nonce } : {}), next: back.next, verifier, expires: this.now() + LOGIN_MS });
     setCookie(res, this.names.state, state, LOGIN_MS / 1000, this.secure(this.config.origin));
@@ -103,17 +103,17 @@ export class Auth {
     const state = url.searchParams.get("state") || "", code = url.searchParams.get("code");
     const pending = await this.store.take("login", digest(state));
     if (!google || !code || !pending || pending.expires < this.now() || !same(cookie(req, this.names.state) || "", state))
-      throw new HttpError(400, "Sign-in was not completed. Please try again.");
+      throw new HttpError(400, "Sign-in was not completed. Please try again.", "ログインが完了しませんでした。もう一度お試しください。");
     const answer = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(15_000),
       body: new URLSearchParams({ code, client_id: google.clientId, client_secret: google.clientSecret, redirect_uri: `${this.config.origin}/auth/google`, grant_type: "authorization_code", code_verifier: pending.verifier }),
     });
-    if (!answer.ok) throw new HttpError(502, "Google did not confirm the sign-in. Please try again.");
+    if (!answer.ok) throw new HttpError(502, "Google did not confirm the sign-in. Please try again.", "Googleでログインを確認できませんでした。もう一度お試しください。");
     // The token comes straight from Google over TLS, so its claims need no signature check here.
     const { id_token: token } = (await answer.json()) as { id_token?: string };
     const claims = JSON.parse(Buffer.from((token || "").split(".")[1] || "", "base64url").toString() || "{}") as Record<string, unknown>;
     if (claims.aud !== google.clientId || claims.email_verified !== true || typeof claims.email !== "string")
-      throw new HttpError(403, "This Google account has no confirmed email address.");
+      throw new HttpError(403, "This Google account has no confirmed email address.", "このGoogleアカウントには、確認済みのメールアドレスがありません。");
     const email = claims.email.toLowerCase();
     const name = typeof claims.name === "string" && claims.name ? claims.name.slice(0, 80) : email.split("@")[0];
     return { user: { id: userId(email), email, name }, next: pending.next, ...(pending.returnHost ? { host: pending.returnHost } : {}), ...(pending.nonce ? { nonce: pending.nonce } : {}) };

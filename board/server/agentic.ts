@@ -1,15 +1,17 @@
+import type { Lang } from "../../shared/lang.ts";
 import { build, receptor, RULES, STYLE, type Files, type Peer } from "../../shared/server/agentic.ts";
+
+/** The questions the start page offers. */
+export const SAMPLES: Record<Lang, string[]> = {
+  en: ["Which programming study groups are held in English?", "Is there a beginner TypeScript session next month?", "Which group has covered type guards?", "Where can I practise jazz piano in Japanese?"],
+  ja: ["英語でやっているプログラミングの勉強会は？", "来月、初心者向けのTypeScriptの回はある？", "型ガードを扱ったことがある勉強会は？", "日本語でジャズピアノを練習できる会は？"],
+};
 
 export function topFiles(origin: string): Files {
   return build({
     brand: "Ontomeet", name: "ontomeet_guide", color: "#1d5c4d",
     description: `Tell me what you want to learn and I will find study groups for it. AI agents can also read the public list of sessions at ${origin}/llms.txt.`,
-    samples: [
-      "Which programming study groups are held in English?",
-      "英語でやっているプログラミングの勉強会は？",
-      "Is there a beginner TypeScript session next month?",
-      "Which group has covered type guards?",
-    ],
+    samples: SAMPLES.en,
     module: "/assets/top.js", actions: ["search_groups", "open_groups"], peers: [],
     agents: [{
       name: "guide",
@@ -38,7 +40,7 @@ export function compareFiles(peers: Peer[]): Files {
   return build({
     brand: "Ontomeet comparison", name: "ontomeet_compare", color: "#1d5c4d",
     description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts.`,
-    samples: ["Compare these groups for me.", "Which one can a beginner join in English?", "この条件で比べて"],
+    samples: ["Compare these groups for me.", "Which one can a beginner join in English?"],
     module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates"], peers,
     agents: [{
       name: "comparer",

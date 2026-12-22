@@ -1,11 +1,21 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { Words } from "../lang.ts";
 
-/** An error whose message is meant for the visitor. */
-export class HttpError extends Error {
+/** An error whose message is meant for people, so it is written in both languages. */
+export class SaidError extends Error {
+  readonly ja: string;
+  constructor(en: string, ja: string) { super(en); this.ja = ja; }
+}
+export class HttpError extends SaidError {
   readonly status: number;
   readonly code?: string;
-  constructor(status: number, message: string, code?: string) { super(message); this.status = status; this.code = code; }
+  constructor(status: number, en: string, ja: string, code?: string) { super(en, ja); this.status = status; this.code = code; }
 }
+/** What went wrong, in both languages. An error from Node.js itself has only English. */
+export const wordsOf = (error: unknown): Words => {
+  const en = error instanceof Error ? error.message : String(error);
+  return { en, ja: error instanceof SaidError ? error.ja : en };
+};
 
 export function send(res: ServerResponse, status: number, type: string, body: string | Uint8Array, headers: Record<string, string> = {}) {
   res.writeHead(status, { "Content-Type": type, "X-Content-Type-Options": "nosniff", ...headers });
@@ -26,19 +36,19 @@ export async function readBody(req: IncomingMessage, limit = 256 * 1024): Promis
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > limit) throw new HttpError(413, "The request is too large.");
+    if (size > limit) throw new HttpError(413, "The request is too large.", "送られた内容が大きすぎます。");
     chunks.push(chunk as Buffer);
   }
   return Buffer.concat(chunks).toString("utf8");
 }
 export async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
-  if (!String(req.headers["content-type"] || "").startsWith("application/json")) throw new HttpError(415, "Send JSON.");
+  if (!String(req.headers["content-type"] || "").startsWith("application/json")) throw new HttpError(415, "Send JSON.", "JSONで送ってください。");
   let value: unknown;
   try { value = JSON.parse(await readBody(req)); } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw new HttpError(400, "The request is not valid JSON.");
+    throw new HttpError(400, "The request is not valid JSON.", "送られた内容をJSONとして読めません。");
   }
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new HttpError(400, "Send a JSON object.");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new HttpError(400, "Send a JSON object.", "JSONのオブジェクトを送ってください。");
   return value as Record<string, unknown>;
 }
 

@@ -3,11 +3,14 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import path from "node:path";
 import type { Files } from "./agentic.ts";
 import { type Auth, localPath, userId } from "./auth.ts";
-import { HttpError, json, PUBLIC, readBody, redirect, send } from "./http.ts";
-import { devLoginPage, langOf, messagePage, type Lang, type Person } from "./pages.ts";
+import { cookie, HttpError, json, PUBLIC, readBody, redirect, send, setCookie, wordsOf } from "./http.ts";
+import { pick } from "../lang.ts";
+import { devLoginPage, messagePage, type Lang, type Person } from "./pages.ts";
 import type { User } from "./records.ts";
 
 export const TYPES: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".map": "application/json" };
+
+const LANG = "lang";
 
 /** How many requests one address may make in a minute. */
 class Limiter {
@@ -16,7 +19,7 @@ class Limiter {
     if (this.seen.size > 20_000) for (const [k, v] of this.seen) if (v.until < now) this.seen.delete(k);
     const entry = this.seen.get(key);
     if (!entry || entry.until < now) { this.seen.set(key, { until: now + 60_000, count: 1 }); return; }
-    if ((entry.count += 1) > max) throw new HttpError(429, "Too many requests. Please wait a minute.");
+    if ((entry.count += 1) > max) throw new HttpError(429, "Too many requests. Please wait a minute.", "操作が多すぎます。1分ほど待ってください。");
   }
 }
 
@@ -49,7 +52,7 @@ export abstract class WebServer {
   server() { return createServer((req, res) => void this.handle(req, res)); }
 
   async handle(req: IncomingMessage, res: ServerResponse) {
-    const lang = langOf(req.headers["accept-language"]);
+    const lang: Lang = cookie(req, LANG) === "ja" ? "ja" : "en";
     try {
       // For the machine itself, whatever name it uses: is the server up, and may the proxy get a certificate for this host?
       if (req.url === "/healthz") return json(res, { ok: true });
@@ -58,26 +61,33 @@ export abstract class WebServer {
         return json(res, { ok: known }, known ? 200 : 404);
       }
       const place = await this.at(String(req.headers.host || "").toLowerCase());
-      if (!place) throw new HttpError(404, "There is no site at this address.");
+      if (!place) throw new HttpError(404, "There is no site at this address.", "このアドレスにサイトはありません。");
       const { origin } = place, url = new URL(req.url || "/", origin), method = req.method === "HEAD" ? "GET" : req.method || "GET";
       let at = url.pathname;
-      try { at = decodeURIComponent(at); } catch { throw new HttpError(404, "There is no such page."); }
+      try { at = decodeURIComponent(at); } catch { throw new HttpError(404, "There is no such page.", "ページが見つかりません。"); }
       // A page of another site can make this browser send a request, but not with this Origin.
       // /open/ is for other servers: it reads no cookie.
-      if (method !== "GET" && !at.startsWith("/open/") && req.headers.origin !== origin) throw new HttpError(403, "This request came from another site.");
+      if (method !== "GET" && !at.startsWith("/open/") && req.headers.origin !== origin) throw new HttpError(403, "This request came from another site.", "ほかのサイトからの依頼なので、受け付けませんでした。");
       if (this.web.secure) res.setHeader("Strict-Transport-Security", "max-age=31536000");
+      const wanted = url.searchParams.get("lang");
+      if (method === "GET" && wanted && !/^\/(api|auth|open)\//.test(at)) {
+        // The language switch, or a link from another of these sites. The address stays without it.
+        url.searchParams.delete("lang");
+        if (wanted === "en" || wanted === "ja") setCookie(res, LANG, wanted, 365 * 86400, this.web.secure);
+        return redirect(res, `${origin}${url.pathname}${url.search}`);
+      }
       const context: Context = { req, res, url, path: at, method, origin, lang, user: /^\/(api|auth|meet)\/|^\/(manage|new|admin)$/.test(at) ? await this.auth.user(req) : undefined };
       if (method === "GET" && await this.assets(context)) return;
       if (await place.answer(context)) return;
-      throw new HttpError(404, "There is no such page.");
+      throw new HttpError(404, "There is no such page.", "ページが見つかりません。");
     } catch (error) {
       const known = error instanceof HttpError;
       if (!known) console.error(error);
-      const status = known ? error.status : 500, text = known ? error.message : "Something went wrong on our side.";
+      const status = known ? error.status : 500, words = known ? wordsOf(error) : { en: "Something went wrong on our side.", ja: "サーバーで問題が起きました。" }, say = pick(lang);
       if (res.headersSent) return void res.end();
       const pathname = (req.url || "").split("?")[0];
-      if (!/^\/api\/|\.(json|js|txt)$/.test(pathname) && /text\/html/.test(req.headers.accept || "")) this.html(res, messagePage(lang, status === 404 ? "Not found" : "This did not work", text), { status });
-      else json(res, { error: text, ...(known && error.code ? { code: error.code } : {}) }, status, /\.(json|txt)$/.test(pathname) ? PUBLIC : {});
+      if (!/^\/api\/|\.(json|js|txt)$/.test(pathname) && /text\/html/.test(req.headers.accept || "")) this.html(res, messagePage(lang, status === 404 ? say("Not found", "見つかりません") : say("This did not work", "うまくいきませんでした"), words[lang]), { status });
+      else json(res, { error: words[lang], ...(pathname.startsWith("/open/") ? { ja: words.ja } : {}), ...(known && error.code ? { code: error.code } : {}) }, status, /\.(json|txt)$/.test(pathname) ? PUBLIC : {});
     }
   }
 
@@ -101,9 +111,9 @@ export abstract class WebServer {
     const folder = /^\/(runtime|assets)\//.exec(name)?.[1];
     if (!folder) return false;
     const relative = name.split("/").slice(2).join("/");
-    if (!/^[\w.-]+(\/[\w.-]+)*$/.test(relative) || relative.split("/").some((part) => part.startsWith("."))) throw new HttpError(404, "There is no such file.");
+    if (!/^[\w.-]+(\/[\w.-]+)*$/.test(relative) || relative.split("/").some((part) => part.startsWith("."))) throw new HttpError(404, "There is no such file.", "ファイルが見つかりません。");
     let body: Buffer;
-    try { body = await readFile(path.join(this.root, "dist", folder, relative)); } catch { throw new HttpError(404, "There is no such file."); }
+    try { body = await readFile(path.join(this.root, "dist", folder, relative)); } catch { throw new HttpError(404, "There is no such file.", "ファイルが見つかりません。"); }
     send(res, 200, TYPES[path.extname(relative)] || "application/octet-stream", body, {
       "Cache-Control": "no-cache",
       ...(name === "/runtime/sandbox-worker.js" ? { "Content-Security-Policy": "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" } : {}),
@@ -123,7 +133,7 @@ export abstract class WebServer {
   protected async returnTo(host: string | undefined): Promise<string | undefined> {
     if (!host) return undefined;
     const place = await this.at(host);
-    if (!place) throw new HttpError(400, "There is no such site.");
+    if (!place) throw new HttpError(400, "There is no such site.", "サイトが見つかりません。");
     return place.origin;
   }
   private async signedIn(res: ServerResponse, user: User, host: string | undefined, nonce: string | undefined, next: string) {
@@ -139,7 +149,7 @@ export abstract class WebServer {
     if (at === "/auth/login" && method === "GET") {
       this.limit(context, "login", 30);
       const host = url.searchParams.get("host") || undefined, nonce = url.searchParams.get("nonce") || undefined, next = localPath(url.searchParams.get("next"));
-      if (nonce && !/^[a-f0-9]{64}$/.test(nonce)) throw new HttpError(400, "This sign-in link is not valid.");
+      if (nonce && !/^[a-f0-9]{64}$/.test(nonce)) throw new HttpError(400, "This sign-in link is not valid.", "このログイン用リンクは正しくありません。");
       const origin = await this.returnTo(host), back = { ...(host ? { host } : {}), ...(nonce ? { nonce } : {}), next };
       if (user) await this.auth.finish(res, user, { ...(origin ? { origin } : {}), ...(nonce ? { nonce } : {}), next });
       else if (this.web.devLogin) this.html(res, devLoginPage(lang, this.people, back), { forms: "" });
@@ -160,7 +170,7 @@ export abstract class WebServer {
     }
     if (at === "/auth/dev" && method === "POST" && this.web.devLogin) {
       const form = new URLSearchParams(await readBody(req)), person = this.people.find((p) => p.email === form.get("email"));
-      if (!person) throw new HttpError(400, "Choose one of the people.");
+      if (!person) throw new HttpError(400, "Choose one of the people.", "人物を1人選んでください。");
       await this.signedIn(res, { id: userId(person.email), email: person.email, name: person.name }, form.get("host") || undefined, form.get("nonce") || undefined, form.get("next") || "/");
       return true;
     }

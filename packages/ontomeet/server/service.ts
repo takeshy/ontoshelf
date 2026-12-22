@@ -1,5 +1,7 @@
 import { isId, isLanguage, plainLine } from "../../../shared/facts.ts";
 import { type Feed, FEED_PATH, FEED_SESSIONS, readFeed } from "../../../shared/feed.ts";
+import type { Words } from "../../../shared/lang.ts";
+import { wordsOf } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, User } from "../../../shared/server/records.ts";
 import { type Remote, remote } from "../../../shared/server/remote.ts";
 import type { Store } from "../../../shared/server/store.ts";
@@ -24,7 +26,7 @@ function readSubjects(value: unknown): SubjectData[] {
 }
 
 interface Partner { name: string; partners: string[] }
-export interface Listing { ok: boolean; text: string }
+export interface Listing { ok: boolean; text: Words }
 
 /** What every part of the server shares: settings, data, the groups, their partners and the vocabulary. */
 export class Service {
@@ -142,10 +144,10 @@ export class Service {
         if (!group || (!group.listed && !this.listings.has(id))) continue;
         try {
           await this.remote(`${this.config.board}/open/sites`, { site: this.originOf(group) });
-          this.listings.set(id, { ok: true, text: "" });
+          this.listings.set(id, { ok: true, text: { en: "", ja: "" } });
         } catch (error) {
           if (!group.listed) { this.listings.delete(id); continue; }
-          this.listings.set(id, { ok: false, text: error instanceof Error ? error.message : String(error) });
+          this.listings.set(id, { ok: false, text: wordsOf(error) });
           this.unread.add(id);
         }
       }

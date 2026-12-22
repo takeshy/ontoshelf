@@ -1,4 +1,5 @@
 import { isMoment, readFacts } from "../../../shared/facts.ts";
+import { inLang } from "../../../shared/lang.ts";
 import { judgeApplication, judgeMatch, type Judgement } from "../../../shared/judge.ts";
 import { LEVELS, type EventFacts, type Level, type MatchRequest } from "../../../shared/types.ts";
 import { Subjects } from "../../../shared/vocab.ts";
@@ -151,7 +152,7 @@ export function registerActions(actions: Actions) {
       let box = document.getElementById("partner-facts");
       if (!box) { box = el("section", { id: "partner-facts", className: "panel" }); document.getElementById("assistant")!.append(box); }
       box.replaceChildren(el("h3", {}, say("Facts from partner groups", "つながっている勉強会からの事実")), ...found.map(({ partner, facts }) => el("div", {}, el("h4", {}, partner.name),
-        el("ul", {}, ...facts.map((f) => el("li", {}, el("a", { href: f.source || partner.origin }, f.title || f.event_id), ` · ${when(f.starts_at)}`, f.covered_topics ? ` · ${say("covered", "扱った話題")}: ${f.covered_topics.map((t) => subjects.label(t, lang)).join(", ")}` : ""))))));
+        el("ul", {}, ...facts.map((f) => el("li", {}, el("a", { href: inLang(f.source || partner.origin, lang) }, f.title || f.event_id), ` · ${when(f.starts_at)}`, f.covered_topics ? ` · ${say("covered", "扱った話題")}: ${f.covered_topics.map((t) => subjects.label(t, lang)).join(", ")}` : ""))))));
       // Another site's titles stay on the page. The model gets ids, times and our own subject names.
       return { ok: true, groups: found.map(({ partner, facts }) => ({ group: partner.name, sessions: facts.map((f) => { const { title: _, requires: __, ...rest } = forModel(f, subjects); return rest; }) })) };
     },

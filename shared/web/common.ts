@@ -1,10 +1,10 @@
+import { pick, type Lang } from "../lang.ts";
 import type { SubjectData } from "../vocab.ts";
 
 export const page = JSON.parse(document.getElementById("page-data")?.textContent || "{}");
-/** The window for another site's request has no page data, so it follows the browser. */
-export const lang: "en" | "ja" = (page.lang || navigator.language).startsWith("ja") ? "ja" : "en";
+export const lang: Lang = page.lang === "ja" ? "ja" : "en";
 /** The page's words in the visitor's language. */
-export const say = (en: string, ja: string) => (lang === "ja" ? ja : en);
+export const say = pick(lang);
 
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, unknown>;

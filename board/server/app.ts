@@ -3,7 +3,7 @@ import { isId, isLanguage, plainLine } from "../../shared/facts.ts";
 import { siteOrigin } from "../../shared/feed.ts";
 import { factsKey, type Peer } from "../../shared/server/agentic.ts";
 import { Auth } from "../../shared/server/auth.ts";
-import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../shared/server/http.ts";
+import { HttpError, json, PUBLIC, readJson, redirect, send, wordsOf } from "../../shared/server/http.ts";
 import { simplePage, type Person } from "../../shared/server/pages.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../shared/server/web.ts";
 import { compareFiles, topFiles } from "./agentic.ts";
@@ -14,8 +14,8 @@ import { readQuery, search } from "./search.ts";
 export const MAX_COMPARED = 3;
 // Fictional people for work on one machine.
 export const DEV_PEOPLE: Person[] = [
-  { email: "opal@example.com", name: "Opal Operator", role: "runs the board" },
-  { email: "max@example.com", name: "Max Member", role: "a visitor" },
+  { email: "opal@example.com", name: "Opal Operator", role: { en: "runs the board", ja: "掲示板の運営" } },
+  { email: "max@example.com", name: "Max Member", role: { en: "a visitor", ja: "訪問者" } },
 ];
 
 /** The board: finds and compares the study groups whose sites it reads. */
@@ -47,9 +47,9 @@ export class App extends WebServer {
         // Study group servers call this after a change, and visitors to add a site. The site decides.
         this.limit(context, "sites", 120);
         const wanted = siteOrigin((await readJson(req)).site, !board.config.secure);
-        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a study group's site.");
+        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a study group's site.", "勉強会のサイトのアドレスを、https:// から入力してください。");
         try { const site = await board.read(wanted); json(res, { ok: true, id: site.id, name: site.name, site: `${site.origin}/` }); }
-        catch (error) { throw new HttpError(422, error instanceof Error ? error.message : "The site could not be read."); }
+        catch (error) { const { en, ja } = wordsOf(error); throw new HttpError(422, en, ja); }
         return true;
       }
       return false;
@@ -57,7 +57,7 @@ export class App extends WebServer {
     if (method !== "GET") return false;
     if (at === "/") {
       const { example } = board.config, files = topFiles(origin) as { manifest: { networks: { sample_queries: string[] }[] } } & ReturnType<typeof topFiles>;
-      this.html(res, topPage(lang, files.manifest.networks[0].sample_queries, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
+      this.html(res, topPage(lang, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
       return true;
     }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
@@ -66,7 +66,7 @@ export class App extends WebServer {
     if (at === "/vocab.json") { json(res, board.subjects.data, 200, PUBLIC); return true; }
     if (/^\/[\w-]+(\.network)?\.json$/.test(at) && this.publish(context, at.slice(1), topFiles(origin))) return true;
     const file = (body: string | undefined): true => {
-      if (body === undefined) throw new HttpError(404, "There is no such file.");
+      if (body === undefined) throw new HttpError(404, "There is no such file.", "ファイルが見つかりません。");
       send(res, 200, TYPES[".json"], body, PUBLIC);
       return true;
     };
@@ -81,13 +81,13 @@ export class App extends WebServer {
     if (at === "/api/search") {
       this.limit(context, "search", 60);
       const query = readQuery(url.searchParams);
-      if (typeof query === "string") throw new HttpError(400, query);
+      if (typeof query === "string") throw new HttpError(400, query, query);
       json(res, { today: new Date(board.now()).toISOString(), ...search(board, query) });
       return true;
     }
     if (at === "/admin") {
       if (!user) { redirect(res, "/auth/login?next=/admin"); return true; }
-      if (!this.isAdmin(context)) throw new HttpError(403, "This page is for the operator.");
+      if (!this.isAdmin(context)) throw new HttpError(403, "This page is for the operator.", "このページは運営専用です。");
       this.html(res, simplePage({ lang, title: ja ? "運営" : "Operator", script: "admin", page: { lang }, body: `<div id="app"></div>` }));
       return true;
     }
@@ -97,9 +97,9 @@ export class App extends WebServer {
   /** A comparison is made on the spot for the groups in its address. Only listed ones work. */
   private async compare(context: Context, list: string, rest: string | undefined): Promise<boolean> {
     const { res, origin, lang } = context, ids = list.split(",");
-    if (ids.length > MAX_COMPARED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such comparison.");
+    if (ids.length > MAX_COMPARED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such comparison.", "この比較ページはありません。");
     const sites = ids.map((id) => this.board.site(id)).filter((s) => s !== undefined);
-    if (sites.length !== ids.length) throw new HttpError(404, "There is no such comparison.");
+    if (sites.length !== ids.length) throw new HttpError(404, "There is no such comparison.", "この比較ページはありません。");
     if (rest === undefined) { redirect(res, `/compare/${list}/`); return true; }
     const peers = sites.map((s): Peer => ({ name: s.name, origin: s.origin }));
     if (rest !== "/") return this.publish(context, rest.slice(1), compareFiles(peers));
@@ -109,15 +109,15 @@ export class App extends WebServer {
 
   private async admin(context: Context): Promise<boolean> {
     const { req, res, path: at, method, user } = context, { board } = this;
-    if (!this.isAdmin(context)) throw new HttpError(user ? 403 : 401, "This is for the operator.");
+    if (!this.isAdmin(context)) throw new HttpError(user ? 403 : 401, "This is for the operator.", "この操作は運営だけができます。");
     if (at === "/api/admin" && method === "GET") { json(res, { wanted: board.wanted(), sites: board.overview() }); return true; }
     if (method !== "POST") return false;
     const input = await readJson(req);
     if (at === "/api/admin/decline") {
-      if (!board.wanted().some((w) => w.key === input.key)) throw new HttpError(404, "There is no such request.");
+      if (!board.wanted().some((w) => w.key === input.key)) throw new HttpError(404, "There is no such request.", "申請が見つかりません。");
       await board.decline(String(input.key));
     } else if (at === "/api/admin/sites") {
-      if (!isId(input.id) || typeof input.hidden !== "boolean" || !(await board.hide(input.id, input.hidden))) throw new HttpError(404, "There is no such site.");
+      if (!isId(input.id) || typeof input.hidden !== "boolean" || !(await board.hide(input.id, input.hidden))) throw new HttpError(404, "There is no such site.", "サイトが見つかりません。");
     } else if (at === "/api/admin/subjects") await this.saveSubject(input);
     else return false;
     json(res, { ok: true });
@@ -126,17 +126,17 @@ export class App extends WebServer {
 
   private async saveSubject(input: Record<string, unknown>) {
     const { board } = this, { subjects } = board;
-    if (!isId(input.id)) throw new HttpError(400, "The id must be lowercase letters, digits and hyphens.");
+    if (!isId(input.id)) throw new HttpError(400, "The id must be lowercase letters, digits and hyphens.", "IDには、英小文字、数字、ハイフンだけを使ってください。");
     const list = (value: unknown) => {
       const ids = Array.isArray(value) ? value : [];
-      for (const id of ids) if (typeof id !== "string" || !subjects.has(id) || id === input.id) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`);
+      for (const id of ids) if (typeof id !== "string" || !subjects.has(id) || id === input.id) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`, `知らない分野です：${String(id).slice(0, 64)}`);
       return ids as string[];
     };
     const names = Object.fromEntries(Object.entries((input.names || {}) as object).flatMap(([lang, name]) => { const text = plainLine(name, 60); return isLanguage(lang) && text ? [[lang, text]] : []; }));
-    if (!names.en) throw new HttpError(400, "Give the subject an English name.");
+    if (!names.en) throw new HttpError(400, "Give the subject an English name.", "分野の英語名を入力してください。");
     const broader = list(input.broader), replacedBy = input.replacedBy ? list([input.replacedBy])[0] : undefined;
-    if (!broader.length && !replacedBy) throw new HttpError(400, "Put the subject under a broader one.");
-    if (broader.some((id) => subjects.withAncestors([id]).includes(input.id as string))) throw new HttpError(400, "A subject cannot be under itself.");
+    if (!broader.length && !replacedBy) throw new HttpError(400, "Put the subject under a broader one.", "上位の分野を選んでください。");
+    if (broader.some((id) => subjects.withAncestors([id]).includes(input.id as string))) throw new HttpError(400, "A subject cannot be under itself.", "分野を、それ自身の下には置けません。");
     const alt = Object.fromEntries(Object.entries((input.alt || {}) as object).flatMap(([lang, given]) => (isLanguage(lang) && Array.isArray(given) ? [[lang, given.map((n) => plainLine(n, 60)).filter((n) => n !== undefined)]] : [])));
     await board.store.put("subject", input.id, { id: input.id, broader, related: list(input.related), names, alt, ...(replacedBy ? { replacedBy } : {}) });
     await board.loadSubjects();

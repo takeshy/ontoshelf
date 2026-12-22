@@ -40,6 +40,10 @@ Choose one:
 
 With `MANY_GROUPS=true`, anyone who signs in at `ORIGIN` can start a group, and each group gets a subdomain. This needs a wildcard domain and a certificate for each group. `/tls-check?domain=` says whether a group exists, for Caddy's `on_demand_tls`.
 
+## Language
+
+Pages open in English. A visitor can switch to Japanese in the header, and the site remembers it. Your own words are never translated.
+
 ## Included software
 
 `dist/runtime/` is an unmodified copy of the runtime of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0, license in the folder).

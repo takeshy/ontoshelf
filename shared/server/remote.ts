@@ -2,6 +2,7 @@ import { lookup as resolve, type LookupAddress } from "node:dns";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
+import { SaidError } from "./http.ts";
 
 /** Reads JSON from another site, or sends it some. Throws when the site gives no good answer. */
 export type Remote = (url: string, send?: unknown) => Promise<unknown>;
@@ -24,7 +25,7 @@ export function remote({ local = false } = {}): Remote {
   const lookup: LookupFunction = (host, options, done) => {
     const answer = (error: NodeJS.ErrnoException | null, found: LookupAddress[]) => {
       const all = local ? found : found.filter((a) => isPublicAddress(a.address));
-      if (error || !all.length) return done(error || new Error("This address is not on the public internet."), "", 4);
+      if (error || !all.length) return done(error || new SaidError("This address is not on the public internet.", "公開されたインターネット上のアドレスではありません。"), "", 4);
       if (options.all) done(null, all); else done(null, all[0].address, all[0].family);
     };
     // Resolved the way a server that listens on "localhost" does, so both mean the same address.
@@ -32,7 +33,7 @@ export function remote({ local = false } = {}): Remote {
   };
   return (address, send) => new Promise((done, fail) => {
     const url = new URL(address), secure = url.protocol === "https:", host = url.hostname.replace(/^\[|\]$/g, "");
-    if (!local && (!secure || url.port || isIP(host))) throw new Error("Only https addresses with a name can be read.");
+    if (!local && (!secure || url.port || isIP(host))) throw new SaidError("Only https addresses with a name can be read.", "読めるのは、ドメイン名を使った https のアドレスだけです。");
     const body = send === undefined ? undefined : JSON.stringify(send);
     const req = (secure ? httpsRequest : httpRequest)(url, {
       method: body === undefined ? "GET" : "POST", lookup, signal: AbortSignal.timeout(10_000),
@@ -40,13 +41,16 @@ export function remote({ local = false } = {}): Remote {
     }, (res) => {
       const chunks: Buffer[] = [];
       let size = 0;
-      res.on("data", (chunk: Buffer) => { size += chunk.length; if (size > LIMIT) req.destroy(new Error("The answer is too large.")); else chunks.push(chunk); });
+      res.on("data", (chunk: Buffer) => { size += chunk.length; if (size > LIMIT) req.destroy(new SaidError("The answer is too large.", "返ってきた内容が大きすぎます。")); else chunks.push(chunk); });
       res.on("end", () => {
         let value: unknown;
         try { value = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { /* not JSON */ }
         // A redirect is not followed: it could lead anywhere.
         if (res.statusCode === 200 && value !== undefined) done(value);
-        else fail(new Error(typeof (value as { error?: unknown })?.error === "string" ? (value as { error: string }).error.slice(0, 300) : `The site answered ${res.statusCode}.`));
+        else {
+          const { error, ja } = (value && typeof value === "object" ? value : {}) as { error?: unknown; ja?: unknown };
+          fail(typeof error === "string" ? new SaidError(error.slice(0, 300), (typeof ja === "string" ? ja : error).slice(0, 300)) : new SaidError(`The site answered ${res.statusCode}.`, `サイトの応答は ${res.statusCode} でした。`));
+        }
       });
       res.on("error", fail);
     });

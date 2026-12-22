@@ -1,5 +1,6 @@
 import { readFacts } from "../../shared/facts.ts";
 import { judgeMatch } from "../../shared/judge.ts";
+import { formatName, levelName } from "../../shared/lang.ts";
 import { LEVELS, type Conditions, type EventFacts, type MatchRequest } from "../../shared/types.ts";
 import { Subjects } from "../../shared/vocab.ts";
 import { ask, hasKey, mount, type Actions, type ActionContext } from "../../shared/web/assistant.ts";
@@ -32,7 +33,7 @@ function showConditions() {
   add(say("Already covered", "扱ったことがある話題"), conditions.covered && subjects.label(conditions.covered, lang));
   add(say("Subject", "分野"), conditions.subject && subjects.label(conditions.subject, lang));
   add(say("Language", "言語"), conditions.language && (new Intl.DisplayNames([lang], { type: "language" }).of(conditions.language) || conditions.language));
-  add(say("Level", "対象レベル"), conditions.level); add(say("Format", "形式"), conditions.format);
+  add(say("Level", "対象レベル"), conditions.level && levelName(conditions.level, lang)); add(say("Format", "形式"), conditions.format && formatName(conditions.format, lang));
   add(say("From", "いつから"), conditions.from && when(conditions.from)); add(say("Until", "いつまで"), conditions.to && when(conditions.to));
   document.getElementById("conditions")!.replaceChildren(rows.length
     ? el("dl", { className: "facts" }, ...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]))

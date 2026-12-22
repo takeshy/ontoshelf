@@ -131,7 +131,7 @@ test("the meeting opens for people who applied, during the session only", async 
   up = false;
   assert.equal((await post("/api/events/ts-circle-3/meeting", inside)).json.state, "preparing");
   await run.app.meetings.tick();
-  assert.match((await run.service.store.get("notice", "ts-circle-3_server"))!.text, /does not answer/);
+  assert.match((await run.service.store.get("notice", "ts-circle-3_server"))!.text.en, /does not answer/);
   up = true;
   const entered = (await post("/api/events/ts-circle-3/meeting", inside)).json;
   assert.equal(entered.token, `ts-circle-3:${userId("nina@example.com")}`);
@@ -239,4 +239,21 @@ test("partners on different servers: both must name each other", async () => {
   assert.ok((await run.call(TS + "/agent-manifest.json")).json.allowed_peers.includes(ALONE));
   assert.equal((await save(["ftp://x.example"])).status, 400);
   await save(near.links);
+});
+
+test("English is the default, and the visitor's choice of Japanese is kept", async () => {
+  const home = `${run.site("ts-circle")}/`, page = (await run.call(home, { headers: { "Accept-Language": "ja,en;q=0.5" } })).text;
+  assert.ok(page.includes('<html lang="en">') && page.includes("Coming sessions"), "the browser's own language does not decide");
+  const chosen = await run.call(`${home}events/ts-circle-3?x=1&lang=ja`), cookie = String(chosen.headers["set-cookie"]).split(";")[0];
+  assert.equal(chosen.headers.location, `${home}events/ts-circle-3?x=1`);
+  assert.ok((await run.call(home, { cookie })).text.includes("これからの回"));
+  assert.ok(String((await run.call(`${run.site("ts-circle")}//evil.example/?lang=ja`)).headers.location).startsWith(home), "the switch stays on this site");
+  assert.equal((await run.call(`${home}?lang=xx`)).headers["set-cookie"], undefined);
+  // What the server says follows the page.
+  const missing = `${home}events/none`, accept = "text/html";
+  assert.ok((await run.call(missing, { accept })).text.includes("There is no such session."));
+  const ja = (await run.call(missing, { accept, cookie })).text;
+  assert.ok(ja.includes("この回は見つかりません。") && ja.includes("見つかりません</h1>"));
+  assert.match((await run.call(`${home}api/manage`, { cookie })).json.error, /主催だけ/);
+  assert.match((await run.call(`${BOARD}/open/sites`, { method: "POST", origin: null, body: { site: "http://nobody.example/x" } })).json.error, /^[ -~]+$/);
 });

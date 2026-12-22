@@ -1,3 +1,4 @@
+import type { Words } from "../lang.ts";
 import type { Format, Level } from "../types.ts";
 import type { SubjectData } from "../vocab.ts";
 
@@ -44,7 +45,7 @@ export interface EventRecord {
   /** What the organizer lets other sites see for this session. */
   share: { seats: boolean; topics: boolean };
   recordings: Recording[];
-  minutesError?: string;
+  minutesError?: Words;
   /** The start and end again, as numbers to search by. */
   starts_ms: number;
   ends_ms: number;
@@ -85,7 +86,7 @@ export interface Kinds {
   minutes: Minutes;
   subjectRequest: SubjectRequest;
   /** One notice per id for organizers, such as a meeting server that does not answer. */
-  notice: { id: string; group: string; event: string; text: string; at: string };
+  notice: { id: string; group: string; event: string; text: Words; at: string };
   /** The board's vocabulary as it was last read. */
   vocabulary: { subjects: SubjectData[] };
   // A board.

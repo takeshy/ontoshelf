@@ -1,9 +1,11 @@
-export interface Person { email: string; name: string; role: string }
-export type Lang = "en" | "ja";
-export const langOf = (header: string | undefined): Lang => (/^\s*ja\b/i.test(header || "") ? "ja" : "en");
+import { pick, type Lang, type Words } from "../lang.ts";
+
+export { pick, type Lang };
+export interface Person { email: string; name: string; role: Words }
+/** Switches this page to the other language. The server remembers the choice in a cookie. */
+export const langLink = (lang: Lang) => (lang === "ja" ? `<a href="?lang=en" lang="en">English</a>` : `<a href="?lang=ja" lang="ja">日本語</a>`);
 export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
-export const pick = (lang: Lang) => (en: string, ja: string) => (lang === "ja" ? ja : en);
 
 interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; head?: string; canonical?: string }
 export function shell({ lang, title, description, script, page, body, kind, head, canonical }: Shell): string {
@@ -56,16 +58,18 @@ export const KEY_STEPS = (lang: Lang) => {
 </section>`;
 };
 
-export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string }) {
-  return shell({ kind: "service", ...options, body: `<header class="bar"><a class="brand" href="/">${escape(options.brand || "Ontomeet")}</a><nav><span id="account"></span></nav></header><main>${options.body}</main>` });
+/** `fixed` leaves out the language switch, for a page whose address cannot be opened again. */
+export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; fixed?: boolean }) {
+  return shell({ kind: "service", ...options, body: `<header class="bar"><a class="brand" href="/">${escape(options.brand || "Ontomeet")}</a><nav>${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
 }
 export const messagePage = (lang: Lang, title: string, text: string) =>
   simplePage({ lang, title, script: "plain", body: `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a href="/">${pick(lang)("Go to the start page", "最初のページへ")}</a></p>` });
 export function devLoginPage(lang: Lang, people: Person[], back: Record<string, string>) {
+  const say = pick(lang), title = say("Sign in (local demo)", "ログイン（手元のデモ用）");
   return simplePage({
-    lang, title: "Sign in (local demo)", script: "plain",
-    body: `<h1>Sign in (local demo)</h1><p>These people are fictional. This page exists only on a local machine.</p>
+    lang, title, script: "plain", fixed: true,
+    body: `<h1>${title}</h1><p>${say("These people are fictional. This page exists only on a local machine.", "ここに出る人物は架空です。このページは手元で動かしたときだけ出ます。")}</p>
 <form method="post" action="/auth/dev">${Object.entries(back).map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("")}
-${people.map((p) => `<p><button name="email" value="${escape(p.email)}">${escape(p.name)}</button> ${escape(p.role)}</p>`).join("")}</form>`,
+${people.map((p) => `<p><button name="email" value="${escape(p.email)}">${escape(p.name)}</button> ${escape(p.role[lang])}</p>`).join("")}</form>`,
   });
 }

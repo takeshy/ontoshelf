@@ -17,27 +17,27 @@ export function subjectIds(service: Service, value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.map((id) => {
     const current = typeof id === "string" ? service.subjects.current(id) : undefined;
-    if (!current) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`);
+    if (!current) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`, `知らない分野です：${String(id).slice(0, 64)}`);
     return current;
   }))].slice(0, 10);
 }
 export function languageCodes(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  if (!value.every(isLanguage)) throw new HttpError(400, "Languages must be codes such as en or ja.");
+  if (!value.every(isLanguage)) throw new HttpError(400, "Languages must be codes such as en or ja.", "言語は、en や ja などのコードで入力してください。");
   return [...new Set(value)].slice(0, 5);
 }
 
 type EventInput = Omit<EventRecord, "id" | "group" | "registered" | "recordings" | "starts_ms" | "ends_ms" | "covered_topics">;
 function readEvent(service: Service, input: Record<string, unknown>): EventInput {
   const title = plainLine(input.title, TITLE_MAX);
-  if (!title) throw new HttpError(400, "Give the session a title.");
-  if (!isMoment(input.starts_at) || !isMoment(input.ends_at)) throw new HttpError(400, "Give the start and end with a time zone.");
+  if (!title) throw new HttpError(400, "Give the session a title.", "回の題名を入力してください。");
+  if (!isMoment(input.starts_at) || !isMoment(input.ends_at)) throw new HttpError(400, "Give the start and end with a time zone.", "開始と終了の日時を入力してください。");
   const length = Date.parse(input.ends_at) - Date.parse(input.starts_at);
-  if (length <= 0) throw new HttpError(400, "The session must end after it starts.");
-  if (length > LONGEST_EVENT_MS) throw new HttpError(400, "A session can last 24 hours at most.");
+  if (length <= 0) throw new HttpError(400, "The session must end after it starts.", "終了は、開始より後にしてください。");
+  if (length > LONGEST_EVENT_MS) throw new HttpError(400, "A session can last 24 hours at most.", "1回の長さは24時間までです。");
   const given = (value: unknown) => value !== undefined && value !== null && value !== "";
-  if (given(input.capacity) && (!Number.isSafeInteger(input.capacity) || (input.capacity as number) < 1 || (input.capacity as number) > CAPACITY_MAX)) throw new HttpError(400, "Capacity must be a whole number from 1.");
-  if (given(input.deadline) && !isMoment(input.deadline)) throw new HttpError(400, "The deadline needs a date, a time and a time zone.");
+  if (given(input.capacity) && (!Number.isSafeInteger(input.capacity) || (input.capacity as number) < 1 || (input.capacity as number) > CAPACITY_MAX)) throw new HttpError(400, "Capacity must be a whole number from 1.", "定員は、1以上の整数で入力してください。");
+  if (given(input.deadline) && !isMoment(input.deadline)) throw new HttpError(400, "The deadline needs a date, a time and a time zone.", "締め切りは、日付と時刻を入力してください。");
   const level = Array.isArray(input.level) ? LEVELS.filter((l) => (input.level as unknown[]).includes(l)) as Level[] : [];
   const requires = Array.isArray(input.requires) ? [...new Set(input.requires.map((r) => plainLine(r, ITEM_MAX)).filter((r) => r !== undefined))].slice(0, 20) : undefined;
   const share = (input.share && typeof input.share === "object" ? input.share : {}) as Record<string, unknown>;
@@ -62,7 +62,7 @@ export class Events {
 
   async create(group: Group, input: Record<string, unknown>, id = newId("s")): Promise<EventRecord> {
     const event = this.timed({ ...readEvent(this.service, input), id, group: group.id, registered: 0, recordings: [], starts_ms: 0, ends_ms: 0 });
-    if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the group or the session at least one subject and one language.");
+    if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the group or the session at least one subject and one language.", "勉強会か回に、分野と言語を1つ以上入れてください。");
     await this.service.store.put("event", id, event);
     this.service.changed(group);
     return event;
@@ -72,7 +72,7 @@ export class Events {
   async change(group: Group, id: string, edit: (event: EventRecord) => EventRecord): Promise<EventRecord> {
     const event = await this.service.store.transaction(async (tx) => {
       const current = await tx.get("event", id);
-      if (!current || current.group !== group.id) throw new HttpError(404, "There is no such session.");
+      if (!current || current.group !== group.id) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
       const next = this.timed(edit(current));
       tx.put("event", id, next);
       return next;
@@ -84,7 +84,7 @@ export class Events {
   update(group: Group, id: string, input: Record<string, unknown>) {
     const read = readEvent(this.service, input);
     return this.change(group, id, (current) => {
-      if (read.capacity !== undefined && read.capacity < current.registered) throw new HttpError(409, `${current.registered} people have already applied, so the capacity cannot be lower.`);
+      if (read.capacity !== undefined && read.capacity < current.registered) throw new HttpError(409, `${current.registered} people have already applied, so the capacity cannot be lower.`, `すでに${current.registered}人が申し込んでいるので、定員をそれより少なくできません。`);
       const { id: _, group: owner, registered, recordings, covered_topics, minutesError } = current;
       return { ...read, id, group: owner, registered, recordings, ...(covered_topics ? { covered_topics } : {}), ...(minutesError ? { minutesError } : {}), starts_ms: 0, ends_ms: 0 };
     });
@@ -92,7 +92,7 @@ export class Events {
 
   async get(group: Group, id: string): Promise<EventRecord> {
     const event = isId(id) ? await this.service.store.get("event", id) : undefined;
-    if (!event || event.group !== group.id) throw new HttpError(404, "There is no such session.");
+    if (!event || event.group !== group.id) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
     return event;
   }
   async of(group: Group): Promise<EventRecord[]> {
@@ -109,7 +109,7 @@ export class Events {
     const key = this.service.applicationId(id, user.id);
     const result = await this.service.store.transaction(async (tx) => {
       const event = await tx.get("event", id), earlier = await tx.get("application", key);
-      if (!event) throw new HttpError(404, "There is no such session.");
+      if (!event) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
       const now = this.service.now();
       const judgement = judgeApplication(this.service.facts(group, event, false), !!earlier, { now, lang });
       if (judgement.status !== "entailed") return { ok: false as const, reason: refusal(judgement, lang), judgement };
@@ -124,7 +124,7 @@ export class Events {
   /** What the organizer checked. Only now do the topics become facts. */
   async confirmMinutes(group: Group, id: string, input: Record<string, unknown>): Promise<Minutes> {
     const draft = await this.service.store.get("minutes", id);
-    if (!draft || draft.group !== group.id) throw new HttpError(404, "There is no draft for this session.");
+    if (!draft || draft.group !== group.id) throw new HttpError(404, "There is no draft for this session.", "この回には、議事録の下書きがありません。");
     const topics = subjectIds(this.service, input.topics);
     const summary = prose(input.summary, 8000) || draft.summary;
     const minutes: Minutes = {

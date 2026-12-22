@@ -1,3 +1,4 @@
+import { inLang } from "../../shared/lang.ts";
 import { FORMATS, LEVELS, type Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "../server/search.ts";
 import { ask, mount, whenAnswered, type Actions } from "../../shared/web/assistant.ts";
@@ -29,7 +30,7 @@ function openGroups({ groups }: { groups: string[] }) {
   const ids = [...new Set(groups)];
   if (!last || !ids.every((id) => last!.sites.has(id))) return { ok: false, reason: "Use ids from the last website_search_groups result." };
   const one = ids.length === 1 ? last.sites.get(ids[0])! : undefined;
-  const url = one ? one.site : `/compare/${ids.join(",")}/`;
+  const url = one ? inLang(one.site, lang) : `/compare/${ids.join(",")}/`;
   if (!one) sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last.conditions }));
   whenAnswered(() => {
     const note = el("p", { className: "next", role: "status" }, one ? say(`Next: ${one.name}'s site. `, `次は${one.name}のサイトです。`) : say("Next: the comparison page. ", "次は比較ページです。"), el("a", { href: url }, say("Go now", "今すぐ移る")));

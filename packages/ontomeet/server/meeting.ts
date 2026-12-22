@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import type { Config } from "./config.ts";
 import { LONGEST_EVENT_MS, type Events } from "./events.ts";
 import { plainDraft, type Writer } from "./gemini.ts";
+import type { Words } from "../../../shared/lang.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, Recording, User } from "../../../shared/server/records.ts";
 import type { Service } from "./service.ts";
@@ -129,13 +130,13 @@ export class Meetings {
 
   /** Only people who applied get in, and only during the session. The organizer applies to nothing. */
   async enter(group: Group, id: string, user: User | undefined) {
-    if (!user) throw new HttpError(401, "Sign in to join the meeting.", "sign_in");
+    if (!user) throw new HttpError(401, "Sign in to join the meeting.", "会議に入るには、ログインしてください。", "sign_in");
     const event = await this.events.get(group, id), now = this.service.now();
-    if (!this.service.isOrganizer(group, user) && !(await this.service.applied(id, user))) throw new HttpError(403, "Only people who applied to this session can join.", "not_applied");
-    if (now < event.starts_ms) throw new HttpError(403, "The meeting has not started yet. You can join from the start time.", "too_early");
-    if (now >= event.ends_ms) throw new HttpError(403, "This meeting is over.", "over");
+    if (!this.service.isOrganizer(group, user) && !(await this.service.applied(id, user))) throw new HttpError(403, "Only people who applied to this session can join.", "この回に申し込んだ人だけが入れます。", "not_applied");
+    if (now < event.starts_ms) throw new HttpError(403, "The meeting has not started yet. You can join from the start time.", "会議はまだ始まっていません。開始時刻から入れます。", "too_early");
+    if (now >= event.ends_ms) throw new HttpError(403, "This meeting is over.", "この会議は終わりました。", "over");
     if (this.rooms.demo && group.meetingUrl) return { state: "elsewhere" as const, url: group.meetingUrl };
-    if (this.rooms.demo && !this.service.config.devLogin) throw new HttpError(503, "The organizer has not said where this meeting is held.", "no_meeting");
+    if (this.rooms.demo && !this.service.config.devLogin) throw new HttpError(503, "The organizer has not said where this meeting is held.", "会議の場所を、主催がまだ登録していません。", "no_meeting");
     if (!(await this.rooms.ready())) return { state: "preparing" as const };
     await this.rooms.open(event);
     return { state: "open" as const, demo: this.rooms.demo, ends_at: event.ends_at, ...(await this.rooms.token(event, user)) };
@@ -144,7 +145,7 @@ export class Meetings {
   /** Whether a meeting of this group is recorded, so pages can say so before anyone applies. */
   recorded(group: Group) { return !this.rooms.demo || (!group.meetingUrl && this.service.config.devLogin); }
 
-  private async tell(event: EventRecord, kind: string, text: string) {
+  private async tell(event: EventRecord, kind: string, text: Words) {
     const id = `${event.id}_${kind}`;
     if (await this.service.store.get("notice", id)) return;
     await this.service.store.put("notice", id, { id, group: event.group, event: event.id, text, at: new Date(this.service.now()).toISOString() });
@@ -164,7 +165,7 @@ export class Meetings {
         const group = await this.service.group(event.group);
         if (!group) continue;
         if (now < event.ends_ms) {
-          if (!(await this.rooms.ready())) await this.tell(event, "server", "The meeting server does not answer, so nobody can join yet.");
+          if (!(await this.rooms.ready())) await this.tell(event, "server", { en: "The meeting server does not answer, so nobody can join yet.", ja: "会議サーバーが応答しないので、まだ誰も入れません。" });
         } else if (now >= event.ends_ms + OVERRUN_MS) await this.wrapUp(group, event);
       } catch (error) { console.error(`Meeting ${event.id}:`, error instanceof Error ? error.message : error); }
     }
@@ -179,13 +180,13 @@ export class Meetings {
       if (!recordings.length || recordings.some((r) => r.state === "active")) return;
       if (JSON.stringify(recordings) !== JSON.stringify(event.recordings)) await this.events.change(group, event.id, (e) => ({ ...e, recordings }));
       const saved = recordings.filter((r) => r.state === "saved" && r.path);
-      const fail = async (text: string) => {
+      const fail = async (text: Words) => {
         await this.events.change(group, event.id, (e) => ({ ...e, minutesError: text }));
-        await this.tell(event, "minutes", `${text} You can type the minutes instead.`);
+        await this.tell(event, "minutes", { en: `${text.en} You can type the minutes instead.`, ja: `${text.ja}議事録は手で入力できます。` });
       };
-      if (!saved.length) return await fail("The recording was not saved.");
+      if (!saved.length) return await fail({ en: "The recording was not saved.", ja: "録音が保存されていませんでした。" });
       const writer = this.writer;
-      if (!writer) return await fail("There is no key for writing minutes from a recording.");
+      if (!writer) return await fail({ en: "There is no key for writing minutes from a recording.", ja: "録音から議事録を作るためのキーがありません。" });
       try {
         const drafts = [];
         for (const recording of saved) drafts.push(await this.rooms.withRecording(recording, (file) => writer.fromAudio(file)));
@@ -195,7 +196,7 @@ export class Meetings {
         });
       } catch (error) {
         console.error(`Minutes ${event.id}:`, error instanceof Error ? error.message : error);
-        await fail("The minutes could not be written from the recording.");
+        await fail({ en: "The minutes could not be written from the recording.", ja: "録音から議事録を作れませんでした。" });
       }
     } finally { this.busy.delete(event.id); }
   }
@@ -203,14 +204,14 @@ export class Meetings {
   private async save(group: Group, event: EventRecord, origin: Minutes["origin"], draft: Pick<Minutes, "summary" | "transcript" | "topics">) {
     const minutes: Minutes = { event: event.id, group: group.id, status: "draft", origin, ...draft };
     await this.service.store.put("minutes", event.id, minutes);
-    await this.tell(event, "draft", "A draft of the minutes is ready for you to check.");
+    await this.tell(event, "draft", { en: "A draft of the minutes is ready for you to check.", ja: "議事録の下書きができました。確認してください。" });
     return minutes;
   }
 
   /** The organizer's own notes, instead of a recording. */
   async typed(group: Group, id: string, text: string): Promise<Minutes> {
     const event = await this.events.get(group, id);
-    if (!text) throw new HttpError(400, "Type what the session covered.");
+    if (!text) throw new HttpError(400, "Type what the session covered.", "回で扱ったことを入力してください。");
     let draft = plainDraft(this.service.subjects, text);
     if (this.writer) {
       try { draft = await this.writer.fromText(text); } catch (error) { console.error("Minutes from notes:", error instanceof Error ? error.message : error); }

@@ -8,8 +8,7 @@ import { page, Refusal, type Page } from "./frame.ts";
 export default { title: "Board/Pages" };
 
 const top = (key: boolean) => (lang: Lang): Page => {
-  const files = topFiles(BOARD), { networks } = files.manifest as { networks: { sample_queries: string[] }[] };
-  return { html: topPage(lang, networks[0].sample_queries, "/compare/ts-circle,type-night/"), files, key };
+  return { html: topPage(lang, "/compare/ts-circle,type-night/"), files: topFiles(BOARD), key };
 };
 export const Start = page(top(true));
 export const StartWithoutKey = page(top(false));
@@ -22,7 +21,7 @@ export const Compare = page((lang) => ({
 const run = (lang: Lang) => runPage(lang, BOARD, "https://groups.example.com");
 export const RunAGroup = page((lang) => ({ html: run(lang), api: { "/open/sites": { name: circle.name, site: origin } } }));
 export const RunAGroupNotAccepted = page((lang) => ({
-  html: run(lang).replace('placeholder="https://"', 'value="https://blog.example.com"'), api: { "/open/sites": new Refusal(422, { error: "This is not a study group's site made with ontomeet." }) },
+  html: run(lang).replace('placeholder="https://"', 'value="https://blog.example.com"'), api: { "/open/sites": new Refusal(422, { error: pick(lang)("This is not a study group's site made with ontomeet.", "ontomeetで作った勉強会のサイトではありません。") }) },
 }), "#add button");
 
 const admin = (sites: object[], wanted: object[]) => (lang: Lang): Page => ({

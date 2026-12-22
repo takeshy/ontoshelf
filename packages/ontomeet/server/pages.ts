@@ -1,33 +1,30 @@
 import type { EventRecord, Group } from "../../../shared/server/records.ts";
-import { assistant, data, escape, pick, shell, type Lang } from "../../../shared/server/pages.ts";
+import { formatName, inLang, levelName } from "../../../shared/lang.ts";
+import { assistant, data, escape, langLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { Subjects } from "../../../shared/vocab.ts";
 
 const time = (iso: string) => `<time datetime="${escape(iso)}">${escape(iso.replace("T", " "))}</time>`;
-const words = (lang: Lang) => ({
-  beginner: pick(lang)("Beginner", "初級"), intermediate: pick(lang)("Intermediate", "中級"), advanced: pick(lang)("Advanced", "上級"),
-  talk: pick(lang)("Talks", "発表"), "hands-on": pick(lang)("Hands-on", "ハンズオン"), reading: pick(lang)("Reading", "輪読"), "co-working": pick(lang)("Co-working", "もくもく会"), discussion: pick(lang)("Discussion", "ディスカッション"),
-});
 const languageName = (code: string, lang: Lang) => { try { return new Intl.DisplayNames([lang], { type: "language" }).of(code) || code; } catch { return code; } };
 
 function factRows(facts: EventFacts, subjects: Subjects, lang: Lang): [string, string][] {
-  const say = pick(lang), w = words(lang), unset = `<span class="unset">${say("Not registered", "未登録")}</span>`;
+  const say = pick(lang), unset = `<span class="unset">${say("Not registered", "未登録")}</span>`;
   const list = (items: string[] | undefined) => (items?.length ? items.map(escape).join(say(", ", "、")) : unset);
   const seats = facts.capacity === undefined ? unset : say(`${Math.max(0, facts.capacity - (facts.registered || 0))} of ${facts.capacity} left`, `${facts.capacity}席中 残り${Math.max(0, facts.capacity - (facts.registered || 0))}席`);
   return [
     [say("When", "日時"), `${time(facts.starts_at!)} – ${time(facts.ends_at!)}`],
     [say("Seats", "残席"), seats],
     [say("Apply by", "締め切り"), facts.deadline ? time(facts.deadline) : unset],
-    [say("Level", "対象レベル"), list(facts.level?.map((l) => w[l]))],
+    [say("Level", "対象レベル"), list(facts.level?.map((l) => levelName(l, lang)))],
     [say("Language", "言語"), list(facts.languages?.map((l) => languageName(l, lang)))],
     [say("Subjects", "分野"), list(facts.subjects?.map((s) => subjects.label(s, lang)))],
-    [say("Format", "形式"), facts.format ? escape(w[facts.format]) : unset],
+    [say("Format", "形式"), facts.format ? escape(formatName(facts.format, lang)) : unset],
     [say("Bring", "持ち物・環境"), facts.requires ? (facts.requires.length ? list(facts.requires) : say("Nothing", "なし")) : unset],
     ...(facts.covered_topics ? [[say("Covered", "扱った話題"), list(facts.covered_topics.map((s) => subjects.label(s, lang)))] as [string, string]] : []),
   ];
 }
 
-const groupBar = (group: Group, lang: Lang) => `<header class="bar"><a class="brand" href="/">${escape(group.name)}</a><nav><a href="/manage" id="manage-link" hidden>${pick(lang)("Manage", "管理")}</a><span id="account"></span></nav></header>`;
+const groupBar = (group: Group, lang: Lang) => `<header class="bar"><a class="brand" href="/">${escape(group.name)}</a><nav><a href="/manage" id="manage-link" hidden>${pick(lang)("Manage", "管理")}</a>${langLink(lang)}<span id="account"></span></nav></header>`;
 const prose = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`).join("");
 
 function eventCard(facts: EventFacts, subjects: Subjects, lang: Lang) {
@@ -38,7 +35,7 @@ function eventCard(facts: EventFacts, subjects: Subjects, lang: Lang) {
 export interface GroupView { group: Group; linked: { name: string; origin: string }[]; board?: string; recorded: boolean; origin: string; subjects: Subjects; lang: Lang }
 function footer({ linked, board, lang }: GroupView) {
   const say = pick(lang);
-  return `<footer>${linked.length ? `<p>${say("Partner groups", "つながっている勉強会")}: ${linked.map((l) => `<a href="${escape(l.origin)}/">${escape(l.name)}</a>`).join(", ")}</p>` : ""}${board ? `<p><a href="${escape(board)}/">${say("Find another study group", "ほかの勉強会を探す")}</a></p>` : ""}</footer>`;
+  return `<footer>${linked.length ? `<p>${say("Partner groups", "つながっている勉強会")}: ${linked.map((l) => `<a href="${escape(inLang(`${l.origin}/`, lang))}">${escape(l.name)}</a>`).join(", ")}</p>` : ""}${board ? `<p><a href="${escape(inLang(`${board}/`, lang))}">${say("Find another study group", "ほかの勉強会を探す")}</a></p>` : ""}</footer>`;
 }
 
 export function groupPage(view: GroupView, coming: EventFacts[], past: EventFacts[]) {

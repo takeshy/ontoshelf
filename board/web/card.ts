@@ -1,6 +1,7 @@
+import { inLang } from "../../shared/lang.ts";
 import type { Judgement } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
-import { el, say, when } from "../../shared/web/common.ts";
+import { el, lang, say, when } from "../../shared/web/common.ts";
 import { conditionList, proof, statusText } from "../../shared/web/judgement.ts";
 
 /** Without a judgement, the visitor asked who covered a subject, and this session did. */
@@ -9,7 +10,7 @@ interface Options { notCovered: boolean; label: (subject: string) => string; ans
 
 /** One group's card on the comparison page. Returns the things to bring that it asks the visitor about. */
 export function fillCard(card: HTMLElement, group: { name: string; origin: string }, verdict: Verdict | undefined, { notCovered, label, answer }: Options): string[] {
-  const site = el("p", {}, el("a", { href: `${group.origin}/` }, say("Open this group's site", "この勉強会のサイトを開く")));
+  const site = el("p", {}, el("a", { href: inLang(`${group.origin}/`, lang) }, say("Open this group's site", "この勉強会のサイトを開く")));
   card.className = "card";
   card.replaceChildren(el("h3", {}, group.name));
   if (!verdict) {
@@ -19,7 +20,7 @@ export function fillCard(card: HTMLElement, group: { name: string; origin: strin
   const { facts, judgement } = verdict;
   if (judgement) card.classList.add(judgement.status);
   card.append(el("p", { className: "verdict" }, judgement ? statusText(judgement.status) : say("Covered it", "扱いました")),
-    el("p", {}, el("a", { href: facts.source || `${group.origin}/` }, facts.title || facts.event_id), el("br"), when(facts.starts_at, facts.ends_at)));
+    el("p", {}, el("a", { href: inLang(facts.source || `${group.origin}/`, lang) }, facts.title || facts.event_id), el("br"), when(facts.starts_at, facts.ends_at)));
   if (!judgement) {
     if (facts.covered_topics) card.append(el("p", {}, say("Covered: ", "扱った話題："), facts.covered_topics.map(label).join(", ")));
     card.append(site);

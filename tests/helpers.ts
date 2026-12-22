@@ -14,7 +14,7 @@ import { MemoryStore, type Store } from "../shared/server/store.ts";
 
 export const BOARD = "http://board.test", HOME = "http://groups.test", ALONE = "http://alone.test";
 export interface Answer { status: number; headers: Record<string, string | string[] | undefined>; text: string; json: any }
-interface CallOptions { method?: string; body?: unknown; cookie?: string; origin?: string | null; accept?: string }
+interface CallOptions { method?: string; body?: unknown; cookie?: string; origin?: string | null; accept?: string; headers?: Record<string, string> }
 
 /** A board, a server with many groups and, on request, a server for one group. They talk to each other as in use. */
 export async function start({ rooms, writer, demo = true, store = new MemoryStore(), alone }: { rooms?: Rooms; writer?: Writer; demo?: boolean; store?: Store; alone?: Record<string, string> } = {}) {
@@ -27,10 +27,10 @@ export async function start({ rooms, writer, demo = true, store = new MemoryStor
     servers.push(server);
   };
   const portOf = (host: string) => ports.get([...ports.keys()].find((h) => host === h || host.endsWith(`.${h}`)) || "board.test")!;
-  const call = (url: string, { method = "GET", body, cookie, origin, accept }: CallOptions = {}) => new Promise<Answer>((resolve, reject) => {
+  const call = (url: string, { method = "GET", body, cookie, origin, accept, headers }: CallOptions = {}) => new Promise<Answer>((resolve, reject) => {
     const at = new URL(url, BOARD), text = typeof body === "string" ? body : body === undefined ? undefined : JSON.stringify(body);
     const req = request({ host: "127.0.0.1", port: portOf(at.host), path: at.pathname + at.search, method, headers: {
-      Host: at.host, ...(cookie ? { Cookie: cookie } : {}), ...(accept ? { Accept: accept } : {}),
+      Host: at.host, ...headers, ...(cookie ? { Cookie: cookie } : {}), ...(accept ? { Accept: accept } : {}),
       ...(method === "GET" ? {} : origin === null ? {} : { Origin: origin || at.origin }),
       ...(text === undefined ? {} : { "Content-Type": typeof body === "string" ? "application/x-www-form-urlencoded" : "application/json", "Content-Length": Buffer.byteLength(text) }),
     } }, (res) => {

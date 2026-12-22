@@ -5,7 +5,7 @@ import type { Peer } from "../../../shared/server/agentic.ts";
 import { Auth } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
 import { newId } from "../../../shared/server/ids.ts";
-import { simplePage, type Lang } from "../../../shared/server/pages.ts";
+import { data, simplePage, type Lang } from "../../../shared/server/pages.ts";
 import type { Group, SubjectRequest } from "../../../shared/server/records.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../../shared/server/web.ts";
 import type { EventFacts } from "../../../shared/types.ts";
@@ -91,7 +91,7 @@ export class App extends WebServer {
     }
     if (method === "GET" && at === "/new") {
       if (!user) { redirect(res, "/auth/login?next=/new"); return true; }
-      if (!this.service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.");
+      if (!this.service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
       this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Set up your study group", script: "manage", page: { lang, view: "new", board: this.service.config.board }, body: `<div id="app"></div>` }));
       return true;
     }
@@ -102,13 +102,13 @@ export class App extends WebServer {
     const { req, res, path: at, user, origin } = context, { service } = this, { many } = service.config;
     if (at === "/api/suggest") { await this.suggest(context); return true; }
     if (at !== "/api/groups") return false;
-    if (!user) throw new HttpError(401, "Sign in first.", "sign_in");
+    if (!user) throw new HttpError(401, "Sign in first.", "先にログインしてください。", "sign_in");
     this.limit(context, "groups", 10);
     const input = await readJson(req);
-    if (!many && !service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.");
+    if (!many && !service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
     const id = many ? input.id : new URL(origin).hostname.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
-    if (many && !service.freeName(id)) throw new HttpError(400, "This address is taken or not allowed. Use 3 to 40 lowercase letters, digits and hyphens.");
-    if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.");
+    if (many && !service.freeName(id)) throw new HttpError(400, "This address is taken or not allowed. Use 3 to 40 lowercase letters, digits and hyphens.", "このアドレスは使用中か、使えない名前です。英小文字、数字、ハイフンで、3〜40文字にしてください。");
+    if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.", "1人で開ける勉強会は20までです。");
     const group: Group = { id: String(id), owner: user.id, links: [], ...this.readGroup(input) };
     await service.saveGroup(group);
     json(res, { ok: true, url: `${service.originOf(group)}/manage` });
@@ -117,18 +117,18 @@ export class App extends WebServer {
 
   private readGroup(input: Record<string, unknown>) {
     const name = plainLine(input.name, 60);
-    if (!name) throw new HttpError(400, "Give the group a name.");
+    if (!name) throw new HttpError(400, "Give the group a name.", "勉強会の名前を入力してください。");
     const languages = languageCodes(input.languages), subjects = subjectIds(this.service, input.subjects);
-    if (!languages.length || !subjects.length) throw new HttpError(400, "Choose at least one language and one subject.");
+    if (!languages.length || !subjects.length) throw new HttpError(400, "Choose at least one language and one subject.", "言語と分野を、1つ以上選んでください。");
     let timeZone = "UTC";
-    try { timeZone = new Intl.DateTimeFormat("en", { timeZone: String(input.timeZone || "UTC") }).resolvedOptions().timeZone; } catch { throw new HttpError(400, "This time zone is not known."); }
+    try { timeZone = new Intl.DateTimeFormat("en", { timeZone: String(input.timeZone || "UTC") }).resolvedOptions().timeZone; } catch { throw new HttpError(400, "This time zone is not known.", "このタイムゾーンは分かりません。"); }
     const meetingUrl = plainLine(input.meetingUrl, 500);
-    if (meetingUrl && !(URL.canParse(meetingUrl) && new URL(meetingUrl).protocol === "https:")) throw new HttpError(400, "The meeting address must start with https://.");
+    if (meetingUrl && !(URL.canParse(meetingUrl) && new URL(meetingUrl).protocol === "https:")) throw new HttpError(400, "The meeting address must start with https://.", "会議のアドレスは https:// で始めてください。");
     return { name, description: prose(input.description, 4000), languages, subjects, timeZone, listed: input.listed !== false, ...(meetingUrl ? { meetingUrl } : {}) };
   }
   private async suggest(context: Context) {
     const { req, res, user, lang } = context;
-    if (!user) throw new HttpError(401, "Sign in first.", "sign_in");
+    if (!user) throw new HttpError(401, "Sign in first.", "先にログインしてください。", "sign_in");
     this.limit(context, "suggest", 20);
     const text = prose((await readJson(req)).text, 4000);
     json(res, { subjects: (await this.meetings.suggest(text)).map((id) => this.service.subjects.view(id, lang)) });
@@ -153,7 +153,7 @@ export class App extends WebServer {
         return true;
       }
       if (at === "/bridge/action-bridge.html") {
-        send(res, 200, TYPES[".html"], `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Action bridge</title><script type="module" src="/runtime/action-bridge.js"></script></head><body></body></html>\n`, {
+        send(res, 200, TYPES[".html"], `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Action bridge</title><script type="application/json" id="page-data">${data({ lang })}</script><script type="module" src="/runtime/action-bridge.js"></script></head><body></body></html>\n`, {
           "Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",
         });
         return true;
@@ -168,7 +168,7 @@ export class App extends WebServer {
       if (at === "/api/facts") { json(res, await this.facts(group, url.searchParams, lang)); return true; }
       if (at === "/auth/login") { this.limit(context, "login", 30); this.auth.startOnGroup(res, origin, url.searchParams.get("next") || "/"); return true; }
       if (at === "/auth/complete") { await this.auth.complete(req, res, origin, url); return true; }
-      if (at === "/auth/done") { this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: "Signed in", script: "plain", page: { close: true }, body: `<h1>${lang === "ja" ? "ログインしました" : "You are signed in"}</h1><p>${lang === "ja" ? "この窓は閉じてかまいません。" : "You can close this window."}</p>` })); return true; }
+      if (at === "/auth/done") { this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: lang === "ja" ? "ログインしました" : "You are signed in", script: "plain", fixed: true, page: { close: true }, body: `<h1>${lang === "ja" ? "ログインしました" : "You are signed in"}</h1><p>${lang === "ja" ? "この窓は閉じてかまいません。" : "You can close this window."}</p>` })); return true; }
       const meet = /^\/meet\/([a-z0-9-]+)$/.exec(at);
       if (meet) {
         const event = await events.get(group, meet[1]);
@@ -178,14 +178,14 @@ export class App extends WebServer {
       const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);
       if (minutes) {
         const event = await events.get(group, minutes[1]);
-        if (!(await service.isMember(group, user))) throw new HttpError(user ? 403 : 401, "Only members of this group can read the minutes. People who applied to a session are members.", user ? "not_member" : "sign_in");
+        if (!(await service.isMember(group, user))) throw new HttpError(user ? 403 : 401, "Only members of this group can read the minutes. People who applied to a session are members.", "議事録を読めるのは、この勉強会の会員だけです。回に申し込んだ人が会員になります。", user ? "not_member" : "sign_in");
         const found = await service.store.get("minutes", event.id);
         json(res, { event: event.id, title: event.title, source: service.eventUrl(group, event.id), minutes: found?.status === "confirmed" ? { summary: found.summary, transcript: found.transcript, topics: found.topics.flatMap((t) => (t.subject ? [{ id: t.subject, name: service.subjects.label(t.subject, lang), ...(t.quote ? { quote: t.quote } : {}) }] : [])) } : null });
         return true;
       }
       if (at === "/manage") {
         if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
-        if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.");
+        if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.", "このページは主催専用です。");
         this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", board: service.config.board }, body: `<div id="app"></div>` }));
         return true;
       }
@@ -193,7 +193,7 @@ export class App extends WebServer {
     const action = /^\/api\/events\/([a-z0-9-]+)\/(apply|meeting)$/.exec(at);
     if (action && method === "POST") {
       this.limit(context, "write", 30);
-      if (!user) throw new HttpError(401, "Sign in on this site first.", "sign_in");
+      if (!user) throw new HttpError(401, "Sign in on this site first.", "先に、このサイトでログインしてください。", "sign_in");
       if (action[2] === "meeting") { json(res, await this.meetings.enter(group, action[1], user)); return true; }
       const result = await events.apply(group, action[1], user, lang);
       json(res, result.ok ? { ok: true } : { ok: false, reason: result.reason, explanation: result.judgement.eventExplanation || result.judgement.explanation }, result.ok ? 200 : 409);
@@ -230,12 +230,13 @@ export class App extends WebServer {
 
   private async manage(group: Group, context: Context): Promise<boolean> {
     const { req, res, path: at, method, user, lang } = context, { service, events } = this, { store } = service;
-    if (!service.isOrganizer(group, user)) throw new HttpError(user ? 403 : 401, "This is for the organizer.", user ? undefined : "sign_in");
+    if (!service.isOrganizer(group, user)) throw new HttpError(user ? 403 : 401, "This is for the organizer.", "この操作は主催だけができます。", user ? undefined : "sign_in");
     if (at === "/api/manage" && method === "GET") {
       const [all, minutes, notices, requests, applications] = await Promise.all([
-        events.of(group), store.list("minutes", "group", group.id), store.list("notice", "group", group.id), store.list("subjectRequest", "group", group.id), store.list("application", "group", group.id)]);
+        events.of(group), store.list("minutes", "group", group.id), store.list("notice", "group", group.id), store.list("subjectRequest", "group", group.id), store.list("application", "group", group.id)]), listing = service.listings.get(group.id);
       json(res, {
-        group, linked: service.linked(group).map((g) => g.origin), listing: service.listings.get(group.id) || null, events: all.reverse(), minutes, notices: notices.sort((a, b) => b.at.localeCompare(a.at)),
+        group, linked: service.linked(group).map((g) => g.origin), listing: listing ? { ok: listing.ok, text: listing.text[lang] } : null, events: all.reverse().map((e) => ({ ...e, minutesError: e.minutesError?.[lang] })), minutes,
+        notices: notices.sort((a, b) => b.at.localeCompare(a.at)).map((n) => ({ ...n, text: n.text[lang] })),
         requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.map((a) => ({ event: a.event, name: a.name, at: a.at })), now: service.now(), meeting: { demo: this.meetings.rooms.demo },
       });
       return true;
@@ -247,7 +248,7 @@ export class App extends WebServer {
     if (at === "/api/manage/group") {
       const links = Array.isArray(input.links) ? [...new Set(input.links.map((link) => {
         const origin = siteOrigin(link, !service.config.secure);
-        if (!origin) throw new HttpError(400, `Not an https address: ${String(link).slice(0, 80)}`);
+        if (!origin) throw new HttpError(400, `Not an https address: ${String(link).slice(0, 80)}`, `https のアドレスではありません：${String(link).slice(0, 80)}`);
         return origin;
       }))].filter((origin) => origin !== context.origin).slice(0, MAX_PARTNERS) : group.links;
       const { meetingUrl: _, ...rest } = group;
@@ -265,7 +266,7 @@ export class App extends WebServer {
     }
     if (at === "/api/manage/subject-requests") {
       const name = plainLine(input.name, 60);
-      if (!name) throw new HttpError(400, "Name the subject.");
+      if (!name) throw new HttpError(400, "Name the subject.", "分野の名前を入力してください。");
       const request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(input.note, 200) || "", at: new Date(service.now()).toISOString() };
       await store.put("subjectRequest", request.id, request);
       service.changed(group);
