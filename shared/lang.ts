@@ -6,9 +6,9 @@ export type Lang = "en" | "ja";
 export type Words = Record<Lang, string>;
 export const pick = (lang: Lang) => (en: string, ja: string) => (lang === "ja" ? ja : en);
 
-/** A link to another of these sites, which keeps the visitor's language. Each site remembers it for itself. */
+/** A link to another of these sites, which keeps the visitor's language. English is named too, because that site may remember Japanese. */
 export function inLang(address: string, lang: Lang): string {
-  if (lang === "en" || !URL.canParse(address)) return address;
+  if (!URL.canParse(address)) return address;
   const url = new URL(address);
   url.searchParams.set("lang", lang);
   return url.href;

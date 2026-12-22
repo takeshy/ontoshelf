@@ -1,6 +1,6 @@
 import { readFacts } from "../../shared/facts.ts";
 import { judgeMatch } from "../../shared/judge.ts";
-import { formatName, levelName } from "../../shared/lang.ts";
+import { formatName, inLang, levelName } from "../../shared/lang.ts";
 import { LEVELS, type Conditions, type EventFacts, type MatchRequest } from "../../shared/types.ts";
 import { Subjects } from "../../shared/vocab.ts";
 import { ask, hasKey, mount, type Actions, type ActionContext } from "../../shared/web/assistant.ts";
@@ -72,7 +72,7 @@ function showResults(): object[] {
     const { facts, judgement } = verdict;
     // The model gets the statuses, not what the group wrote.
     return {
-      ...place, session: facts.event_id, when: when(facts.starts_at), link: facts.source || `${group.origin}/`,
+      ...place, session: facts.event_id, when: when(facts.starts_at), link: inLang(facts.source || `${group.origin}/`, lang),
       ...(judgement ? {
         status: judgement.status,
         not_met: judgement.conditions.filter((c) => c.status === "refuted").map((c) => c.key),

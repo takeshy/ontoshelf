@@ -248,6 +248,10 @@ test("English is the default, and the visitor's choice of Japanese is kept", asy
   assert.equal(chosen.headers.location, `${home}events/ts-circle-3?x=1`);
   assert.ok((await run.call(home, { cookie })).text.includes("これからの回"));
   assert.ok(String((await run.call(`${run.site("ts-circle")}//evil.example/?lang=ja`)).headers.location).startsWith(home), "the switch stays on this site");
+  // A link from a page in English brings back English, even where Japanese was chosen before.
+  const link = /href="([^"]*\/\?lang=en)"/.exec((await run.call(home)).text)?.[1].replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+  assert.ok(link, "links to the other sites name the language");
+  assert.match(String((await run.call(link, { cookie })).headers["set-cookie"]), /^lang=en;/);
   assert.equal((await run.call(`${home}?lang=xx`)).headers["set-cookie"], undefined);
   // What the server says follows the page.
   const missing = `${home}events/none`, accept = "text/html";
