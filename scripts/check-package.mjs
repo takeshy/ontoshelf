@@ -28,7 +28,7 @@ try {
   await stop();
   run("npx --no-install ontomeet init"); run("npx --no-install ontomeet livekit");
   const env = await readFile(path.join(folder, "livekit/.env"), "utf8");
-  must(existsSync(path.join(folder, ".env")) && /^LIVEKIT_API_SECRET=\S{40,}$/m.test(env) && existsSync(path.join(folder, "livekit/compose.yaml")), "init and livekit write their files");
+  must(existsSync(path.join(folder, ".env")) && /^LIVEKIT_API_SECRET=\S{40,}$/m.test(env) && ["compose.yaml", "compose.certbot.yaml", "Caddyfile", "livekit.service", "start.sh"].every((f) => existsSync(path.join(folder, "livekit", f))), "init and livekit write their files");
   let again = 0; for (const command of ["init", "livekit"]) try { run(`npx --no-install ontomeet ${command}`); } catch { again += 1; }
   must(again === 2, "they never overwrite files");
   // The settings file is for https, which this check does not have.

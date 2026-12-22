@@ -1,0 +1,16 @@
+# Keeps the meeting server running on Linux (see README.md). Change the user and the two paths.
+[Unit]
+Description=Meeting server (LiveKit, recorder, Caddy)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=you
+WorkingDirectory=/home/you/livekit
+ExecStart=/bin/bash /home/you/livekit/start.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

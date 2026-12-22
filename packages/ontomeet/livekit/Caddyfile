@@ -1,0 +1,9 @@
+# Only used with CERTBOT_DIR (compose.certbot.yaml).
+{
+	auto_https off
+	admin off
+}
+https://{$LIVEKIT_DOMAIN} {
+	tls /certbot/live/{$LIVEKIT_DOMAIN}/fullchain.pem /certbot/live/{$LIVEKIT_DOMAIN}/privkey.pem
+	reverse_proxy host.docker.internal:7880
+}

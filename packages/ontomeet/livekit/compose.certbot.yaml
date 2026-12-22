@@ -1,0 +1,11 @@
+# Added by start.sh when CERTBOT_DIR is set: Caddy uses the certificate that certbot keeps, and asks for none.
+services:
+  caddy:
+    ports: !override ["443:443"]
+    environment:
+      LIVEKIT_DOMAIN: ${LIVEKIT_DOMAIN:?}
+    command: caddy run --config /etc/caddy/Caddyfile
+    volumes: !override
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The whole folder, because the files in live/ are links to archive/.
+      - ${CERTBOT_DIR:?}:/certbot:ro

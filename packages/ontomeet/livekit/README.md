@@ -26,6 +26,23 @@
 
 ## Good to know
 
-- `start.sh` keeps a Mac awake while it runs and is on power. Run it again after a restart.
+- `start.sh` keeps a Mac awake while it runs and is on power. Run it again after a restart, or on Linux let systemd do it (below).
 - When the server does not answer, people see "getting ready" and the page tries again every 10 seconds. The organizer gets a notice.
 - People on networks that allow only TCP 443 cannot join. LiveKit's TURN server solves that, and is not set up here.
+
+## Use a certificate you already have
+
+If certbot keeps a certificate for the domain on this computer, set `CERTBOT_DIR=/etc/letsencrypt` in `.env`. Caddy then uses it, and TCP 80 is not needed. The user who runs `start.sh` must be able to read that folder's `live`.
+
+Caddy reads the certificate when it starts, so restart it after each renewal. Save this as `/etc/letsencrypt/renewal-hooks/deploy/livekit.sh` and make it executable. The container is named after this folder.
+
+```sh
+#!/bin/sh
+docker restart livekit-caddy-1
+```
+
+## Keep it running on Linux
+
+1. Put `livekit-server` in `/usr/local/bin`, and add your user to the group `docker`.
+2. Change the user and the paths in `livekit.service`, and copy it to `/etc/systemd/system/`.
+3. Run `sudo systemctl enable --now livekit`. `journalctl -u livekit` shows its log.

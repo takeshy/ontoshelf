@@ -20,6 +20,10 @@ storage:
     bucket: $RECORDING_BUCKET"
 fi
 export EGRESS_CONFIG_BODY LIVEKIT_KEYS="$LIVEKIT_API_KEY: $LIVEKIT_API_SECRET"
+if [ -n "${CERTBOT_DIR:-}" ]; then
+  [ -d "$CERTBOT_DIR/live/$LIVEKIT_DOMAIN" ] || { echo "No certificate for $LIVEKIT_DOMAIN in $CERTBOT_DIR (see README.md)."; exit 1; }
+  export COMPOSE_FILE=compose.yaml:compose.certbot.yaml
+fi
 docker compose up -d
 awake=(); if command -v caffeinate >/dev/null; then awake=(caffeinate -s); fi
 exec ${awake[@]+"${awake[@]}"} livekit-server --config livekit.yaml
