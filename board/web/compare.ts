@@ -1,10 +1,10 @@
 import { readFacts } from "../../shared/facts.ts";
-import { judgeMatch, type Judgement } from "../../shared/judge.ts";
+import { judgeMatch } from "../../shared/judge.ts";
 import { LEVELS, type Conditions, type EventFacts, type MatchRequest } from "../../shared/types.ts";
 import { Subjects } from "../../shared/vocab.ts";
 import { ask, hasKey, mount, type Actions, type ActionContext } from "../../shared/web/assistant.ts";
 import { el, lang, loadSubjects, page, say, when } from "../../shared/web/common.ts";
-import { conditionList, proof, statusText } from "../../shared/web/judgement.ts";
+import { fillCard, type Verdict } from "./card.ts";
 import { HANDOVER } from "./handover.ts";
 
 interface Group { id: string; name: string; origin: string; key: string; ask: string }
@@ -46,7 +46,6 @@ function requestFor(group: Group): string {
   return event ? `Facts of session ${event}, please.` : "Facts of the coming sessions, please.";
 }
 
-interface Verdict { facts: EventFacts; judgement?: Judgement }
 function judge(group: Group): Verdict | undefined {
   const list = received.get(group.id);
   if (!list?.length) return undefined;
@@ -62,34 +61,17 @@ function judge(group: Group): Verdict | undefined {
 
 function showResults(): object[] {
   return groups.map((group, i) => {
-    const card = document.querySelector(`[data-group="${group.id}"]`)!, verdict = judge(group), place = { place: i + 1, name: group.name };
-    const site = el("p", {}, el("a", { href: `${group.origin}/` }, say("Open this group's site", "この勉強会のサイトを開く")));
-    card.className = "card";
-    if (!verdict) {
-      const text = received.has(group.id) && conditions.covered ? say("No past session covered it.", "扱った回はありません。") : say("This group handed over no facts.", "事実を受け取れませんでした。");
-      card.replaceChildren(el("h3", {}, group.name), el("p", { className: "verdict" }, text), site);
-      return { ...place, status: received.has(group.id) && conditions.covered ? "not_covered" : "no_facts" };
-    }
-    const { facts, judgement } = verdict, link = facts.source || `${group.origin}/`;
-    card.replaceChildren(el("h3", {}, group.name));
-    if (judgement) { card.classList.add(judgement.status); card.append(el("p", { className: "verdict" }, statusText(judgement.status))); }
-    else card.append(el("p", { className: "verdict" }, say("Covered it", "扱いました")));
-    card.append(el("p", {}, el("a", { href: link }, facts.title || facts.event_id), el("br"), when(facts.starts_at, facts.ends_at)));
-    if (facts.covered_topics && conditions.covered) card.append(el("p", {}, say("Covered: ", "扱った話題："), facts.covered_topics.map((t) => subjects.label(t, lang)).join(", ")));
-    const open = judgement?.conditions.find((c) => c.key === "requires" && c.status === "unknown")?.items || [];
-    if (judgement) {
-      card.append(conditionList(judgement));
-      for (const item of open) {
-        const answer = (set: Set<string>) => () => { has.delete(item); lacks.delete(item); set.add(item); showResults(); };
-        card.append(el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `),
-          el("button", { type: "button", className: "secondary", onclick: answer(has) }, say("Yes", "はい")), " ", el("button", { type: "button", className: "secondary", onclick: answer(lacks) }, say("No", "いいえ"))));
-      }
-      card.append(proof(judgement));
-    }
-    card.append(site);
+    const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, verdict = judge(group), place = { place: i + 1, name: group.name };
+    const notCovered = !!conditions.covered && received.has(group.id);
+    const open = fillCard(card, group, verdict, {
+      notCovered, label: (id) => subjects.label(id, lang),
+      answer: (item, yes) => { has.delete(item); lacks.delete(item); (yes ? has : lacks).add(item); showResults(); },
+    });
+    if (!verdict) return { ...place, status: notCovered ? "not_covered" : "no_facts" };
+    const { facts, judgement } = verdict;
     // The model gets the statuses, not what the group wrote.
     return {
-      ...place, session: facts.event_id, when: when(facts.starts_at), link,
+      ...place, session: facts.event_id, when: when(facts.starts_at), link: facts.source || `${group.origin}/`,
       ...(judgement ? {
         status: judgement.status,
         not_met: judgement.conditions.filter((c) => c.status === "refuted").map((c) => c.key),

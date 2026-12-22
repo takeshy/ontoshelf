@@ -31,7 +31,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; backgroun
 .summary { white-space: pre-wrap; }
 button, .button { font: inherit; font-weight: 600; background: var(--main); color: #fff; border: 1px solid var(--main); border-radius: 8px; padding: 7px 16px; cursor: pointer; display: inline-block; text-decoration: none; }
 button.secondary { background: var(--paper); color: var(--main); }
-button.link { background: none; border: 0; padding: 0; text-decoration: underline; font-weight: 400; }
+button.link { background: none; color: inherit; border: 0; padding: 0; text-decoration: underline; font-weight: 400; }
 button:disabled { opacity: .5; cursor: default; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
 #apply { display: block; }

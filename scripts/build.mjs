@@ -1,5 +1,5 @@
 // Builds the browser files of the board and of the study group package, and the package's server.
-//   node scripts/build.mjs [board] [ontomeet]     without names: both
+//   node scripts/build.mjs [board] [ontomeet] [stories]     without names: the board and the package
 import { cp, rm } from "node:fs/promises";
 import { build } from "esbuild";
 
@@ -18,6 +18,7 @@ const site = async (root, pages) => {
 };
 const shared = "shared/web/plain.ts";
 if (pick("board")) await site("board", [shared, ...["top", "compare", "run", "admin"].map((n) => `board/web/${n}.ts`)]);
+if (wanted.includes("stories")) await site("stories", ["stories/parts.ts"]);
 if (pick("ontomeet")) {
   const root = "packages/ontomeet";
   await site(root, [shared, ...["group", "bridge", "manage", "meet"].map((n) => `${root}/web/${n}.ts`)]);

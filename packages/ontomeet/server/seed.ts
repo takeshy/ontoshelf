@@ -1,7 +1,7 @@
 import type { App } from "./app.ts";
 import { userId } from "../../../shared/server/auth.ts";
 import type { Group, Minutes } from "../../../shared/server/records.ts";
-import { onClock, withOffset } from "../../../shared/time.ts";
+import { zoned } from "../../../shared/time.ts";
 
 // Every group and person here is fictional.
 export const DEV_PEOPLE = [
@@ -88,10 +88,6 @@ const DEMOS: Demo[] = [
     ],
   },
 ];
-
-/** `hour` o'clock in a zone, some days from now. */
-const zoned = (now: number, days: number, hour: number, timeZone: string) =>
-  withOffset(`${onClock(now + days * 86400_000, timeZone).slice(0, 10)}T${String(hour).padStart(2, "0")}:00`, timeZone);
 
 /** Adds the demo groups that are not there yet. A server for one group gets the first one. */
 export async function seed(app: App) {

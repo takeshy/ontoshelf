@@ -5,3 +5,6 @@
 .git
 infra
 tests
+.storybook
+stories
+storybook-static

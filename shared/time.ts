@@ -17,3 +17,6 @@ export function onClock(iso: string | number, timeZone: string): string {
   const at = typeof iso === "number" ? iso : Date.parse(iso);
   return new Date(at + offsetAt(at, timeZone) * 60_000).toISOString().slice(0, 16);
 }
+/** `hour` o'clock in a zone, some days from now. */
+export const zoned = (now: number, days: number, hour: number, timeZone: string) =>
+  withOffset(`${onClock(now + days * 86400_000, timeZone).slice(0, 10)}T${String(hour).padStart(2, "0")}:00`, timeZone);

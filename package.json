@@ -8,6 +8,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "npm run build && node scripts/dev.mjs",
+    "storybook": "node scripts/build.mjs board ontomeet stories && storybook dev -p 6007",
+    "build:storybook": "node scripts/build.mjs board ontomeet stories && storybook build",
     "check": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "check:site": "node scripts/check-site.mjs",
@@ -16,9 +18,12 @@
   },
   "devDependencies": {
     "@google-cloud/firestore": "^9.4.1",
+    "@storybook/html-vite": "^11.1.0",
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
     "livekit-client": "^2.26.3",
-    "typescript": "^7.1.2"
+    "storybook": "^11.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }

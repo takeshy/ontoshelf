@@ -30,6 +30,19 @@ npm run dev
 
 キーなしでエージェントを試すには、別の端末で `node scripts/dev-model.mjs` を動かし、AI model settings のルーターに `http://localhost:3999/v1` を入れる。決まった順に道具を呼ぶだけの代役で、言語モデルではない。
 
+## 画面を1つずつ見る
+
+```sh
+npm run storybook
+```
+
+http://localhost:6007 に、掲示板と勉強会の全ページと部品が、満席、未ログイン、会議の準備中などの状態ごとに並ぶ。言語は上のツールバーで切り替える。
+
+- 表示するのは本物のページとスクリプト。サーバーの答えだけを `stories/` の架空のデータに置き換える。外部には通信せず、保存済みのAIのキーも読まない。
+- `shared/`、`board/web/`、`packages/ontomeet/web/` を変えると作り直して読み込み直す。
+- LiveKitにつないだ会議室の中と、AIとの会話は、ストーリーにない。
+- `npm run build:storybook` で `storybook-static/` に書き出す。置く先のサーバーは `.mjs` をJavaScriptとして返す必要がある。
+
 ## 確認
 
 ```sh
@@ -49,6 +62,7 @@ npm run build && npm run check:site -- <agentic-webの複製の場所> [Chrome�
 | `shared/` | 両方に組み込む部品。事実の型と検証、判定の規則、[語彙](shared/vocab/README.md)、保存、ログイン、画面の土台 |
 | `packages/ontomeet/` | 勉強会。`livekit/` は会議サーバー一式（[手順](packages/ontomeet/livekit/README.md)） |
 | `board/` | 掲示板 |
+| `stories/`、`.storybook/` | 画面と部品の一覧（Storybook） |
 | `vendor/agentic/` | 参照実装のランタイム。変更しない |
 | `infra/cloud/` | 掲示板と、複数の勉強会をまとめるサーバーの置き場所（Google Cloud） |
 

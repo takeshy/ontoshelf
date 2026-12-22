@@ -1,0 +1,65 @@
+import { eventPage, groupPage } from "../packages/ontomeet/server/pages.ts";
+import { devLoginPage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
+import type { EventRecord } from "../shared/server/records.ts";
+import { BOARD, circle, coming, draft, facts, max, now, past, running, site, today, view, vocabulary } from "./data.ts";
+import { page, Refusal, type Page } from "./frame.ts";
+
+export default { title: "Study group/Pages" };
+
+export const Home = page((lang) => ({ html: groupPage(view(lang), coming.map(facts), past.map(facts)), ...site(), key: true }));
+export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { linked: [], board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
+
+const session = (event: EventRecord, me?: object, api: object = {}) => (lang: Lang): Page => {
+  const { api: common, files } = site(me);
+  return { html: eventPage(view(lang), event, facts(event), now), files, key: true, api: { ...common, "/api/facts": { ok: true, today, total: 1, sessions: [facts(event)] }, ...api } };
+};
+export const Session = page(session(coming[0]));
+export const SessionSignedIn = page(session(coming[0], { user: max, applied: [] }));
+export const SessionConfirming = page(session(coming[0], { user: max, applied: [] }), "#apply button");
+export const SessionApplied = page(session(coming[0], { user: max, applied: [coming[0].id], member: true }));
+export const SessionFull = page(session(coming[1], { user: max, applied: [] }));
+export const SessionRunning = page(session(running, { user: max, applied: [running.id], member: true }));
+const { deadline: _, capacity: __, level: ___, requires: ____, ...bare } = coming[0];
+export const SessionWithGaps = page(session(bare, { user: max, applied: [] }));
+export const SessionWithMinutes = page(session(past[1], { user: max, applied: [past[1].id], member: true }, {
+  [`/api/events/${past[1].id}/minutes`]: { title: past[1].title, minutes: { ...draft, topics: draft.topics.flatMap((t) => (t.subject ? [{ id: t.subject, name: vocabulary.label(t.subject), quote: t.quote }] : [])) } },
+}));
+
+const manage = (more: object = {}) => (lang: Lang): Page => {
+  const events = [...coming].reverse().concat(past);
+  return {
+    html: simplePage({ lang, kind: "group", brand: circle.name, title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", board: BOARD }, body: `<div id="app"></div>` }),
+    api: {
+      "/api/me": { user: { name: "Olivia Organizer" }, organizer: true },
+      "/api/manage": { group: circle, linked: circle.links, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, ...more },
+      "/api/manage/suggest": { subjects: ["typescript", "type-guards"].map((id) => vocabulary.view(id, lang)) },
+    },
+  };
+};
+export const Manage = page(manage());
+export const ManageWithNotices = page(manage({
+  listing: { ok: false, text: "The board did not answer." }, notices: [{ id: "n1", group: circle.id, event: coming[0].id, text: "The meeting server does not answer.", at: today }],
+  requests: [{ id: "r1", name: "Template literal types", added: false }, { id: "r2", name: "Decorators", added: true }],
+}));
+export const ManageChangingASession = page(manage(), "article button.secondary");
+
+const create = (base?: string) => (lang: Lang): Page => ({
+  html: simplePage({ lang, title: pick(lang)("Run a study group", "勉強会を開く"), script: "manage", page: { lang, view: "new", board: BOARD, ...(base ? { base } : {}) }, body: `<div id="app"></div>` }),
+  api: { "/api/me": { user: { name: "Olivia Organizer" }, groups: base ? [{ name: circle.name, url: "#" }] : [] }, "/api/groups": { url: "#" }, "/api/suggest": { subjects: [vocabulary.view("typescript", lang)] } },
+});
+export const SetUp = page(create());
+export const SetUpAmongMany = page(create("groups.example.com"));
+
+const meet = (answer?: unknown, recorded = true) => (lang: Lang): Page => ({
+  html: simplePage({ lang, kind: "group", brand: circle.name, title: running.title, script: "meet", page: { lang, recorded, event: running }, body: `<p><a href="/events/${running.id}">${pick(lang)("Back to the session", "回のページへ")}</a></p><div id="app"></div>` }),
+  api: { "/api/me": { user: max }, [`/api/events/${running.id}/meeting`]: answer },
+});
+export const MeetingLobby = page(meet());
+export const MeetingLobbyNotRecorded = page(meet(undefined, false));
+export const MeetingServerStarting = page(meet({ state: "preparing" }), "#app button");
+export const MeetingElsewhere = page(meet({ state: "elsewhere", url: "https://meet.example.com/ts-circle" }, false), "#app button");
+export const MeetingStandIn = page(meet({ state: "ready", demo: true }), "#app button");
+export const MeetingNotApplied = page(meet(new Refusal(403, { error: "Only people who applied to this session can join.", code: "not_applied" })), "#app button");
+export const MeetingNotSignedIn = page(meet(new Refusal(401, { error: "Sign in on this site first.", code: "sign_in" })), "#app button");
+
+export const DemoSignIn = page((lang) => ({ html: devLoginPage(lang, [{ email: "max@example.com", name: max.name, role: "has applied before" }, { email: "nina@example.com", name: "Nina Newcomer", role: "has not applied yet" }], { next: "/" }) }));
