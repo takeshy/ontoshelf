@@ -2,8 +2,8 @@ import type { Server } from "node:http";
 import { openStore } from "../../../shared/server/store.ts";
 import { App } from "./app.ts";
 import type { Config } from "./config.ts";
-import { geminiWriter } from "./gemini.ts";
 import { demoRooms, liveKitRooms } from "./meeting.ts";
+import { openAIWriter } from "./openai.ts";
 import { seed } from "./seed.ts";
 import { Service } from "./service.ts";
 
@@ -13,7 +13,7 @@ const TELL_MS = 5_000;
 export async function start(config: Config) {
   const store = await openStore(config.data, "om"), service = new Service(config, store);
   await service.start();
-  const app = new App(service, config.livekit ? await liveKitRooms(config.livekit) : demoRooms, config.gemini ? await geminiWriter(config.gemini, () => service.subjects) : undefined);
+  const app = new App(service, config.livekit ? await liveKitRooms(config.livekit) : demoRooms, config.openai ? openAIWriter(config.openai, () => service.subjects) : undefined);
   if (config.demo) await seed(app);
 
   const servers: Server[] = [];

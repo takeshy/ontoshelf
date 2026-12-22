@@ -12,7 +12,7 @@ import { type Context, type Place, TYPES, WebServer } from "../../../shared/serv
 import type { EventFacts } from "../../../shared/types.ts";
 import { bridgeManifest, bridgeModule, groupFiles } from "./agentic.ts";
 import { Events, languageCodes, prose, subjectIds } from "./events.ts";
-import type { Writer } from "./gemini.ts";
+import type { Writer } from "./openai.ts";
 import { demoRooms, Meetings, type Rooms } from "./meeting.ts";
 import { eventPage, groupPage, type GroupView } from "./pages.ts";
 import { DEV_PEOPLE } from "./seed.ts";

@@ -17,7 +17,7 @@ const stop = () => new Promise((done) => { server.once("exit", done); server.kil
 try {
   const [pack] = Object.values(JSON.parse(run(`npm pack --json --pack-destination "${folder}"`, "packages/ontomeet").replace(/^[^[{]*/s, "")));
   const files = pack.files.map((f) => f.path);
-  must(!files.some((f) => /(^|\/)\.env$|\.db|recorder\.json|\.ts$|test/.test(f)), `${files.length} files, ${Math.round(pack.size / 1024)} KB packed, none private`);
+  must(!files.some((f) => /(^|\/)\.env$|\.db|recorder\.json|livekit\/(keys|recordings)\/|\.ts$|test/.test(f)), `${files.length} files, ${Math.round(pack.size / 1024)} KB packed, none private`);
   await writeFile(path.join(folder, "package.json"), "{}");
   run(`npm install --no-audit --no-fund ./${pack.filename}`);
   must(!existsSync(path.join(folder, "node_modules/@google-cloud/firestore")), "installs without the Firestore library");

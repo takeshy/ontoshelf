@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { cleanRecordings, recordingFile } from "../packages/ontomeet/server/meeting.ts";
+import { cleanRecordings, openRecordings, recordingFile } from "../packages/ontomeet/server/meeting.ts";
 import { FileStore } from "../shared/server/store.ts";
 
 const login = (next: string) => ({ next, verifier: "", expires: 0 });
@@ -39,4 +39,14 @@ test("recordings stay inside their folder, and old ones are deleted", () => inFo
   assert.deepEqual((await readdir(at("."))).sort(), ["new"]);
   assert.deepEqual((await readdir(at("new"))).sort(), ["1.ogg", "keep.json"]);
   await cleanRecordings(path.join(folder, "nothing"), 30, now);
+}));
+
+test("the site makes a room's folder, so it can delete what the recorder puts there", () => inFolder(async (folder) => {
+  const at = path.join(folder, "recordings", "s-1");
+  await openRecordings(folder, "s-1"); await openRecordings(folder, "s-1");
+  assert.equal((await stat(at)).mode & 0o777, 0o777);
+  await assert.rejects(openRecordings(folder, "../../x"), /outside/);
+  // Still empty while the meeting runs, so the clean-up leaves it.
+  await cleanRecordings(folder, 30, Date.now());
+  assert.deepEqual(await readdir(path.dirname(at)), ["s-1"]);
 }));

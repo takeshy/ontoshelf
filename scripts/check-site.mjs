@@ -7,7 +7,7 @@ import { runDemo } from "./demo.mjs";
 
 const [clone, chrome] = process.argv.slice(2);
 if (!clone) { console.error("Give the path to a clone of the agentic-web repository."); process.exit(2); }
-const { board: top, groups, stop } = runDemo(3100, { LIVEKIT_URL: "", GEMINI_API_KEY: "" }, ["ignore", "ignore", "inherit"]);
+const { board: top, groups, stop } = runDemo(3100, { LIVEKIT_URL: "", OPENAI_API_KEY: "" }, ["ignore", "ignore", "inherit"]);
 const check = (url) => new Promise((done) => {
   const run = spawn(process.execPath, [path.join(clone, "conformance/check_site.mjs"), url, "--local-site", "--scripted-only", ...(chrome ? ["--chrome", chrome] : [])], { stdio: ["ignore", "pipe", "pipe"], timeout: 170_000 });
   let out = "";

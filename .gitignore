@@ -1,6 +1,7 @@
 node_modules/
 dist/
 storybook-static/
+tmp/
 .env
 .env.*
 !.env.example

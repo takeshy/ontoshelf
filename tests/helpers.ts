@@ -5,7 +5,7 @@ import { Board } from "../board/server/board.ts";
 import { loadConfig as boardConfig } from "../board/server/config.ts";
 import { App } from "../packages/ontomeet/server/app.ts";
 import { loadConfig } from "../packages/ontomeet/server/config.ts";
-import type { Writer } from "../packages/ontomeet/server/gemini.ts";
+import type { Writer } from "../packages/ontomeet/server/openai.ts";
 import type { Rooms } from "../packages/ontomeet/server/meeting.ts";
 import { seed } from "../packages/ontomeet/server/seed.ts";
 import { Service } from "../packages/ontomeet/server/service.ts";

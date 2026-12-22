@@ -34,7 +34,7 @@ To connect with a partner group, both organizers enter each other's address on t
 Choose one:
 
 - **Another service.** Put its address on the manage page. People who applied see it during the session. You type the minutes.
-- **Your own meeting server.** `npx ontomeet livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `GEMINI_API_KEY`, each recording becomes a draft of the minutes. Members see it only after you confirm it.
+- **Your own meeting server.** `npx ontomeet livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. Members see it only after you confirm it.
 
 ## Many groups on one server
 

@@ -1,12 +1,12 @@
 import { createWriteStream } from "node:fs";
-import { mkdtemp, readdir, rm, rmdir, stat } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, rmdir, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Config } from "./config.ts";
 import { LONGEST_EVENT_MS, type Events } from "./events.ts";
-import { plainDraft, type Writer } from "./gemini.ts";
+import { plainDraft, type Writer } from "./openai.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, Recording, User } from "../../../shared/server/records.ts";
@@ -41,14 +41,22 @@ export function recordingFile(folder: string, recorded: string) {
   if (!file.startsWith(root + path.sep)) throw new Error("The recording is outside the recordings folder.");
   return file;
 }
+/** Makes the folder of a room before the recorder does. The recorder runs as another user, and only the
+ * owner of a folder can delete what others put in it, so the site must own it to delete recordings later. */
+export async function openRecordings(folder: string, room: string) {
+  const at = recordingFile(folder, path.join("recordings", room));
+  if (await mkdir(at, { recursive: true })) await chmod(at, 0o777);
+}
 /** Deletes what the recorder wrote more than `days` ago from recordings/ in the shared folder. */
 export async function cleanRecordings(folder: string, days: number, now: number) {
   const root = path.join(path.resolve(folder), "recordings");
   for (const room of await readdir(root, { withFileTypes: true }).catch(() => [])) {
     if (!room.isDirectory()) continue;
-    const at = path.join(root, room.name);
-    for (const name of await readdir(at)) if (/\.ogg$|^EG_.*\.json$/.test(name) && (await stat(path.join(at, name))).mtimeMs < now - days * DAY) await rm(path.join(at, name));
-    if (!(await readdir(at)).length) await rmdir(at);
+    const at = path.join(root, room.name), old = async (file: string) => (await stat(file)).mtimeMs < now - days * DAY;
+    // A new empty folder may belong to a meeting that is running: the recording arrives when it ends.
+    let done = await old(at);
+    for (const name of await readdir(at)) if (/\.ogg$|^EG_.*\.json$/.test(name) && await old(path.join(at, name))) { await rm(path.join(at, name)); done = true; }
+    if (done && !(await readdir(at)).length) await rmdir(at);
   }
 }
 
@@ -71,6 +79,7 @@ export async function liveKitRooms(settings: NonNullable<Config["livekit"]>): Pr
       try { return (await fetch(http, { signal: AbortSignal.timeout(4000) })).ok; } catch { return false; }
     },
     async open(event) {
+      if ("folder" in kept) await openRecordings(kept.folder, event.id);
       // The bucket and its key, if any, are in the recorder's own settings (livekit/start.sh).
       await rooms.createRoom({
         name: event.id, emptyTimeout: 600, departureTimeout: 120,

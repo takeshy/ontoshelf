@@ -22,7 +22,7 @@ export interface Config {
   demo: boolean;
   data: DataConfig;
   livekit?: { url: string; apiKey: string; apiSecret: string; recordings: Recordings };
-  gemini?: { apiKey: string; model: string };
+  openai?: { apiKey: string; model: string };
 }
 /** Where the recorder saves: a folder both can reach, or a Cloud Storage bucket. */
 export type Recordings = { folder: string; days: number } | { bucket: string };
@@ -32,7 +32,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (web.secure && !many && !organizer) throw new Error("ORGANIZER_EMAIL is required: only this person can set up the site.");
   const board = env.BOARD ? siteOrigin(env.BOARD, !web.secure) : undefined;
   if (env.BOARD && !board) throw new Error("BOARD must be an https address.");
-  if (env.GEMINI_API_KEY && !env.GEMINI_MODEL) throw new Error("GEMINI_MODEL is required with GEMINI_API_KEY.");
+  if (env.OPENAI_API_KEY && !env.OPENAI_MODEL) throw new Error("OPENAI_MODEL is required with OPENAI_API_KEY.");
   if (env.LIVEKIT_URL && !(env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET)) throw new Error("LIVEKIT_API_KEY and LIVEKIT_API_SECRET are required with LIVEKIT_URL.");
   if (env.LIVEKIT_URL && !env.RECORDING_BUCKET && !env.RECORDINGS_DIR) throw new Error("RECORDINGS_DIR or RECORDING_BUCKET is required with LIVEKIT_URL.");
   const days = Number(env.RECORDING_DAYS || 30);
@@ -48,6 +48,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       url: env.LIVEKIT_URL, apiKey: env.LIVEKIT_API_KEY!, apiSecret: env.LIVEKIT_API_SECRET!,
       recordings: env.RECORDING_BUCKET ? { bucket: env.RECORDING_BUCKET } : { folder: env.RECORDINGS_DIR!, days },
     } } : {}),
-    ...(env.GEMINI_API_KEY ? { gemini: { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL! } } : {}),
+    ...(env.OPENAI_API_KEY ? { openai: { apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL! } } : {}),
   };
 }

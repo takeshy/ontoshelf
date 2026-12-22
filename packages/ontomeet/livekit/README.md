@@ -13,7 +13,9 @@
    | TCP 7881 | Sound and video where UDP is blocked |
    | UDP 7882–7885 | Sound and video |
 
-3. Install Docker and LiveKit (`brew install livekit` on a Mac).
+   On Linux with ufw, the containers must also reach LiveKit on the computer: `sudo ufw allow from 172.16.0.0/12 to any port 7880 proto tcp`. Without this, nothing is recorded.
+
+3. Install Docker and LiveKit (`brew install livekit` on a Mac, or a [release](https://github.com/livekit/livekit/releases) on Linux).
 4. Run `bash start.sh`. `https://<your domain>/` answers `OK`. Some routers cannot reach their own public address from inside, so try it from a phone network too.
 5. In the `.env` of your study group's site, set `LIVEKIT_URL=wss://<your domain>` and the same `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 

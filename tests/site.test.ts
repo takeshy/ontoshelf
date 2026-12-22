@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MemoryStore } from "../shared/server/store.ts";
 import type { Rooms } from "../packages/ontomeet/server/meeting.ts";
-import type { Writer } from "../packages/ontomeet/server/gemini.ts";
+import type { Writer } from "../packages/ontomeet/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
 import { ALONE, BOARD, HOME, start, type Running } from "./helpers.ts";
 
