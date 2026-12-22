@@ -1,0 +1,31 @@
+{
+  "name": "ontomeet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "dev": "npm run build && node --env-file-if-exists=.env server/index.ts",
+    "start": "node server/index.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
+    "check:site": "node scripts/check-site.mjs",
+    "vocab:wikidata": "node scripts/import-wikidata.mjs"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@google/genai": "^3.12.0",
+    "esbuild": "^0.28.2",
+    "google-auth-library": "^10.9.1",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
+    "onto-ts-core": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

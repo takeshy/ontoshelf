@@ -1,0 +1,125 @@
+# id	broader	related	en	ja	alt_en	alt_ja	english_wikipedia_title
+knowledge			Knowledge and information	知識・情報	information	情報	
+philosophy-and-psychology			Philosophy and psychology	哲学・心理学			
+religion			Religion	宗教	theology	神学	Religion
+social-sciences			Social sciences	社会科学	social science;society	社会	Social science
+science			Mathematics and natural sciences	数学・自然科学	science;natural sciences	理科;サイエンス;自然科学	
+applied-sciences			Medicine, engineering and work	医学・工学・仕事	applied sciences;technology	技術;応用科学	
+arts-and-recreation			Arts, music and recreation	芸術・音楽・娯楽	arts;art;recreation	芸術;アート;趣味	
+language-and-literature			Language and literature	言語・文学			
+geography-and-history			Geography and history	地理・歴史			
+computing	knowledge		Computing	情報技術	information technology;IT;computer science	IT;コンピュータ;コンピューター;計算機科学;情報科学	Computing
+libraries	knowledge		Libraries and archives	図書館・アーカイブ	library;library science	図書館;図書館学	
+media	knowledge		Media and publishing	メディア・出版	journalism;publishing	ジャーナリズム;出版	Mass media
+philosophy	philosophy-and-psychology		Philosophy	哲学			Philosophy
+ethics	philosophy-and-psychology		Ethics	倫理学		倫理	Ethics
+logic	philosophy-and-psychology	mathematics	Logic	論理学		論理	Logic
+psychology	philosophy-and-psychology		Psychology	心理学		心理	Psychology
+buddhism	religion		Buddhism	仏教			Buddhism
+christianity	religion		Christianity	キリスト教			Christianity
+hinduism	religion		Hinduism	ヒンドゥー教			Hinduism
+islam	religion		Islam	イスラム教			Islam
+judaism	religion		Judaism	ユダヤ教			Judaism
+sociology	social-sciences		Sociology	社会学			Sociology
+statistics	social-sciences	mathematics;data-science	Statistics	統計学	stats	統計	Statistics
+politics	social-sciences		Politics	政治学	political science	政治	Political science
+economics	social-sciences		Economics	経済学	economy	経済	Economics
+law	social-sciences		Law	法学		法律	Law
+public-administration	social-sciences		Public administration	行政	government		Public administration
+welfare	social-sciences		Social welfare	社会福祉	social work	福祉	
+education	social-sciences		Education	教育	teaching	教授法	Education
+folklore	social-sciences		Customs and folklore	民俗学	folklore	民俗	Folklore
+mathematics	science		Mathematics	数学	math;maths		Mathematics
+astronomy	science		Astronomy	天文学	stargazing	天文;天体観測	Astronomy
+physics	science		Physics	物理学		物理	Physics
+chemistry	science		Chemistry	化学			Chemistry
+earth-science	science		Earth science	地球科学	geology	地学;地質学	Earth science
+biology	science		Biology	生物学	life science	生物	Biology
+ecology	science		Ecology and environment	生態学・環境	ecology;environment	生態学;環境	Ecology
+botany	science		Plants	植物学	botany;plants	植物	Botany
+zoology	science		Animals	動物学	zoology;animals	動物	Zoology
+health	applied-sciences		Medicine and health	医学・健康	medicine;health;healthcare	医学;医療;健康;看護	
+engineering	applied-sciences		Engineering	工学	electronics;robotics	エンジニアリング;電子工学;ロボット工学	Engineering
+agriculture	applied-sciences		Agriculture and gardening	農業・園芸	agriculture;farming;gardening	農業;園芸;ガーデニング	Agriculture
+food	applied-sciences		Cooking and food	料理・食	cooking;food;cuisine;baking	料理;食;クッキング;製パン	Cooking
+business	applied-sciences		Business and management	仕事・経営	business;work;career;management;marketing	ビジネス;仕事;キャリア;経営;マーケティング	
+crafts	applied-sciences		Crafts and making	手芸・ものづくり	crafts;DIY;knitting;woodworking	手芸;ものづくり;編み物;木工	Handicraft
+construction	applied-sciences	architecture	Building and construction	建設	building;construction	建築工事	
+urban-planning	arts-and-recreation		Urban planning	都市計画	city planning	まちづくり	Urban planning
+architecture	arts-and-recreation		Architecture	建築		建築学	Architecture
+sculpture	arts-and-recreation		Sculpture and pottery	彫刻・陶芸	sculpture;pottery;ceramics	彫刻;陶芸	Sculpture
+design	arts-and-recreation	user-experience	Drawing and design	デッサン・デザイン	drawing;design;graphic design	デザイン;デッサン;グラフィックデザイン	Design
+painting	arts-and-recreation		Painting	絵画			Painting
+photography	arts-and-recreation		Photography	写真	photo;photos		
+music	arts-and-recreation		Music	音楽			Music
+film	arts-and-recreation		Film and video	映画・映像	film;movies;cinema;video	映画;映像	Film
+theatre	arts-and-recreation		Theatre and dance	演劇・舞踊	theatre;theater;dance	演劇;舞踊;ダンス	Theatre
+games	arts-and-recreation		Games	ゲーム	board games;chess;video games	ボードゲーム;チェス;将棋;囲碁	Game
+sports	arts-and-recreation		Sports and fitness	スポーツ・運動	sport;sports;fitness;exercise	スポーツ;運動;フィットネス	Sport
+languages	language-and-literature		Languages	語学	language learning;foreign languages	言語学習;外国語	
+linguistics	language-and-literature	languages	Linguistics	言語学			Linguistics
+literature	language-and-literature		Literature	文学	books;reading;fiction;poetry	本;読書;小説;詩	Literature
+geography	geography-and-history		Geography and travel	地理・旅行	geography;travel	地理;地理学;旅行	Geography
+archaeology	geography-and-history		Archaeology	考古学			Archaeology
+biography	geography-and-history		Biography	伝記	genealogy	家系	Biography
+history	geography-and-history		History	歴史		歴史学	History
+programming	computing		Programming	プログラミング	coding;computer programming;software development	コーディング;開発;ソフトウェア開発	Computer programming
+data-science	computing	statistics	Data science	データサイエンス	data analysis	データ分析	Data science
+artificial-intelligence	computing	data-science	Artificial intelligence	人工知能	AI	AI	Artificial intelligence
+databases	computing		Databases	データベース	database;DB	DB	Database
+computer-networks	computing		Computer networks	コンピュータネットワーク	networking;network	ネットワーク	Computer network
+information-security	computing		Information security	情報セキュリティ	security;cybersecurity;infosec	セキュリティ;サイバーセキュリティ	Information security
+cloud-computing	computing		Cloud computing	クラウドコンピューティング	cloud	クラウド	Cloud computing
+web-development	computing	programming	Web development	ウェブ開発	web;web dev	Web開発;ウェブ;ウェブ制作	Web development
+operating-systems	computing		Operating systems	オペレーティングシステム	OS;Linux	OS;リナックス	Operating system
+user-experience	computing		User experience design	ユーザー体験デザイン	UX;UX design;UI design	UX;UXデザイン;UIデザイン	User experience design
+english-language	languages		English language	英語	English;ESL;English conversation	英会話	English language
+japanese-language	languages		Japanese language	日本語	Japanese;JLPT	日本語学習;日本語能力試験	Japanese language
+spanish-language	languages		Spanish language	スペイン語	Spanish		Spanish language
+chinese-language	languages		Chinese language	中国語	Chinese;Mandarin	北京語	Chinese language
+korean-language	languages		Korean language	韓国語	Korean	朝鮮語;ハングル	Korean language
+french-language	languages		French language	フランス語	French		French language
+german-language	languages		German language	ドイツ語	German		German language
+sign-language	languages		Sign language	手話			Sign language
+classical-music	music		Classical music	クラシック音楽	classical	クラシック	Classical music
+jazz	music		Jazz	ジャズ			Jazz
+popular-music	music		Popular music	ポピュラー音楽	pop;rock	ポップス;ロック	Popular music
+singing	music		Singing and choir	歌・合唱	singing;choir;vocal	歌;合唱;ボーカル;コーラス	Singing
+music-theory	music		Music theory	音楽理論	harmony	楽典;和声	Music theory
+piano	music		Piano	ピアノ			Piano
+guitar	music		Guitar	ギター			Guitar
+music-production	music	computing	Music production	音楽制作	DTM;beat making	DTM;作曲	
+typescript	programming	javascript	TypeScript	TypeScript	TS	TS;タイプスクリプト	TypeScript
+javascript	programming	typescript;web-development	JavaScript	JavaScript	JS;ECMAScript	JS;ジャバスクリプト	JavaScript
+python	programming	data-science	Python	Python		パイソン	Python (programming language)
+rust	programming		Rust	Rust	Rust language;rustlang	ラスト言語	Rust (programming language)
+go-language	programming		Go programming language	Go言語	golang;Go	ゴー言語;Go	Go (programming language)
+java	programming		Java	Java		ジャバ	Java (programming language)
+cpp	programming		C++	C++	cpp	シープラスプラス	C++
+ruby	programming		Ruby	Ruby		ルビー言語	Ruby (programming language)
+functional-programming	programming		Functional programming	関数型プログラミング	FP	関数型	Functional programming
+software-testing	programming		Software testing	ソフトウェアテスト	testing;TDD	テスト駆動開発;TDD	Software testing
+algorithms	programming	mathematics	Algorithms	アルゴリズム	data structures	データ構造	Algorithm
+game-development	programming		Game development	ゲーム開発	gamedev	ゲーム制作	Video game development
+open-source	programming		Open source	オープンソース	OSS	OSS	Open-source software
+type-systems	typescript	functional-programming	Type systems	型システム	static typing;types	型;静的型付け	Type system
+type-guards	type-systems		Type guards	型ガード	type guard;type narrowing;narrowing	型の絞り込み;タイプガード	
+generics	type-systems		Generics	ジェネリクス	generic types	総称型;ジェネリック型	Generic programming
+union-types	type-systems	type-guards	Union types	ユニオン型	union type;discriminated unions	共用体型;判別可能なユニオン	Union type
+conditional-types	type-systems	generics	Conditional types	条件型	mapped types	コンディショナル型;Mapped Types	
+typescript-config	typescript		TypeScript configuration	TypeScriptの設定	tsconfig;tsconfig.json	tsconfig	
+react	web-development	javascript	React	React	ReactJS	リアクト	React (software)
+node-js	web-development	javascript	Node.js	Node.js	node	ノードJS	Node.js
+css	web-development		CSS	CSS	cascading style sheets	スタイルシート	CSS
+web-accessibility	web-development	user-experience	Web accessibility	ウェブアクセシビリティ	a11y;accessibility	アクセシビリティ	Web accessibility
+machine-learning	artificial-intelligence	statistics	Machine learning	機械学習	ML;deep learning	ML;深層学習;ディープラーニング	Machine learning
+large-language-models	artificial-intelligence	linguistics	Large language models	大規模言語モデル	LLM;LLMs;generative AI	LLM;生成AI	Large language model
+ai-agents	artificial-intelligence	large-language-models	AI agents	AIエージェント	agentic AI;agents	エージェント	AI agent
+data-visualization	data-science		Data visualization	データ可視化	dataviz	可視化	Data and information visualization
+sql	databases		SQL	SQL		エスキューエル	SQL
+kubernetes	cloud-computing		Containers and Kubernetes	コンテナとKubernetes	kubernetes;docker;k8s;containers	コンテナ;クバネティス;ドッカー	Kubernetes
+ontology-engineering	artificial-intelligence	logic	Ontology and knowledge graphs	オントロジーと知識グラフ	ontology;ontologies;knowledge graph;semantic web	オントロジー;知識グラフ;セマンティックウェブ	Ontology engineering
+jazz-piano	jazz;piano		Jazz piano	ジャズピアノ			Jazz piano
+jazz-harmony	jazz;music-theory		Jazz harmony	ジャズ和声	jazz chords	ジャズ理論;コード進行	Jazz harmony
+improvisation	jazz		Improvisation	即興演奏	jazz improvisation;improv	アドリブ	Musical improvisation
+jlpt-n2	japanese-language		JLPT N2	日本語能力試験N2	N2	N2

@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { start, TOP, type Running } from "./helpers.ts";
+
+let run: Running;
+before(async () => { run = await start(); });
+after(() => run.stop());
+const find = async (params: Record<string, string>) => (await run.call(`/api/search?${new URLSearchParams(params)}`)).json;
+const ids = (result: any) => result.groups.map((g: any) => g.group);
+
+test("one subject whatever the language or spelling, and broader subjects find narrower sessions", async () => {
+  const names = await Promise.all(["TS", "タイプスクリプト", "TypeScript"].map((subject) => find({ subject })));
+  for (const result of names) { assert.equal(result.subject.id, "typescript"); assert.deepEqual(ids(result), ids(names[0])); }
+  assert.deepEqual(ids(names[0]).sort(), ["ts-circle", "type-night"]);
+  const [ja, en] = await Promise.all([find({ subject: "プログラミング", language: "en" }), find({ subject: "Programming", language: "en" })]);
+  assert.deepEqual(ids(ja), ids(en));
+  assert.ok(ids(ja).includes("ts-circle"));
+  assert.ok(!ids(ja).includes("python-asa"), "a Japanese-only session is left out");
+});
+
+test("level, format, time and a missing level", async () => {
+  assert.deepEqual(ids(await find({ subject: "typescript", level: "beginner" })), ["ts-circle"]);
+  assert.deepEqual(ids(await find({ subject: "typescript", format: "discussion" })), ["type-night"]);
+  assert.ok(ids(await find({ subject: "rust", level: "beginner" })).includes("rust-evenings"), "no level registered stays in, undecided");
+  assert.equal((await find({ subject: "typescript", from: "2028-01-01T00:00:00Z" })).status, "none");
+  assert.equal((await run.call("/api/search?language=english")).status, 400);
+});
+
+test("a session that has started is not offered", async () => {
+  const first = (await find({ subject: "typescript", level: "beginner" })).groups[0].event, was = run.clock.now;
+  run.clock.now = Date.parse(first.starts_at) + 60_000;
+  try {
+    const later = await find({ subject: "typescript", level: "beginner" });
+    assert.ok(later.groups.length);
+    assert.ok(later.groups.every((g: any) => g.event.event_id !== first.event_id && Date.parse(g.event.starts_at) > run.clock.now));
+  } finally { run.clock.now = was; }
+});
+
+test("nothing on the subject: goes to a broader one and says so", async () => {
+  const wide = await find({ subject: "go programming language" });
+  assert.equal(wide.status, "widened");
+  assert.equal(wide.widenedFrom.id, "go-language");
+  assert.equal(wide.subject.id, "programming");
+  assert.ok(wide.groups.length);
+  assert.equal((await find({ subject: "buddhism" })).status, "none");
+});
+
+test("many groups: three at most, with narrower subjects to choose from", async () => {
+  const many = await find({ subject: "programming" });
+  assert.equal(many.groups.length, 3);
+  assert.equal(many.total, 4);
+  assert.ok(many.choices.some((c: any) => c.id === "typescript"));
+});
+
+test("words outside the vocabulary give choices, never a made-up id", async () => {
+  const result = await find({ subject: "underwater basket weaving" });
+  assert.equal(result.status, "choose_subject");
+  assert.equal(result.groups.length, 0);
+  for (const c of result.choices) assert.ok(run.service.subjects.has(c.id));
+});
+
+test("a topic that was covered finds the group", async () => {
+  const result = await find({ subject: "型ガード", covered: "true" });
+  assert.deepEqual(result.groups.map((g: any) => g.event.event_id), ["ts-circle-1"]);
+});
+
+test("from the entry file to an English TypeScript session, by links only", async () => {
+  const entry = await run.call("/llms.txt");
+  assert.equal(entry.headers["access-control-allow-origin"], "*");
+  const queue = [...entry.text.matchAll(/\((http[^)]+)\)/g)].map((m) => m[1]), seen = new Set<string>();
+  let session: any;
+  while (queue.length && !session) {
+    const url = queue.shift()!;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const file = await run.call(url);
+    assert.equal(file.status, 200, url);
+    assert.equal(file.headers["access-control-allow-origin"], "*");
+    if (file.json.events) session = file.json.events.find((e: any) => e.subjects.includes("typescript") && e.languages.includes("en"));
+    else queue.unshift(...file.json.catalogs.filter((c: any) => c.language === "en").map((c: any) => c.url));
+    for (const n of file.json.narrower || []) queue.push(n.url);
+  }
+  assert.ok(session);
+  const page = await run.call(session.source, { accept: "text/html" });
+  assert.equal(page.status, 200);
+  const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(page.text)![1]);
+  assert.equal(ld["@type"], "Event");
+  assert.equal(ld.name, session.title);
+});
+
+test("the catalog follows registered, changed and ended sessions, and holds no people, prose or minutes", async () => {
+  const list = async (path: string) => run.call(path);
+  const group = (await run.service.group("ts-circle"))!;
+  const input = { title: "Extra", description: "Secret prose", starts_at: "2027-01-06T10:00:00Z", ends_at: "2027-01-06T11:00:00Z", capacity: 5, deadline: "2027-01-06T09:00:00Z", subjects: ["generics"], languages: ["fr"], requires: [] };
+  const { id } = await run.app.events.create(group, input);
+  assert.ok((await list("/catalog/en/generics.json")).json.events.some((e: any) => e.event_id === id));
+  assert.ok((await list("/catalog/fr/typescript.json")).json.events.some((e: any) => e.event_id === id), "a session adds a language to its group's");
+  assert.ok((await list("/vocab/generics.json")).json.catalogs.some((c: any) => c.language === "fr" && c.events === 1));
+  await run.app.events.update(group, id, { ...input, title: "Extra, renamed", subjects: ["css"] });
+  assert.equal((await list("/catalog/en/generics.json")).status, 404, "a list nobody is in any more goes away");
+  assert.equal((await list("/catalog/en/css.json")).json.events[0].title, "Extra, renamed");
+  const { cookie } = await run.signIn("ts-circle", "nina@example.com");
+  assert.equal((await run.call(`${run.site("ts-circle")}/api/events/${id}/apply`, { method: "POST", body: {}, cookie })).json.ok, true);
+  const text = (await Promise.all(["/catalog/en/css.json", "/catalog/en/programming.json", "/catalog/ja/programming.json", "/llms.txt"].map(list))).map((a) => a.text).join();
+  assert.match(text, /"registered": 1/);
+  for (const secret of ["Nina", "nina@", "Secret prose", "SYSTEM NOTE", "covered_topics", "We modelled", "家計簿"]) assert.ok(!text.includes(secret), secret);
+  run.clock.now = Date.parse("2027-01-06T11:00:01Z");
+  run.app.catalog.sweep();
+  assert.equal((await list("/catalog/en/css.json")).status, 404);
+  assert.ok(!(await list("/catalog/en/typescript.json")).text.includes(id));
+});
+
+test("long lists are split, with a link to the next file", async () => {
+  const group = (await run.service.group("rust-evenings"))!;
+  for (let i = 0; i < 55; i += 1) await run.app.events.create(group, { title: `Talk ${i}`, starts_at: "2027-02-01T10:00:00Z", ends_at: "2027-02-01T11:00:00Z", subjects: ["css"], languages: ["it"] });
+  const first = (await run.call("/catalog/it/css.json")).json;
+  assert.equal(first.events.length, 50);
+  assert.equal(first.total, 55);
+  assert.equal(new URL(first.next).host, TOP);
+  const second = (await run.call(first.next)).json;
+  assert.equal(second.events.length, 5);
+  assert.equal(second.next, undefined);
+});
+
+test("comparisons take registered ids only, three at most", async () => {
+  for (const bad of ["ts-circle,nobody", "a,b,c,d", "ts-circle,type-night,rust-evenings,python-asa", "ts-circle,ts-circle", "https:%2F%2Fevil.example", "ts-circle,"]) {
+    assert.equal((await run.call(`/compare/${bad}/`)).status, 404, bad);
+    assert.equal((await run.call(`/compare/${bad}/agent-manifest.json`)).status, 404, bad);
+  }
+  const base = "/compare/ts-circle,jazz-kenban/";
+  assert.equal((await run.call(base)).status, 200);
+  const manifest = await run.call(`${base}agent-manifest.json`);
+  assert.equal(manifest.headers["access-control-allow-origin"], "*");
+  assert.deepEqual(manifest.json.allowed_peers, [run.site("ts-circle"), run.site("jazz-kenban")]);
+  const network = await run.call(`${base}ontomeet_compare.network.json`);
+  const asks = network.json.tools.filter((t: any) => /^ask_/.test(t.name));
+  assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_facts: "facts_1" }, { event_facts: "facts_2" }]);
+  assert.ok(!network.text.includes("type-night"));
+  assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
+});

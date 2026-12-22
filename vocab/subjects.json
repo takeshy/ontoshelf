@@ -1,0 +1,3057 @@
+[
+ {
+  "id": "knowledge",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Knowledge and information",
+   "ja": "知識・情報"
+  },
+  "alt": {
+   "en": [
+    "information"
+   ],
+   "ja": [
+    "情報"
+   ]
+  }
+ },
+ {
+  "id": "philosophy-and-psychology",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Philosophy and psychology",
+   "ja": "哲学・心理学"
+  },
+  "alt": {}
+ },
+ {
+  "id": "religion",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Religion",
+   "ja": "宗教",
+   "zh": "宗教",
+   "ko": "종교",
+   "es": "religión",
+   "fr": "religion",
+   "de": "Religion",
+   "pt": "religião"
+  },
+  "alt": {
+   "en": [
+    "theology"
+   ],
+   "ja": [
+    "神学"
+   ]
+  },
+  "wikidata": "Q9174"
+ },
+ {
+  "id": "social-sciences",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Social sciences",
+   "ja": "社会科学",
+   "zh": "社會科學",
+   "ko": "사회과학",
+   "es": "ciencias sociales",
+   "fr": "sciences sociales",
+   "de": "Sozialwissenschaft",
+   "pt": "ciências sociais"
+  },
+  "alt": {
+   "en": [
+    "social science",
+    "society"
+   ],
+   "ja": [
+    "社会"
+   ]
+  },
+  "wikidata": "Q34749"
+ },
+ {
+  "id": "science",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Mathematics and natural sciences",
+   "ja": "数学・自然科学"
+  },
+  "alt": {
+   "en": [
+    "science",
+    "natural sciences"
+   ],
+   "ja": [
+    "理科",
+    "サイエンス",
+    "自然科学"
+   ]
+  }
+ },
+ {
+  "id": "applied-sciences",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Medicine, engineering and work",
+   "ja": "医学・工学・仕事"
+  },
+  "alt": {
+   "en": [
+    "applied sciences",
+    "technology"
+   ],
+   "ja": [
+    "技術",
+    "応用科学"
+   ]
+  }
+ },
+ {
+  "id": "arts-and-recreation",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Arts, music and recreation",
+   "ja": "芸術・音楽・娯楽"
+  },
+  "alt": {
+   "en": [
+    "arts",
+    "art",
+    "recreation"
+   ],
+   "ja": [
+    "芸術",
+    "アート",
+    "趣味"
+   ]
+  }
+ },
+ {
+  "id": "language-and-literature",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Language and literature",
+   "ja": "言語・文学"
+  },
+  "alt": {}
+ },
+ {
+  "id": "geography-and-history",
+  "broader": [],
+  "related": [],
+  "names": {
+   "en": "Geography and history",
+   "ja": "地理・歴史"
+  },
+  "alt": {}
+ },
+ {
+  "id": "computing",
+  "broader": [
+   "knowledge"
+  ],
+  "related": [],
+  "names": {
+   "en": "Computing",
+   "ja": "情報技術",
+   "zh": "计算",
+   "ko": "컴퓨팅",
+   "es": "informática",
+   "fr": "technologie informatique",
+   "de": "Computing",
+   "pt": "computação"
+  },
+  "alt": {
+   "en": [
+    "information technology",
+    "IT",
+    "computer science"
+   ],
+   "ja": [
+    "IT",
+    "コンピュータ",
+    "コンピューター",
+    "計算機科学",
+    "情報科学"
+   ]
+  },
+  "wikidata": "Q179310"
+ },
+ {
+  "id": "libraries",
+  "broader": [
+   "knowledge"
+  ],
+  "related": [],
+  "names": {
+   "en": "Libraries and archives",
+   "ja": "図書館・アーカイブ"
+  },
+  "alt": {
+   "en": [
+    "library",
+    "library science"
+   ],
+   "ja": [
+    "図書館",
+    "図書館学"
+   ]
+  }
+ },
+ {
+  "id": "media",
+  "broader": [
+   "knowledge"
+  ],
+  "related": [],
+  "names": {
+   "en": "Media and publishing",
+   "ja": "メディア・出版",
+   "zh": "大眾媒體",
+   "ko": "대중 매체",
+   "es": "medio de comunicación de masas",
+   "fr": "média de masse",
+   "de": "Massenmedien",
+   "pt": "meios de comunicação social"
+  },
+  "alt": {
+   "en": [
+    "journalism",
+    "publishing"
+   ],
+   "ja": [
+    "ジャーナリズム",
+    "出版"
+   ]
+  },
+  "wikidata": "Q11033"
+ },
+ {
+  "id": "philosophy",
+  "broader": [
+   "philosophy-and-psychology"
+  ],
+  "related": [],
+  "names": {
+   "en": "Philosophy",
+   "ja": "哲学",
+   "zh": "哲學",
+   "ko": "철학",
+   "es": "filosofía",
+   "fr": "philosophie",
+   "de": "Philosophie",
+   "pt": "filosofia"
+  },
+  "alt": {},
+  "wikidata": "Q5891"
+ },
+ {
+  "id": "ethics",
+  "broader": [
+   "philosophy-and-psychology"
+  ],
+  "related": [],
+  "names": {
+   "en": "Ethics",
+   "ja": "倫理学",
+   "zh": "伦理学",
+   "ko": "윤리학",
+   "es": "ética",
+   "fr": "éthique",
+   "de": "Ethik",
+   "pt": "ética"
+  },
+  "alt": {
+   "ja": [
+    "倫理"
+   ]
+  },
+  "wikidata": "Q9465"
+ },
+ {
+  "id": "logic",
+  "broader": [
+   "philosophy-and-psychology"
+  ],
+  "related": [
+   "mathematics"
+  ],
+  "names": {
+   "en": "Logic",
+   "ja": "論理学",
+   "zh": "邏輯學",
+   "ko": "논리학",
+   "es": "lógica",
+   "fr": "logique",
+   "de": "Logik",
+   "pt": "lógica"
+  },
+  "alt": {
+   "ja": [
+    "論理"
+   ]
+  },
+  "wikidata": "Q8078"
+ },
+ {
+  "id": "psychology",
+  "broader": [
+   "philosophy-and-psychology"
+  ],
+  "related": [],
+  "names": {
+   "en": "Psychology",
+   "ja": "心理学",
+   "zh": "心理學",
+   "ko": "심리학",
+   "es": "psicología",
+   "fr": "psychologie",
+   "de": "Psychologie",
+   "pt": "psicologia"
+  },
+  "alt": {
+   "ja": [
+    "心理"
+   ]
+  },
+  "wikidata": "Q9418"
+ },
+ {
+  "id": "buddhism",
+  "broader": [
+   "religion"
+  ],
+  "related": [],
+  "names": {
+   "en": "Buddhism",
+   "ja": "仏教",
+   "zh": "佛教",
+   "ko": "불교",
+   "es": "budismo",
+   "fr": "bouddhisme",
+   "de": "Buddhismus",
+   "pt": "budismo"
+  },
+  "alt": {},
+  "wikidata": "Q748"
+ },
+ {
+  "id": "christianity",
+  "broader": [
+   "religion"
+  ],
+  "related": [],
+  "names": {
+   "en": "Christianity",
+   "ja": "キリスト教",
+   "zh": "基督教",
+   "ko": "기독교",
+   "es": "cristianismo",
+   "fr": "christianisme",
+   "de": "Christentum",
+   "pt": "cristianismo"
+  },
+  "alt": {},
+  "wikidata": "Q5043"
+ },
+ {
+  "id": "hinduism",
+  "broader": [
+   "religion"
+  ],
+  "related": [],
+  "names": {
+   "en": "Hinduism",
+   "ja": "ヒンドゥー教",
+   "zh": "印度教",
+   "ko": "힌두교",
+   "es": "hinduismo",
+   "fr": "hindouisme",
+   "de": "Hinduismus",
+   "pt": "hinduísmo"
+  },
+  "alt": {},
+  "wikidata": "Q9089"
+ },
+ {
+  "id": "islam",
+  "broader": [
+   "religion"
+  ],
+  "related": [],
+  "names": {
+   "en": "Islam",
+   "ja": "イスラム教",
+   "zh": "伊斯兰教",
+   "ko": "이슬람교",
+   "es": "islam",
+   "fr": "islam",
+   "de": "Islam",
+   "pt": "islamismo"
+  },
+  "alt": {},
+  "wikidata": "Q432"
+ },
+ {
+  "id": "judaism",
+  "broader": [
+   "religion"
+  ],
+  "related": [],
+  "names": {
+   "en": "Judaism",
+   "ja": "ユダヤ教",
+   "zh": "猶太教",
+   "ko": "유대교",
+   "es": "judaísmo",
+   "fr": "judaïsme",
+   "de": "Judentum",
+   "pt": "judaísmo"
+  },
+  "alt": {},
+  "wikidata": "Q9268"
+ },
+ {
+  "id": "sociology",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Sociology",
+   "ja": "社会学",
+   "zh": "社會學",
+   "ko": "사회학",
+   "es": "sociología",
+   "fr": "sociologie",
+   "de": "Soziologie",
+   "pt": "sociologia"
+  },
+  "alt": {},
+  "wikidata": "Q21201"
+ },
+ {
+  "id": "statistics",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [
+   "mathematics",
+   "data-science"
+  ],
+  "names": {
+   "en": "Statistics",
+   "ja": "統計学",
+   "zh": "統計學",
+   "ko": "통계학",
+   "es": "estadística",
+   "fr": "statistique",
+   "de": "Statistik",
+   "pt": "estatística"
+  },
+  "alt": {
+   "en": [
+    "stats"
+   ],
+   "ja": [
+    "統計"
+   ]
+  },
+  "wikidata": "Q12483"
+ },
+ {
+  "id": "politics",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Politics",
+   "ja": "政治学",
+   "zh": "政治學",
+   "ko": "정치학",
+   "es": "ciencia política",
+   "fr": "science politique",
+   "de": "Politikwissenschaft",
+   "pt": "ciência política"
+  },
+  "alt": {
+   "en": [
+    "political science"
+   ],
+   "ja": [
+    "政治"
+   ]
+  },
+  "wikidata": "Q36442"
+ },
+ {
+  "id": "economics",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Economics",
+   "ja": "経済学",
+   "zh": "经济学",
+   "ko": "경제학",
+   "es": "ciencia económica",
+   "fr": "science économique",
+   "de": "Wirtschaftswissenschaft",
+   "pt": "ciência economia"
+  },
+  "alt": {
+   "en": [
+    "economy"
+   ],
+   "ja": [
+    "経済"
+   ]
+  },
+  "wikidata": "Q8134"
+ },
+ {
+  "id": "law",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Law",
+   "ja": "法学",
+   "zh": "法律",
+   "ko": "법",
+   "es": "derecho",
+   "fr": "droit",
+   "de": "Recht",
+   "pt": "direito"
+  },
+  "alt": {
+   "ja": [
+    "法律"
+   ]
+  },
+  "wikidata": "Q7748"
+ },
+ {
+  "id": "public-administration",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Public administration",
+   "ja": "行政",
+   "zh": "公共行政",
+   "ko": "행정",
+   "es": "administración pública",
+   "fr": "administration publique",
+   "de": "öffentliche Verwaltung",
+   "pt": "administração pública"
+  },
+  "alt": {
+   "en": [
+    "government"
+   ]
+  },
+  "wikidata": "Q31728"
+ },
+ {
+  "id": "welfare",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Social welfare",
+   "ja": "社会福祉"
+  },
+  "alt": {
+   "en": [
+    "social work"
+   ],
+   "ja": [
+    "福祉"
+   ]
+  }
+ },
+ {
+  "id": "education",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Education",
+   "ja": "教育",
+   "zh": "教育",
+   "ko": "교육",
+   "es": "educación",
+   "fr": "éducation",
+   "de": "Ausbildung",
+   "pt": "educação"
+  },
+  "alt": {
+   "en": [
+    "teaching"
+   ],
+   "ja": [
+    "教授法"
+   ]
+  },
+  "wikidata": "Q8434"
+ },
+ {
+  "id": "folklore",
+  "broader": [
+   "social-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Customs and folklore",
+   "ja": "民俗学",
+   "zh": "民俗學",
+   "ko": "민속",
+   "es": "folclore",
+   "fr": "folklore",
+   "de": "Folklore",
+   "pt": "folclore"
+  },
+  "alt": {
+   "en": [
+    "folklore"
+   ],
+   "ja": [
+    "民俗"
+   ]
+  },
+  "wikidata": "Q36192"
+ },
+ {
+  "id": "mathematics",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Mathematics",
+   "ja": "数学",
+   "zh": "數學",
+   "ko": "수학",
+   "es": "matemática",
+   "fr": "mathématiques",
+   "de": "Mathematik",
+   "pt": "matemática"
+  },
+  "alt": {
+   "en": [
+    "math",
+    "maths"
+   ]
+  },
+  "wikidata": "Q395"
+ },
+ {
+  "id": "astronomy",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Astronomy",
+   "ja": "天文学",
+   "zh": "天文學",
+   "ko": "천문학",
+   "es": "astronomía",
+   "fr": "astronomie",
+   "de": "Astronomie",
+   "pt": "astronomia"
+  },
+  "alt": {
+   "en": [
+    "stargazing"
+   ],
+   "ja": [
+    "天文",
+    "天体観測"
+   ]
+  },
+  "wikidata": "Q333"
+ },
+ {
+  "id": "physics",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Physics",
+   "ja": "物理学",
+   "zh": "物理學",
+   "ko": "물리학",
+   "es": "física",
+   "fr": "physique",
+   "de": "Physik",
+   "pt": "física"
+  },
+  "alt": {
+   "ja": [
+    "物理"
+   ]
+  },
+  "wikidata": "Q413"
+ },
+ {
+  "id": "chemistry",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Chemistry",
+   "ja": "化学",
+   "zh": "化學",
+   "ko": "화학",
+   "es": "química",
+   "fr": "chimie",
+   "de": "Chemie",
+   "pt": "química"
+  },
+  "alt": {},
+  "wikidata": "Q2329"
+ },
+ {
+  "id": "earth-science",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Earth science",
+   "ja": "地球科学",
+   "zh": "地球科學",
+   "ko": "지구과학",
+   "es": "ciencias de la Tierra",
+   "fr": "sciences de la Terre",
+   "de": "Geowissenschaften",
+   "pt": "ciências da terra"
+  },
+  "alt": {
+   "en": [
+    "geology"
+   ],
+   "ja": [
+    "地学",
+    "地質学"
+   ]
+  },
+  "wikidata": "Q8008"
+ },
+ {
+  "id": "biology",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Biology",
+   "ja": "生物学",
+   "zh": "生物学",
+   "ko": "생물학",
+   "es": "biología",
+   "fr": "biologie",
+   "de": "Biologie",
+   "pt": "biologia"
+  },
+  "alt": {
+   "en": [
+    "life science"
+   ],
+   "ja": [
+    "生物"
+   ]
+  },
+  "wikidata": "Q420"
+ },
+ {
+  "id": "ecology",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Ecology and environment",
+   "ja": "生態学・環境",
+   "zh": "生态学",
+   "ko": "생태학",
+   "es": "ecología",
+   "fr": "écologie",
+   "de": "Ökologie",
+   "pt": "ecologia"
+  },
+  "alt": {
+   "en": [
+    "ecology",
+    "environment"
+   ],
+   "ja": [
+    "生態学",
+    "環境"
+   ]
+  },
+  "wikidata": "Q7150"
+ },
+ {
+  "id": "botany",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Plants",
+   "ja": "植物学",
+   "zh": "植物学",
+   "ko": "식물학",
+   "es": "botánica",
+   "fr": "botanique",
+   "de": "Botanik",
+   "pt": "botânica"
+  },
+  "alt": {
+   "en": [
+    "botany",
+    "plants"
+   ],
+   "ja": [
+    "植物"
+   ]
+  },
+  "wikidata": "Q441"
+ },
+ {
+  "id": "zoology",
+  "broader": [
+   "science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Animals",
+   "ja": "動物学",
+   "zh": "動物學",
+   "ko": "동물학",
+   "es": "zoología",
+   "fr": "zoologie",
+   "de": "Zoologie",
+   "pt": "zoologia"
+  },
+  "alt": {
+   "en": [
+    "zoology",
+    "animals"
+   ],
+   "ja": [
+    "動物"
+   ]
+  },
+  "wikidata": "Q431"
+ },
+ {
+  "id": "health",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Medicine and health",
+   "ja": "医学・健康"
+  },
+  "alt": {
+   "en": [
+    "medicine",
+    "health",
+    "healthcare"
+   ],
+   "ja": [
+    "医学",
+    "医療",
+    "健康",
+    "看護"
+   ]
+  }
+ },
+ {
+  "id": "engineering",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Engineering",
+   "ja": "工学",
+   "zh": "工程學",
+   "ko": "공학",
+   "es": "ingeniería",
+   "fr": "ingénierie",
+   "de": "Ingenieurwissenschaft",
+   "pt": "engenharia"
+  },
+  "alt": {
+   "en": [
+    "electronics",
+    "robotics"
+   ],
+   "ja": [
+    "エンジニアリング",
+    "電子工学",
+    "ロボット工学"
+   ]
+  },
+  "wikidata": "Q11023"
+ },
+ {
+  "id": "agriculture",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Agriculture and gardening",
+   "ja": "農業・園芸",
+   "zh": "农业",
+   "ko": "농업",
+   "es": "agricultura",
+   "fr": "agriculture",
+   "de": "Landwirtschaft",
+   "pt": "agricultura"
+  },
+  "alt": {
+   "en": [
+    "agriculture",
+    "farming",
+    "gardening"
+   ],
+   "ja": [
+    "農業",
+    "園芸",
+    "ガーデニング"
+   ]
+  },
+  "wikidata": "Q11451"
+ },
+ {
+  "id": "food",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Cooking and food",
+   "ja": "料理・食",
+   "zh": "烹饪",
+   "ko": "요리",
+   "es": "cocinar",
+   "fr": "cuisson des aliments",
+   "de": "Kochen",
+   "pt": "cozedura"
+  },
+  "alt": {
+   "en": [
+    "cooking",
+    "food",
+    "cuisine",
+    "baking"
+   ],
+   "ja": [
+    "料理",
+    "食",
+    "クッキング",
+    "製パン"
+   ]
+  },
+  "wikidata": "Q38695"
+ },
+ {
+  "id": "business",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Business and management",
+   "ja": "仕事・経営"
+  },
+  "alt": {
+   "en": [
+    "business",
+    "work",
+    "career",
+    "management",
+    "marketing"
+   ],
+   "ja": [
+    "ビジネス",
+    "仕事",
+    "キャリア",
+    "経営",
+    "マーケティング"
+   ]
+  }
+ },
+ {
+  "id": "crafts",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [],
+  "names": {
+   "en": "Crafts and making",
+   "ja": "手芸・ものづくり",
+   "zh": "手工藝",
+   "ko": "수예",
+   "es": "artesanía",
+   "fr": "artisanat",
+   "de": "Kunsthandwerk",
+   "pt": "artesanato"
+  },
+  "alt": {
+   "en": [
+    "crafts",
+    "DIY",
+    "knitting",
+    "woodworking"
+   ],
+   "ja": [
+    "手芸",
+    "ものづくり",
+    "編み物",
+    "木工"
+   ]
+  },
+  "wikidata": "Q877729"
+ },
+ {
+  "id": "construction",
+  "broader": [
+   "applied-sciences"
+  ],
+  "related": [
+   "architecture"
+  ],
+  "names": {
+   "en": "Building and construction",
+   "ja": "建設"
+  },
+  "alt": {
+   "en": [
+    "building",
+    "construction"
+   ],
+   "ja": [
+    "建築工事"
+   ]
+  }
+ },
+ {
+  "id": "urban-planning",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Urban planning",
+   "ja": "都市計画",
+   "zh": "城市规划",
+   "ko": "도시 계획",
+   "es": "planeamiento urbanístico",
+   "fr": "urbanisme",
+   "de": "Stadtplanung",
+   "pt": "planeamento urbano"
+  },
+  "alt": {
+   "en": [
+    "city planning"
+   ],
+   "ja": [
+    "まちづくり"
+   ]
+  },
+  "wikidata": "Q69883"
+ },
+ {
+  "id": "architecture",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Architecture",
+   "ja": "建築",
+   "zh": "建筑",
+   "ko": "건축",
+   "es": "arquitectura",
+   "fr": "architecture",
+   "de": "Architektur",
+   "pt": "arquitetura"
+  },
+  "alt": {
+   "ja": [
+    "建築学"
+   ]
+  },
+  "wikidata": "Q12271"
+ },
+ {
+  "id": "sculpture",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Sculpture and pottery",
+   "ja": "彫刻・陶芸",
+   "zh": "雕塑藝術",
+   "ko": "조각",
+   "es": "escultura",
+   "fr": "sculpture",
+   "de": "Bildhauerkunst",
+   "pt": "escultura"
+  },
+  "alt": {
+   "en": [
+    "sculpture",
+    "pottery",
+    "ceramics"
+   ],
+   "ja": [
+    "彫刻",
+    "陶芸"
+   ]
+  },
+  "wikidata": "Q11634"
+ },
+ {
+  "id": "design",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [
+   "user-experience"
+  ],
+  "names": {
+   "en": "Drawing and design",
+   "ja": "デッサン・デザイン",
+   "zh": "设计",
+   "ko": "디자인",
+   "es": "diseño",
+   "fr": "design",
+   "de": "Design",
+   "pt": "design"
+  },
+  "alt": {
+   "en": [
+    "drawing",
+    "design",
+    "graphic design"
+   ],
+   "ja": [
+    "デザイン",
+    "デッサン",
+    "グラフィックデザイン"
+   ]
+  },
+  "wikidata": "Q82604"
+ },
+ {
+  "id": "painting",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Painting",
+   "ja": "絵画",
+   "zh": "绘画",
+   "ko": "회화",
+   "es": "pintura",
+   "fr": "peinture",
+   "de": "Malerei",
+   "pt": "pintura"
+  },
+  "alt": {},
+  "wikidata": "Q11629"
+ },
+ {
+  "id": "photography",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Photography",
+   "ja": "写真"
+  },
+  "alt": {
+   "en": [
+    "photo",
+    "photos"
+   ]
+  }
+ },
+ {
+  "id": "music",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Music",
+   "ja": "音楽",
+   "zh": "音樂",
+   "ko": "음악",
+   "es": "música",
+   "fr": "musique",
+   "de": "Musik",
+   "pt": "música"
+  },
+  "alt": {},
+  "wikidata": "Q638"
+ },
+ {
+  "id": "film",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Film and video",
+   "ja": "映画・映像",
+   "zh": "電影",
+   "ko": "영화",
+   "es": "película",
+   "fr": "film",
+   "de": "Film",
+   "pt": "filme"
+  },
+  "alt": {
+   "en": [
+    "film",
+    "movies",
+    "cinema",
+    "video"
+   ],
+   "ja": [
+    "映画",
+    "映像"
+   ]
+  },
+  "wikidata": "Q11424"
+ },
+ {
+  "id": "theatre",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Theatre and dance",
+   "ja": "演劇・舞踊",
+   "zh": "劇場藝術",
+   "ko": "연극",
+   "es": "teatro",
+   "fr": "théâtre",
+   "de": "Theater",
+   "pt": "teatro"
+  },
+  "alt": {
+   "en": [
+    "theatre",
+    "theater",
+    "dance"
+   ],
+   "ja": [
+    "演劇",
+    "舞踊",
+    "ダンス"
+   ]
+  },
+  "wikidata": "Q11635"
+ },
+ {
+  "id": "games",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Games",
+   "ja": "ゲーム",
+   "zh": "遊戲",
+   "ko": "게임",
+   "es": "juego",
+   "fr": "jeu",
+   "de": "Spiel",
+   "pt": "jogo"
+  },
+  "alt": {
+   "en": [
+    "board games",
+    "chess",
+    "video games"
+   ],
+   "ja": [
+    "ボードゲーム",
+    "チェス",
+    "将棋",
+    "囲碁"
+   ]
+  },
+  "wikidata": "Q11410"
+ },
+ {
+  "id": "sports",
+  "broader": [
+   "arts-and-recreation"
+  ],
+  "related": [],
+  "names": {
+   "en": "Sports and fitness",
+   "ja": "スポーツ・運動",
+   "zh": "体育",
+   "ko": "스포츠",
+   "es": "deporte",
+   "fr": "sport",
+   "de": "Sport",
+   "pt": "desporto"
+  },
+  "alt": {
+   "en": [
+    "sport",
+    "sports",
+    "fitness",
+    "exercise"
+   ],
+   "ja": [
+    "スポーツ",
+    "運動",
+    "フィットネス"
+   ]
+  },
+  "wikidata": "Q349"
+ },
+ {
+  "id": "languages",
+  "broader": [
+   "language-and-literature"
+  ],
+  "related": [],
+  "names": {
+   "en": "Languages",
+   "ja": "語学"
+  },
+  "alt": {
+   "en": [
+    "language learning",
+    "foreign languages"
+   ],
+   "ja": [
+    "言語学習",
+    "外国語"
+   ]
+  }
+ },
+ {
+  "id": "linguistics",
+  "broader": [
+   "language-and-literature"
+  ],
+  "related": [
+   "languages"
+  ],
+  "names": {
+   "en": "Linguistics",
+   "ja": "言語学",
+   "zh": "语言学",
+   "ko": "언어학",
+   "es": "lingüística",
+   "fr": "linguistique",
+   "de": "Sprachwissenschaft",
+   "pt": "linguística"
+  },
+  "alt": {},
+  "wikidata": "Q8162"
+ },
+ {
+  "id": "literature",
+  "broader": [
+   "language-and-literature"
+  ],
+  "related": [],
+  "names": {
+   "en": "Literature",
+   "ja": "文学",
+   "zh": "文學",
+   "ko": "문학",
+   "es": "literatura",
+   "fr": "littérature",
+   "de": "Literatur",
+   "pt": "literatura"
+  },
+  "alt": {
+   "en": [
+    "books",
+    "reading",
+    "fiction",
+    "poetry"
+   ],
+   "ja": [
+    "本",
+    "読書",
+    "小説",
+    "詩"
+   ]
+  },
+  "wikidata": "Q8242"
+ },
+ {
+  "id": "geography",
+  "broader": [
+   "geography-and-history"
+  ],
+  "related": [],
+  "names": {
+   "en": "Geography and travel",
+   "ja": "地理・旅行",
+   "zh": "地理學",
+   "ko": "지리학",
+   "es": "geografía",
+   "fr": "géographie",
+   "de": "Geographie",
+   "pt": "geografia"
+  },
+  "alt": {
+   "en": [
+    "geography",
+    "travel"
+   ],
+   "ja": [
+    "地理",
+    "地理学",
+    "旅行"
+   ]
+  },
+  "wikidata": "Q1071"
+ },
+ {
+  "id": "archaeology",
+  "broader": [
+   "geography-and-history"
+  ],
+  "related": [],
+  "names": {
+   "en": "Archaeology",
+   "ja": "考古学",
+   "zh": "考古學",
+   "ko": "고고학",
+   "es": "arqueología",
+   "fr": "archéologie",
+   "de": "Archäologie",
+   "pt": "arqueologia"
+  },
+  "alt": {},
+  "wikidata": "Q23498"
+ },
+ {
+  "id": "biography",
+  "broader": [
+   "geography-and-history"
+  ],
+  "related": [],
+  "names": {
+   "en": "Biography",
+   "ja": "伝記",
+   "zh": "傳記",
+   "ko": "전기",
+   "es": "biografía",
+   "fr": "biographie",
+   "de": "Biografie",
+   "pt": "biografia"
+  },
+  "alt": {
+   "en": [
+    "genealogy"
+   ],
+   "ja": [
+    "家系"
+   ]
+  },
+  "wikidata": "Q36279"
+ },
+ {
+  "id": "history",
+  "broader": [
+   "geography-and-history"
+  ],
+  "related": [],
+  "names": {
+   "en": "History",
+   "ja": "歴史",
+   "zh": "歷史",
+   "ko": "역사",
+   "es": "historia",
+   "fr": "histoire",
+   "de": "Geschichte",
+   "pt": "história"
+  },
+  "alt": {
+   "ja": [
+    "歴史学"
+   ]
+  },
+  "wikidata": "Q309"
+ },
+ {
+  "id": "programming",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Programming",
+   "ja": "プログラミング",
+   "zh": "计算机程序设计",
+   "ko": "컴퓨터 프로그래밍",
+   "es": "programación",
+   "fr": "programmation",
+   "de": "Programmierung",
+   "pt": "programação de computadores"
+  },
+  "alt": {
+   "en": [
+    "coding",
+    "computer programming",
+    "software development"
+   ],
+   "ja": [
+    "コーディング",
+    "開発",
+    "ソフトウェア開発"
+   ]
+  },
+  "wikidata": "Q80006"
+ },
+ {
+  "id": "data-science",
+  "broader": [
+   "computing"
+  ],
+  "related": [
+   "statistics"
+  ],
+  "names": {
+   "en": "Data science",
+   "ja": "データサイエンス",
+   "zh": "数据科学",
+   "ko": "데이터 사이언스",
+   "es": "ciencia de datos",
+   "fr": "science des données",
+   "de": "Data Science",
+   "pt": "ciência de dados"
+  },
+  "alt": {
+   "en": [
+    "data analysis"
+   ],
+   "ja": [
+    "データ分析"
+   ]
+  },
+  "wikidata": "Q2374463"
+ },
+ {
+  "id": "artificial-intelligence",
+  "broader": [
+   "computing"
+  ],
+  "related": [
+   "data-science"
+  ],
+  "names": {
+   "en": "Artificial intelligence",
+   "ja": "人工知能",
+   "zh": "人工智能",
+   "ko": "인공지능",
+   "es": "inteligencia artificial",
+   "fr": "intelligence artificielle",
+   "de": "künstliche Intelligenz",
+   "pt": "inteligência artificial"
+  },
+  "alt": {
+   "en": [
+    "AI"
+   ],
+   "ja": [
+    "AI"
+   ]
+  },
+  "wikidata": "Q11660"
+ },
+ {
+  "id": "databases",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Databases",
+   "ja": "データベース",
+   "zh": "資料庫",
+   "ko": "데이터베이스",
+   "es": "base de datos",
+   "fr": "base de données",
+   "de": "Datenbank",
+   "pt": "base de dados"
+  },
+  "alt": {
+   "en": [
+    "database",
+    "DB"
+   ],
+   "ja": [
+    "DB"
+   ]
+  },
+  "wikidata": "Q8513"
+ },
+ {
+  "id": "computer-networks",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Computer networks",
+   "ja": "コンピュータネットワーク",
+   "zh": "計算機網絡",
+   "ko": "컴퓨터 네트워크",
+   "es": "red de computadoras",
+   "fr": "réseau informatique",
+   "de": "Rechnernetz",
+   "pt": "rede de computadores"
+  },
+  "alt": {
+   "en": [
+    "networking",
+    "network"
+   ],
+   "ja": [
+    "ネットワーク"
+   ]
+  },
+  "wikidata": "Q1301371"
+ },
+ {
+  "id": "information-security",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Information security",
+   "ja": "情報セキュリティ",
+   "zh": "信息安全",
+   "ko": "정보 보안",
+   "es": "seguridad de la información",
+   "fr": "sécurité de l'information",
+   "de": "Informationssicherheit",
+   "pt": "segurança da informação"
+  },
+  "alt": {
+   "en": [
+    "security",
+    "cybersecurity",
+    "infosec"
+   ],
+   "ja": [
+    "セキュリティ",
+    "サイバーセキュリティ"
+   ]
+  },
+  "wikidata": "Q189900"
+ },
+ {
+  "id": "cloud-computing",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Cloud computing",
+   "ja": "クラウドコンピューティング",
+   "zh": "雲端運算",
+   "ko": "클라우드 컴퓨팅",
+   "es": "computación en la nube",
+   "fr": "cloud computing",
+   "de": "Cloud-Computing",
+   "pt": "computação em nuvem"
+  },
+  "alt": {
+   "en": [
+    "cloud"
+   ],
+   "ja": [
+    "クラウド"
+   ]
+  },
+  "wikidata": "Q483639"
+ },
+ {
+  "id": "web-development",
+  "broader": [
+   "computing"
+  ],
+  "related": [
+   "programming"
+  ],
+  "names": {
+   "en": "Web development",
+   "ja": "ウェブ開発",
+   "zh": "網頁程式設計",
+   "ko": "웹 개발",
+   "es": "desarrollo web",
+   "fr": "programmation web",
+   "de": "Webentwicklung",
+   "pt": "desenvolvimento web"
+  },
+  "alt": {
+   "en": [
+    "web",
+    "web dev"
+   ],
+   "ja": [
+    "Web開発",
+    "ウェブ",
+    "ウェブ制作"
+   ]
+  },
+  "wikidata": "Q386275"
+ },
+ {
+  "id": "operating-systems",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Operating systems",
+   "ja": "オペレーティングシステム",
+   "zh": "操作系统",
+   "ko": "운영체제",
+   "es": "sistema operativo",
+   "fr": "système d'exploitation",
+   "de": "Betriebssystem",
+   "pt": "sistema operativo"
+  },
+  "alt": {
+   "en": [
+    "OS",
+    "Linux"
+   ],
+   "ja": [
+    "OS",
+    "リナックス"
+   ]
+  },
+  "wikidata": "Q9135"
+ },
+ {
+  "id": "user-experience",
+  "broader": [
+   "computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "User experience design",
+   "ja": "ユーザー体験デザイン",
+   "zh": "用户体验设计",
+   "ko": "사용자 경험 디자인",
+   "es": "Diseño de experiencia de usuario",
+   "fr": "UX design",
+   "de": "UX Design"
+  },
+  "alt": {
+   "en": [
+    "UX",
+    "UX design",
+    "UI design"
+   ],
+   "ja": [
+    "UX",
+    "UXデザイン",
+    "UIデザイン"
+   ]
+  },
+  "wikidata": "Q11248500"
+ },
+ {
+  "id": "english-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "English language",
+   "ja": "英語",
+   "zh": "英語",
+   "ko": "영어",
+   "es": "inglés",
+   "fr": "anglais",
+   "de": "Englisch",
+   "pt": "inglês"
+  },
+  "alt": {
+   "en": [
+    "English",
+    "ESL",
+    "English conversation"
+   ],
+   "ja": [
+    "英会話"
+   ]
+  },
+  "wikidata": "Q1860"
+ },
+ {
+  "id": "japanese-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "Japanese language",
+   "ja": "日本語",
+   "zh": "日語",
+   "ko": "일본어",
+   "es": "japonés",
+   "fr": "japonais",
+   "de": "Japanisch",
+   "pt": "japonês"
+  },
+  "alt": {
+   "en": [
+    "Japanese",
+    "JLPT"
+   ],
+   "ja": [
+    "日本語学習",
+    "日本語能力試験"
+   ]
+  },
+  "wikidata": "Q5287"
+ },
+ {
+  "id": "spanish-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "Spanish language",
+   "ja": "スペイン語",
+   "zh": "西班牙語",
+   "ko": "스페인어",
+   "es": "español",
+   "fr": "espagnol",
+   "de": "Spanisch",
+   "pt": "espanhol"
+  },
+  "alt": {
+   "en": [
+    "Spanish"
+   ]
+  },
+  "wikidata": "Q1321"
+ },
+ {
+  "id": "chinese-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "Chinese language",
+   "ja": "中国語",
+   "zh": "中文",
+   "ko": "중국어",
+   "es": "chino",
+   "fr": "chinois",
+   "de": "Chinesisch",
+   "pt": "língua chinesa"
+  },
+  "alt": {
+   "en": [
+    "Chinese",
+    "Mandarin"
+   ],
+   "ja": [
+    "北京語"
+   ]
+  },
+  "wikidata": "Q7850"
+ },
+ {
+  "id": "korean-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "Korean language",
+   "ja": "韓国語",
+   "zh": "朝鮮語",
+   "ko": "한국어",
+   "es": "coreano",
+   "fr": "coréen",
+   "de": "Koreanisch",
+   "pt": "coreano"
+  },
+  "alt": {
+   "en": [
+    "Korean"
+   ],
+   "ja": [
+    "朝鮮語",
+    "ハングル"
+   ]
+  },
+  "wikidata": "Q9176"
+ },
+ {
+  "id": "french-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "French language",
+   "ja": "フランス語",
+   "zh": "法语",
+   "ko": "프랑스어",
+   "es": "francés",
+   "fr": "français",
+   "de": "Französisch",
+   "pt": "francês"
+  },
+  "alt": {
+   "en": [
+    "French"
+   ]
+  },
+  "wikidata": "Q150"
+ },
+ {
+  "id": "german-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "German language",
+   "ja": "ドイツ語",
+   "zh": "德语",
+   "ko": "독일어",
+   "es": "alemán",
+   "fr": "allemand",
+   "de": "Deutsch",
+   "pt": "alemão"
+  },
+  "alt": {
+   "en": [
+    "German"
+   ]
+  },
+  "wikidata": "Q188"
+ },
+ {
+  "id": "sign-language",
+  "broader": [
+   "languages"
+  ],
+  "related": [],
+  "names": {
+   "en": "Sign language",
+   "ja": "手話",
+   "zh": "手語",
+   "ko": "수어",
+   "es": "lengua de señas",
+   "fr": "langue des signes",
+   "de": "Gebärdensprache",
+   "pt": "língua gestual"
+  },
+  "alt": {},
+  "wikidata": "Q34228"
+ },
+ {
+  "id": "classical-music",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Classical music",
+   "ja": "クラシック音楽",
+   "zh": "古典音樂",
+   "ko": "서양 고전 음악",
+   "es": "música clásica",
+   "fr": "musique classique",
+   "de": "klassische Musik",
+   "pt": "música clássica"
+  },
+  "alt": {
+   "en": [
+    "classical"
+   ],
+   "ja": [
+    "クラシック"
+   ]
+  },
+  "wikidata": "Q9730"
+ },
+ {
+  "id": "jazz",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Jazz",
+   "ja": "ジャズ",
+   "zh": "爵士乐",
+   "ko": "재즈",
+   "es": "jazz",
+   "fr": "jazz",
+   "de": "Jazz",
+   "pt": "jazz"
+  },
+  "alt": {},
+  "wikidata": "Q8341"
+ },
+ {
+  "id": "popular-music",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Popular music",
+   "ja": "ポピュラー音楽",
+   "zh": "流行音樂",
+   "ko": "대중음악",
+   "es": "música popular",
+   "fr": "musique populaire",
+   "de": "populäre Musik",
+   "pt": "música popular"
+  },
+  "alt": {
+   "en": [
+    "pop",
+    "rock"
+   ],
+   "ja": [
+    "ポップス",
+    "ロック"
+   ]
+  },
+  "wikidata": "Q373342"
+ },
+ {
+  "id": "singing",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Singing and choir",
+   "ja": "歌・合唱",
+   "zh": "歌唱",
+   "ko": "가창",
+   "es": "canto",
+   "fr": "chant",
+   "de": "Gesang",
+   "pt": "canto"
+  },
+  "alt": {
+   "en": [
+    "singing",
+    "choir",
+    "vocal"
+   ],
+   "ja": [
+    "歌",
+    "合唱",
+    "ボーカル",
+    "コーラス"
+   ]
+  },
+  "wikidata": "Q27939"
+ },
+ {
+  "id": "music-theory",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Music theory",
+   "ja": "音楽理論",
+   "zh": "音樂理論",
+   "ko": "음악 이론",
+   "es": "teoría de la música",
+   "fr": "théorie de la musique",
+   "de": "Musiktheorie",
+   "pt": "teoria musical"
+  },
+  "alt": {
+   "en": [
+    "harmony"
+   ],
+   "ja": [
+    "楽典",
+    "和声"
+   ]
+  },
+  "wikidata": "Q193544"
+ },
+ {
+  "id": "piano",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Piano",
+   "ja": "ピアノ",
+   "zh": "钢琴",
+   "ko": "피아노",
+   "es": "piano",
+   "fr": "piano",
+   "de": "Klavier",
+   "pt": "piano"
+  },
+  "alt": {},
+  "wikidata": "Q5994"
+ },
+ {
+  "id": "guitar",
+  "broader": [
+   "music"
+  ],
+  "related": [],
+  "names": {
+   "en": "Guitar",
+   "ja": "ギター",
+   "zh": "吉他",
+   "ko": "기타",
+   "es": "guitarra",
+   "fr": "guitare",
+   "de": "Gitarre",
+   "pt": "guitarra"
+  },
+  "alt": {},
+  "wikidata": "Q6607"
+ },
+ {
+  "id": "music-production",
+  "broader": [
+   "music"
+  ],
+  "related": [
+   "computing"
+  ],
+  "names": {
+   "en": "Music production",
+   "ja": "音楽制作"
+  },
+  "alt": {
+   "en": [
+    "DTM",
+    "beat making"
+   ],
+   "ja": [
+    "DTM",
+    "作曲"
+   ]
+  }
+ },
+ {
+  "id": "typescript",
+  "broader": [
+   "programming"
+  ],
+  "related": [
+   "javascript"
+  ],
+  "names": {
+   "en": "TypeScript",
+   "ja": "TypeScript",
+   "zh": "TypeScript",
+   "ko": "타입스크립트",
+   "es": "TypeScript",
+   "fr": "TypeScript",
+   "de": "TypeScript",
+   "pt": "TypeScript"
+  },
+  "alt": {
+   "en": [
+    "TS"
+   ],
+   "ja": [
+    "TS",
+    "タイプスクリプト"
+   ]
+  },
+  "wikidata": "Q978185"
+ },
+ {
+  "id": "javascript",
+  "broader": [
+   "programming"
+  ],
+  "related": [
+   "typescript",
+   "web-development"
+  ],
+  "names": {
+   "en": "JavaScript",
+   "ja": "JavaScript",
+   "ko": "자바스크립트",
+   "es": "JavaScript"
+  },
+  "alt": {
+   "en": [
+    "JS",
+    "ECMAScript"
+   ],
+   "ja": [
+    "JS",
+    "ジャバスクリプト"
+   ]
+  },
+  "wikidata": "Q2005"
+ },
+ {
+  "id": "python",
+  "broader": [
+   "programming"
+  ],
+  "related": [
+   "data-science"
+  ],
+  "names": {
+   "en": "Python",
+   "ja": "Python",
+   "ko": "파이썬",
+   "de": "Python"
+  },
+  "alt": {
+   "ja": [
+    "パイソン"
+   ]
+  },
+  "wikidata": "Q28865"
+ },
+ {
+  "id": "rust",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Rust",
+   "ja": "Rust",
+   "ko": "러스트"
+  },
+  "alt": {
+   "en": [
+    "Rust language",
+    "rustlang"
+   ],
+   "ja": [
+    "ラスト言語"
+   ]
+  },
+  "wikidata": "Q575650"
+ },
+ {
+  "id": "go-language",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Go programming language",
+   "ja": "Go言語",
+   "ko": "Go"
+  },
+  "alt": {
+   "en": [
+    "golang",
+    "Go"
+   ],
+   "ja": [
+    "ゴー言語",
+    "Go"
+   ]
+  },
+  "wikidata": "Q37227"
+ },
+ {
+  "id": "java",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Java",
+   "ja": "Java",
+   "ko": "자바"
+  },
+  "alt": {
+   "ja": [
+    "ジャバ"
+   ]
+  },
+  "wikidata": "Q251"
+ },
+ {
+  "id": "cpp",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "C++",
+   "ja": "C++",
+   "ko": "C++"
+  },
+  "alt": {
+   "en": [
+    "cpp"
+   ],
+   "ja": [
+    "シープラスプラス"
+   ]
+  },
+  "wikidata": "Q2407"
+ },
+ {
+  "id": "ruby",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Ruby",
+   "ja": "Ruby",
+   "ko": "루비"
+  },
+  "alt": {
+   "ja": [
+    "ルビー言語"
+   ]
+  },
+  "wikidata": "Q161053"
+ },
+ {
+  "id": "functional-programming",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Functional programming",
+   "ja": "関数型プログラミング",
+   "zh": "函数式编程",
+   "ko": "함수형 프로그래밍",
+   "es": "programación funcional",
+   "fr": "programmation fonctionnelle",
+   "de": "funktionale Programmierung",
+   "pt": "programação funcional"
+  },
+  "alt": {
+   "en": [
+    "FP"
+   ],
+   "ja": [
+    "関数型"
+   ]
+  },
+  "wikidata": "Q193076"
+ },
+ {
+  "id": "software-testing",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Software testing",
+   "ja": "ソフトウェアテスト",
+   "zh": "软件测试",
+   "ko": "소프트웨어 테스트",
+   "es": "pruebas de software",
+   "fr": "test logiciel",
+   "de": "Softwaretest",
+   "pt": "teste de software"
+  },
+  "alt": {
+   "en": [
+    "testing",
+    "TDD"
+   ],
+   "ja": [
+    "テスト駆動開発",
+    "TDD"
+   ]
+  },
+  "wikidata": "Q188522"
+ },
+ {
+  "id": "algorithms",
+  "broader": [
+   "programming"
+  ],
+  "related": [
+   "mathematics"
+  ],
+  "names": {
+   "en": "Algorithms",
+   "ja": "アルゴリズム",
+   "zh": "算法",
+   "ko": "알고리즘",
+   "es": "algoritmo",
+   "fr": "algorithme",
+   "de": "Algorithmus",
+   "pt": "algoritmo"
+  },
+  "alt": {
+   "en": [
+    "data structures"
+   ],
+   "ja": [
+    "データ構造"
+   ]
+  },
+  "wikidata": "Q8366"
+ },
+ {
+  "id": "game-development",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Game development",
+   "ja": "ゲーム開発",
+   "zh": "電子遊戲製作",
+   "ko": "게임 개발",
+   "es": "desarrollo de videojuegos",
+   "fr": "développement de jeu vidéo",
+   "de": "Computerspieleentwicklung",
+   "pt": "desenvolvimento de jogos eletrônicos"
+  },
+  "alt": {
+   "en": [
+    "gamedev"
+   ],
+   "ja": [
+    "ゲーム制作"
+   ]
+  },
+  "wikidata": "Q1061635"
+ },
+ {
+  "id": "open-source",
+  "broader": [
+   "programming"
+  ],
+  "related": [],
+  "names": {
+   "en": "Open source",
+   "ja": "オープンソース",
+   "zh": "开源软件",
+   "ko": "오픈 소스 소프트웨어",
+   "es": "software de código abierto",
+   "fr": "logiciel à code source ouvert",
+   "de": "Open-Source-Software",
+   "pt": "software de código aberto"
+  },
+  "alt": {
+   "en": [
+    "OSS"
+   ],
+   "ja": [
+    "OSS"
+   ]
+  },
+  "wikidata": "Q1130645"
+ },
+ {
+  "id": "type-systems",
+  "broader": [
+   "typescript"
+  ],
+  "related": [
+   "functional-programming"
+  ],
+  "names": {
+   "en": "Type systems",
+   "ja": "型システム",
+   "zh": "類型系統",
+   "ko": "자료형 체계",
+   "es": "sistema de tipos",
+   "fr": "système de typage",
+   "de": "Typisierung",
+   "pt": "sistema de tipos"
+  },
+  "alt": {
+   "en": [
+    "static typing",
+    "types"
+   ],
+   "ja": [
+    "型",
+    "静的型付け"
+   ]
+  },
+  "wikidata": "Q865760"
+ },
+ {
+  "id": "type-guards",
+  "broader": [
+   "type-systems"
+  ],
+  "related": [],
+  "names": {
+   "en": "Type guards",
+   "ja": "型ガード"
+  },
+  "alt": {
+   "en": [
+    "type guard",
+    "type narrowing",
+    "narrowing"
+   ],
+   "ja": [
+    "型の絞り込み",
+    "タイプガード"
+   ]
+  }
+ },
+ {
+  "id": "generics",
+  "broader": [
+   "type-systems"
+  ],
+  "related": [],
+  "names": {
+   "en": "Generics",
+   "ja": "ジェネリクス",
+   "zh": "泛型",
+   "ko": "제네릭 프로그래밍",
+   "es": "programación genérica",
+   "fr": "généricité",
+   "de": "generische Programmierung",
+   "pt": "programação genérica"
+  },
+  "alt": {
+   "en": [
+    "generic types"
+   ],
+   "ja": [
+    "総称型",
+    "ジェネリック型"
+   ]
+  },
+  "wikidata": "Q1051282"
+ },
+ {
+  "id": "union-types",
+  "broader": [
+   "type-systems"
+  ],
+  "related": [
+   "type-guards"
+  ],
+  "names": {
+   "en": "Union types",
+   "ja": "ユニオン型",
+   "zh": "聯合體",
+   "ko": "공용체",
+   "es": "Union",
+   "de": "Union (Datentyp)"
+  },
+  "alt": {
+   "en": [
+    "union type",
+    "discriminated unions"
+   ],
+   "ja": [
+    "共用体型",
+    "判別可能なユニオン"
+   ]
+  },
+  "wikidata": "Q893290"
+ },
+ {
+  "id": "conditional-types",
+  "broader": [
+   "type-systems"
+  ],
+  "related": [
+   "generics"
+  ],
+  "names": {
+   "en": "Conditional types",
+   "ja": "条件型"
+  },
+  "alt": {
+   "en": [
+    "mapped types"
+   ],
+   "ja": [
+    "コンディショナル型",
+    "Mapped Types"
+   ]
+  }
+ },
+ {
+  "id": "typescript-config",
+  "broader": [
+   "typescript"
+  ],
+  "related": [],
+  "names": {
+   "en": "TypeScript configuration",
+   "ja": "TypeScriptの設定"
+  },
+  "alt": {
+   "en": [
+    "tsconfig",
+    "tsconfig.json"
+   ],
+   "ja": [
+    "tsconfig"
+   ]
+  }
+ },
+ {
+  "id": "react",
+  "broader": [
+   "web-development"
+  ],
+  "related": [
+   "javascript"
+  ],
+  "names": {
+   "en": "React",
+   "ja": "React",
+   "zh": "React",
+   "ko": "리액트",
+   "es": "React",
+   "fr": "React",
+   "de": "React",
+   "pt": "React"
+  },
+  "alt": {
+   "en": [
+    "ReactJS"
+   ],
+   "ja": [
+    "リアクト"
+   ]
+  },
+  "wikidata": "Q19399674"
+ },
+ {
+  "id": "node-js",
+  "broader": [
+   "web-development"
+  ],
+  "related": [
+   "javascript"
+  ],
+  "names": {
+   "en": "Node.js",
+   "ja": "Node.js",
+   "zh": "Node.js",
+   "ko": "Node.js",
+   "es": "Node.js",
+   "fr": "Node.js",
+   "de": "Node.js",
+   "pt": "Node.js"
+  },
+  "alt": {
+   "en": [
+    "node"
+   ],
+   "ja": [
+    "ノードJS"
+   ]
+  },
+  "wikidata": "Q756100"
+ },
+ {
+  "id": "css",
+  "broader": [
+   "web-development"
+  ],
+  "related": [],
+  "names": {
+   "en": "CSS",
+   "ja": "CSS",
+   "zh": "层叠样式表",
+   "ko": "종속형 시트",
+   "es": "hojas de estilo en cascada",
+   "fr": "feuille de style en cascade",
+   "de": "Cascading Style Sheets",
+   "pt": "Cascading Style Sheets"
+  },
+  "alt": {
+   "en": [
+    "cascading style sheets"
+   ],
+   "ja": [
+    "スタイルシート"
+   ]
+  },
+  "wikidata": "Q46441"
+ },
+ {
+  "id": "web-accessibility",
+  "broader": [
+   "web-development"
+  ],
+  "related": [
+   "user-experience"
+  ],
+  "names": {
+   "en": "Web accessibility",
+   "ja": "ウェブアクセシビリティ",
+   "zh": "网站无障碍",
+   "ko": "웹 접근성",
+   "es": "accesibilidad web",
+   "fr": "accessibilité du web",
+   "de": "barrierefreies Internet",
+   "pt": "Acessibilidade Web"
+  },
+  "alt": {
+   "en": [
+    "a11y",
+    "accessibility"
+   ],
+   "ja": [
+    "アクセシビリティ"
+   ]
+  },
+  "wikidata": "Q808932"
+ },
+ {
+  "id": "machine-learning",
+  "broader": [
+   "artificial-intelligence"
+  ],
+  "related": [
+   "statistics"
+  ],
+  "names": {
+   "en": "Machine learning",
+   "ja": "機械学習",
+   "zh": "机器学习",
+   "ko": "기계 학습",
+   "es": "aprendizaje automático",
+   "fr": "apprentissage automatique",
+   "de": "maschinelles Lernen",
+   "pt": "aprendizagem automática"
+  },
+  "alt": {
+   "en": [
+    "ML",
+    "deep learning"
+   ],
+   "ja": [
+    "ML",
+    "深層学習",
+    "ディープラーニング"
+   ]
+  },
+  "wikidata": "Q2539"
+ },
+ {
+  "id": "large-language-models",
+  "broader": [
+   "artificial-intelligence"
+  ],
+  "related": [
+   "linguistics"
+  ],
+  "names": {
+   "en": "Large language models",
+   "ja": "大規模言語モデル",
+   "zh": "大型语言模型",
+   "ko": "대규모 언어 모델",
+   "es": "gran modelo de lenguaje",
+   "fr": "grand modèle de langage",
+   "de": "großes Sprachmodell",
+   "pt": "modelo de linguagem grande"
+  },
+  "alt": {
+   "en": [
+    "LLM",
+    "LLMs",
+    "generative AI"
+   ],
+   "ja": [
+    "LLM",
+    "生成AI"
+   ]
+  },
+  "wikidata": "Q115305900"
+ },
+ {
+  "id": "ai-agents",
+  "broader": [
+   "artificial-intelligence"
+  ],
+  "related": [
+   "large-language-models"
+  ],
+  "names": {
+   "en": "AI agents",
+   "ja": "AIエージェント",
+   "zh": "代理式人工智能",
+   "ko": "에이전틱 AI",
+   "es": "IA agéntica",
+   "fr": "IA agentique",
+   "de": "KI-Agent",
+   "pt": "Agente de IA"
+  },
+  "alt": {
+   "en": [
+    "agentic AI",
+    "agents"
+   ],
+   "ja": [
+    "エージェント"
+   ]
+  },
+  "wikidata": "Q132451509"
+ },
+ {
+  "id": "data-visualization",
+  "broader": [
+   "data-science"
+  ],
+  "related": [],
+  "names": {
+   "en": "Data visualization",
+   "ja": "データ可視化",
+   "zh": "資料視覺化",
+   "ko": "데이터 및 정보 시각화"
+  },
+  "alt": {
+   "en": [
+    "dataviz"
+   ],
+   "ja": [
+    "可視化"
+   ]
+  },
+  "wikidata": "Q133505171"
+ },
+ {
+  "id": "sql",
+  "broader": [
+   "databases"
+  ],
+  "related": [],
+  "names": {
+   "en": "SQL",
+   "ja": "SQL",
+   "zh": "结构化查询语句",
+   "ko": "SQL",
+   "fr": "Structured Query Language"
+  },
+  "alt": {
+   "ja": [
+    "エスキューエル"
+   ]
+  },
+  "wikidata": "Q47607"
+ },
+ {
+  "id": "kubernetes",
+  "broader": [
+   "cloud-computing"
+  ],
+  "related": [],
+  "names": {
+   "en": "Containers and Kubernetes",
+   "ja": "コンテナとKubernetes",
+   "zh": "Kubernetes",
+   "ko": "쿠버네티스",
+   "es": "Kubernetes",
+   "fr": "Kubernetes",
+   "de": "Kubernetes",
+   "pt": "Kubernetes"
+  },
+  "alt": {
+   "en": [
+    "kubernetes",
+    "docker",
+    "k8s",
+    "containers"
+   ],
+   "ja": [
+    "コンテナ",
+    "クバネティス",
+    "ドッカー"
+   ]
+  },
+  "wikidata": "Q22661306"
+ },
+ {
+  "id": "ontology-engineering",
+  "broader": [
+   "artificial-intelligence"
+  ],
+  "related": [
+   "logic"
+  ],
+  "names": {
+   "en": "Ontology and knowledge graphs",
+   "ja": "オントロジーと知識グラフ",
+   "zh": "本体工程",
+   "es": "ingeniería ontológica",
+   "fr": "ingénierie ontologique",
+   "de": "Ontologie-Entwicklung",
+   "pt": "Engenharia ontológica"
+  },
+  "alt": {
+   "en": [
+    "ontology",
+    "ontologies",
+    "knowledge graph",
+    "semantic web"
+   ],
+   "ja": [
+    "オントロジー",
+    "知識グラフ",
+    "セマンティックウェブ"
+   ]
+  },
+  "wikidata": "Q1027508"
+ },
+ {
+  "id": "jazz-piano",
+  "broader": [
+   "jazz",
+   "piano"
+  ],
+  "related": [],
+  "names": {
+   "en": "Jazz piano",
+   "ja": "ジャズピアノ",
+   "zh": "爵士鋼琴",
+   "ko": "재즈 피아노",
+   "es": "Piano de jazz",
+   "fr": "Jazz piano",
+   "de": "Jazz-Piano",
+   "pt": "Jazz piano"
+  },
+  "alt": {},
+  "wikidata": "Q13403364"
+ },
+ {
+  "id": "jazz-harmony",
+  "broader": [
+   "jazz",
+   "music-theory"
+  ],
+  "related": [],
+  "names": {
+   "en": "Jazz harmony",
+   "ja": "ジャズ和声",
+   "ko": "재즈 화성학",
+   "fr": "Harmonie du jazz",
+   "de": "Jazzharmonik",
+   "pt": "Harmonia de jazz"
+  },
+  "alt": {
+   "en": [
+    "jazz chords"
+   ],
+   "ja": [
+    "ジャズ理論",
+    "コード進行"
+   ]
+  },
+  "wikidata": "Q389278"
+ },
+ {
+  "id": "improvisation",
+  "broader": [
+   "jazz"
+  ],
+  "related": [],
+  "names": {
+   "en": "Improvisation",
+   "ja": "即興演奏",
+   "zh": "音樂即興",
+   "ko": "즉흥 연주",
+   "es": "improvisación musical",
+   "fr": "improvisation musicale",
+   "de": "Improvisation",
+   "pt": "improvisação"
+  },
+  "alt": {
+   "en": [
+    "jazz improvisation",
+    "improv"
+   ],
+   "ja": [
+    "アドリブ"
+   ]
+  },
+  "wikidata": "Q1049625"
+ },
+ {
+  "id": "jlpt-n2",
+  "broader": [
+   "japanese-language"
+  ],
+  "related": [],
+  "names": {
+   "en": "JLPT N2",
+   "ja": "日本語能力試験N2"
+  },
+  "alt": {
+   "en": [
+    "N2"
+   ],
+   "ja": [
+    "N2"
+   ]
+  }
+ }
+]

@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { MemoryStore } from "../server/store.ts";
+import type { Rooms } from "../server/meeting.ts";
+import type { Writer } from "../server/gemini.ts";
+import { userId } from "../server/auth.ts";
+import { start, TOP, type Running } from "./helpers.ts";
+
+let run: Running;
+const log: string[] = [];
+let up = true, state: "active" | "saved" | "failed" = "active", audio = 0;
+const rooms: Rooms = {
+  demo: false, ready: async () => up, open: async (e) => { log.push(`open ${e.id}`); }, close: async (e) => { log.push(`close ${e.id}`); },
+  token: async (e, u) => ({ url: "wss://livekit.test", token: `${e.id}:${u.id}` }),
+  recordings: async () => [{ egressId: "EG1", path: "recordings/x/1.ogg", state }],
+  withRecording: async (r, use) => use(r.path),
+};
+const draft = { summary: "We narrowed types.", transcript: [{ at: "00:01", text: "Hello" }], topics: [{ words: "type guards", subject: "type-guards", quote: "a guard" }, { words: "mystery" }] };
+const writer: Writer = { fromAudio: async () => { audio += 1; return structuredClone(draft); }, fromText: async () => structuredClone(draft), suggest: async () => ["TS", "nonsense words"] };
+before(async () => { run = await start({ rooms, writer }); });
+after(() => run.stop());
+const TS = `http://ts-circle.${TOP}`;
+const post = (path: string, cookie?: string, body: unknown = {}, extra = {}) => run.call(TS + path, { method: "POST", body, ...(cookie ? { cookie } : {}), ...extra });
+
+test("the last seats are never given twice", async () => {
+  const group = (await run.service.group("ts-circle"))!;
+  const { id } = await run.app.events.create(group, { title: "Small", starts_at: "2027-01-20T10:00:00Z", ends_at: "2027-01-20T11:00:00Z", capacity: 7, deadline: "2027-01-19T10:00:00Z" });
+  const people = Array.from({ length: 40 }, (_, i) => ({ id: userId(`p${i}@example.com`), email: `p${i}@example.com`, name: `P${i}` }));
+  // Everyone asks at once, and each asks twice.
+  const results = await Promise.all([...people, ...people].map((p) => run.app.events.apply(group, id, p)));
+  assert.equal(results.filter((r) => r.ok).length, 7);
+  assert.equal((await run.service.store.get("event", id))!.registered, 7);
+  assert.equal((await run.service.store.list("application", "event", id)).length, 7);
+  assert.ok(results.some((r) => !r.ok && /No seats/.test(r.reason)) && results.some((r) => !r.ok && /already applied/.test(r.reason)));
+});
+
+test("a transaction that lost a race runs again and sees the new value", async () => {
+  const store = new MemoryStore();
+  await store.put("login", "n", { next: "0", verifier: "", expires: 0 });
+  await Promise.all(Array.from({ length: 25 }, () => store.transaction(async (tx) => {
+    const value = (await tx.get("login", "n"))!;
+    tx.put("login", "n", { ...value, next: String(Number(value.next) + 1) });
+  })));
+  assert.equal((await store.get("login", "n"))!.next, "25");
+});
+
+test("applying: sign-in, reasons and the other site's requests", async () => {
+  assert.equal((await post("/api/events/ts-circle-3/apply")).status, 401);
+  const { cookie } = await run.signIn("ts-circle", "nina@example.com");
+  assert.equal((await post("/api/events/ts-circle-3/apply", cookie, {}, { origin: "http://type-night.ontomeet.test" })).status, 403);
+  assert.equal((await post("/api/events/ts-circle-3/apply", cookie, {}, { origin: null })).status, 403);
+  assert.equal((await post("/api/events/ts-circle-3/apply", cookie)).json.ok, true);
+  const again = await post("/api/events/ts-circle-3/apply", cookie);
+  assert.equal(again.status, 409);
+  assert.match(again.json.reason, /already applied/);
+  assert.match((await post("/api/events/ts-circle-4/apply", cookie)).json.reason, /No seats/);
+  assert.equal((await post("/api/events/type-night-3/apply", cookie)).status, 404, "another group's session");
+  const jazz = await run.signIn("jazz-kenban", "nina@example.com");
+  const open = await run.call(`${run.site("jazz-kenban")}/api/events/jazz-kenban-2/apply`, { method: "POST", body: {}, cookie: jazz.cookie });
+  assert.match(open.json.reason, /has not registered the deadline/);
+});
+
+test("a sign-in ticket works once, on one host, in one browser, for 60 seconds", async () => {
+  const first = await run.signIn("ts-circle", "max@example.com");
+  assert.equal((await run.call(`${TS}/api/me`, { cookie: first.cookie })).json.user.name, "Max Member");
+  assert.equal((await run.call(first.complete, { cookie: first.nonce })).status, 400, "used");
+  assert.equal((await run.call(`http://type-night.${TOP}/api/me`, { cookie: first.cookie })).json.user.name, "Max Member", "the cookie value itself is a session; browsers keep it on its own domain");
+
+  const ticket = async (host: string, nonce: string) => {
+    const answer = await run.call(`http://${TOP}/auth/dev`, { method: "POST", body: new URLSearchParams({ email: "max@example.com", host, nonce, next: "/" }).toString() });
+    return answer;
+  };
+  const begin = await run.call(`${TS}/auth/login?next=//evil.example`), login = new URL(String(begin.headers.location));
+  assert.equal(login.searchParams.get("next"), "/");
+  const nonce = String((begin.headers["set-cookie"] as unknown as string[])[0]).split(";")[0], hash = login.searchParams.get("nonce")!;
+  const other = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location);
+  assert.equal((await run.call(other)).status, 400, "another browser");
+  const moved = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location).replace("ts-circle", "type-night");
+  assert.equal((await run.call(moved, { cookie: nonce })).status, 400, "another host");
+  const late = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location);
+  run.clock.now += 61_000;
+  assert.equal((await run.call(late, { cookie: nonce })).status, 400, "too late");
+  assert.equal((await ticket("evil.example", hash)).status, 400, "not a group");
+});
+
+test("minutes are for members only, and other sites see only the shared topics", async () => {
+  const path = `${TS}/api/events/ts-circle-1/minutes`;
+  assert.equal((await run.call(path)).status, 401);
+  const opal = await run.signIn("ts-circle", "opal@example.com"), max = await run.signIn("ts-circle", "max@example.com");
+  assert.equal((await run.call(path, { cookie: opal.cookie })).status, 403);
+  const minutes = (await run.call(path, { cookie: max.cookie })).json.minutes;
+  assert.match(minutes.summary, /type guard/);
+  const shared = await run.call(`${TS}/api/facts?topic=${encodeURIComponent("型ガード")}`);
+  assert.deepEqual(shared.json.sessions.map((s: any) => s.event_id), ["ts-circle-1"]);
+  assert.ok(!shared.text.includes("payment"));
+  const page = await run.call(`${TS}/events/ts-circle-1`, { accept: "text/html" });
+  assert.ok(!page.text.includes("payment"));
+});
+
+test("the organizer decides what a session shares", async () => {
+  const group = (await run.service.group("ts-circle"))!;
+  await run.app.events.change(group, "ts-circle-2", (e) => ({ ...e, share: { seats: false, topics: false } }));
+  const [facts] = (await run.call(`${TS}/api/facts?event_id=ts-circle-2`)).json.sessions;
+  for (const key of ["capacity", "registered", "covered_topics"]) assert.equal(key in facts, false, key);
+  assert.equal((await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
+});
+
+test("the organizer's page is for the organizer", async () => {
+  const max = await run.signIn("ts-circle", "max@example.com");
+  assert.equal((await run.call(`${TS}/api/manage`, { cookie: max.cookie })).status, 403);
+  assert.equal((await post("/api/manage/events", max.cookie, { title: "x" })).status, 403);
+  const olivia = await run.signIn("ts-circle", "olivia@example.com");
+  const made = await post("/api/manage/events", olivia.cookie, { title: "Made\u202e here", starts_at: "2027-01-09T10:00:00+09:00", ends_at: "2027-01-09T11:00:00+09:00" });
+  assert.equal(made.json.ok, true);
+  const event = (await run.service.store.get("event", made.json.id))!;
+  assert.equal(event.title, "Made here");
+  assert.equal("requires" in event, false, "nobody said what to bring");
+  assert.deepEqual(event.search_keys.filter((k) => k.startsWith("en|")).slice(0, 3), ["en|typescript", "en|programming", "en|computing"]);
+  assert.equal((await post("/api/manage/events", olivia.cookie, { title: "x", starts_at: "2027-01-09T10:00", ends_at: "2027-01-09T11:00" })).status, 400, "no time zone");
+  assert.equal((await post("/api/manage/events", olivia.cookie, { title: "x", starts_at: "2027-01-09T10:00:00Z", ends_at: "2027-01-09T11:00:00Z", subjects: ["made-up"] })).status, 400);
+  assert.deepEqual((await post("/api/manage/suggest", olivia.cookie, { text: "We like generics" })).json.subjects.map((s: any) => s.id), ["generics", "typescript"]);
+});
+
+test("the meeting opens for people who applied, during the session only", async () => {
+  const start = Date.parse((await run.service.store.get("event", "ts-circle-3"))!.starts_at), end = Date.parse((await run.service.store.get("event", "ts-circle-3"))!.ends_at);
+  const nina = (await run.signIn("ts-circle", "nina@example.com")).cookie;
+  assert.equal((await post("/api/events/ts-circle-3/meeting", nina)).json.code, "too_early");
+  run.clock.now = start;
+  const inside = (await run.signIn("ts-circle", "nina@example.com")).cookie, max = (await run.signIn("ts-circle", "max@example.com")).cookie;
+  assert.equal((await post("/api/events/ts-circle-3/meeting")).status, 401);
+  assert.equal((await post("/api/events/ts-circle-3/meeting", max)).json.code, "not_applied");
+  up = false;
+  assert.equal((await post("/api/events/ts-circle-3/meeting", inside)).json.state, "preparing");
+  await run.app.meetings.tick();
+  assert.match((await run.service.store.get("notice", "ts-circle-3_server"))!.text, /does not answer/);
+  up = true;
+  const entered = (await post("/api/events/ts-circle-3/meeting", inside)).json;
+  assert.equal(entered.token, `ts-circle-3:${userId("nina@example.com")}`);
+  assert.ok(log.includes("open ts-circle-3"));
+  run.clock.now = end;
+  assert.equal((await post("/api/events/ts-circle-3/meeting", inside)).json.code, "over");
+});
+
+test("a recording becomes a draft, and its topics become facts only after the organizer confirms", async () => {
+  await run.app.meetings.tick();
+  assert.ok(!log.includes("close ts-circle-3"), "people may finish");
+  run.clock.now += 10 * 60_000;
+  await run.app.meetings.tick();
+  assert.ok(log.includes("close ts-circle-3"));
+  assert.equal(await run.service.store.get("minutes", "ts-circle-3"), undefined, "the recording is still being saved");
+  state = "saved";
+  await run.app.meetings.tick(); await run.app.meetings.tick();
+  assert.equal(audio, 1);
+  const nina = (await run.signIn("ts-circle", "nina@example.com")).cookie, olivia = (await run.signIn("ts-circle", "olivia@example.com")).cookie;
+  assert.equal((await run.call(`${TS}/api/events/ts-circle-3/minutes`, { cookie: nina })).json.minutes, null, "a draft is not shown");
+  assert.equal("covered_topics" in (await run.call(`${TS}/api/facts?event_id=ts-circle-3`)).json.sessions[0], false);
+  assert.equal((await post("/api/manage/events/ts-circle-3/confirm", olivia, { topics: ["type-guards"], summary: "Checked." })).status, 200);
+  assert.deepEqual((await run.call(`${TS}/api/facts?event_id=ts-circle-3`)).json.sessions[0].covered_topics, ["type-guards"]);
+  assert.equal((await run.call(`${TS}/api/events/ts-circle-3/minutes`, { cookie: nina })).json.minutes.summary, "Checked.");
+});
+
+test("a new subject: requested, added, and old sessions get new search keys", async () => {
+  const olivia = (await run.signIn("ts-circle", "olivia@example.com")).cookie;
+  await post("/api/manage/subject-requests", olivia, { name: "Branded types", note: "for session 5" });
+  const max = await run.signInTop("max@example.com"), opal = await run.signInTop("opal@example.com");
+  assert.equal((await run.call("/api/admin/requests", { cookie: max })).status, 403);
+  const [request] = (await run.call("/api/admin/requests", { cookie: opal })).json;
+  assert.equal(request.name, "Branded types");
+  const add = (body: object) => run.call("/api/admin/subjects", { method: "POST", cookie: opal, body });
+  assert.equal((await add({ id: "branded-types", names: { en: "Branded types" }, broader: ["nowhere"] })).status, 400);
+  assert.equal((await add({ id: "computing", names: { en: "Computing" }, broader: ["typescript"] })).status, 400, "no loops");
+  assert.equal((await add({ id: "branded-types", names: { en: "Branded types", ja: "ブランド型" }, broader: ["type-systems"], request: request.id })).status, 200);
+  assert.equal(run.service.subjects.lookup("ブランド型").id, "branded-types");
+  assert.equal((await add({ id: "typescript", names: { en: "TypeScript" }, alt: { en: ["TS"] }, broader: ["programming", "web-development"] })).status, 200);
+  assert.ok((await run.service.store.get("event", "ts-circle-5"))!.search_keys.includes("en|web-development"));
+});
+
+test("a group's public files let only the service and its partners call", async () => {
+  const manifest = await run.call(`${TS}/agent-manifest.json`);
+  assert.equal(manifest.headers["access-control-allow-origin"], "*");
+  assert.deepEqual(manifest.json.allowed_peers, [`http://type-night.${TOP}`]);
+  const bridge = await run.call(`${TS}/bridge/bridge-actions.js`);
+  assert.ok(bridge.text.includes(JSON.stringify([`http://${TOP}`, `http://type-night.${TOP}`])));
+  assert.ok(!String((await run.call(`${TS}/bridge/action-bridge.html`)).headers["content-security-policy"]).includes("frame-ancestors"));
+  assert.match(String((await run.call(`${TS}/`)).headers["content-security-policy"]), /frame-ancestors 'none'/);
+  assert.equal((await run.call(`http://nobody.${TOP}/`)).status, 404);
+  assert.equal((await run.call("/runtime/..%2f..%2f..%2fpackage.json")).status, 404);
+});
+
+test("a certificate only for hosts that exist here", async () => {
+  const ask = async (domain: string) => (await run.call(`http://app:3000/tls-check?domain=${domain}`)).status;
+  assert.deepEqual(await Promise.all([TOP, `ts-circle.${TOP}`, `nobody.${TOP}`, "example.org", ""].map(ask)), [200, 200, 404, 404, 404]);
+});

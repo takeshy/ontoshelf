@@ -1,0 +1,196 @@
+import { createWriteStream } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { Config } from "./config.ts";
+import type { Events } from "./events.ts";
+import { plainDraft, type Writer } from "./gemini.ts";
+import { HttpError } from "./http.ts";
+import type { EventRecord, Group, Minutes, Recording, User } from "./records.ts";
+import { ANY } from "./search.ts";
+import type { Service } from "./service.ts";
+
+/** People already inside may finish a sentence. Then the room closes, which ends the recording. */
+export const OVERRUN_MS = 10 * 60_000;
+/** How long before the start the meeting server is checked. */
+export const CHECK_MS = 3 * 60_000;
+const DAY = 86400_000;
+
+/** The meeting server. LiveKit in use, a stand-in in tests and without LiveKit. */
+export interface Rooms {
+  readonly demo: boolean;
+  ready(): Promise<boolean>;
+  /** Opens the room, with an audio-only recording that starts by itself. */
+  open(event: EventRecord): Promise<void>;
+  token(event: EventRecord, user: User): Promise<{ url: string; token: string }>;
+  close(event: EventRecord): Promise<void>;
+  recordings(event: EventRecord): Promise<Recording[]>;
+  /** Copies a recording to a file and passes its path. */
+  withRecording<T>(recording: Recording, use: (file: string) => Promise<T>): Promise<T>;
+}
+
+export const demoRooms: Rooms = {
+  demo: true,
+  ready: async () => true, open: async () => {}, close: async () => {}, recordings: async () => [],
+  token: async () => ({ url: "", token: "" }),
+  withRecording: async () => { throw new Error("There is no recording without a meeting server."); },
+};
+
+export async function liveKitRooms(settings: NonNullable<Config["livekit"]>): Promise<Rooms> {
+  const sdk = await import("livekit-server-sdk");
+  const http = settings.url.replace(/^ws/, "http");
+  const rooms = new sdk.RoomServiceClient(http, settings.apiKey, settings.apiSecret);
+  const egress = new sdk.EgressClient(http, settings.apiKey, settings.apiSecret);
+  return {
+    demo: false,
+    async ready() {
+      try { return (await fetch(http, { signal: AbortSignal.timeout(4000) })).ok; } catch { return false; }
+    },
+    async open(event) {
+      // The bucket and its credentials are in the recorder's own settings (infra/livekit/egress.yaml).
+      await rooms.createRoom({
+        name: event.id, emptyTimeout: 600, departureTimeout: 120,
+        egress: new sdk.RoomEgress({
+          room: new sdk.RoomCompositeEgressRequest({
+            audioOnly: true,
+            fileOutputs: [new sdk.EncodedFileOutput({ fileType: sdk.EncodedFileType.OGG, filepath: "recordings/{room_name}/{time}.ogg" })],
+          }),
+        }),
+      });
+    },
+    async token(event, user) {
+      const until = event.ends_ms + OVERRUN_MS;
+      const token = new sdk.AccessToken(settings.apiKey, settings.apiSecret, { identity: user.id, name: user.name, ttl: Math.max(60, Math.ceil((until - Date.now()) / 1000)) });
+      token.addGrant({ roomJoin: true, room: event.id, canPublish: true, canSubscribe: true, canPublishData: false });
+      return { url: settings.url, token: await token.toJwt() };
+    },
+    async close(event) {
+      if ((await rooms.listRooms([event.id])).length) await rooms.deleteRoom(event.id);
+    },
+    async recordings(event) {
+      const { EGRESS_COMPLETE, EGRESS_FAILED, EGRESS_ABORTED, EGRESS_LIMIT_REACHED } = sdk.EgressStatus;
+      return (await egress.listEgress({ roomName: event.id })).map((info) => ({
+        egressId: info.egressId, path: info.fileResults[0]?.filename || "",
+        state: info.status === EGRESS_COMPLETE || (info.status === EGRESS_LIMIT_REACHED && !!info.fileResults[0]) ? "saved"
+          : info.status === EGRESS_FAILED || info.status === EGRESS_ABORTED || info.status === EGRESS_LIMIT_REACHED ? "failed" : "active",
+      }));
+    },
+    async withRecording(recording, use) {
+      const { GoogleAuth } = await import("google-auth-library");
+      const token = await new GoogleAuth({ scopes: "https://www.googleapis.com/auth/devstorage.read_only" }).getAccessToken();
+      const answer = await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(settings.bucket)}/o/${encodeURIComponent(recording.path)}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!answer.ok || !answer.body) throw new Error(`Cloud Storage answered ${answer.status} for the recording.`);
+      const folder = await mkdtemp(path.join(tmpdir(), "ontomeet-"));
+      try {
+        const file = path.join(folder, "meeting.ogg");
+        await pipeline(Readable.fromWeb(answer.body as never), createWriteStream(file));
+        return await use(file);
+      } finally { await rm(folder, { recursive: true, force: true }); }
+    },
+  };
+}
+
+export class Meetings {
+  private readonly service: Service;
+  private readonly events: Events;
+  readonly rooms: Rooms;
+  private readonly writer: Writer | undefined;
+  private readonly busy = new Set<string>();
+  constructor(service: Service, events: Events, rooms: Rooms, writer?: Writer) {
+    this.service = service; this.events = events; this.rooms = rooms; this.writer = writer;
+  }
+
+  /** Only people who applied get in, and only during the session. The organizer applies to nothing. */
+  async enter(group: Group, id: string, user: User | undefined) {
+    if (!user) throw new HttpError(401, "Sign in to join the meeting.", "sign_in");
+    const event = await this.events.get(group, id), now = this.service.now();
+    if (!this.service.isOrganizer(group, user) && !(await this.service.applied(id, user))) throw new HttpError(403, "Only people who applied to this session can join.", "not_applied");
+    if (now < event.starts_ms) throw new HttpError(403, "The meeting has not started yet. You can join from the start time.", "too_early");
+    if (now >= event.ends_ms) throw new HttpError(403, "This meeting is over.", "over");
+    if (!(await this.rooms.ready())) return { state: "preparing" as const };
+    await this.rooms.open(event);
+    return { state: "open" as const, demo: this.rooms.demo, ends_at: event.ends_at, ...(await this.rooms.token(event, user)) };
+  }
+
+  private async tell(event: EventRecord, kind: string, text: string) {
+    const id = `${event.id}_${kind}`;
+    if (await this.service.store.get("notice", id)) return;
+    await this.service.store.put("notice", id, { id, group: event.group, event: event.id, text, at: new Date(this.service.now()).toISOString() });
+  }
+
+  /** Runs once a minute: warns when the meeting server is down, closes rooms, starts the minutes. */
+  async tick() {
+    if (this.rooms.demo) return;
+    const now = this.service.now();
+    const near = await this.service.store.findEvents({ keys: [`${ANY}|${ANY}`], from: now - DAY, to: now + CHECK_MS, limit: 200 });
+    for (const event of near) {
+      try {
+        const group = await this.service.group(event.group);
+        if (!group) continue;
+        if (now < event.ends_ms) {
+          if (!(await this.rooms.ready())) await this.tell(event, "server", "The meeting server does not answer, so nobody can join yet.");
+        } else if (now >= event.ends_ms + OVERRUN_MS) await this.wrapUp(group, event);
+      } catch (error) { console.error(`Meeting ${event.id}:`, error instanceof Error ? error.message : error); }
+    }
+  }
+
+  private async wrapUp(group: Group, event: EventRecord) {
+    if (this.busy.has(event.id) || event.minutesError || await this.service.store.get("minutes", event.id)) return;
+    this.busy.add(event.id);
+    try {
+      await this.rooms.close(event);
+      const recordings = await this.rooms.recordings(event);
+      if (!recordings.length || recordings.some((r) => r.state === "active")) return;
+      if (JSON.stringify(recordings) !== JSON.stringify(event.recordings)) await this.events.change(group, event.id, (e) => ({ ...e, recordings }));
+      const saved = recordings.filter((r) => r.state === "saved" && r.path);
+      const fail = async (text: string) => {
+        await this.events.change(group, event.id, (e) => ({ ...e, minutesError: text }));
+        await this.tell(event, "minutes", `${text} You can type the minutes instead.`);
+      };
+      if (!saved.length) return await fail("The recording was not saved.");
+      const writer = this.writer;
+      if (!writer) return await fail("There is no key for writing minutes from a recording.");
+      try {
+        const drafts = [];
+        for (const recording of saved) drafts.push(await this.rooms.withRecording(recording, (file) => writer.fromAudio(file)));
+        await this.save(group, event, "recording", {
+          summary: drafts.map((d) => d.summary).join("\n\n"), transcript: drafts.flatMap((d) => d.transcript),
+          topics: drafts.flatMap((d) => d.topics).filter((t, i, all) => !t.subject || all.findIndex((o) => o.subject === t.subject) === i),
+        });
+      } catch (error) {
+        console.error(`Minutes ${event.id}:`, error instanceof Error ? error.message : error);
+        await fail("The minutes could not be written from the recording.");
+      }
+    } finally { this.busy.delete(event.id); }
+  }
+
+  private async save(group: Group, event: EventRecord, origin: Minutes["origin"], draft: Pick<Minutes, "summary" | "transcript" | "topics">) {
+    const minutes: Minutes = { event: event.id, group: group.id, status: "draft", origin, ...draft };
+    await this.service.store.put("minutes", event.id, minutes);
+    await this.tell(event, "draft", "A draft of the minutes is ready for you to check.");
+    return minutes;
+  }
+
+  /** The organizer's own notes, instead of a recording. */
+  async typed(group: Group, id: string, text: string): Promise<Minutes> {
+    const event = await this.events.get(group, id);
+    if (!text) throw new HttpError(400, "Type what the session covered.");
+    let draft = plainDraft(this.service.subjects, text);
+    if (this.writer) {
+      try { draft = await this.writer.fromText(text); } catch (error) { console.error("Minutes from notes:", error instanceof Error ? error.message : error); }
+    }
+    return this.save(group, event, "typed", draft);
+  }
+
+  /** Subjects for a description, from the vocabulary only. */
+  async suggest(text: string): Promise<string[]> {
+    const found = this.service.subjects.mentionedIn(text);
+    if (this.writer && text) {
+      try { for (const words of await this.writer.suggest(text)) { const { id } = this.service.subjects.lookup(words); if (id && !found.includes(id)) found.push(id); } }
+      catch (error) { console.error("Subject suggestions:", error instanceof Error ? error.message : error); }
+    }
+    return found.slice(0, 8);
+  }
+}

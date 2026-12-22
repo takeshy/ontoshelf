@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.terraform/
+*.tfstate*
+*.tfvars
+infra/livekit/recorder.json
+infra/app/app.env

@@ -1,0 +1,14 @@
+# Each group is a subdomain, so each host gets its own certificate at its first visit.
+# The app says which hosts exist, so nobody can make this server ask for others.
+{
+	on_demand_tls {
+		ask http://app:3000/tls-check
+	}
+}
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy app:3000
+}

@@ -1,0 +1,1416 @@
+{
+ "religion": {
+  "q": "Q9174",
+  "about": "social-cultural system",
+  "names": {
+   "es": "religión",
+   "de": "Religion",
+   "fr": "religion",
+   "ja": "宗教",
+   "ko": "종교",
+   "pt": "religião",
+   "zh": "宗教",
+   "en": "religion"
+  }
+ },
+ "social-sciences": {
+  "q": "Q34749",
+  "about": "study of society and human behavior, shaped by context and values, with empirical limits",
+  "names": {
+   "zh": "社會科學",
+   "es": "ciencias sociales",
+   "pt": "ciências sociais",
+   "ko": "사회과학",
+   "fr": "sciences sociales",
+   "de": "Sozialwissenschaft",
+   "ja": "社会科学",
+   "en": "social science"
+  }
+ },
+ "computing": {
+  "q": "Q179310",
+  "about": "human activity related to the processing of information by use of mechanical devices",
+  "names": {
+   "pt": "computação",
+   "ja": "コンピューティング",
+   "ko": "컴퓨팅",
+   "en": "computing",
+   "zh": "计算",
+   "fr": "technologie informatique",
+   "es": "informática",
+   "de": "Computing"
+  }
+ },
+ "media": {
+  "q": "Q11033",
+  "about": "means of public communication intended to convey information and other content to large audiences",
+  "names": {
+   "de": "Massenmedien",
+   "ko": "대중 매체",
+   "es": "medio de comunicación de masas",
+   "fr": "média de masse",
+   "ja": "マスメディア",
+   "pt": "meios de comunicação social",
+   "zh": "大眾媒體",
+   "en": "mass media"
+  }
+ },
+ "philosophy": {
+  "q": "Q5891",
+  "about": "study of questions concerning being, thought, knowledge, and conduct for which no objective answers have been established, using logical reasoning",
+  "names": {
+   "en": "philosophy",
+   "de": "Philosophie",
+   "es": "filosofía",
+   "fr": "philosophie",
+   "ja": "哲学",
+   "ko": "철학",
+   "pt": "filosofia",
+   "zh": "哲學"
+  }
+ },
+ "ethics": {
+  "q": "Q9465",
+  "about": "branch of philosophy that systematizes, defends, and recommends concepts of right and wrong conduct",
+  "names": {
+   "en": "ethics",
+   "de": "Ethik",
+   "fr": "éthique",
+   "es": "ética",
+   "ja": "倫理学",
+   "ko": "윤리학",
+   "pt": "ética",
+   "zh": "伦理学"
+  }
+ },
+ "logic": {
+  "q": "Q8078",
+  "about": "study of correct reasoning",
+  "names": {
+   "fr": "logique",
+   "en": "logic",
+   "de": "Logik",
+   "es": "lógica",
+   "ja": "論理学",
+   "ko": "논리학",
+   "pt": "lógica",
+   "zh": "邏輯學"
+  }
+ },
+ "psychology": {
+  "q": "Q9418",
+  "about": "study of mental functions and behaviours",
+  "names": {
+   "en": "psychology",
+   "fr": "psychologie",
+   "de": "Psychologie",
+   "es": "psicología",
+   "ja": "心理学",
+   "ko": "심리학",
+   "pt": "psicologia",
+   "zh": "心理學"
+  }
+ },
+ "buddhism": {
+  "q": "Q748",
+  "about": "Indian religion",
+  "names": {
+   "es": "budismo",
+   "zh": "佛教",
+   "pt": "budismo",
+   "de": "Buddhismus",
+   "en": "Buddhism",
+   "fr": "bouddhisme",
+   "ko": "불교",
+   "ja": "仏教"
+  }
+ },
+ "christianity": {
+  "q": "Q5043",
+  "about": "Abrahamic monotheistic religion",
+  "names": {
+   "es": "cristianismo",
+   "pt": "cristianismo",
+   "de": "Christentum",
+   "en": "Christianity",
+   "fr": "christianisme",
+   "zh": "基督教",
+   "ja": "キリスト教",
+   "ko": "기독교"
+  }
+ },
+ "hinduism": {
+  "q": "Q9089",
+  "about": "religion widely practiced in the Indian subcontinent",
+  "names": {
+   "en": "Hinduism",
+   "es": "hinduismo",
+   "de": "Hinduismus",
+   "fr": "hindouisme",
+   "ja": "ヒンドゥー教",
+   "ko": "힌두교",
+   "pt": "hinduísmo",
+   "zh": "印度教"
+  }
+ },
+ "islam": {
+  "q": "Q432",
+  "about": "monotheistic Abrahamic religion founded by Muhammad",
+  "names": {
+   "en": "Islam",
+   "fr": "islam",
+   "es": "islam",
+   "de": "Islam",
+   "ja": "イスラム教",
+   "ko": "이슬람교",
+   "pt": "islamismo",
+   "zh": "伊斯兰教"
+  }
+ },
+ "judaism": {
+  "q": "Q9268",
+  "about": "Abrahamic monotheistic ethnic religion of the Jews",
+  "names": {
+   "es": "judaísmo",
+   "zh": "猶太教",
+   "pt": "judaísmo",
+   "de": "Judentum",
+   "en": "Judaism",
+   "fr": "judaïsme",
+   "ko": "유대교",
+   "ja": "ユダヤ教"
+  }
+ },
+ "sociology": {
+  "q": "Q21201",
+  "about": "social science that studies human society and its development",
+  "names": {
+   "zh": "社會學",
+   "es": "sociología",
+   "pt": "sociologia",
+   "ja": "社会学",
+   "fr": "sociologie",
+   "ko": "사회학",
+   "de": "Soziologie",
+   "en": "sociology"
+  }
+ },
+ "statistics": {
+  "q": "Q12483",
+  "about": "study of the collection, analysis, interpretation, and presentation of data",
+  "names": {
+   "en": "statistics",
+   "fr": "statistique",
+   "es": "estadística",
+   "de": "Statistik",
+   "ja": "統計学",
+   "ko": "통계학",
+   "pt": "estatística",
+   "zh": "統計學"
+  }
+ },
+ "politics": {
+  "q": "Q36442",
+  "about": "scientific study of politics",
+  "names": {
+   "zh": "政治學",
+   "es": "ciencia política",
+   "pt": "ciência política",
+   "fr": "science politique",
+   "ko": "정치학",
+   "de": "Politikwissenschaft",
+   "ja": "政治学",
+   "en": "political science"
+  }
+ },
+ "economics": {
+  "q": "Q8134",
+  "about": "social science that studies the production, distribution, and consumption of goods and services",
+  "names": {
+   "en": "economics",
+   "fr": "science économique",
+   "de": "Wirtschaftswissenschaft",
+   "es": "ciencia económica",
+   "ja": "経済学",
+   "ko": "경제학",
+   "pt": "ciência economia",
+   "zh": "经济学"
+  }
+ },
+ "law": {
+  "q": "Q7748",
+  "about": "system of rules and guidelines, generally backed by governmental authority",
+  "names": {
+   "en": "law",
+   "fr": "droit",
+   "de": "Recht",
+   "es": "derecho",
+   "ja": "法",
+   "ko": "법",
+   "pt": "direito",
+   "zh": "法律"
+  }
+ },
+ "public-administration": {
+  "q": "Q31728",
+  "about": "generic term for the administrations that perform tasks of the state, including bodies governed by public law",
+  "names": {
+   "zh": "公共行政",
+   "fr": "administration publique",
+   "ko": "행정",
+   "es": "administración pública",
+   "de": "öffentliche Verwaltung",
+   "ja": "行政",
+   "en": "public administration",
+   "pt": "administração pública"
+  }
+ },
+ "education": {
+  "q": "Q8434",
+  "about": "transmission of knowledge and skills",
+  "names": {
+   "en": "education",
+   "fr": "éducation",
+   "de": "Ausbildung",
+   "es": "educación",
+   "ja": "教育",
+   "ko": "교육",
+   "pt": "educação",
+   "zh": "教育"
+  }
+ },
+ "folklore": {
+  "q": "Q36192",
+  "about": "cultural expressions of a particular group of people, manifested in verbal form (proverbs, jokes, legends, songs), material form (objects of art), customs (beliefs and ways of doing things)",
+  "names": {
+   "zh": "民俗學",
+   "es": "folclore",
+   "pt": "folclore",
+   "ko": "민속",
+   "fr": "folklore",
+   "de": "Folklore",
+   "ja": "伝承",
+   "en": "folklore"
+  }
+ },
+ "mathematics": {
+  "q": "Q395",
+  "about": "field of study",
+  "names": {
+   "fr": "mathématiques",
+   "en": "mathematics",
+   "de": "Mathematik",
+   "pt": "matemática",
+   "es": "matemática",
+   "ja": "数学",
+   "ko": "수학",
+   "zh": "數學"
+  }
+ },
+ "astronomy": {
+  "q": "Q333",
+  "about": "natural science studying celestial objects and phenomena in the cosmos",
+  "names": {
+   "en": "astronomy",
+   "fr": "astronomie",
+   "es": "astronomía",
+   "de": "Astronomie",
+   "ja": "天文学",
+   "ko": "천문학",
+   "pt": "astronomia",
+   "zh": "天文學"
+  }
+ },
+ "physics": {
+  "q": "Q413",
+  "about": "study of matter and its motion, along with related concepts such as energy and force",
+  "names": {
+   "de": "Physik",
+   "fr": "physique",
+   "ja": "物理学",
+   "ko": "물리학",
+   "pt": "física",
+   "zh": "物理學",
+   "en": "physics",
+   "es": "física"
+  }
+ },
+ "chemistry": {
+  "q": "Q2329",
+  "about": "branch of physical science concerned with the composition, structure and properties of matter",
+  "names": {
+   "fr": "chimie",
+   "en": "chemistry",
+   "de": "Chemie",
+   "es": "química",
+   "ja": "化学",
+   "ko": "화학",
+   "pt": "química",
+   "zh": "化學"
+  }
+ },
+ "earth-science": {
+  "q": "Q8008",
+  "about": "fields of science dealing with planet Earth and its nearby planets in space",
+  "names": {
+   "en": "Earth science",
+   "fr": "sciences de la Terre",
+   "de": "Geowissenschaften",
+   "es": "ciencias de la Tierra",
+   "ja": "地球科学",
+   "ko": "지구과학",
+   "pt": "ciências da terra",
+   "zh": "地球科學"
+  }
+ },
+ "biology": {
+  "q": "Q420",
+  "about": "scientific study of living things, especially their structure, function, growth, evolution, and distribution",
+  "names": {
+   "en": "biology",
+   "de": "Biologie",
+   "fr": "biologie",
+   "zh": "生物学",
+   "es": "biología",
+   "pt": "biologia",
+   "ja": "生物学",
+   "ko": "생물학"
+  }
+ },
+ "ecology": {
+  "q": "Q7150",
+  "about": "scientific study of the relationships between living organisms",
+  "names": {
+   "en": "ecology",
+   "fr": "écologie",
+   "de": "Ökologie",
+   "es": "ecología",
+   "ja": "生態学",
+   "ko": "생태학",
+   "pt": "ecologia",
+   "zh": "生态学"
+  }
+ },
+ "botany": {
+  "q": "Q441",
+  "about": "science of plant life",
+  "names": {
+   "en": "botany",
+   "fr": "botanique",
+   "es": "botánica",
+   "de": "Botanik",
+   "ja": "植物学",
+   "ko": "식물학",
+   "pt": "botânica",
+   "zh": "植物学"
+  }
+ },
+ "zoology": {
+  "q": "Q431",
+  "about": "scientific study of animals",
+  "names": {
+   "fr": "zoologie",
+   "en": "zoology",
+   "de": "Zoologie",
+   "es": "zoología",
+   "ja": "動物学",
+   "ko": "동물학",
+   "pt": "zoologia",
+   "zh": "動物學"
+  }
+ },
+ "engineering": {
+  "q": "Q11023",
+  "about": "type of applied science",
+  "names": {
+   "de": "Ingenieurwissenschaft",
+   "fr": "ingénierie",
+   "ja": "工学",
+   "ko": "공학",
+   "pt": "engenharia",
+   "zh": "工程學",
+   "en": "engineering",
+   "es": "ingeniería"
+  }
+ },
+ "agriculture": {
+  "q": "Q11451",
+  "about": "practice of cultivating plants and raising animals to produce food, fiber, fuel, and other products; one of humanity's oldest and most widespread activities, forming the foundation of most human civilizations",
+  "names": {
+   "en": "agriculture",
+   "fr": "agriculture",
+   "de": "Landwirtschaft",
+   "es": "agricultura",
+   "ja": "農業",
+   "ko": "농업",
+   "pt": "agricultura",
+   "zh": "农业"
+  }
+ },
+ "food": {
+  "q": "Q38695",
+  "about": "preparing food for consumption by the application of heat",
+  "names": {
+   "zh": "烹饪",
+   "es": "cocinar",
+   "pt": "cozedura",
+   "fr": "cuisson des aliments",
+   "ko": "요리",
+   "de": "Kochen",
+   "ja": "調理",
+   "en": "cooking"
+  }
+ },
+ "crafts": {
+  "q": "Q877729",
+  "about": "field of work where useful and decorative objects are made completely by hand or by using only simple tools",
+  "names": {
+   "en": "handicraft",
+   "de": "Kunsthandwerk",
+   "es": "artesanía",
+   "fr": "artisanat",
+   "ja": "手芸",
+   "pt": "artesanato",
+   "zh": "手工藝",
+   "ko": "수예"
+  }
+ },
+ "urban-planning": {
+  "q": "Q69883",
+  "about": "technical and political process concerned with the use of land and design of the urban environment",
+  "names": {
+   "zh": "城市规划",
+   "fr": "urbanisme",
+   "ko": "도시 계획",
+   "es": "planeamiento urbanístico",
+   "de": "Stadtplanung",
+   "ja": "都市計画",
+   "pt": "planeamento urbano",
+   "en": "urban planning"
+  }
+ },
+ "architecture": {
+  "q": "Q12271",
+  "about": "process of planning, designing and construction",
+  "names": {
+   "en": "architecture",
+   "fr": "architecture",
+   "de": "Architektur",
+   "es": "arquitectura",
+   "ja": "建築",
+   "ko": "건축",
+   "pt": "arquitetura",
+   "zh": "建筑"
+  }
+ },
+ "sculpture": {
+  "q": "Q11634",
+  "about": "branch of the visual arts that operates in three dimensions",
+  "names": {
+   "fr": "sculpture",
+   "en": "art of sculpture",
+   "de": "Bildhauerkunst",
+   "es": "escultura",
+   "ja": "彫刻",
+   "ko": "조각",
+   "pt": "escultura",
+   "zh": "雕塑藝術"
+  }
+ },
+ "design": {
+  "q": "Q82604",
+  "about": "creation of a plan or convention for the construction of an object or a system; process of creation; act of creativity and innovation",
+  "names": {
+   "zh": "设计",
+   "es": "diseño",
+   "pt": "design",
+   "fr": "design",
+   "ko": "디자인",
+   "de": "Design",
+   "ja": "デザイン",
+   "en": "design"
+  }
+ },
+ "painting": {
+  "q": "Q11629",
+  "about": "practice of applying paint, pigment, color or other medium to a surface",
+  "names": {
+   "fr": "peinture",
+   "en": "painting",
+   "de": "Malerei",
+   "es": "pintura",
+   "ja": "絵画",
+   "ko": "회화",
+   "pt": "pintura",
+   "zh": "绘画"
+  }
+ },
+ "music": {
+  "q": "Q638",
+  "about": "art using sound",
+  "names": {
+   "en": "music",
+   "es": "música",
+   "de": "Musik",
+   "fr": "musique",
+   "pt": "música",
+   "ja": "音楽",
+   "ko": "음악",
+   "zh": "音樂"
+  }
+ },
+ "film": {
+  "q": "Q11424",
+  "about": "visual art work that simulates experiences and communicates ideas, stories, or emotions through moving images, generally synchronized with sound since the 1930s",
+  "names": {
+   "en": "film",
+   "fr": "film",
+   "ja": "映画",
+   "de": "Film",
+   "es": "película",
+   "ko": "영화",
+   "pt": "filme",
+   "zh": "電影"
+  }
+ },
+ "theatre": {
+  "q": "Q11635",
+  "about": "art of creating stories and performing them live in front of public",
+  "names": {
+   "fr": "théâtre",
+   "en": "theatre",
+   "de": "Theater",
+   "es": "teatro",
+   "ja": "演劇",
+   "ko": "연극",
+   "pt": "teatro",
+   "zh": "劇場藝術"
+  }
+ },
+ "games": {
+  "q": "Q11410",
+  "about": "structured form of play",
+  "names": {
+   "en": "game",
+   "fr": "jeu",
+   "de": "Spiel",
+   "ja": "ゲーム",
+   "ko": "게임",
+   "pt": "jogo",
+   "zh": "遊戲",
+   "es": "juego"
+  }
+ },
+ "sports": {
+  "q": "Q349",
+  "about": "form of event or activity involving competition; series of activities that provides challenges for an individual or team/s of participants",
+  "names": {
+   "en": "sport",
+   "fr": "sport",
+   "de": "Sport",
+   "es": "deporte",
+   "ja": "スポーツ",
+   "ko": "스포츠",
+   "pt": "desporto",
+   "zh": "体育"
+  }
+ },
+ "linguistics": {
+  "q": "Q8162",
+  "about": "scientific study of language",
+  "names": {
+   "en": "linguistics",
+   "fr": "linguistique",
+   "de": "Sprachwissenschaft",
+   "es": "lingüística",
+   "ja": "言語学",
+   "ko": "언어학",
+   "pt": "linguística",
+   "zh": "语言学"
+  }
+ },
+ "literature": {
+  "q": "Q8242",
+  "about": "polysemous term referring to a written art form, and the set of all literary works",
+  "names": {
+   "en": "literature",
+   "fr": "littérature",
+   "de": "Literatur",
+   "es": "literatura",
+   "ja": "文学",
+   "ko": "문학",
+   "pt": "literatura",
+   "zh": "文學"
+  }
+ },
+ "geography": {
+  "q": "Q1071",
+  "about": "science that studies the terrestrial surface, the societies that inhabit it and the territories, landscapes, places or regions that form it when interacting with each other",
+  "names": {
+   "en": "geography",
+   "fr": "géographie",
+   "zh": "地理學",
+   "es": "geografía",
+   "pt": "geografia",
+   "ja": "地理学",
+   "ko": "지리학",
+   "de": "Geographie"
+  }
+ },
+ "archaeology": {
+  "q": "Q23498",
+  "about": "study of the past via material culture",
+  "names": {
+   "zh": "考古學",
+   "es": "arqueología",
+   "pt": "arqueologia",
+   "ja": "考古学",
+   "ko": "고고학",
+   "fr": "archéologie",
+   "de": "Archäologie",
+   "en": "archaeology"
+  }
+ },
+ "biography": {
+  "q": "Q36279",
+  "about": "written account of a person's life",
+  "names": {
+   "zh": "傳記",
+   "es": "biografía",
+   "pt": "biografia",
+   "ko": "전기",
+   "fr": "biographie",
+   "de": "Biografie",
+   "ja": "伝記",
+   "en": "biography"
+  }
+ },
+ "history": {
+  "q": "Q309",
+  "about": "past events and their documentation, studied through historiography, archaeology, and related disciplines",
+  "names": {
+   "en": "history",
+   "fr": "histoire",
+   "de": "Geschichte",
+   "es": "historia",
+   "ja": "歴史",
+   "ko": "역사",
+   "pt": "história",
+   "zh": "歷史"
+  }
+ },
+ "programming": {
+  "q": "Q80006",
+  "about": "the process of designing and building an executable computer program to accomplish a specific computing result or to perform a specific task",
+  "names": {
+   "zh": "计算机程序设计",
+   "es": "programación",
+   "pt": "programação de computadores",
+   "ko": "컴퓨터 프로그래밍",
+   "fr": "programmation",
+   "de": "Programmierung",
+   "ja": "コンピュータプログラミング",
+   "en": "computer programming"
+  }
+ },
+ "data-science": {
+  "q": "Q2374463",
+  "about": "field of study to extract insights from data",
+  "names": {
+   "en": "data science",
+   "fr": "science des données",
+   "ja": "データサイエンス",
+   "pt": "ciência de dados",
+   "es": "ciencia de datos",
+   "zh": "数据科学",
+   "de": "Data Science",
+   "ko": "데이터 사이언스"
+  }
+ },
+ "artificial-intelligence": {
+  "q": "Q11660",
+  "about": "field that develops and studies software enabling machines to exhibit intelligent behavior",
+  "names": {
+   "en": "artificial intelligence",
+   "fr": "intelligence artificielle",
+   "de": "künstliche Intelligenz",
+   "es": "inteligencia artificial",
+   "ja": "人工知能",
+   "ko": "인공지능",
+   "pt": "inteligência artificial",
+   "zh": "人工智能"
+  }
+ },
+ "databases": {
+  "q": "Q8513",
+  "about": "organized collection of data in computing",
+  "names": {
+   "en": "database",
+   "de": "Datenbank",
+   "es": "base de datos",
+   "fr": "base de données",
+   "ja": "データベース",
+   "ko": "데이터베이스",
+   "pt": "base de dados",
+   "zh": "資料庫"
+  }
+ },
+ "computer-networks": {
+  "q": "Q1301371",
+  "about": "network that allows computers to share resources and communicate with each other",
+  "names": {
+   "en": "computer network",
+   "zh": "計算機網絡",
+   "es": "red de computadoras",
+   "pt": "rede de computadores",
+   "fr": "réseau informatique",
+   "de": "Rechnernetz",
+   "ko": "컴퓨터 네트워크",
+   "ja": "コンピューター・ネットワーク"
+  }
+ },
+ "information-security": {
+  "q": "Q189900",
+  "about": "practice of protecting information and systems by mitigating information risks",
+  "names": {
+   "ko": "정보 보안",
+   "fr": "sécurité de l'information",
+   "es": "seguridad de la información",
+   "de": "Informationssicherheit",
+   "ja": "情報セキュリティ",
+   "en": "information security",
+   "pt": "segurança da informação",
+   "zh": "信息安全"
+  }
+ },
+ "cloud-computing": {
+  "q": "Q483639",
+  "about": "form of Internet-based computing, whereby shared resources, software and information are provided to computers and other devices",
+  "names": {
+   "es": "computación en la nube",
+   "pt": "computação em nuvem",
+   "fr": "cloud computing",
+   "ko": "클라우드 컴퓨팅",
+   "de": "Cloud-Computing",
+   "ja": "クラウドコンピューティング",
+   "zh": "雲端運算",
+   "en": "cloud computing"
+  }
+ },
+ "web-development": {
+  "q": "Q386275",
+  "about": "development of a website for the Internet",
+  "names": {
+   "fr": "programmation web",
+   "en": "web development",
+   "pt": "desenvolvimento web",
+   "es": "desarrollo web",
+   "zh": "網頁程式設計",
+   "ja": "ウェブ開発",
+   "ko": "웹 개발",
+   "de": "Webentwicklung"
+  }
+ },
+ "operating-systems": {
+  "q": "Q9135",
+  "about": "software that manages computer hardware resources",
+  "names": {
+   "de": "Betriebssystem",
+   "es": "sistema operativo",
+   "fr": "système d'exploitation",
+   "ja": "オペレーティングシステム",
+   "ko": "운영체제",
+   "pt": "sistema operativo",
+   "zh": "操作系统",
+   "en": "operating system"
+  }
+ },
+ "user-experience": {
+  "q": "Q11248500",
+  "about": "field of design focusing on the creation of user centered products and services",
+  "names": {
+   "ko": "사용자 경험 디자인",
+   "en": "user experience design",
+   "fr": "UX design",
+   "zh": "用户体验设计",
+   "ja": "ユーザー・エクスペリエンス・デザイン",
+   "de": "UX Design",
+   "es": "Diseño de experiencia de usuario"
+  }
+ },
+ "english-language": {
+  "q": "Q1860",
+  "about": "West Germanic language",
+  "names": {
+   "es": "inglés",
+   "zh": "英語",
+   "pt": "inglês",
+   "de": "Englisch",
+   "en": "English",
+   "fr": "anglais",
+   "ja": "英語",
+   "ko": "영어"
+  }
+ },
+ "japanese-language": {
+  "q": "Q5287",
+  "about": "language spoken in East Asia",
+  "names": {
+   "es": "japonés",
+   "pt": "japonês",
+   "de": "Japanisch",
+   "en": "Japanese",
+   "fr": "japonais",
+   "zh": "日語",
+   "ja": "日本語",
+   "ko": "일본어"
+  }
+ },
+ "spanish-language": {
+  "q": "Q1321",
+  "about": "Romance language originating in the Iberian Peninsula",
+  "names": {
+   "es": "español",
+   "zh": "西班牙語",
+   "pt": "espanhol",
+   "de": "Spanisch",
+   "en": "Spanish",
+   "fr": "espagnol",
+   "ja": "スペイン語",
+   "ko": "스페인어"
+  }
+ },
+ "chinese-language": {
+  "q": "Q7850",
+  "about": "language group of the Sinitic languages",
+  "names": {
+   "en": "Chinese",
+   "fr": "chinois",
+   "de": "Chinesisch",
+   "es": "chino",
+   "ja": "中国語",
+   "ko": "중국어",
+   "pt": "língua chinesa",
+   "zh": "中文"
+  }
+ },
+ "korean-language": {
+  "q": "Q9176",
+  "about": "language native to the Korean Peninsula",
+  "names": {
+   "en": "Korean",
+   "fr": "coréen",
+   "de": "Koreanisch",
+   "es": "coreano",
+   "ja": "朝鮮語",
+   "ko": "한국어",
+   "pt": "coreano",
+   "zh": "朝鮮語"
+  }
+ },
+ "french-language": {
+  "q": "Q150",
+  "about": "Romance language",
+  "names": {
+   "es": "francés",
+   "zh": "法语",
+   "pt": "francês",
+   "de": "Französisch",
+   "en": "French",
+   "ja": "フランス語",
+   "ko": "프랑스어",
+   "fr": "français"
+  }
+ },
+ "german-language": {
+  "q": "Q188",
+  "about": "West Germanic language",
+  "names": {
+   "es": "alemán",
+   "zh": "德语",
+   "pt": "alemão",
+   "de": "Deutsch",
+   "en": "German",
+   "fr": "allemand",
+   "ja": "ドイツ語",
+   "ko": "독일어"
+  }
+ },
+ "sign-language": {
+  "q": "Q34228",
+  "about": "language which uses manual communication and body language to convey meaning",
+  "names": {
+   "zh": "手語",
+   "es": "lengua de señas",
+   "pt": "língua gestual",
+   "fr": "langue des signes",
+   "ko": "수어",
+   "de": "Gebärdensprache",
+   "ja": "手話",
+   "en": "sign language"
+  }
+ },
+ "classical-music": {
+  "q": "Q9730",
+  "about": "broad tradition of Western art music",
+  "names": {
+   "fr": "musique classique",
+   "en": "classical music",
+   "de": "klassische Musik",
+   "es": "música clásica",
+   "ja": "クラシック音楽",
+   "ko": "서양 고전 음악",
+   "pt": "música clássica",
+   "zh": "古典音樂"
+  }
+ },
+ "jazz": {
+  "q": "Q8341",
+  "about": "musical style and genre",
+  "names": {
+   "fr": "jazz",
+   "de": "Jazz",
+   "en": "jazz",
+   "es": "jazz",
+   "ja": "ジャズ",
+   "ko": "재즈",
+   "pt": "jazz",
+   "zh": "爵士乐"
+  }
+ },
+ "popular-music": {
+  "q": "Q373342",
+  "about": "music genres distributed to large audiences and considered to have wide appeal",
+  "names": {
+   "en": "popular music",
+   "es": "música popular",
+   "fr": "musique populaire",
+   "ja": "ポピュラー音楽",
+   "ko": "대중음악",
+   "pt": "música popular",
+   "zh": "流行音樂",
+   "de": "populäre Musik"
+  }
+ },
+ "singing": {
+  "q": "Q27939",
+  "about": "act of producing musical sounds with the voice",
+  "names": {
+   "zh": "歌唱",
+   "es": "canto",
+   "ja": "歌唱",
+   "fr": "chant",
+   "ko": "가창",
+   "de": "Gesang",
+   "en": "singing",
+   "pt": "canto"
+  }
+ },
+ "music-theory": {
+  "q": "Q193544",
+  "about": "study of the theoretical aspects of music and its notation",
+  "names": {
+   "ko": "음악 이론",
+   "fr": "théorie de la musique",
+   "es": "teoría de la música",
+   "de": "Musiktheorie",
+   "ja": "音楽理論",
+   "en": "music theory",
+   "pt": "teoria musical",
+   "zh": "音樂理論"
+  }
+ },
+ "piano": {
+  "q": "Q5994",
+  "about": "musical keyboard instrument",
+  "names": {
+   "fr": "piano",
+   "en": "piano",
+   "de": "Klavier",
+   "es": "piano",
+   "ja": "ピアノ",
+   "ko": "피아노",
+   "pt": "piano",
+   "zh": "钢琴"
+  }
+ },
+ "guitar": {
+  "q": "Q6607",
+  "about": "fretted string instrument",
+  "names": {
+   "fr": "guitare",
+   "en": "guitar",
+   "de": "Gitarre",
+   "es": "guitarra",
+   "ja": "ギター",
+   "ko": "기타",
+   "pt": "guitarra",
+   "zh": "吉他"
+  }
+ },
+ "typescript": {
+  "q": "Q978185",
+  "about": "programming language, superset of JavaScript that compiles to JavaScript",
+  "names": {
+   "ja": "TypeScript",
+   "fr": "TypeScript",
+   "en": "TypeScript",
+   "es": "TypeScript",
+   "zh": "TypeScript",
+   "de": "TypeScript",
+   "ko": "타입스크립트",
+   "pt": "TypeScript"
+  }
+ },
+ "javascript": {
+  "q": "Q2005",
+  "about": "high-level programming language",
+  "names": {
+   "ko": "자바스크립트",
+   "es": "JavaScript",
+   "en": "JavaScript"
+  }
+ },
+ "python": {
+  "q": "Q28865",
+  "about": "general-purpose programming language",
+  "names": {
+   "ko": "파이썬",
+   "en": "Python",
+   "de": "Python"
+  }
+ },
+ "rust": {
+  "q": "Q575650",
+  "about": "memory-safe programming language without garbage collection",
+  "names": {
+   "ko": "러스트",
+   "en": "Rust"
+  }
+ },
+ "go-language": {
+  "q": "Q37227",
+  "about": "programming language developed by Google and the open-source community",
+  "names": {
+   "ko": "Go",
+   "en": "Go"
+  }
+ },
+ "java": {
+  "q": "Q251",
+  "about": "object-oriented programming language",
+  "names": {
+   "ko": "자바",
+   "en": "Java"
+  }
+ },
+ "cpp": {
+  "q": "Q2407",
+  "about": "general-purpose programming language",
+  "names": {
+   "ko": "C++",
+   "en": "C++"
+  }
+ },
+ "ruby": {
+  "q": "Q161053",
+  "about": "general-purpose programming language",
+  "names": {
+   "ko": "루비",
+   "en": "Ruby"
+  }
+ },
+ "functional-programming": {
+  "q": "Q193076",
+  "about": "programming paradigm based on applying and composing functions",
+  "names": {
+   "fr": "programmation fonctionnelle",
+   "ko": "함수형 프로그래밍",
+   "es": "programación funcional",
+   "de": "funktionale Programmierung",
+   "ja": "関数型プログラミング",
+   "pt": "programação funcional",
+   "en": "functional programming",
+   "zh": "函数式编程"
+  }
+ },
+ "software-testing": {
+  "q": "Q188522",
+  "about": "investigation conducted to provide information about the quality of a software product or service under test and enable the business to understand the risks of software implementation",
+  "names": {
+   "fr": "test logiciel",
+   "ko": "소프트웨어 테스트",
+   "es": "pruebas de software",
+   "de": "Softwaretest",
+   "ja": "ソフトウェアテスト",
+   "en": "software testing",
+   "pt": "teste de software",
+   "zh": "软件测试"
+  }
+ },
+ "algorithms": {
+  "q": "Q8366",
+  "about": "sequence of instructions to perform a task",
+  "names": {
+   "fr": "algorithme",
+   "de": "Algorithmus",
+   "en": "algorithm",
+   "es": "algoritmo",
+   "ja": "アルゴリズム",
+   "ko": "알고리즘",
+   "pt": "algoritmo",
+   "zh": "算法"
+  }
+ },
+ "game-development": {
+  "q": "Q1061635",
+  "about": "process of creating a computer game or video game",
+  "names": {
+   "pt": "desenvolvimento de jogos eletrônicos",
+   "ko": "게임 개발",
+   "es": "desarrollo de videojuegos",
+   "en": "video game development",
+   "ja": "ゲーム開発",
+   "de": "Computerspieleentwicklung",
+   "zh": "電子遊戲製作",
+   "fr": "développement de jeu vidéo"
+  }
+ },
+ "open-source": {
+  "q": "Q1130645",
+  "about": "software that anyone is free to use and redistribute in its current state with a permissive licence giving a libre access to its original source code (but not necessarily to modify it)",
+  "names": {
+   "es": "software de código abierto",
+   "ko": "오픈 소스 소프트웨어",
+   "en": "open-source software",
+   "zh": "开源软件",
+   "de": "Open-Source-Software",
+   "pt": "software de código aberto",
+   "ja": "オープンソースソフトウェア",
+   "fr": "logiciel à code source ouvert"
+  }
+ },
+ "type-systems": {
+  "q": "Q865760",
+  "about": "set of rules that assign a property called type to various constructs a computer program consists of, such as variables, expressions, functions or modules",
+  "names": {
+   "ko": "자료형 체계",
+   "es": "sistema de tipos",
+   "ja": "型システム",
+   "en": "type system",
+   "pt": "sistema de tipos",
+   "zh": "類型系統",
+   "de": "Typisierung",
+   "fr": "système de typage"
+  }
+ },
+ "generics": {
+  "q": "Q1051282",
+  "about": "way of designing and writing programs where algorithms are written in terms of parametric types enabling easy reuse",
+  "names": {
+   "pt": "programação genérica",
+   "fr": "généricité",
+   "ko": "제네릭 프로그래밍",
+   "es": "programación genérica",
+   "en": "generic programming",
+   "de": "generische Programmierung",
+   "ja": "ジェネリックプログラミング",
+   "zh": "泛型"
+  }
+ },
+ "union-types": {
+  "q": "Q893290",
+  "about": "data structure",
+  "names": {
+   "ja": "共用体",
+   "es": "Union",
+   "zh": "聯合體",
+   "en": "union type",
+   "ko": "공용체",
+   "de": "Union (Datentyp)"
+  }
+ },
+ "react": {
+  "q": "Q19399674",
+  "about": "JavaScript library for building user interfaces",
+  "names": {
+   "fr": "React",
+   "es": "React",
+   "de": "React",
+   "zh": "React",
+   "pt": "React",
+   "ko": "리액트",
+   "ja": "React",
+   "en": "React"
+  }
+ },
+ "node-js": {
+  "q": "Q756100",
+  "about": "JavaScript runtime environment",
+  "names": {
+   "pt": "Node.js",
+   "ko": "Node.js",
+   "fr": "Node.js",
+   "es": "Node.js",
+   "de": "Node.js",
+   "ja": "Node.js",
+   "zh": "Node.js",
+   "en": "Node.js"
+  }
+ },
+ "css": {
+  "q": "Q46441",
+  "about": "declarative language for styling web pages",
+  "names": {
+   "zh": "层叠样式表",
+   "es": "hojas de estilo en cascada",
+   "pt": "Cascading Style Sheets",
+   "ko": "종속형 시트",
+   "fr": "feuille de style en cascade",
+   "de": "Cascading Style Sheets",
+   "ja": "Cascading Style Sheets",
+   "en": "Cascading Style Sheets"
+  }
+ },
+ "web-accessibility": {
+  "q": "Q808932",
+  "about": "property of webpages and web applications that measures how easily people in different circumstances (such as disability) can access information or use the tool",
+  "names": {
+   "fr": "accessibilité du web",
+   "en": "web accessibility",
+   "zh": "网站无障碍",
+   "pt": "Acessibilidade Web",
+   "de": "barrierefreies Internet",
+   "ko": "웹 접근성",
+   "es": "accesibilidad web",
+   "ja": "ウェブアクセシビリティ"
+  }
+ },
+ "machine-learning": {
+  "q": "Q2539",
+  "about": "scientific study of algorithms and statistical models that computer systems use to perform tasks without explicit instructions",
+  "names": {
+   "fr": "apprentissage automatique",
+   "en": "machine learning",
+   "de": "maschinelles Lernen",
+   "es": "aprendizaje automático",
+   "ja": "機械学習",
+   "ko": "기계 학습",
+   "pt": "aprendizagem automática",
+   "zh": "机器学习"
+  }
+ },
+ "large-language-models": {
+  "q": "Q115305900",
+  "about": "language model built with very large amounts of texts",
+  "names": {
+   "en": "large language model",
+   "fr": "grand modèle de langage",
+   "ja": "大規模言語モデル",
+   "pt": "modelo de linguagem grande",
+   "zh": "大型语言模型",
+   "ko": "대규모 언어 모델",
+   "es": "gran modelo de lenguaje",
+   "de": "großes Sprachmodell"
+  }
+ },
+ "ai-agents": {
+  "q": "Q132451509",
+  "about": "class of artificial intelligence",
+  "names": {
+   "en": "AI agent",
+   "ko": "에이전틱 AI",
+   "zh": "代理式人工智能",
+   "es": "IA agéntica",
+   "fr": "IA agentique",
+   "pt": "Agente de IA",
+   "de": "KI-Agent"
+  }
+ },
+ "data-visualization": {
+  "q": "Q133505171",
+  "about": "visual representation of data",
+  "names": {
+   "en": "data and information visualization",
+   "ja": "データと情報の視覚化",
+   "zh": "資料視覺化",
+   "ko": "데이터 및 정보 시각화"
+  }
+ },
+ "sql": {
+  "q": "Q47607",
+  "about": "relational database language that allows to extract from data tables a series of records with selection, sorting and computation criteria, or to update, delete or add records",
+  "names": {
+   "fr": "Structured Query Language",
+   "zh": "结构化查询语句",
+   "ko": "SQL",
+   "en": "SQL"
+  }
+ },
+ "kubernetes": {
+  "q": "Q22661306",
+  "about": "software to manage containers on a server-cluster",
+  "names": {
+   "en": "Kubernetes",
+   "de": "Kubernetes",
+   "es": "Kubernetes",
+   "pt": "Kubernetes",
+   "fr": "Kubernetes",
+   "ko": "쿠버네티스",
+   "ja": "Kubernetes",
+   "zh": "Kubernetes"
+  }
+ },
+ "ontology-engineering": {
+  "q": "Q1027508",
+  "about": "field which studies the methods and methodologies for building ontologies, which are formal representations of a set of concepts within a domain and the relationships between those concepts",
+  "names": {
+   "en": "ontology engineering",
+   "zh": "本体工程",
+   "es": "ingeniería ontológica",
+   "ja": "オントロジー工学",
+   "de": "Ontologie-Entwicklung",
+   "fr": "ingénierie ontologique",
+   "pt": "Engenharia ontológica"
+  }
+ },
+ "jazz-piano": {
+  "q": "Q13403364",
+  "about": "term for the techniques pianists use when playing jazz",
+  "names": {
+   "pt": "Jazz piano",
+   "en": "jazz piano",
+   "es": "Piano de jazz",
+   "de": "Jazz-Piano",
+   "ja": "ジャズ・ピアノ",
+   "fr": "Jazz piano",
+   "zh": "爵士鋼琴",
+   "ko": "재즈 피아노"
+  }
+ },
+ "jazz-harmony": {
+  "q": "Q389278",
+  "about": "harmonic theories used in jazz",
+  "names": {
+   "de": "Jazzharmonik",
+   "en": "jazz harmony",
+   "fr": "Harmonie du jazz",
+   "pt": "Harmonia de jazz",
+   "ko": "재즈 화성학"
+  }
+ },
+ "improvisation": {
+  "q": "Q1049625",
+  "about": "spontaneous musical composition technique",
+  "names": {
+   "pt": "improvisação",
+   "fr": "improvisation musicale",
+   "ko": "즉흥 연주",
+   "es": "improvisación musical",
+   "en": "musical improvisation",
+   "de": "Improvisation",
+   "ja": "即興演奏",
+   "zh": "音樂即興"
+  }
+ }
+}

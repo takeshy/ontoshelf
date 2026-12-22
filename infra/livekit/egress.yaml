@@ -1,0 +1,7 @@
+# The recorder. Key, secret and address come from the environment (compose.yaml).
+redis:
+  address: redis:6379
+insecure: true
+storage:
+  gcp:
+    bucket: BUCKET_NAME
