@@ -1,6 +1,7 @@
 import { inLang } from "../../shared/lang.ts";
 import { SAMPLES } from "./agentic.ts";
-import { assistant, escape, KEY_STEPS, langLink, pick, shell, simplePage, type Lang } from "../../shared/server/pages.ts";
+import { toneOf } from "../../shared/tone.ts";
+import { assistant, BRAND, escape, KEY_STEPS, langLink, pick, shell, simplePage, type Lang } from "../../shared/server/pages.ts";
 
 export function topPage(lang: Lang, example?: string) {
   const say = pick(lang), samples = SAMPLES[lang];
@@ -8,16 +9,16 @@ export function topPage(lang: Lang, example?: string) {
     lang, kind: "service", script: "top", title: say("Ontomeet: find a study group", "Ontomeet：勉強会を探す"),
     description: "Study groups on every subject, found by asking. Each group has its own site and assistant.",
     page: { lang },
-    body: `<header class="bar"><a class="brand" href="/">Ontomeet</a><nav><a href="/run">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
-<main class="top">
-<h1>${say("What do you want to learn?", "何を学びたいですか？")}</h1>
+    body: `<header class="bar">${BRAND}<nav><a href="/run">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
+<main class="wide top"><div class="split"><div>
+<h1>${say("What do you want to <mark>learn</mark>?", "何を<mark>学び</mark>たいですか？")}</h1>
 <p class="lead">${say("Ask in any language. The guide finds two or three study groups, then each group's own assistant answers and a rule check compares them.", "どの言語でも聞けます。案内役が2〜3の勉強会に絞り、それぞれの勉強会のアシスタントが答え、規則による判定で比べます。")}</p>
 ${KEY_STEPS(lang)}
 <section class="samples" aria-label="${say("Sample questions", "質問の例")}"><h2>${say("Try asking", "質問の例")}</h2>
 <ul>${samples.map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul>
-${example ? `<p>${say("Or see how groups are compared:", "比べ方を先に見る：")} <a href="${escape(example)}">${say("an example comparison", "比較ページの例")}</a></p>` : ""}</section>
+${example ? `<p>${say("Or see how groups are compared:", "比べ方を先に見る：")} <a href="${escape(example)}">${say("an example comparison", "比較ページの例")}</a></p>` : ""}</section></div>
 ${assistant(lang, say("Ask the guide", "案内役に聞く"), say("It searches the sessions listed here and nothing else.", "ここに登録された回だけを検索します。"))}
-</main>`,
+</div></main>`,
   });
 }
 
@@ -26,16 +27,16 @@ export function comparePage(lang: Lang, base: string, groups: CompareGroup[]) {
   const say = pick(lang), names = groups.map((g) => g.name).join(say(" and ", "と"));
   return shell({
     lang, kind: "service", script: "compare", title: say(`Compare ${names}`, `${names}を比べる`), page: { lang, base, groups },
-    body: `<header class="bar"><a class="brand" href="/">Ontomeet</a><nav><a href="/">${say("New search", "探し直す")}</a>${langLink(lang)}</nav></header>
-<main>
+    body: `<header class="bar">${BRAND}<nav><a href="/">${say("New search", "探し直す")}</a>${langLink(lang)}</nav></header>
+<main class="wide"><div class="split"><div>
 <h1>${say("Compare study groups", "勉強会を比べる")}</h1>
+${KEY_STEPS(lang)}
 <section class="panel"><h2>${say("Your conditions", "あなたの条件")}</h2><div id="conditions"></div>
 <button type="button" id="compare">${say("Compare", "比べる")}</button>
 <p class="note">${say("Each group is asked on its own site, after you allow it. The answer is typed facts, and fixed rules decide what fits.", "許可したあとで、それぞれのサイトに聞きます。届くのは型の決まった事実で、合うかどうかは決まった規則で判定します。")}</p></section>
-<section id="results" aria-live="polite"><h2>${say("Results", "結果")}</h2><div class="cards">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Not asked yet", "まだ聞いていません")}</p><p><a href="${escape(inLang(`${g.origin}/`, lang))}">${say("Open this group's site", "この勉強会のサイトを開く")}</a></p></article>`).join("")}</div></section>
-${KEY_STEPS(lang)}
+<section id="results" aria-live="polite"><h2>${say("Results", "結果")}</h2><div class="cards compared">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Not asked yet", "まだ聞いていません")}</p><p><a href="${escape(inLang(`${g.origin}/`, lang))}">${say("Open this group's site", "この勉強会のサイトを開く")}</a></p></article>`).join("")}</div></section></div>
 ${assistant(lang, say("Ask about these groups", "この勉強会について聞く"), say("It asks only the groups on this page.", "このページの勉強会だけに聞きます。"))}
-</main>`,
+</div></main>`,
   });
 }
 

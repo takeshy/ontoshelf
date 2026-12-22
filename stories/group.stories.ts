@@ -1,4 +1,5 @@
 import { eventPage, groupPage } from "../packages/ontomeet/server/pages.ts";
+import { toneOf } from "../shared/tone.ts";
 import { devLoginPage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
 import type { EventRecord } from "../shared/server/records.ts";
 import { BOARD, circle, coming, draft, facts, max, now, past, running, site, today, view, vocabulary } from "./data.ts";
@@ -28,7 +29,7 @@ export const SessionWithMinutes = page(session(past[1], { user: max, applied: [p
 const manage = (more: (lang: Lang) => object = () => ({})) => (lang: Lang): Page => {
   const events = [...coming].reverse().concat(past);
   return {
-    html: simplePage({ lang, kind: "group", brand: circle.name, title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", board: BOARD }, body: `<div id="app"></div>` }),
+    html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", board: BOARD }, body: `<div id="app"></div>` }),
     api: {
       "/api/me": { user: { name: "Olivia Organizer" }, organizer: true },
       "/api/manage": { group: circle, linked: circle.links, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, ...more(lang) },
@@ -52,7 +53,7 @@ export const SetUpAmongMany = page(create("groups.example.com"));
 
 /** A refusal here carries only its code: the page has its own words for each. */
 const meet = (answer?: unknown, recorded = true) => (lang: Lang): Page => ({
-  html: simplePage({ lang, kind: "group", brand: circle.name, title: running.title, script: "meet", page: { lang, recorded, event: running }, body: `<p><a href="/events/${running.id}">${pick(lang)("Back to the session", "回のページへ")}</a></p><div id="app"></div>` }),
+  html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: running.title, script: "meet", page: { lang, recorded, event: running }, body: `<p><a href="/events/${running.id}">${pick(lang)("Back to the session", "回のページへ")}</a></p><div id="app"></div>` }),
   api: { "/api/me": { user: max }, [`/api/events/${running.id}/meeting`]: answer },
 });
 export const MeetingLobby = page(meet());

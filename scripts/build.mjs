@@ -12,6 +12,11 @@ const site = async (root, pages) => {
     external: ["/runtime/*"], chunkNames: "chunks/[name]-[hash]", logLevel: "warning",
   });
   await cp("shared/web/static", `${root}/dist/assets`, { recursive: true });
+  for (const font of ["gabarito", "hanken-grotesk"]) {
+    const from = `node_modules/@fontsource-variable/${font}`, to = `${root}/dist/assets/fonts/${font}`;
+    await cp(`${from}/files/${font}-latin-wght-normal.woff2`, `${to}.woff2`);
+    await cp(`${from}/LICENSE`, `${to}.LICENSE.txt`);
+  }
   await cp("vendor/agentic/runtime", `${root}/dist/runtime`, { recursive: true });
   await cp("vendor/agentic/LICENSE", `${root}/dist/runtime/LICENSE`);
   console.log(`${root}/dist written`);

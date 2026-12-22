@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { isId, plainLine } from "../../../shared/facts.ts";
 import { FEED_PATH, siteOrigin } from "../../../shared/feed.ts";
+import { toneOf } from "../../../shared/tone.ts";
 import type { Peer } from "../../../shared/server/agentic.ts";
 import { Auth } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
@@ -153,7 +154,7 @@ export class App extends WebServer {
         return true;
       }
       if (at === "/bridge/action-bridge.html") {
-        send(res, 200, TYPES[".html"], `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Action bridge</title><script type="application/json" id="page-data">${data({ lang })}</script><script type="module" src="/runtime/action-bridge.js"></script></head><body></body></html>\n`, {
+        send(res, 200, TYPES[".html"], `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Action bridge</title><script type="application/json" id="page-data">${data({ lang, name: group.name, tone: toneOf(group.id) })}</script><script type="module" src="/runtime/action-bridge.js"></script></head><body></body></html>\n`, {
           "Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",
         });
         return true;
@@ -168,11 +169,11 @@ export class App extends WebServer {
       if (at === "/api/facts") { json(res, await this.facts(group, url.searchParams, lang)); return true; }
       if (at === "/auth/login") { this.limit(context, "login", 30); this.auth.startOnGroup(res, origin, url.searchParams.get("next") || "/"); return true; }
       if (at === "/auth/complete") { await this.auth.complete(req, res, origin, url); return true; }
-      if (at === "/auth/done") { this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: lang === "ja" ? "ログインしました" : "You are signed in", script: "plain", fixed: true, page: { close: true }, body: `<h1>${lang === "ja" ? "ログインしました" : "You are signed in"}</h1><p>${lang === "ja" ? "この窓は閉じてかまいません。" : "You can close this window."}</p>` })); return true; }
+      if (at === "/auth/done") { this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "ログインしました" : "You are signed in", script: "plain", fixed: true, page: { close: true }, body: `<h1>${lang === "ja" ? "ログインしました" : "You are signed in"}</h1><p>${lang === "ja" ? "この窓は閉じてかまいません。" : "You can close this window."}</p>` })); return true; }
       const meet = /^\/meet\/([a-z0-9-]+)$/.exec(at);
       if (meet) {
         const event = await events.get(group, meet[1]);
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }));
         return true;
       }
       const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);
@@ -186,7 +187,7 @@ export class App extends WebServer {
       if (at === "/manage") {
         if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
         if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.", "このページは主催専用です。");
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", board: service.config.board }, body: `<div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", board: service.config.board }, body: `<div id="app"></div>` }));
         return true;
       }
     }

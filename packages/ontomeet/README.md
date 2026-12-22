@@ -48,6 +48,8 @@ Pages open in English. A visitor can switch to Japanese in the header, and the s
 
 `dist/runtime/` is an unmodified copy of the runtime of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0, license in the folder).
 
+`dist/assets/fonts/` holds [Gabarito](https://github.com/naipefoundry/gabarito) and [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (SIL Open Font License 1.1, licenses in the folder).
+
 ## License
 
 Apache-2.0

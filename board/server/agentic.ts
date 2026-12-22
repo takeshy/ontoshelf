@@ -9,7 +9,7 @@ export const SAMPLES: Record<Lang, string[]> = {
 
 export function topFiles(origin: string): Files {
   return build({
-    brand: "Ontomeet", name: "ontomeet_guide", color: "#1d5c4d",
+    brand: "Ontomeet", name: "ontomeet_guide", color: "#15171c",
     description: `Tell me what you want to learn and I will find study groups for it. AI agents can also read the public list of sessions at ${origin}/llms.txt.`,
     samples: SAMPLES.en,
     module: "/assets/top.js", actions: ["search_groups", "open_groups"], peers: [],
@@ -38,7 +38,7 @@ ${STYLE}`,
 export function compareFiles(peers: Peer[]): Files {
   const receptors = peers.map((p, i) => receptor(p, i + 1));
   return build({
-    brand: "Ontomeet comparison", name: "ontomeet_compare", color: "#1d5c4d",
+    brand: "Ontomeet comparison", name: "ontomeet_compare", color: "#15171c",
     description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts.`,
     samples: ["Compare these groups for me.", "Which one can a beginner join in English?"],
     module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates"], peers,

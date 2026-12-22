@@ -14,6 +14,13 @@ export function inLang(address: string, lang: Lang): string {
   return url.href;
 }
 
+/** The parts of a date for its block on the page. The year shows only when the date is more than half a year away. */
+export function dayParts(iso: string, lang: Lang, timeZone?: string): [day: string, month: string, weekday: string] {
+  const at = new Date(iso), part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang, { timeZone, ...options }).format(at);
+  const day = new Intl.DateTimeFormat("en", { timeZone, day: "numeric" }).format(at), year = Math.abs(at.getTime() - Date.now()) > 180 * 86400_000;
+  return [day, part({ month: "short", ...(year ? { year: "numeric" } : {}) }), part({ weekday: "short" })];
+}
+
 const LEVEL: Record<Level, Words> = { beginner: { en: "Beginner", ja: "初級" }, intermediate: { en: "Intermediate", ja: "中級" }, advanced: { en: "Advanced", ja: "上級" } };
 const FORMAT: Record<Format, Words> = {
   talk: { en: "Talks", ja: "発表" }, "hands-on": { en: "Hands-on", ja: "ハンズオン" }, reading: { en: "Reading", ja: "輪読" }, "co-working": { en: "Co-working", ja: "もくもく会" }, discussion: { en: "Discussion", ja: "ディスカッション" },

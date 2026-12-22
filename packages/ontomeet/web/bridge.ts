@@ -1,7 +1,8 @@
 import { judgeApplication } from "../../../shared/judge.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { ActionContext, Actions } from "../../../shared/web/assistant.ts";
-import { ApiError, api, el, me, say, signInUrl, when } from "../../../shared/web/common.ts";
+import { ApiError, api, el, lang, me, page, say, signInUrl, when } from "../../../shared/web/common.ts";
+import { conditionList, proof } from "../../../shared/web/judgement.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 
 /**
@@ -34,14 +35,15 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
   document.head.append(el("link", { rel: "stylesheet", href: "/assets/styles.css" }));
   document.title = say("Apply", "申し込み");
   document.body.className = "group";
+  if (page.tone) document.body.style.setProperty("--tone", page.tone);
   const caller = context.callerOrigin ? new URL(context.callerOrigin).host : say("another site", "ほかのサイト");
   return new Promise((resolve) => {
-    const box = el("main", {}); document.body.append(box);
+    const box = el("main", {}); document.body.append(el("header", { className: "bar" }, el("span", { className: "brand" }, page.name)), box);
     let done = false;
     const end = (result: object, text: string) => { done = true; box.replaceChildren(el("p", {}, text)); setTimeout(() => resolve(result), 900); };
     const cancel = el("button", { type: "button", className: "secondary", onclick: () => end({ ok: false, reason: "The visitor cancelled. Nothing was done." }, say("Cancelled. This window closes now.", "取り消しました。この窓は閉じます。")) }, say("Cancel", "やめる"));
     const draw = async () => {
-      const who = await me(), judgement = judgeApplication(facts as EventFacts, who.user ? !!who.applied?.includes(event_id) : undefined);
+      const who = await me(), judgement = judgeApplication(facts as EventFacts, who.user ? !!who.applied?.includes(event_id) : undefined, { lang });
       if (done) return;
       const no = judgement.conditions.filter((c) => c.status === "refuted");
       const problem = el("p", { role: "alert" });
@@ -58,7 +60,7 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
               else problem.textContent = say("We do not know whether it went through. Check the session's page.", "申し込めたかどうか分かりません。回のページで確かめてください。");
             }
           }, disabled: no.length > 0 }, say(`Apply as ${who.user.name}`, `${who.user.name}として申し込む`)), cancel));
-      if (no.length) problem.textContent = say("This session does not accept your application: ", "この回には申し込めません：") + judgement.explanation;
+      if (no.length) { problem.textContent = say("This session does not accept your application.", "この回には申し込めません。"); problem.after(conditionList(judgement), proof(judgement)); }
     };
     // Signing in leaves this page, so it happens in a second window while this one waits.
     const signIn = () => {

@@ -37,7 +37,7 @@ function showConditions() {
   add(say("From", "いつから"), conditions.from && when(conditions.from)); add(say("Until", "いつまで"), conditions.to && when(conditions.to));
   document.getElementById("conditions")!.replaceChildren(rows.length
     ? el("dl", { className: "facts" }, ...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]))
-    : el("p", {}, say("None yet. You can name some in the chat below.", "まだありません。下のチャットで伝えられます。")));
+    : el("p", {}, say("None yet. You can name some in the chat.", "まだありません。チャットで伝えられます。")));
 }
 
 /** Under 140 characters, because the card shows only that much. */

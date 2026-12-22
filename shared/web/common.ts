@@ -1,4 +1,4 @@
-import { pick, type Lang } from "../lang.ts";
+import { dayParts, pick, type Lang } from "../lang.ts";
 import type { SubjectData } from "../vocab.ts";
 
 export const page = JSON.parse(document.getElementById("page-data")?.textContent || "{}");
@@ -41,13 +41,20 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
 
 export function when(iso: string | undefined, end?: string): string {
   if (!iso) return "";
-  const day = new Intl.DateTimeFormat(lang, { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", ...(end ? {} : { timeZoneName: "short" }) });
+  const day = new Intl.DateTimeFormat(lang, { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...(end ? {} : { timeZoneName: "short" }) });
   if (!end) return day.format(new Date(iso));
-  return `${day.format(new Date(iso))} – ${new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(new Date(end))}`;
+  return `${day.format(new Date(iso))} – ${clock(end, true)}`;
 }
+const clock = (iso: string, zone = false) => new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit", ...(zone ? { timeZoneName: "short" } : {}) }).format(new Date(iso));
+const hours = (start: string, end: string) => `${clock(start)} – ${clock(end, true)}`;
 /** Shows every time on the page in the visitor's own zone. */
 export function localTimes(root: ParentNode = document) {
-  for (const time of root.querySelectorAll("time")) { time.title = time.dateTime; time.textContent = when(time.dateTime); }
+  for (const time of root.querySelectorAll("time")) {
+    const { dateTime: start, dataset: { end } } = time;
+    time.title = when(start, end);
+    if (time.className === "day") time.querySelectorAll("b, span").forEach((part, i) => { const [day, month, weekday] = dayParts(start, lang); part.textContent = [month, day, weekday][i]; });
+    else time.textContent = time.className === "clock" ? hours(start, end!) : when(start, end);
+  }
 }
 
 let vocabulary: Promise<SubjectData[]> | undefined;

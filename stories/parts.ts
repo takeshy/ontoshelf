@@ -2,6 +2,7 @@
 import { fillCard } from "../board/web/card.ts";
 import { register } from "../packages/ontomeet/web/bridge.ts";
 import { judgeApplication, judgeMatch } from "../shared/judge.ts";
+import { toneOf } from "../shared/tone.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import { confirmDialog, type ActionDefinition, type Review } from "../shared/web/assistant.ts";
 import { el, lang, page } from "../shared/web/common.ts";
@@ -27,7 +28,7 @@ const draw: { [K in keyof Parts]: (args: Parts[K]) => void } = {
       notCovered, label: (id) => subjects.label(id, lang), answer: (item, yes) => { (yes ? has : lacks).push(item); show(); },
     });
     show();
-    app.replaceChildren(el("div", { className: "cards", style: "max-width:320px" }, card));
+    app.replaceChildren(el("div", { className: "cards compared", style: `max-width:340px;--tone:${toneOf(new URL(group.origin).host.split(".")[0])}` }, card));
   },
   picker({ chosen }) { app.replaceChildren(subjectPicker(chosen).box); },
   confirmation(review) { void confirmDialog(review); },

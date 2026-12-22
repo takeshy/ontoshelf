@@ -4,11 +4,13 @@ export { pick, type Lang };
 export interface Person { email: string; name: string; role: Words }
 /** Switches this page to the other language. The server remembers the choice in a cookie. */
 export const langLink = (lang: Lang) => (lang === "ja" ? `<a href="?lang=en" lang="en">English</a>` : `<a href="?lang=ja" lang="ja">日本語</a>`);
+/** The board's name, half of it highlighted. */
+export const BRAND = `<a class="brand" href="/">Onto<mark>meet</mark></a>`;
 export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
-interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; head?: string; canonical?: string }
-export function shell({ lang, title, description, script, page, body, kind, head, canonical }: Shell): string {
+interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; tone?: string; head?: string; canonical?: string }
+export function shell({ lang, title, description, script, page, body, kind, tone, head, canonical }: Shell): string {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -23,7 +25,7 @@ ${canonical ? `<link rel="canonical" href="${escape(canonical)}">` : ""}
 ${head || ""}
 <script type="module" src="/assets/${script}.js"></script>
 </head>
-<body class="${kind}">
+<body class="${kind}"${tone ? ` style="--tone:${tone}"` : ""}>
 ${body}
 </body>
 </html>
@@ -33,8 +35,7 @@ ${body}
 export function assistant(lang: Lang, heading: string, intro: string) {
   const say = pick(lang);
   return `<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-<h2 id="assistant-heading">${escape(heading)}</h2>
-<p>${escape(intro)}</p>
+<div class="assistant-head"><h2 id="assistant-heading">${escape(heading)}</h2><p>${escape(intro)}</p></div>
 <p id="assistant-status" role="status">${say("Connecting the assistant…", "アシスタントに接続しています…")}</p>
 <div id="agent-app">
 <div data-ns-slot="header"></div>
@@ -59,8 +60,8 @@ export const KEY_STEPS = (lang: Lang) => {
 };
 
 /** `fixed` leaves out the language switch, for a page whose address cannot be opened again. */
-export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; fixed?: boolean }) {
-  return shell({ kind: "service", ...options, body: `<header class="bar"><a class="brand" href="/">${escape(options.brand || "Ontomeet")}</a><nav>${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
+export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean }) {
+  return shell({ kind: "service", ...options, body: `<header class="bar">${options.brand ? `<a class="brand" href="/">${escape(options.brand)}</a>` : BRAND}<nav>${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
 }
 export const messagePage = (lang: Lang, title: string, text: string) =>
   simplePage({ lang, title, script: "plain", body: `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a href="/">${pick(lang)("Go to the start page", "最初のページへ")}</a></p>` });
@@ -70,6 +71,6 @@ export function devLoginPage(lang: Lang, people: Person[], back: Record<string, 
     lang, title, script: "plain", fixed: true,
     body: `<h1>${title}</h1><p>${say("These people are fictional. This page exists only on a local machine.", "ここに出る人物は架空です。このページは手元で動かしたときだけ出ます。")}</p>
 <form method="post" action="/auth/dev">${Object.entries(back).map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("")}
-${people.map((p) => `<p><button name="email" value="${escape(p.email)}">${escape(p.name)}</button> ${escape(p.role[lang])}</p>`).join("")}</form>`,
+<ul class="signin">${people.map((p) => `<li><button name="email" value="${escape(p.email)}">${escape(p.name)}</button> ${escape(p.role[lang])}</li>`).join("")}</ul></form>`,
   });
 }
