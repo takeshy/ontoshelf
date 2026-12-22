@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Subjects, type SubjectData } from "../shared/vocab.ts";
 
-const data = JSON.parse(readFileSync(new URL("../vocab/subjects.json", import.meta.url), "utf8")) as SubjectData[];
+const data = JSON.parse(readFileSync(new URL("../shared/vocab/subjects.json", import.meta.url), "utf8")) as SubjectData[];
 const subjects = new Subjects(data);
 
 test("names in any language and case lead to one subject", () => {

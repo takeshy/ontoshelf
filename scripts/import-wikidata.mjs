@@ -1,12 +1,12 @@
-// Builds vocab/subjects.json from vocab/subjects.tsv (hand-made classification) and Wikidata
+// Builds shared/vocab/subjects.json from shared/vocab/subjects.tsv (hand-made classification) and Wikidata
 // names (CC0) in other languages. Usage:
-//   node scripts/import-wikidata.mjs            rebuild from the saved vocab/wikidata.json
+//   node scripts/import-wikidata.mjs            rebuild from the saved shared/vocab/wikidata.json
 //   node scripts/import-wikidata.mjs --fetch    fetch the items again and print them for review
 import { readFile, writeFile } from "node:fs/promises";
 
 const LANGS = ["en", "ja", "zh", "ko", "es", "fr", "de", "pt"];
 const API = "https://www.wikidata.org/w/api.php";
-const file = (name) => new URL(`../vocab/${name}`, import.meta.url);
+const file = (name) => new URL(`../shared/vocab/${name}`, import.meta.url);
 const split = (text) => (text || "").split(";").map((s) => s.trim()).filter(Boolean);
 
 async function api(params) {

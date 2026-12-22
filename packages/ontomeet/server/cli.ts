@@ -1,0 +1,36 @@
+import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { cp, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadConfig } from "./config.ts";
+import { start } from "./start.ts";
+
+const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
+const HELP = `ontomeet: a site for your study group, with its own assistant
+
+  npx ontomeet demo      try it on this computer with a made-up group; keeps nothing
+  npx ontomeet init      write the settings file .env in this folder
+  npx ontomeet           run the site with the settings in .env
+  npx ontomeet livekit   write the folder livekit/, to run your own meeting server
+`;
+
+const command = process.argv[2] ?? "start";
+try {
+  if (command === "demo") await start(loadConfig({ ORIGIN: process.env.ORIGIN || "http://localhost:3000", DEV_LOGIN: "true", DEMO_DATA: "true", DATA_FILE: ":memory:", ...(process.env.BOARD ? { BOARD: process.env.BOARD } : {}) }));
+  else if (command === "start") { if (existsSync(".env")) process.loadEnvFile(".env"); await start(loadConfig()); }
+  else if (command === "init") {
+    if (existsSync(".env")) throw new Error(".env is already here. It was not changed.");
+    await writeFile(".env", await readFile(path.join(PACKAGE, "env.example")), { mode: 0o600 });
+    console.log("Wrote .env. Fill it in, then run: npx ontomeet");
+  } else if (command === "livekit") {
+    if (existsSync("livekit")) throw new Error("The folder livekit is already here. It was not changed.");
+    await cp(path.join(PACKAGE, "livekit"), "livekit", { recursive: true });
+    const keys = `LIVEKIT_API_KEY=API${randomBytes(6).toString("hex")}\nLIVEKIT_API_SECRET=${randomBytes(32).toString("base64url")}\n`;
+    await writeFile("livekit/.env", (await readFile("livekit/env.example", "utf8")).replace(/^LIVEKIT_API_KEY=\r?\nLIVEKIT_API_SECRET=\r?\n/m, () => keys), { mode: 0o600 });
+    console.log("Wrote livekit/ with a new key in livekit/.env. Next: livekit/README.md");
+  } else { console.log(HELP); if (!/^(-h|--help|help)$/.test(command)) process.exitCode = 1; }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}

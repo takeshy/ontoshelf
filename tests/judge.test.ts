@@ -6,7 +6,7 @@ import { judgeApplication, judgeMatch } from "../shared/judge.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import type { SubjectData } from "../shared/vocab.ts";
 
-const subjects = JSON.parse(readFileSync(new URL("../vocab/subjects.json", import.meta.url), "utf8")) as SubjectData[];
+const subjects = JSON.parse(readFileSync(new URL("../shared/vocab/subjects.json", import.meta.url), "utf8")) as SubjectData[];
 const now = Date.parse("2027-01-10T00:00:00Z");
 const source = "https://ts.example/events/e1";
 const facts = (change: Partial<EventFacts> = {}): EventFacts => {

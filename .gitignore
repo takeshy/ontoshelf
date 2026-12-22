@@ -4,8 +4,12 @@ dist/
 .env.*
 !.env.example
 *.log
+*.db
+*.db-*
+*.tgz
 .terraform/
 *.tfstate*
 *.tfvars
-infra/livekit/recorder.json
-infra/app/app.env
+packages/ontomeet/livekit/keys/
+packages/ontomeet/livekit/recordings/
+infra/cloud/app.env

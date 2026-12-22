@@ -1,0 +1,144 @@
+import { fileURLToPath } from "node:url";
+import { isId, isLanguage, plainLine } from "../../shared/facts.ts";
+import { siteOrigin } from "../../shared/feed.ts";
+import { factsKey, type Peer } from "../../shared/server/agentic.ts";
+import { Auth } from "../../shared/server/auth.ts";
+import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../shared/server/http.ts";
+import { simplePage, type Person } from "../../shared/server/pages.ts";
+import { type Context, type Place, TYPES, WebServer } from "../../shared/server/web.ts";
+import { compareFiles, topFiles } from "./agentic.ts";
+import type { Board } from "./board.ts";
+import { comparePage, runPage, topPage } from "./pages.ts";
+import { readQuery, search } from "./search.ts";
+
+export const MAX_COMPARED = 3;
+// Fictional people for work on one machine.
+export const DEV_PEOPLE: Person[] = [
+  { email: "opal@example.com", name: "Opal Operator", role: "runs the board" },
+  { email: "max@example.com", name: "Max Member", role: "a visitor" },
+];
+
+/** The board: finds and compares the study groups whose sites it reads. */
+export class App extends WebServer {
+  readonly board: Board;
+  readonly auth: Auth;
+  constructor(board: Board) {
+    super(board.config, fileURLToPath(new URL("..", import.meta.url)), DEV_PEOPLE);
+    this.board = board;
+    this.auth = new Auth(board.config, board.store, board.now, "ob");
+  }
+  private isAdmin(context: Context) {
+    const { config } = this.board, email = context.user?.email;
+    return !!email && (config.adminEmails.includes(email) || (config.devLogin && email === DEV_PEOPLE[0].email));
+  }
+
+  protected async at(host: string): Promise<Place | undefined> {
+    const { origin } = this.board.config;
+    return new URL(origin).host === host ? { origin, answer: (c) => this.answer(c) } : undefined;
+  }
+
+  private async answer(context: Context): Promise<boolean> {
+    const { req, res, url, path: at, method, origin, lang, user } = context, { board } = this, ja = lang === "ja";
+    if (await this.signIn(context)) return true;
+    if (at.startsWith("/api/admin")) return this.admin(context);
+    if (method === "POST") {
+      if (at === "/auth/logout") { await this.auth.signOut(req, res, origin); json(res, { ok: true }); return true; }
+      if (at === "/open/sites") {
+        // Study group servers call this after a change, and visitors to add a site. The site decides.
+        this.limit(context, "sites", 120);
+        const wanted = siteOrigin((await readJson(req)).site, !board.config.secure);
+        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a study group's site.");
+        try { const site = await board.read(wanted); json(res, { ok: true, id: site.id, name: site.name, site: `${site.origin}/` }); }
+        catch (error) { throw new HttpError(422, error instanceof Error ? error.message : "The site could not be read."); }
+        return true;
+      }
+      return false;
+    }
+    if (method !== "GET") return false;
+    if (at === "/") {
+      const { example } = board.config, files = topFiles(origin) as { manifest: { networks: { sample_queries: string[] }[] } } & ReturnType<typeof topFiles>;
+      this.html(res, topPage(lang, files.manifest.networks[0].sample_queries, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
+      return true;
+    }
+    if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
+    if (at === "/llms.txt") { send(res, 200, TYPES[".txt"], board.catalog.llms(), PUBLIC); return true; }
+    if (at === "/robots.txt") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }
+    if (at === "/vocab.json") { json(res, board.subjects.data, 200, PUBLIC); return true; }
+    if (/^\/[\w-]+(\.network)?\.json$/.test(at) && this.publish(context, at.slice(1), topFiles(origin))) return true;
+    const file = (body: string | undefined): true => {
+      if (body === undefined) throw new HttpError(404, "There is no such file.");
+      send(res, 200, TYPES[".json"], body, PUBLIC);
+      return true;
+    };
+    const subject = /^\/vocab\/([a-z0-9-]+)\.json$/.exec(at);
+    if (subject) return file(board.catalog.subject(subject[1]));
+    const list = /^\/catalog\/([a-z0-9-]+)\/([a-z0-9-]+)(?:\/(\d{1,4}))?\.json$/i.exec(at);
+    if (list) return file(board.catalog.list(list[1].toLowerCase(), list[2], Number(list[3] || 1)));
+    const compare = /^\/compare\/([^/]+)(\/.*)?$/.exec(at);
+    if (compare) return this.compare(context, compare[1], compare[2]);
+    if (at === "/api/me") { json(res, user ? { user: { name: user.name }, admin: this.isAdmin(context) } : { user: null }); return true; }
+    if (at === "/api/subjects") { json(res, board.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
+    if (at === "/api/search") {
+      this.limit(context, "search", 60);
+      const query = readQuery(url.searchParams);
+      if (typeof query === "string") throw new HttpError(400, query);
+      json(res, { today: new Date(board.now()).toISOString(), ...search(board, query) });
+      return true;
+    }
+    if (at === "/admin") {
+      if (!user) { redirect(res, "/auth/login?next=/admin"); return true; }
+      if (!this.isAdmin(context)) throw new HttpError(403, "This page is for the operator.");
+      this.html(res, simplePage({ lang, title: ja ? "運営" : "Operator", script: "admin", page: { lang }, body: `<div id="app"></div>` }));
+      return true;
+    }
+    return false;
+  }
+
+  /** A comparison is made on the spot for the groups in its address. Only listed ones work. */
+  private async compare(context: Context, list: string, rest: string | undefined): Promise<boolean> {
+    const { res, origin, lang } = context, ids = list.split(",");
+    if (ids.length > MAX_COMPARED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such comparison.");
+    const sites = ids.map((id) => this.board.site(id)).filter((s) => s !== undefined);
+    if (sites.length !== ids.length) throw new HttpError(404, "There is no such comparison.");
+    if (rest === undefined) { redirect(res, `/compare/${list}/`); return true; }
+    const peers = sites.map((s): Peer => ({ name: s.name, origin: s.origin }));
+    if (rest !== "/") return this.publish(context, rest.slice(1), compareFiles(peers));
+    this.html(res, comparePage(lang, `${origin}/compare/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, key: factsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: peers.map((p) => p.origin) });
+    return true;
+  }
+
+  private async admin(context: Context): Promise<boolean> {
+    const { req, res, path: at, method, user } = context, { board } = this;
+    if (!this.isAdmin(context)) throw new HttpError(user ? 403 : 401, "This is for the operator.");
+    if (at === "/api/admin" && method === "GET") { json(res, { wanted: board.wanted(), sites: board.overview() }); return true; }
+    if (method !== "POST") return false;
+    const input = await readJson(req);
+    if (at === "/api/admin/decline") {
+      if (!board.wanted().some((w) => w.key === input.key)) throw new HttpError(404, "There is no such request.");
+      await board.decline(String(input.key));
+    } else if (at === "/api/admin/sites") {
+      if (!isId(input.id) || typeof input.hidden !== "boolean" || !(await board.hide(input.id, input.hidden))) throw new HttpError(404, "There is no such site.");
+    } else if (at === "/api/admin/subjects") await this.saveSubject(input);
+    else return false;
+    json(res, { ok: true });
+    return true;
+  }
+
+  private async saveSubject(input: Record<string, unknown>) {
+    const { board } = this, { subjects } = board;
+    if (!isId(input.id)) throw new HttpError(400, "The id must be lowercase letters, digits and hyphens.");
+    const list = (value: unknown) => {
+      const ids = Array.isArray(value) ? value : [];
+      for (const id of ids) if (typeof id !== "string" || !subjects.has(id) || id === input.id) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`);
+      return ids as string[];
+    };
+    const names = Object.fromEntries(Object.entries((input.names || {}) as object).flatMap(([lang, name]) => { const text = plainLine(name, 60); return isLanguage(lang) && text ? [[lang, text]] : []; }));
+    if (!names.en) throw new HttpError(400, "Give the subject an English name.");
+    const broader = list(input.broader), replacedBy = input.replacedBy ? list([input.replacedBy])[0] : undefined;
+    if (!broader.length && !replacedBy) throw new HttpError(400, "Put the subject under a broader one.");
+    if (broader.some((id) => subjects.withAncestors([id]).includes(input.id as string))) throw new HttpError(400, "A subject cannot be under itself.");
+    const alt = Object.fromEntries(Object.entries((input.alt || {}) as object).flatMap(([lang, given]) => (isLanguage(lang) && Array.isArray(given) ? [[lang, given.map((n) => plainLine(n, 60)).filter((n) => n !== undefined)]] : [])));
+    await board.store.put("subject", input.id, { id: input.id, broader, related: list(input.related), names, alt, ...(replacedBy ? { replacedBy } : {}) });
+    await board.loadSubjects();
+  }
+}

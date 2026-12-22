@@ -1,0 +1,12 @@
+{
+  "name": "ontomeet-board",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": { "start": "node server/index.ts" },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "onto-ts-core": "^1.1.0"
+  }
+}

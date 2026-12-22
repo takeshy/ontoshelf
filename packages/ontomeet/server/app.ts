@@ -1,0 +1,282 @@
+import { fileURLToPath } from "node:url";
+import { isId, plainLine } from "../../../shared/facts.ts";
+import { FEED_PATH, siteOrigin } from "../../../shared/feed.ts";
+import type { Peer } from "../../../shared/server/agentic.ts";
+import { Auth } from "../../../shared/server/auth.ts";
+import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
+import { newId } from "../../../shared/server/ids.ts";
+import { simplePage, type Lang } from "../../../shared/server/pages.ts";
+import type { Group, SubjectRequest } from "../../../shared/server/records.ts";
+import { type Context, type Place, TYPES, WebServer } from "../../../shared/server/web.ts";
+import type { EventFacts } from "../../../shared/types.ts";
+import { bridgeManifest, bridgeModule, groupFiles } from "./agentic.ts";
+import { Events, languageCodes, prose, subjectIds } from "./events.ts";
+import type { Writer } from "./gemini.ts";
+import { demoRooms, Meetings, type Rooms } from "./meeting.ts";
+import { eventPage, groupPage, type GroupView } from "./pages.ts";
+import { DEV_PEOPLE } from "./seed.ts";
+import type { Service } from "./service.ts";
+
+const MAX_FACTS = 5, MAX_PARTNERS = 4;
+
+/** A server for one study group's site, or for many of them. */
+export class App extends WebServer {
+  readonly service: Service;
+  readonly auth: Auth;
+  readonly events: Events;
+  readonly meetings: Meetings;
+
+  constructor(service: Service, rooms: Rooms = demoRooms, writer?: Writer) {
+    super(service.config, fileURLToPath(new URL("..", import.meta.url)), DEV_PEOPLE);
+    this.service = service;
+    this.auth = new Auth(service.config, service.store, service.now, "om");
+    this.events = new Events(service);
+    this.meetings = new Meetings(service, this.events, rooms, writer);
+  }
+
+  protected async at(host: string): Promise<Place | undefined> {
+    const { service } = this, { origin, many } = service.config, own = new URL(origin).host === host;
+    if (many) {
+      if (own) return { origin, answer: (c) => this.home(c) };
+      const group = await service.groupAt(host);
+      return group && { origin: service.originOf(group), answer: (c) => this.group(group, c) };
+    }
+    if (!own) return undefined;
+    const group = await service.groupAt(host);
+    return { origin, answer: async (c) => (await this.signIn(c)) || (group ? this.group(group, c) : this.setUp(c)) };
+  }
+
+  /** What every site here answers. */
+  private async common(context: Context, group?: Group): Promise<boolean> {
+    const { req, res, path: at, method, origin, user } = context, { service } = this;
+    if (at === "/api/me" && method === "GET") {
+      if (!user) { json(res, { user: null, ...(group ? { recorded: this.meetings.recorded(group) } : {}) }); return true; }
+      json(res, { user: { name: user.name }, ...(group ? {
+        recorded: this.meetings.recorded(group), organizer: service.isOrganizer(group, user), member: await service.isMember(group, user),
+        applied: (await service.store.list("application", "user", user.id)).filter((a) => a.group === group.id).map((a) => a.event),
+      } : { groups: (await service.groupsOf(user)).map((g) => ({ name: g.name, url: `${service.originOf(g)}/manage` })) }) });
+      return true;
+    }
+    if (at === "/api/subjects" && method === "GET") { json(res, service.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
+    if (at === "/robots.txt" && method === "GET") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }
+    if (at === "/auth/logout" && method === "POST") {
+      await this.auth.signOut(req, res, origin);
+      json(res, { ok: true, ...(origin === service.config.origin ? {} : { next: `${service.config.origin}/auth/logout?host=${encodeURIComponent(new URL(origin).host)}` }) });
+      return true;
+    }
+    return false;
+  }
+
+  /** With many groups: the page where people start one, and the sign-in for all of them. */
+  private async home(context: Context): Promise<boolean> {
+    const { res, path: at, method, lang, user, origin } = context, ja = lang === "ja";
+    if (await this.common(context) || await this.signIn(context)) return true;
+    if (method === "GET" && at === "/") { redirect(res, "/new"); return true; }
+    if (method === "GET" && at === "/new") {
+      if (!user) redirect(res, "/auth/login?next=/new");
+      else this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Run a study group", script: "manage", page: { lang, view: "new", base: new URL(origin).host, board: this.service.config.board }, body: `<div id="app"></div>` }));
+      return true;
+    }
+    return method === "POST" && this.start(context);
+  }
+
+  /** With one group: the site before its organizer has set it up. */
+  private async setUp(context: Context): Promise<boolean> {
+    const { res, path: at, method, lang, user } = context, ja = lang === "ja";
+    if (await this.common(context)) return true;
+    if (method === "GET" && at === "/") {
+      const title = ja ? "準備中です" : "Not ready yet";
+      this.html(res, simplePage({ lang, title, script: "plain", body: `<h1>${title}</h1><p>${ja ? "主催の方は、ログインして勉強会を登録してください。" : "If you are the organizer, sign in and describe your study group."}</p><p><a class="button" href="/new">${ja ? "主催としてログイン" : "Sign in as the organizer"}</a></p>` }));
+      return true;
+    }
+    if (method === "GET" && at === "/new") {
+      if (!user) { redirect(res, "/auth/login?next=/new"); return true; }
+      if (!this.service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.");
+      this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Set up your study group", script: "manage", page: { lang, view: "new", board: this.service.config.board }, body: `<div id="app"></div>` }));
+      return true;
+    }
+    return method === "POST" && this.start(context);
+  }
+
+  private async start(context: Context): Promise<boolean> {
+    const { req, res, path: at, user, origin } = context, { service } = this, { many } = service.config;
+    if (at === "/api/suggest") { await this.suggest(context); return true; }
+    if (at !== "/api/groups") return false;
+    if (!user) throw new HttpError(401, "Sign in first.", "sign_in");
+    this.limit(context, "groups", 10);
+    const input = await readJson(req);
+    if (!many && !service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.");
+    const id = many ? input.id : new URL(origin).hostname.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
+    if (many && !service.freeName(id)) throw new HttpError(400, "This address is taken or not allowed. Use 3 to 40 lowercase letters, digits and hyphens.");
+    if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.");
+    const group: Group = { id: String(id), owner: user.id, links: [], ...this.readGroup(input) };
+    await service.saveGroup(group);
+    json(res, { ok: true, url: `${service.originOf(group)}/manage` });
+    return true;
+  }
+
+  private readGroup(input: Record<string, unknown>) {
+    const name = plainLine(input.name, 60);
+    if (!name) throw new HttpError(400, "Give the group a name.");
+    const languages = languageCodes(input.languages), subjects = subjectIds(this.service, input.subjects);
+    if (!languages.length || !subjects.length) throw new HttpError(400, "Choose at least one language and one subject.");
+    let timeZone = "UTC";
+    try { timeZone = new Intl.DateTimeFormat("en", { timeZone: String(input.timeZone || "UTC") }).resolvedOptions().timeZone; } catch { throw new HttpError(400, "This time zone is not known."); }
+    const meetingUrl = plainLine(input.meetingUrl, 500);
+    if (meetingUrl && !(URL.canParse(meetingUrl) && new URL(meetingUrl).protocol === "https:")) throw new HttpError(400, "The meeting address must start with https://.");
+    return { name, description: prose(input.description, 4000), languages, subjects, timeZone, listed: input.listed !== false, ...(meetingUrl ? { meetingUrl } : {}) };
+  }
+  private async suggest(context: Context) {
+    const { req, res, user, lang } = context;
+    if (!user) throw new HttpError(401, "Sign in first.", "sign_in");
+    this.limit(context, "suggest", 20);
+    const text = prose((await readJson(req)).text, 4000);
+    json(res, { subjects: (await this.meetings.suggest(text)).map((id) => this.service.subjects.view(id, lang)) });
+  }
+
+  // One study group's own site.
+  private async group(group: Group, context: Context): Promise<boolean> {
+    const { req, res, url, path: at, method, origin, lang, user } = context, { service, events } = this, now = service.now();
+    if (await this.common(context, group)) return true;
+    const linked: Peer[] = service.linked(group), recorded = this.meetings.recorded(group), board = group.listed ? service.config.board : undefined;
+    const v: GroupView = { group, linked, ...(board ? { board } : {}), recorded, origin, subjects: service.subjects, lang };
+    if (method === "GET") {
+      if (at === "/") {
+        const all = await events.of(group);
+        this.html(res, groupPage(v, all.filter((e) => e.ends_ms > now).slice(0, 20).map((e) => service.facts(group, e)), all.filter((e) => e.ends_ms <= now).reverse().slice(0, 30).map((e) => service.facts(group, e))), { frames: v.linked.map((l) => l.origin) });
+        return true;
+      }
+      const page = /^\/events\/([a-z0-9-]+)$/.exec(at);
+      if (page) {
+        const event = await events.get(group, page[1]);
+        this.html(res, eventPage(v, event, service.facts(group, event), now), { frames: v.linked.map((l) => l.origin) });
+        return true;
+      }
+      if (at === "/bridge/action-bridge.html") {
+        send(res, 200, TYPES[".html"], `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Action bridge</title><script type="module" src="/runtime/action-bridge.js"></script></head><body></body></html>\n`, {
+          "Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",
+        });
+        return true;
+      }
+      if (at === "/bridge/agent-manifest.json") { send(res, 200, TYPES[".json"], JSON.stringify(bridgeManifest), PUBLIC); return true; }
+      if (at === "/bridge/bridge-actions.js") {
+        send(res, 200, TYPES[".js"], bridgeModule([...(board ? [board] : []), ...linked.map((l) => l.origin)]), { "Cache-Control": "no-cache" });
+        return true;
+      }
+      if (at === FEED_PATH) { json(res, await service.feed(group), 200, PUBLIC); return true; }
+      if (/^\/[\w-]+(\.network)?\.json$/.test(at) && this.publish(context, at.slice(1), groupFiles(group, linked, recorded))) return true;
+      if (at === "/api/facts") { json(res, await this.facts(group, url.searchParams, lang)); return true; }
+      if (at === "/auth/login") { this.limit(context, "login", 30); this.auth.startOnGroup(res, origin, url.searchParams.get("next") || "/"); return true; }
+      if (at === "/auth/complete") { await this.auth.complete(req, res, origin, url); return true; }
+      if (at === "/auth/done") { this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: "Signed in", script: "plain", page: { close: true }, body: `<h1>${lang === "ja" ? "ログインしました" : "You are signed in"}</h1><p>${lang === "ja" ? "この窓は閉じてかまいません。" : "You can close this window."}</p>` })); return true; }
+      const meet = /^\/meet\/([a-z0-9-]+)$/.exec(at);
+      if (meet) {
+        const event = await events.get(group, meet[1]);
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }));
+        return true;
+      }
+      const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);
+      if (minutes) {
+        const event = await events.get(group, minutes[1]);
+        if (!(await service.isMember(group, user))) throw new HttpError(user ? 403 : 401, "Only members of this group can read the minutes. People who applied to a session are members.", user ? "not_member" : "sign_in");
+        const found = await service.store.get("minutes", event.id);
+        json(res, { event: event.id, title: event.title, source: service.eventUrl(group, event.id), minutes: found?.status === "confirmed" ? { summary: found.summary, transcript: found.transcript, topics: found.topics.flatMap((t) => (t.subject ? [{ id: t.subject, name: service.subjects.label(t.subject, lang), ...(t.quote ? { quote: t.quote } : {}) }] : [])) } : null });
+        return true;
+      }
+      if (at === "/manage") {
+        if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
+        if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.");
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", board: service.config.board }, body: `<div id="app"></div>` }));
+        return true;
+      }
+    }
+    const action = /^\/api\/events\/([a-z0-9-]+)\/(apply|meeting)$/.exec(at);
+    if (action && method === "POST") {
+      this.limit(context, "write", 30);
+      if (!user) throw new HttpError(401, "Sign in on this site first.", "sign_in");
+      if (action[2] === "meeting") { json(res, await this.meetings.enter(group, action[1], user)); return true; }
+      const result = await events.apply(group, action[1], user, lang);
+      json(res, result.ok ? { ok: true } : { ok: false, reason: result.reason, explanation: result.judgement.eventExplanation || result.judgement.explanation }, result.ok ? 200 : 409);
+      return true;
+    }
+    if (at.startsWith("/api/manage")) return this.manage(group, context);
+    return false;
+  }
+
+  /**
+   * The typed facts the site's agent reads, and hands to other sites. Without fields it gives
+   * the coming sessions. The organizer's prose, the people and the minutes are not in it.
+   */
+  private async facts(group: Group, params: URLSearchParams, lang: Lang) {
+    const { service, events } = this, now = service.now(), one = params.get("event_id"), topic = params.get("topic")?.trim().slice(0, 80);
+    const today = new Date(now).toISOString();
+    if (one) {
+      const event = isId(one) ? await service.store.get("event", one) : undefined;
+      if (!event || event.group !== group.id) return { ok: false, reason: "This group has no session with that id.", today };
+      return { ok: true, today, total: 1, sessions: [service.facts(group, event)] };
+    }
+    const all = (await events.of(group)).map((event) => ({ event, facts: service.facts(group, event) }));
+    if (topic) {
+      const found = service.subjects.current(topic) || service.subjects.lookup(topic, lang).id;
+      if (!found) return { ok: false, reason: "That topic is not one subject of the vocabulary.", choices: service.subjects.lookup(topic, lang).candidates.slice(0, 12), today };
+      const covered = all.filter((e) => e.facts.covered_topics?.some((id) => service.subjects.covers(found, id)));
+      const planned = all.filter((e) => e.event.ends_ms > now && e.facts.subjects?.some((id) => service.subjects.covers(found, id)));
+      const picked = covered.length ? covered.reverse() : planned;
+      return { ok: true, today, topic: { id: found, name: service.subjects.label(found, lang), covered: covered.length > 0 }, total: picked.length, sessions: picked.slice(0, MAX_FACTS).map((e) => e.facts) };
+    }
+    const picked = params.get("past") === "true" ? all.filter((e) => e.event.ends_ms <= now).reverse() : all.filter((e) => e.event.ends_ms > now);
+    return { ok: true, today, total: picked.length, sessions: picked.slice(0, MAX_FACTS).map((e): EventFacts => e.facts) };
+  }
+
+  private async manage(group: Group, context: Context): Promise<boolean> {
+    const { req, res, path: at, method, user, lang } = context, { service, events } = this, { store } = service;
+    if (!service.isOrganizer(group, user)) throw new HttpError(user ? 403 : 401, "This is for the organizer.", user ? undefined : "sign_in");
+    if (at === "/api/manage" && method === "GET") {
+      const [all, minutes, notices, requests, applications] = await Promise.all([
+        events.of(group), store.list("minutes", "group", group.id), store.list("notice", "group", group.id), store.list("subjectRequest", "group", group.id), store.list("application", "group", group.id)]);
+      json(res, {
+        group, linked: service.linked(group).map((g) => g.origin), listing: service.listings.get(group.id) || null, events: all.reverse(), minutes, notices: notices.sort((a, b) => b.at.localeCompare(a.at)),
+        requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.map((a) => ({ event: a.event, name: a.name, at: a.at })), now: service.now(), meeting: { demo: this.meetings.rooms.demo },
+      });
+      return true;
+    }
+    if (method !== "POST") return false;
+    this.limit(context, "manage", 120);
+    if (at === "/api/manage/suggest") { await this.suggest(context); return true; }
+    const input = await readJson(req);
+    if (at === "/api/manage/group") {
+      const links = Array.isArray(input.links) ? [...new Set(input.links.map((link) => {
+        const origin = siteOrigin(link, !service.config.secure);
+        if (!origin) throw new HttpError(400, `Not an https address: ${String(link).slice(0, 80)}`);
+        return origin;
+      }))].filter((origin) => origin !== context.origin).slice(0, MAX_PARTNERS) : group.links;
+      const { meetingUrl: _, ...rest } = group;
+      await service.saveGroup({ ...rest, ...this.readGroup(input), links });
+      json(res, { ok: true });
+      return true;
+    }
+    if (at === "/api/manage/events") { json(res, { ok: true, id: (await events.create(group, input)).id }); return true; }
+    if (at === "/api/manage/subject-requests" && input.withdraw) {
+      const found = isId(input.withdraw) ? await store.get("subjectRequest", input.withdraw) : undefined;
+      if (found?.group === group.id) await store.delete("subjectRequest", found.id);
+      service.changed(group);
+      json(res, { ok: true });
+      return true;
+    }
+    if (at === "/api/manage/subject-requests") {
+      const name = plainLine(input.name, 60);
+      if (!name) throw new HttpError(400, "Name the subject.");
+      const request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(input.note, 200) || "", at: new Date(service.now()).toISOString() };
+      await store.put("subjectRequest", request.id, request);
+      service.changed(group);
+      json(res, { ok: true });
+      return true;
+    }
+    const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm))?$/.exec(at);
+    if (!one) return false;
+    if (one[2] === "minutes") json(res, await this.meetings.typed(group, one[1], prose(input.text, 20_000)));
+    else if (one[2] === "confirm") json(res, await events.confirmMinutes(group, one[1], input));
+    else json(res, { ok: true, id: (await events.update(group, one[1], input)).id });
+    return true;
+  }
+}

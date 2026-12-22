@@ -1,0 +1,27 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Only this machine may reach it.
+    ports: ["127.0.0.1:6379:6379"]
+  egress:
+    image: livekit/egress:v1.15.0
+    restart: unless-stopped
+    depends_on: [redis]
+    environment:
+      # Written by start.sh.
+      EGRESS_CONFIG_BODY: ${EGRESS_CONFIG_BODY:?}
+      GOOGLE_APPLICATION_CREDENTIALS: /keys/recorder.json
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./recordings:/out/recordings
+      - ./keys:/keys:ro
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: caddy reverse-proxy --from ${LIVEKIT_DOMAIN:?} --to host.docker.internal:7880
+    volumes: [caddy:/data]
+volumes:
+  caddy:

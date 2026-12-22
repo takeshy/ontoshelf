@@ -1,0 +1,18 @@
+# LiveKit runs directly on the machine, because Docker on a Mac hides the real network addresses that calls need.
+# The API key and secret come from .env through start.sh.
+port: 7880
+bind_addresses: ["0.0.0.0"]
+redis:
+  address: 127.0.0.1:6379
+rtc:
+  tcp_port: 7881
+  # One small range of ports to open on the router instead of ten thousand.
+  udp_port: 7882-7885
+  use_external_ip: true
+  # The recorder is on the same machine, so it needs the inside address too.
+  advertise_internal_ip: true
+  # Many home routers do not let a machine reach itself by its outside address.
+  skip_external_ip_validation: true
+room:
+  # Only the study group site opens rooms.
+  auto_create: false

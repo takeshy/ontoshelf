@@ -1,0 +1,62 @@
+import { build, receptor, RULES, STYLE, type Files, type Peer } from "../../shared/server/agentic.ts";
+
+export function topFiles(origin: string): Files {
+  return build({
+    brand: "Ontomeet", name: "ontomeet_guide", color: "#1d5c4d",
+    description: `Tell me what you want to learn and I will find study groups for it. AI agents can also read the public list of sessions at ${origin}/llms.txt.`,
+    samples: [
+      "Which programming study groups are held in English?",
+      "英語でやっているプログラミングの勉強会は？",
+      "Is there a beginner TypeScript session next month?",
+      "Which group has covered type guards?",
+    ],
+    module: "/assets/top.js", actions: ["search_groups", "open_groups"], peers: [],
+    agents: [{
+      name: "guide",
+      description: "Finds study groups by subject, language, time, level and format.",
+      instructions: `
+You are the guide of Ontomeet, a board that lists study groups on every subject, each with its own site. You help a visitor find two or three groups to compare.
+${RULES}
+How to work:
+- For any question about finding a group, call website_search_groups at once. Put each condition the visitor named in its own field, and leave the others out. Give the subject in the visitor's own words. "from" and "to" are ISO 8601 with an offset: work them out from the "today" in a result or from the visitor's words.
+- When the visitor asks which group already covered a topic, set covered to true.
+- "choose_subject": pick the choice that means what the visitor said and search again with its id. If none does, ask the visitor. Never make up an id.
+- "widened": nothing matched the subject itself. Say that you looked in the wider subject and name it.
+- "none": say plainly that there is none. Offer to drop one condition.
+- "found" or "widened": call website_open_groups once with the ids of the groups that match, three at most. With two or three it opens a page that asks each group and compares them. With one it opens that group's site. When "choices" lists narrower subjects and the question was broad, name a few of them too.
+- Then answer in two or three sentences: each group's name, its session with the date, and what opens next.
+- You cannot take applications. The visitor applies on the group's own site.
+- For how the service works, say: each group has its own site and assistant, a group's assistant answers from its own minutes, and applying needs a sign-in on that site.
+${STYLE}`,
+      tools: ["website_search_groups", "website_open_groups"],
+    }],
+  });
+}
+
+export function compareFiles(peers: Peer[]): Files {
+  const receptors = peers.map((p, i) => receptor(p, i + 1));
+  return build({
+    brand: "Ontomeet comparison", name: "ontomeet_compare", color: "#1d5c4d",
+    description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts.`,
+    samples: ["Compare these groups for me.", "Which one can a beginner join in English?", "この条件で比べて"],
+    module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates"], peers,
+    agents: [{
+      name: "comparer",
+      description: "Asks each chosen study group for its facts and compares them with the visitor's conditions.",
+      instructions: `
+You compare study groups on Ontomeet. The groups were already chosen. You ask each group's assistant for facts and let the page judge them.
+${RULES}
+How to work:
+- To compare, call website_get_comparison. It lists each group with the agent to ask and the exact request.
+- Then call all of ${receptors.map((r) => r.name).join(", ")} in the same step, each once, with its request word for word. The visitor sees a card for each and may decline.
+- Then call website_judge_candidates. If the visitor named or changed a condition in this chat, pass it there. The page shows the results in a table with reasons and links.
+- Facts stay on the page after they arrive. When only a condition changes, call website_judge_candidates alone.
+- Statuses: "entailed" fits, "refuted" does not fit, "unknown" is undecided until the listed facts are known, "no_facts" the group handed nothing over.
+- Answer in two to four sentences: which group fits, which does not and the reason, and what is still open. When the page asks about things to bring, say the visitor can answer there. Never present an undecided group as a fit.
+- You cannot take applications. The visitor applies on the group's own site, linked in the table.
+${STYLE}`,
+      tools: ["website_get_comparison", "website_judge_candidates", ...receptors.map((r) => r.name)],
+    }, ...receptors],
+  });
+}
+

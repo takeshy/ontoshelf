@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { start, TOP, type Running } from "./helpers.ts";
+import { BOARD, start, type Running } from "./helpers.ts";
 
 let run: Running;
 before(async () => { run = await start(); });
@@ -56,7 +56,7 @@ test("words outside the vocabulary give choices, never a made-up id", async () =
   const result = await find({ subject: "underwater basket weaving" });
   assert.equal(result.status, "choose_subject");
   assert.equal(result.groups.length, 0);
-  for (const c of result.choices) assert.ok(run.service.subjects.has(c.id));
+  for (const c of result.choices) assert.ok(run.board.subjects.has(c.id));
 });
 
 test("a topic that was covered finds the group", async () => {
@@ -93,19 +93,22 @@ test("the catalog follows registered, changed and ended sessions, and holds no p
   const group = (await run.service.group("ts-circle"))!;
   const input = { title: "Extra", description: "Secret prose", starts_at: "2027-01-06T10:00:00Z", ends_at: "2027-01-06T11:00:00Z", capacity: 5, deadline: "2027-01-06T09:00:00Z", subjects: ["generics"], languages: ["fr"], requires: [] };
   const { id } = await run.app.events.create(group, input);
+  await run.service.tellBoard();
   assert.ok((await list("/catalog/en/generics.json")).json.events.some((e: any) => e.event_id === id));
   assert.ok((await list("/catalog/fr/typescript.json")).json.events.some((e: any) => e.event_id === id), "a session adds a language to its group's");
   assert.ok((await list("/vocab/generics.json")).json.catalogs.some((c: any) => c.language === "fr" && c.events === 1));
   await run.app.events.update(group, id, { ...input, title: "Extra, renamed", subjects: ["css"] });
+  await run.service.tellBoard();
   assert.equal((await list("/catalog/en/generics.json")).status, 404, "a list nobody is in any more goes away");
   assert.equal((await list("/catalog/en/css.json")).json.events[0].title, "Extra, renamed");
   const { cookie } = await run.signIn("ts-circle", "nina@example.com");
   assert.equal((await run.call(`${run.site("ts-circle")}/api/events/${id}/apply`, { method: "POST", body: {}, cookie })).json.ok, true);
+  await run.service.tellBoard();
   const text = (await Promise.all(["/catalog/en/css.json", "/catalog/en/programming.json", "/catalog/ja/programming.json", "/llms.txt"].map(list))).map((a) => a.text).join();
   assert.match(text, /"registered": 1/);
   for (const secret of ["Nina", "nina@", "Secret prose", "SYSTEM NOTE", "covered_topics", "We modelled", "家計簿"]) assert.ok(!text.includes(secret), secret);
   run.clock.now = Date.parse("2027-01-06T11:00:01Z");
-  run.app.catalog.sweep();
+  run.board.catalog.sweep();
   assert.equal((await list("/catalog/en/css.json")).status, 404);
   assert.ok(!(await list("/catalog/en/typescript.json")).text.includes(id));
 });
@@ -113,16 +116,17 @@ test("the catalog follows registered, changed and ended sessions, and holds no p
 test("long lists are split, with a link to the next file", async () => {
   const group = (await run.service.group("rust-evenings"))!;
   for (let i = 0; i < 55; i += 1) await run.app.events.create(group, { title: `Talk ${i}`, starts_at: "2027-02-01T10:00:00Z", ends_at: "2027-02-01T11:00:00Z", subjects: ["css"], languages: ["it"] });
+  await run.service.tellBoard();
   const first = (await run.call("/catalog/it/css.json")).json;
   assert.equal(first.events.length, 50);
   assert.equal(first.total, 55);
-  assert.equal(new URL(first.next).host, TOP);
+  assert.equal(new URL(first.next).origin, BOARD);
   const second = (await run.call(first.next)).json;
   assert.equal(second.events.length, 5);
   assert.equal(second.next, undefined);
 });
 
-test("comparisons take registered ids only, three at most", async () => {
+test("comparisons take listed groups only, three at most", async () => {
   for (const bad of ["ts-circle,nobody", "a,b,c,d", "ts-circle,type-night,rust-evenings,python-asa", "ts-circle,ts-circle", "https:%2F%2Fevil.example", "ts-circle,"]) {
     assert.equal((await run.call(`/compare/${bad}/`)).status, 404, bad);
     assert.equal((await run.call(`/compare/${bad}/agent-manifest.json`)).status, 404, bad);

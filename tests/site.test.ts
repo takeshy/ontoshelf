@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { MemoryStore } from "../server/store.ts";
-import type { Rooms } from "../server/meeting.ts";
-import type { Writer } from "../server/gemini.ts";
-import { userId } from "../server/auth.ts";
-import { start, TOP, type Running } from "./helpers.ts";
+import { MemoryStore } from "../shared/server/store.ts";
+import type { Rooms } from "../packages/ontomeet/server/meeting.ts";
+import type { Writer } from "../packages/ontomeet/server/gemini.ts";
+import { userId } from "../shared/server/auth.ts";
+import { ALONE, BOARD, HOME, start, type Running } from "./helpers.ts";
 
 let run: Running;
 const log: string[] = [];
@@ -17,9 +17,9 @@ const rooms: Rooms = {
 };
 const draft = { summary: "We narrowed types.", transcript: [{ at: "00:01", text: "Hello" }], topics: [{ words: "type guards", subject: "type-guards", quote: "a guard" }, { words: "mystery" }] };
 const writer: Writer = { fromAudio: async () => { audio += 1; return structuredClone(draft); }, fromText: async () => structuredClone(draft), suggest: async () => ["TS", "nonsense words"] };
-before(async () => { run = await start({ rooms, writer }); });
+before(async () => { run = await start({ rooms, writer, alone: {} }); });
 after(() => run.stop());
-const TS = `http://ts-circle.${TOP}`;
+const TS = "http://ts-circle.groups.test";
 const post = (path: string, cookie?: string, body: unknown = {}, extra = {}) => run.call(TS + path, { method: "POST", body, ...(cookie ? { cookie } : {}), ...extra });
 
 test("the last seats are never given twice", async () => {
@@ -47,7 +47,7 @@ test("a transaction that lost a race runs again and sees the new value", async (
 test("applying: sign-in, reasons and the other site's requests", async () => {
   assert.equal((await post("/api/events/ts-circle-3/apply")).status, 401);
   const { cookie } = await run.signIn("ts-circle", "nina@example.com");
-  assert.equal((await post("/api/events/ts-circle-3/apply", cookie, {}, { origin: "http://type-night.ontomeet.test" })).status, 403);
+  assert.equal((await post("/api/events/ts-circle-3/apply", cookie, {}, { origin: "http://type-night.groups.test" })).status, 403);
   assert.equal((await post("/api/events/ts-circle-3/apply", cookie, {}, { origin: null })).status, 403);
   assert.equal((await post("/api/events/ts-circle-3/apply", cookie)).json.ok, true);
   const again = await post("/api/events/ts-circle-3/apply", cookie);
@@ -64,20 +64,20 @@ test("a sign-in ticket works once, on one host, in one browser, for 60 seconds",
   const first = await run.signIn("ts-circle", "max@example.com");
   assert.equal((await run.call(`${TS}/api/me`, { cookie: first.cookie })).json.user.name, "Max Member");
   assert.equal((await run.call(first.complete, { cookie: first.nonce })).status, 400, "used");
-  assert.equal((await run.call(`http://type-night.${TOP}/api/me`, { cookie: first.cookie })).json.user.name, "Max Member", "the cookie value itself is a session; browsers keep it on its own domain");
+  assert.equal((await run.call("http://type-night.groups.test/api/me", { cookie: first.cookie })).json.user.name, "Max Member", "the cookie value itself is a session; browsers keep it on its own domain");
 
   const ticket = async (host: string, nonce: string) => {
-    const answer = await run.call(`http://${TOP}/auth/dev`, { method: "POST", body: new URLSearchParams({ email: "max@example.com", host, nonce, next: "/" }).toString() });
+    const answer = await run.call(`${HOME}/auth/dev`, { method: "POST", body: new URLSearchParams({ email: "max@example.com", host, nonce, next: "/" }).toString() });
     return answer;
   };
   const begin = await run.call(`${TS}/auth/login?next=//evil.example`), login = new URL(String(begin.headers.location));
   assert.equal(login.searchParams.get("next"), "/");
   const nonce = String((begin.headers["set-cookie"] as unknown as string[])[0]).split(";")[0], hash = login.searchParams.get("nonce")!;
-  const other = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location);
+  const other = String((await ticket("ts-circle.groups.test", hash)).headers.location);
   assert.equal((await run.call(other)).status, 400, "another browser");
-  const moved = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location).replace("ts-circle", "type-night");
+  const moved = String((await ticket("ts-circle.groups.test", hash)).headers.location).replace("ts-circle", "type-night");
   assert.equal((await run.call(moved, { cookie: nonce })).status, 400, "another host");
-  const late = String((await ticket(`ts-circle.${TOP}`, hash)).headers.location);
+  const late = String((await ticket("ts-circle.groups.test", hash)).headers.location);
   run.clock.now += 61_000;
   assert.equal((await run.call(late, { cookie: nonce })).status, 400, "too late");
   assert.equal((await ticket("evil.example", hash)).status, 400, "not a group");
@@ -86,8 +86,8 @@ test("a sign-in ticket works once, on one host, in one browser, for 60 seconds",
 test("minutes are for members only, and other sites see only the shared topics", async () => {
   const path = `${TS}/api/events/ts-circle-1/minutes`;
   assert.equal((await run.call(path)).status, 401);
-  const opal = await run.signIn("ts-circle", "opal@example.com"), max = await run.signIn("ts-circle", "max@example.com");
-  assert.equal((await run.call(path, { cookie: opal.cookie })).status, 403);
+  const nina = await run.signIn("type-night", "nina@example.com"), max = await run.signIn("ts-circle", "max@example.com");
+  assert.equal((await run.call(`${run.site("type-night")}/api/events/type-night-1/minutes`, { cookie: nina.cookie })).status, 403);
   const minutes = (await run.call(path, { cookie: max.cookie })).json.minutes;
   assert.match(minutes.summary, /type guard/);
   const shared = await run.call(`${TS}/api/facts?topic=${encodeURIComponent("型ガード")}`);
@@ -102,7 +102,7 @@ test("the organizer decides what a session shares", async () => {
   await run.app.events.change(group, "ts-circle-2", (e) => ({ ...e, share: { seats: false, topics: false } }));
   const [facts] = (await run.call(`${TS}/api/facts?event_id=ts-circle-2`)).json.sessions;
   for (const key of ["capacity", "registered", "covered_topics"]) assert.equal(key in facts, false, key);
-  assert.equal((await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
+  assert.equal((await run.service.tellBoard(), await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
 });
 
 test("the organizer's page is for the organizer", async () => {
@@ -115,7 +115,6 @@ test("the organizer's page is for the organizer", async () => {
   const event = (await run.service.store.get("event", made.json.id))!;
   assert.equal(event.title, "Made here");
   assert.equal("requires" in event, false, "nobody said what to bring");
-  assert.deepEqual(event.search_keys.filter((k) => k.startsWith("en|")).slice(0, 3), ["en|typescript", "en|programming", "en|computing"]);
   assert.equal((await post("/api/manage/events", olivia.cookie, { title: "x", starts_at: "2027-01-09T10:00", ends_at: "2027-01-09T11:00" })).status, 400, "no time zone");
   assert.equal((await post("/api/manage/events", olivia.cookie, { title: "x", starts_at: "2027-01-09T10:00:00Z", ends_at: "2027-01-09T11:00:00Z", subjects: ["made-up"] })).status, 400);
   assert.deepEqual((await post("/api/manage/suggest", olivia.cookie, { text: "We like generics" })).json.subjects.map((s: any) => s.id), ["generics", "typescript"]);
@@ -159,35 +158,85 @@ test("a recording becomes a draft, and its topics become facts only after the or
   assert.equal((await run.call(`${TS}/api/events/ts-circle-3/minutes`, { cookie: nina })).json.minutes.summary, "Checked.");
 });
 
-test("a new subject: requested, added, and old sessions get new search keys", async () => {
+test("a new subject: asked for on a group's site, added on the board, used on both", async () => {
   const olivia = (await run.signIn("ts-circle", "olivia@example.com")).cookie;
   await post("/api/manage/subject-requests", olivia, { name: "Branded types", note: "for session 5" });
-  const max = await run.signInTop("max@example.com"), opal = await run.signInTop("opal@example.com");
-  assert.equal((await run.call("/api/admin/requests", { cookie: max })).status, 403);
-  const [request] = (await run.call("/api/admin/requests", { cookie: opal })).json;
-  assert.equal(request.name, "Branded types");
+  await run.service.tellBoard();
+  const max = await run.signInAt(BOARD, "max@example.com"), opal = await run.signInAt(BOARD, "opal@example.com");
+  assert.equal((await run.call("/api/admin", { cookie: max })).status, 403);
+  assert.equal((await run.call("/api/admin")).status, 401);
+  const [wanted] = (await run.call("/api/admin", { cookie: opal })).json.wanted;
+  assert.deepEqual([wanted.name, wanted.site], ["Branded types", "TypeScript Circle"]);
   const add = (body: object) => run.call("/api/admin/subjects", { method: "POST", cookie: opal, body });
   assert.equal((await add({ id: "branded-types", names: { en: "Branded types" }, broader: ["nowhere"] })).status, 400);
   assert.equal((await add({ id: "computing", names: { en: "Computing" }, broader: ["typescript"] })).status, 400, "no loops");
-  assert.equal((await add({ id: "branded-types", names: { en: "Branded types", ja: "ブランド型" }, broader: ["type-systems"], request: request.id })).status, 200);
+  assert.equal((await add({ id: "branded-types", names: { en: "Branded types", ja: "ブランド型" }, broader: ["type-systems"] })).status, 200);
+  assert.deepEqual((await run.call("/api/admin", { cookie: opal })).json.wanted, []);
+  assert.equal(run.service.subjects.lookup("ブランド型").id, undefined);
+  await run.service.refresh(true);
   assert.equal(run.service.subjects.lookup("ブランド型").id, "branded-types");
+  assert.equal((await run.call(TS + "/api/manage", { cookie: olivia })).json.requests[0].added, true);
   assert.equal((await add({ id: "typescript", names: { en: "TypeScript" }, alt: { en: ["TS"] }, broader: ["programming", "web-development"] })).status, 200);
-  assert.ok((await run.service.store.get("event", "ts-circle-5"))!.search_keys.includes("en|web-development"));
+  const found = (await run.call("/api/search?subject=web-development")).json;
+  assert.ok(found.groups.some((g: any) => g.group === "type-night"), "sessions read before are found under the new broader subject");
 });
 
-test("a group's public files let only the service and its partners call", async () => {
+test("a group's public files let only the board and its partners call", async () => {
   const manifest = await run.call(`${TS}/agent-manifest.json`);
   assert.equal(manifest.headers["access-control-allow-origin"], "*");
-  assert.deepEqual(manifest.json.allowed_peers, [`http://type-night.${TOP}`]);
+  assert.deepEqual(manifest.json.allowed_peers, ["http://type-night.groups.test"]);
   const bridge = await run.call(`${TS}/bridge/bridge-actions.js`);
-  assert.ok(bridge.text.includes(JSON.stringify([`http://${TOP}`, `http://type-night.${TOP}`])));
+  assert.ok(bridge.text.includes(JSON.stringify([BOARD, "http://type-night.groups.test"])));
   assert.ok(!String((await run.call(`${TS}/bridge/action-bridge.html`)).headers["content-security-policy"]).includes("frame-ancestors"));
   assert.match(String((await run.call(`${TS}/`)).headers["content-security-policy"]), /frame-ancestors 'none'/);
-  assert.equal((await run.call(`http://nobody.${TOP}/`)).status, 404);
+  assert.equal((await run.call("http://nobody.groups.test/")).status, 404);
   assert.equal((await run.call("/runtime/..%2f..%2f..%2fpackage.json")).status, 404);
 });
 
 test("a certificate only for hosts that exist here", async () => {
-  const ask = async (domain: string) => (await run.call(`http://app:3000/tls-check?domain=${domain}`)).status;
-  assert.deepEqual(await Promise.all([TOP, `ts-circle.${TOP}`, `nobody.${TOP}`, "example.org", ""].map(ask)), [200, 200, 404, 404, 404]);
+  const ask = async (domain: string) => (await run.call(`http://x.groups.test/tls-check?domain=${domain}`)).status;
+  assert.deepEqual(await Promise.all(["groups.test", "ts-circle.groups.test", "nobody.groups.test", "example.org", ""].map(ask)), [200, 200, 404, 404, 404]);
+});
+
+test("a server for one group: only the organizer can set it up, and it signs people in itself", async () => {
+  const at = (path: string, cookie?: string, body?: unknown) => run.call(ALONE + path, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { method: "POST", body }) });
+  const { service } = run.single, input = { name: "Alone", description: "One group.", languages: ["en"], subjects: ["css"], timeZone: "Asia/Tokyo", meetingUrl: "https://meet.example/x" };
+  assert.equal((await run.call(ALONE + "/", { accept: "text/html" })).status, 200);
+  assert.equal((await at("/ontomeet.json")).status, 404);
+  assert.equal((await at("/api/groups", undefined, input)).status, 401);
+  service.config.organizer = "olivia@example.com";
+  assert.equal((await at("/api/groups", await run.signInAt(ALONE, "max@example.com"), input)).status, 403);
+  const olivia = await run.signInAt(ALONE, "olivia@example.com");
+  assert.equal((await at("/api/groups", olivia, { ...input, meetingUrl: "javascript:alert(1)" })).status, 400);
+  assert.equal((await at("/api/groups", olivia, input)).json.url, `${ALONE}/manage`);
+  assert.equal((await at("/api/groups", olivia, input)).status, 404, "a second group");
+  const group = (await service.group("alone-test"))!;
+  const now = new Date(run.clock.now).toISOString(), later = new Date(run.clock.now + 3600_000).toISOString();
+  const { id } = await run.single.app.events.create(group, { title: "Grid", starts_at: now, ends_at: later, capacity: 3, deadline: later });
+  const nina = await run.signInAt(ALONE, "nina@example.com");
+  assert.equal((await at(`/api/events/${id}/apply`, nina, {})).json.ok, true);
+  assert.deepEqual((await at(`/api/events/${id}/meeting`, nina, {})).json, { state: "elsewhere", url: "https://meet.example/x" });
+  assert.ok(!(await at(`/events/${id}`)).text.includes("meet.example"), "only people inside see the meeting's address");
+  assert.equal((await at("/api/me", nina)).json.recorded, false);
+  assert.equal((await run.call(`${ALONE}/auth/logout`, { method: "POST", body: {}, cookie: nina })).json.next, undefined);
+  assert.equal((await at("/api/me", nina)).json.user, null);
+
+  await service.tellBoard();
+  assert.ok(!(await run.call("/api/search?subject=css")).json.groups.some((g: any) => g.group === "alone-test"), "a session that runs now is not offered");
+  assert.ok(run.board.site("alone-test"));
+});
+
+test("partners on different servers: both must name each other", async () => {
+  const { service } = run.single, far = (await service.group("alone-test"))!, near = (await run.service.group("ts-circle"))!, TS_SITE = run.site("ts-circle");
+  const { cookie } = await run.signIn("ts-circle", "olivia@example.com");
+  const save = async (links: string[]) => post("/api/manage/group", cookie, { ...near, links });
+  assert.equal((await save([...near.links, ALONE])).status, 200);
+  assert.deepEqual(run.service.linked((await run.service.group("ts-circle"))!).map((l) => l.origin), [run.site("type-night")], "one side only");
+  await service.saveGroup({ ...far, links: [TS_SITE] });
+  assert.deepEqual(service.linked((await service.group("alone-test"))!), [{ name: "TypeScript Circle", origin: TS_SITE }]);
+  await run.service.refresh(true);
+  assert.deepEqual(run.service.linked((await run.service.group("ts-circle"))!).map((l) => l.origin), [run.site("type-night"), ALONE]);
+  assert.ok((await run.call(TS + "/agent-manifest.json")).json.allowed_peers.includes(ALONE));
+  assert.equal((await save(["ftp://x.example"])).status, 400);
+  await save(near.links);
 });

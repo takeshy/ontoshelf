@@ -1,0 +1,68 @@
+import type { SubjectData } from "../vocab.ts";
+
+export const page = JSON.parse(document.getElementById("page-data")?.textContent || "{}");
+/** The window for another site's request has no page data, so it follows the browser. */
+export const lang: "en" | "ja" = (page.lang || navigator.language).startsWith("ja") ? "ja" : "en";
+/** The page's words in the visitor's language. */
+export const say = (en: string, ja: string) => (lang === "ja" ? ja : en);
+
+type Child = Node | string | null | undefined | false;
+type Props = Record<string, unknown>;
+/** Makes an element. Text always goes in as text, never as HTML. */
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value as EventListener);
+    else if (key in node && key !== "list" && key !== "form") (node as unknown as Props)[key] = value;
+    else node.setAttribute(key, value === true ? "" : String(value));
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false) as (Node | string)[]);
+  return node;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly body: Record<string, unknown>;
+  constructor(status: number, body: Record<string, unknown>) {
+    super(String(body.error || body.reason || say("This did not work.", "うまくいきませんでした。")));
+    this.status = status; this.body = body;
+    if (typeof body.code === "string") this.code = body.code;
+  }
+}
+export async function api<T = any>(path: string, body?: unknown): Promise<T> {
+  const answer = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let value: any = {};
+  try { value = await answer.json(); } catch { /* not JSON */ }
+  if (!answer.ok) throw new ApiError(answer.status, value);
+  return value;
+}
+
+export function when(iso: string | undefined, end?: string): string {
+  if (!iso) return "";
+  const day = new Intl.DateTimeFormat(lang, { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", ...(end ? {} : { timeZoneName: "short" }) });
+  if (!end) return day.format(new Date(iso));
+  return `${day.format(new Date(iso))} – ${new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(new Date(end))}`;
+}
+/** Shows every time on the page in the visitor's own zone. */
+export function localTimes(root: ParentNode = document) {
+  for (const time of root.querySelectorAll("time")) { time.title = time.dateTime; time.textContent = when(time.dateTime); }
+}
+
+let vocabulary: Promise<SubjectData[]> | undefined;
+/** `fresh` skips what the browser kept, after the vocabulary was changed on this page. */
+export const loadSubjects = (fresh = false) => (fresh ? (vocabulary = fetch("/api/subjects", { cache: "reload" }).then((r) => r.json())) : (vocabulary ||= api<SubjectData[]>("/api/subjects")));
+
+export interface Me { user: { name: string } | null; admin?: boolean; recorded?: boolean; organizer?: boolean; member?: boolean; applied?: string[]; groups?: { name: string; url: string }[] }
+export const me = () => api<Me>("/api/me");
+export const signInUrl = (next = location.pathname) => `/auth/login?next=${encodeURIComponent(next)}`;
+export async function showAccount(): Promise<Me> {
+  const account = document.getElementById("account"), who = await me();
+  account?.replaceChildren(who.user
+    ? el("span", {}, who.user.name, " ", el("button", { type: "button", className: "link", onclick: async () => { location.assign((await api<{ next?: string }>("/auth/logout", {})).next || location.href); } }, say("Sign out", "ログアウト")))
+    : el("a", { href: signInUrl() }, say("Sign in", "ログイン")));
+  const manage = document.getElementById("manage-link");
+  if (manage) manage.hidden = !who.organizer;
+  return who;
+}

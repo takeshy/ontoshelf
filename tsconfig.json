@@ -13,5 +13,5 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["shared", "server", "web", "tests"]
+  "include": ["shared", "board/server", "board/web", "packages/ontomeet/server", "packages/ontomeet/web", "tests"]
 }

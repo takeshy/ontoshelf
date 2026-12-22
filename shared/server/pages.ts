@@ -1,0 +1,71 @@
+export interface Person { email: string; name: string; role: string }
+export type Lang = "en" | "ja";
+export const langOf = (header: string | undefined): Lang => (/^\s*ja\b/i.test(header || "") ? "ja" : "en");
+export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+export const pick = (lang: Lang) => (en: string, ja: string) => (lang === "ja" ? ja : en);
+
+interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; head?: string; canonical?: string }
+export function shell({ lang, title, description, script, page, body, kind, head, canonical }: Shell): string {
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}</title>
+${description ? `<meta name="description" content="${escape(description.slice(0, 200))}">` : ""}
+${canonical ? `<link rel="canonical" href="${escape(canonical)}">` : ""}
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+<script type="application/json" id="page-data">${data(page ?? {})}</script>
+${head || ""}
+<script type="module" src="/assets/${script}.js"></script>
+</head>
+<body class="${kind}">
+${body}
+</body>
+</html>
+`;
+}
+
+export function assistant(lang: Lang, heading: string, intro: string) {
+  const say = pick(lang);
+  return `<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+<h2 id="assistant-heading">${escape(heading)}</h2>
+<p>${escape(intro)}</p>
+<p id="assistant-status" role="status">${say("Connecting the assistant…", "アシスタントに接続しています…")}</p>
+<div id="agent-app">
+<div data-ns-slot="header"></div>
+<div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+<div data-ns-slot="settings"></div>
+</div>
+<p class="note">${say("Your messages and what the assistant reads here go to the AI provider you choose in AI model settings, straight from this browser. Our server never receives your key.", "あなたの発言と、アシスタントがここで読んだ内容は、AIモデル設定で選んだ提供元へ、このブラウザから直接送られます。キーが当サービスのサーバーに届くことはありません。")}</p>
+</section>`;
+}
+
+export const KEY_STEPS = (lang: Lang) => {
+  const say = pick(lang);
+  return `<section id="key-guide" class="panel" hidden>
+<h2>${say("Add your AI key to start", "はじめに、AIのキーを設定してください")}</h2>
+<ol>
+<li>${say("Open <strong>AI model settings</strong> below the chat.", "チャットの下の<strong>AI model settings</strong>を開きます。")}</li>
+<li>${say("Connect Otari or OpenRouter, or paste a key from another provider.", "OtariかOpenRouterに接続するか、ほかの提供元のキーを貼り付けます。")}</li>
+<li>${say("Choose a model, then ask your question.", "モデルを選んで、質問します。")}</li>
+</ol>
+<p>${say("The key stays in this browser. Requests go straight to the provider.", "キーはこのブラウザの中にだけ保存され、依頼は提供元へ直接送られます。")}</p>
+</section>`;
+};
+
+export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string }) {
+  return shell({ kind: "service", ...options, body: `<header class="bar"><a class="brand" href="/">${escape(options.brand || "Ontomeet")}</a><nav><span id="account"></span></nav></header><main>${options.body}</main>` });
+}
+export const messagePage = (lang: Lang, title: string, text: string) =>
+  simplePage({ lang, title, script: "plain", body: `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a href="/">${pick(lang)("Go to the start page", "最初のページへ")}</a></p>` });
+export function devLoginPage(lang: Lang, people: Person[], back: Record<string, string>) {
+  return simplePage({
+    lang, title: "Sign in (local demo)", script: "plain",
+    body: `<h1>Sign in (local demo)</h1><p>These people are fictional. This page exists only on a local machine.</p>
+<form method="post" action="/auth/dev">${Object.entries(back).map(([k, v]) => `<input type="hidden" name="${escape(k)}" value="${escape(v)}">`).join("")}
+${people.map((p) => `<p><button name="email" value="${escape(p.email)}">${escape(p.name)}</button> ${escape(p.role)}</p>`).join("")}</form>`,
+  });
+}
