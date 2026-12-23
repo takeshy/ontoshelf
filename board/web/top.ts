@@ -4,15 +4,21 @@ import type { SearchResult } from "../server/search.ts";
 import { ask, mount, whenAnswered, type Actions } from "../../shared/web/assistant.ts";
 import { api, el, lang, localTimes, say, when } from "../../shared/web/common.ts";
 import { HANDOVER } from "./handover.ts";
+import { onDeviceGuide } from "./on-device-guide.ts";
 
+type Result = SearchResult & { today: string };
+/** What the last search returned, for this computer's AI. */
+let shown: Result | undefined;
 let last: { conditions: Conditions; sites: Map<string, { site: string; name: string }> } | undefined;
 
 interface Search { subject?: string; language?: string; from?: string; to?: string; level?: Conditions["level"]; format?: Conditions["format"]; covered?: boolean }
 async function searchGroups(input: Search) {
   const params = new URLSearchParams({ lang });
   for (const [key, value] of Object.entries(input)) if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
-  let result: SearchResult & { today: string };
+  let result: Result;
+  shown = undefined;
   try { result = await api(`/api/search?${params}`); } catch (error) { return { ok: false, reason: (error as Error).message }; }
+  shown = result;
   const { subject: _, covered, ...rest } = input;
   last = {
     conditions: { ...rest, ...(result.subject ? (covered ? { covered: result.subject.id } : { subject: result.subject.id }) : {}), ...(covered ? {} : { events: Object.fromEntries(result.groups.map((g) => [g.group, g.event.event_id])) }) },
@@ -69,5 +75,5 @@ export function registerActions(actions: Actions) {
 if (typeof document !== "undefined") {
   localTimes();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
-  void mount({ base: `${location.origin}/`, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
+  void mount({ base: `${location.origin}/`, onDevice: (fill) => onDeviceGuide(fill, () => shown), greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

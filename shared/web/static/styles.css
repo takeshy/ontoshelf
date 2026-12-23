@@ -172,6 +172,16 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #assistant-status:has(button) { padding-top: 16px; padding-bottom: 16px; font-size: 16px; color: var(--ink); } #assistant-status button { display: block; margin-top: 10px; }
 /* Until an AI is connected there is nothing to watch or to tune. */
 .no-key #agent-app :is(.ns-header, .ns-action-status, .ns-agents, .ns-in-use, .ns-settings-body > label:has(#ns-profile), .ns-settings-body > div:has(> label > #ns-profile)) { display: none; }
+/* The AI settings, in the order arrangeSettings puts them. */
+#agent-app .ai-replaced { display: none; }
+#agent-app .ai-way { display: grid; justify-items: start; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); } #agent-app .ai-way > * { margin: 0; } #agent-app .ai-way h3 { font-size: 16px; }
+#agent-app .ai-way > label { width: 100%; } #agent-app .ai-way fieldset { border: 0; padding: 0; margin: 0; } #agent-app .ai-way legend, #agent-app .ai-step { padding: 0; font-size: 14px; font-weight: 600; }
+#agent-app .ai-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } #agent-app .ai-row label { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: 15px; cursor: pointer; }
+#agent-app .ai-row label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } #agent-app .ai-row small { display: block; color: var(--soft); font-size: 12px; }
+#agent-app .ns-settings .ai-region > summary { display: inline-block; padding: 9px 16px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; list-style: none; } #agent-app .ai-region > p { margin: 8px 0 0; }
+.on-device #agent-app :is(.ns-header, .ns-in-use) { display: none; }
+.reading { padding: 14px 20px; border-top: 1px solid var(--line); font-size: 15px; } .reading p { margin: 0 0 8px; }
+.reading .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; } .reading label { font-size: 14px; } #agent-app .reading :is(input:not([type=checkbox]), select) { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 15px/1.4 var(--text); }
 .assistant-panels { display: grid; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: clamp(340px, 100vh - 480px, 600px); }
 #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }

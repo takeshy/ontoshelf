@@ -1,4 +1,6 @@
 import { el, lang, say } from "./common.ts";
+import { arrangeSettings } from "./ai-settings.ts";
+import { chosen, filler, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
@@ -15,6 +17,9 @@ interface Engine {
   mockLLM: boolean; publisherFundedLLM: boolean; byokKey: string;
   onActionConfirm(items: Item[]): Promise<boolean>; onConsent(info: object): Promise<string>; runTurn(...args: unknown[]): Promise<unknown>;
 }
+export interface ChatRequest { messages: { role: string; content?: unknown }[]; onContentDelta?: (text: string) => void; signal?: AbortSignal }
+export interface ChatReply { content: string; toolCalls: { id: string; type: "function"; function: { name: string; arguments: string } }[]; finishReason: string; usage: null; model: string }
+type Chat = (request: ChatRequest) => Promise<ChatReply>;
 /** What the dialog says before an irreversible action. A refusal opens no dialog. */
 export interface Review { title: string; sentence: string; confirm: string; details: [string, string][] }
 
@@ -53,11 +58,16 @@ function dialog(review: Review): Promise<boolean> {
 }
 export const confirmDialog = dialog;
 
-export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review> }) {
+export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: (fill: Fill) => Chat }) {
   const status = document.getElementById("assistant-status")!;
   try {
-    const { boot } = await import("/runtime/index.js" as string);
-    const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href });
+    const [{ boot }, { providerForApiKey }, model] = await Promise.all([import("/runtime/index.js" as string), import("/runtime/ui.js" as string), options.onDevice ? state() : undefined]);
+    const computer = model && { state: model, inUse: model === "available" && chosen() };
+    const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href,
+      // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
+      // The model below answers in its place.
+      ...(computer?.inUse ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
+    if (computer?.inUse) booted.engine.top.llm.chat = options.onDevice!(filler());
     engine = booted.engine as Engine;
     const ja = lang === "ja" ? await import("./chat-ja.ts") : undefined;
     const current = engine, defaultReview = current.onActionConfirm, runTurn = current.runTurn.bind(current);
@@ -75,7 +85,10 @@ export async function mount(options: { base: string; greeting: string; review?: 
       }
     };
     if (hasKey()) {
-      status.textContent = say("The assistant is ready.", "アシスタントを使えます。");
+      status.textContent = computer?.inUse ? say("The assistant is ready. This computer's AI answers, and finds study groups only.", "アシスタントを使えます。このパソコンのAIが答えます。できるのは勉強会を探すことだけです。") : say("The assistant is ready.", "アシスタントを使えます。");
+      document.getElementById("assistant")!.classList.toggle("on-device", !!computer?.inUse);
+      const note = document.querySelector("#assistant > .note");
+      if (computer?.inUse && note) note.textContent = say("Your messages are read by the AI on this computer. Only the conditions you see under “What I understood” go to our server, to search.", "あなたの発言は、このパソコンのAIが読みます。当サービスのサーバーへ送るのは、検索のための「読み取った条件」だけです。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
     } else {
@@ -86,9 +99,11 @@ export async function mount(options: { base: string; greeting: string; review?: 
       if (repeated) repeated.textContent = "";
       const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings");
       if (form) form.open = false;
-      status.replaceChildren(say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
+      status.replaceChildren(model && model !== "unavailable" ? say("To talk to it, connect an AI first. This computer has one you can use for free, with no account.", "相談するには、先にAIをつなぎます。このパソコンのAIなら、無料で、アカウントなしで使えます。")
+        : say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
         el("button", { type: "button", className: "secondary", onclick: () => { if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect an AI", "AIをつなぐ")));
     }
+    arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer);
     sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;
