@@ -51,7 +51,8 @@ function groupForm(group: any, create = false, base?: string) {
 
 const nextDay = (date: string) => new Date(Date.parse(`${date}T00:00Z`) + 86400_000).toISOString().slice(0, 10);
 
-function eventForm(group: any, event: any, done: () => void) {
+/** `cancel` closes the form without saving. Without it there is no such button: the first session has nothing to go back to. */
+function eventForm(group: any, event: any, done: () => void, cancel?: () => void) {
   const zone = group.timeZone, local = (iso?: string) => (iso ? onClock(iso, zone) : "");
   const title = el("input", { type: "text", required: true, maxLength: 80, value: event?.title || "" }), text = markdownEditor(event?.description || "", { files: true });
   const [date, from] = local(event?.starts_at).split("T"), [, to] = local(event?.ends_at).split("T");
@@ -84,7 +85,7 @@ function eventForm(group: any, event: any, done: () => void) {
     field(say("Things to bring, one per line", "持ち物・環境（1行に1つ）"), bring), el("label", { className: "field" }, nothing, say(" Nothing is needed", " 何も要らない")), field(say("Format", "形式"), format),
     field(say("More subjects, for this session only", "この回だけの分野"), picker.box, always(group.subjects.map((id: string) => subjects.label(id, lang)))), field(say("More languages, for this session only", "この回だけの言語"), languages.box, always(group.languages.map((l: string) => languageName(l, lang)))),
     field(say("What other sites may show", "ほかのサイトに見せてよいもの"), share.box)),
-  el("button", {}, event ? say("Save", "保存") : say("Publish the session", "この回を公開")));
+  el("div", { className: "actions" }, el("button", {}, event ? say("Save", "保存") : say("Publish the session", "この回を公開")), cancel ? el("button", { type: "button", className: "secondary", onclick: cancel }, say("Cancel", "キャンセル")) : null));
 }
 
 /** Whether people can apply right now, in one line, and what to do if not. */
@@ -182,7 +183,12 @@ async function groupView() {
       e.ends_ms > data.now ? el("button", { type: "button", className: "secondary", onclick: () => { ask.hidden = !ask.hidden; } }, say("Cancel", "取り消し")) : "", ask);
   };
   const unanswered = (e: any): string[] => (e.invited || []).filter((email: string) => !count(e.id).some((a: any) => a.talk && a.email === email));
-  const form = (event?: any) => { editing.replaceChildren(eventForm(group, event, reload)); editing.scrollIntoView({ behavior: "smooth" }); }, none = !data.events.length;
+  /** Opens the form. Cancelling goes back to the button that opened it. */
+  const form = (event?: any) => (click: Event) => {
+    const from = click.currentTarget as HTMLElement;
+    editing.replaceChildren(eventForm(group, event, reload, () => { editing.replaceChildren(); message.textContent = ""; from.focus({ preventScroll: true }); from.scrollIntoView({ behavior: "smooth", block: "center" }); }));
+    editing.scrollIntoView({ behavior: "smooth" });
+  }, none = !data.events.length;
   // The next session stands first, and the ones that are over come last, the latest first.
   const over = (e: any) => Number(e.ends_ms <= data.now), events = [...data.events].sort((a: any, b: any) => over(a) - over(b) || (over(a) ? b.starts_ms - a.starts_ms : a.starts_ms - b.starts_ms));
   if (none) editing.replaceChildren(eventForm(group, undefined, reload));
@@ -190,11 +196,11 @@ async function groupView() {
     none ? el("p", { className: "lead" }, say("Your site is ready. Next, add the first session. Then you get a link to send to people.", "サイトができました。次に、第1回の日時を入れて公開しましょう。公開すると、参加者に送るリンクが出ます。")) : "",
     group.listed && data.listing && !data.listing.ok ? el("p", { className: "panel", role: "status" }, say("The board does not list this group yet: ", "掲示板にまだ載っていません："), data.listing.text) : "",
     data.notices.length ? el("section", { className: "panel" }, el("h2", {}, say("Notices", "お知らせ")), el("ul", {}, ...data.notices.slice(0, 10).map((n: any) => el("li", {}, `${when(n.at)}: ${n.text} (${data.events.find((e: any) => e.id === n.event)?.title || n.event})`)))) : "",
-    el("section", { ariaLabel: say("Sessions", "回") }, none ? null : el("button", { type: "button", onclick: () => form() }, say("Add a session", "回を追加")), editing,
+    el("section", { ariaLabel: say("Sessions", "回") }, none ? null : el("button", { type: "button", onclick: form() }, say("Add a session", "回を追加")), editing,
       ...events.map((e: any) => el("article", { className: "card" }, el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}${e.waiting ? say(`, ${e.waiting} waiting`, `、キャンセル待ち${e.waiting}人`) : ""}`), el("p", { className: "state" }, applying(e, data.now)), e.ends_ms > data.now ? invite(new URL(`/events/${e.id}`, location.origin).href, e === events[0]) : null,
         e.presenters ? el("p", { className: "note" }, say(`Presenters: ${(e.speakers || []).length} of ${e.presenters}.`, `発表者：${e.presenters}人中${(e.speakers || []).length}人が確定。`), unanswered(e).length ? say(` Not confirmed yet: ${unanswered(e).join(", ")}`, `未確定：${unanswered(e).join("、")}`) : "") : null,
         count(e.id).length ? el("details", {}, el("summary", {}, say("Who applied", "申し込んだ人"), ` (${count(e.id).length})`), el("ul", { className: "people" }, ...count(e.id).map((a: any) => person(e, a)))) : null,
-        el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: () => form(e) }, say("Change", "変更"))),
+        el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: form(e) }, say("Change", "変更"))),
         e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), data.summarize, data.now, reload) : null,
         removal(e, count(e.id), data.now, reload)))),
     el("details", { className: "settings" }, el("summary", {}, say("Settings of the group", "勉強会の設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
