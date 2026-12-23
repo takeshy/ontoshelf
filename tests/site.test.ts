@@ -284,6 +284,7 @@ test("the demo link signs in a visitor of its own, who can use every group", asy
     return { home, site: cookies(done) };
   };
   const a = await enter(), b = await enter(), who = async (cookie: string) => (await run.call(`${TS}/api/me`, { cookie })).json;
+  assert.match(page.text, /30 days/);
   assert.match((await who(a.site)).user.name, /^Demo Visitor [0-9A-F]{4}$/); assert.equal((await who(a.site)).organizer, false);
   const group = (await run.service.group("ts-circle"))!, now = run.clock.now;
   const { id } = await run.app.events.create(group, { title: "Open", starts_at: new Date(now + 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 1, deadline: new Date(now + 50_000).toISOString() });
@@ -297,4 +298,13 @@ test("the demo link signs in a visitor of its own, who can use every group", asy
   const real = (await run.service.group("real-one"))!, { id: other } = await run.app.events.create(real, { title: "Other", starts_at: new Date(now + 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 5, deadline: new Date(now + 50_000).toISOString() });
   const first = await run.call("http://real-one.groups.test/auth/login?next=/"), back = await run.call(String(first.headers.location), { cookie: b.home }), done = await run.call(String(back.headers.location), { cookie: cookies(first) });
   assert.equal((await run.call(`http://real-one.groups.test/api/events/${other}/apply`, { method: "POST", body: {}, cookie: cookies(done) })).status, 200);
+});
+
+test("a sign-in lasts 30 days", async () => {
+  const { cookie, done } = await run.signIn("ts-circle", "nina@example.com"), start = run.clock.now, user = async () => (await run.call(`${TS}/api/me`, { cookie })).json.user;
+  assert.match(String(done.headers["set-cookie"]), /Max-Age=2592000/);
+  try {
+    run.clock.now = start + 30 * 86400_000 - 1000; assert.equal((await user()).name, "Nina Newcomer");
+    run.clock.now = start + 30 * 86400_000 + 1000; assert.equal(await user(), null);
+  } finally { run.clock.now = start; }
 });

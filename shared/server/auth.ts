@@ -10,7 +10,7 @@ import type { Store } from "./store.ts";
 export interface AuthConfig { origin: string; google?: { clientId: string; clientSecret: string } }
 export const TICKET_MS = 60_000;
 const LOGIN_MS = 10 * 60_000;
-const SESSION_MS = 7 * 86400_000;
+const SESSION_MS = 30 * 86400_000;
 
 const secret = () => randomBytes(32).toString("base64url");
 export const digest = (text: string) => createHash("sha256").update(text).digest("hex");

@@ -102,7 +102,7 @@ export class App extends WebServer {
     const title = ja ? "デモを試す" : "Try the demo";
     this.html(res, simplePage({ lang, title, script: "plain", page: { lang }, body: `<h1>${title}</h1>
 <p class="lead">${ja ? "Googleアカウントなしで、勉強会への申し込みや参加、開催を試せます。" : "Apply to study groups, join them, and run one of your own, without a Google account."}</p>
-<ul><li>${ja ? "作った勉強会は、デモと表示されて掲示板に載ります。" : "A group you start is marked as a demo and appears on the board."}</li><li>${ja ? "申し込みは本物と同じ流れですが、席は減りません。" : "Applying works as it does for everyone, but takes no seat."}</li><li>${ja ? "あなたの名前は「Demo Visitor」と番号になります。7日で使えなくなります。" : "Your name is “Demo Visitor” with a number. It works for 7 days."}</li></ul>
+<ul><li>${ja ? "作った勉強会は、デモと表示されて掲示板に載ります。" : "A group you start is marked as a demo and appears on the board."}</li><li>${ja ? "申し込みは本物と同じ流れですが、席は減りません。" : "Applying works as it does for everyone, but takes no seat."}</li><li>${ja ? "あなたの名前は「Demo Visitor」と番号になります。30日で使えなくなります。" : "Your name is “Demo Visitor” with a number. It works for 30 days."}</li></ul>
 ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り替わります。" : "You are signed in already. This changes to the demo visitor."}</p>` : ""}<form method="post" action="${at}"><button>${ja ? "デモ参加者として入る" : "Enter as a demo visitor"}</button></form>` }), { forms: `'self' ${this.service.originOf(group)}` });
     return true;
   }
