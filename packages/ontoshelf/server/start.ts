@@ -8,7 +8,7 @@ import { openAIWriter } from "./openai.ts";
 import { seed } from "./seed.ts";
 import { Service } from "./service.ts";
 
-const TELL_MS = 5_000, MAIL_MS = 15_000;
+const SEED_MS = 60 * 60_000, TELL_MS = 5_000, MAIL_MS = 15_000;
 
 /** Runs the server until the process is told to stop. */
 export async function start(config: Config) {
@@ -35,7 +35,8 @@ export async function start(config: Config) {
   // The board hears of a change within seconds, and one that does not answer is asked again.
   const telling = setInterval(() => void service.tellBoard().catch(failed), TELL_MS);
   const mailer = config.mail && new Mailer(service, config.mail), mailing = mailer && setInterval(() => void mailer.tick().catch(failed), MAIL_MS);
-  app.run(async () => { await service.refresh(); await app.meetings.tick(); }, () => {
+  let seeded = Date.now();
+  app.run(async () => { await service.refresh(); await app.meetings.tick(); if (config.demo && Date.now() - seeded > SEED_MS) { seeded = Date.now(); await seed(app); } }, () => {
     clearInterval(telling); clearInterval(mailing);
     for (const server of servers) { server.close(); server.closeAllConnections(); }
     store.close?.();

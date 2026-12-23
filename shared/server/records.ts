@@ -27,6 +27,8 @@ export interface Group {
   byVisitor?: true;
   /** Sessions of a demo group that its organizer deleted. The next start must not add them again. */
   removedSessions?: string[];
+  /** Which edition of the demo texts this demo group has. A newer one replaces them once. */
+  demoText?: number;
 }
 
 /** What stays of a group its organizer deleted. The site can then tell boards to drop it, and nobody else can take its address. */

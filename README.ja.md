@@ -109,7 +109,7 @@ npm run build && npm run check:site -- <agentic-webの複製の場所> [Chrome�
 
 会議サーバーを自宅に置くときは、`RECORDING_BUCKET` を出力の `recording_bucket` にし、`recorder_account` の鍵を `livekit/keys/recorder.json` に置く。この鍵でできるのは録音の追加だけ。
 
-デモの回は、最初に起動した日を基準に作られ、6〜8週間続く。`packages/ontoshelf/server/seed.ts` に足した回は、動いているサイトにも次の配備で入る。最後の回のあとに1週間おきに並び、すでにある回は変わらない。
+デモの回は、最初に起動した日を基準に作られ、6〜8週間続く。ほかに、いつでも会議に入れる勉強会「Open Room」があり、毎日1回分が自動で作られる。`packages/ontoshelf/server/seed.ts` に足した回は、動いているサイトにも次の配備で入る。最後の回のあとに1週間おきに並び、すでにある回は変わらない。
 
 ## ライセンス
 
