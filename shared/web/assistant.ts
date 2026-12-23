@@ -17,9 +17,26 @@ interface Engine {
   mockLLM: boolean; publisherFundedLLM: boolean; byokKey: string;
   onActionConfirm(items: Item[]): Promise<boolean>; onConsent(info: object): Promise<string>; runTurn(...args: unknown[]): Promise<unknown>;
 }
-export interface ChatRequest { messages: { role: string; content?: unknown }[]; onContentDelta?: (text: string) => void; signal?: AbortSignal }
-export interface ChatReply { content: string; toolCalls: { id: string; type: "function"; function: { name: string; arguments: string } }[]; finishReason: string; usage: null; model: string }
+export interface ChatRequest { messages: { role: string; name?: string; content?: unknown }[]; tools?: { function: { name: string } }[]; onContentDelta?: (text: string) => void; signal?: AbortSignal }
+export interface ChatReply { content: string; toolCalls: { id: string; type: "function"; function: { name: string; arguments: string } }[]; finishReason: string; usage: null; model: string; toVisitor?: boolean }
 type Chat = (request: ChatRequest) => Promise<ChatReply>;
+/** How this computer's AI stands in for the chat model on a page, and what it can do there. */
+export interface OnDevice { can: string; chat(fill: Fill): Chat }
+export const ANOTHER_AI = say("I am sorry. This computer's AI is small and can misread you. Another AI, such as Otari, answers better. Use “Connect another AI” below.", "すみません。このパソコンのAIは小さいため、読み違えることがあります。Otariなど別のAIなら、もっと正確に答えられます。下の「別のAIをつなぐ」から切り替えられます。");
+const ADVICE = say("Answered by this computer's AI. If something looks wrong, try another AI, such as Otari.", "このパソコンのAIの回答です。内容がおかしいと思ったら、Otariなど別のAIをお試しください。");
+const FAILED = say("This computer's AI could not read that. Try other words, or use another AI, such as Otari.", "このパソコンのAIでは読み取れませんでした。言い方を変えるか、Otariなど別のAIをお試しください。");
+/** Ends each answer with the way out for a visitor who finds it odd. */
+const withAdvice = (chat: Chat): Chat => async (request) => {
+  let reply: ChatReply;
+  try { reply = await chat(request); } catch (error) {
+    if (request.signal?.aborted) throw error;
+    console.warn("On-device AI", error);
+    reply = { content: FAILED, toolCalls: [], finishReason: "stop", usage: null, model: "Gemini Nano" };
+  }
+  const { toVisitor, ...rest } = reply, content = toVisitor && reply.content !== ANOTHER_AI ? `${reply.content}\n\n*${ADVICE}*` : reply.content;
+  if (content) request.onContentDelta?.(content);
+  return { ...rest, content };
+};
 /** What the dialog says before an irreversible action. A refusal opens no dialog. */
 export interface Review { title: string; sentence: string; confirm: string; details: [string, string][] }
 
@@ -58,7 +75,7 @@ function dialog(review: Review): Promise<boolean> {
 }
 export const confirmDialog = dialog;
 
-export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: (fill: Fill) => Chat }) {
+export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: OnDevice }) {
   const status = document.getElementById("assistant-status")!;
   try {
     const [{ boot }, { providerForApiKey }, model] = await Promise.all([import("/runtime/index.js" as string), import("/runtime/ui.js" as string), options.onDevice ? state() : undefined]);
@@ -67,7 +84,12 @@ export async function mount(options: { base: string; greeting: string; review?: 
       // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
       // The model below answers in its place.
       ...(computer?.inUse ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
-    if (computer?.inUse) booted.engine.top.llm.chat = options.onDevice!(filler());
+    if (computer?.inUse) {
+      const { engine } = booted, chat = withAdvice(options.onDevice!.chat(filler())), compile = engine._compile.bind(engine);
+      engine.top.llm.chat = chat;
+      // The groups this page asks run here too, with the same AI.
+      engine._compile = async (...args: unknown[]) => { const made = await compile(...args); made.llm.chat = chat; return made; };
+    }
     engine = booted.engine as Engine;
     const ja = lang === "ja" ? await import("./chat-ja.ts") : undefined;
     const current = engine, defaultReview = current.onActionConfirm, runTurn = current.runTurn.bind(current);
@@ -85,10 +107,10 @@ export async function mount(options: { base: string; greeting: string; review?: 
       }
     };
     if (hasKey()) {
-      status.textContent = computer?.inUse ? say("The assistant is ready. This computer's AI answers, and finds study groups only.", "アシスタントを使えます。このパソコンのAIが答えます。できるのは勉強会を探すことだけです。") : say("The assistant is ready.", "アシスタントを使えます。");
+      status.textContent = computer?.inUse ? `${say("The assistant is ready. This computer's AI answers.", "アシスタントを使えます。このパソコンのAIが答えます。")}${lang === "ja" ? "" : " "}${options.onDevice!.can}` : say("The assistant is ready.", "アシスタントを使えます。");
       document.getElementById("assistant")!.classList.toggle("on-device", !!computer?.inUse);
       const note = document.querySelector("#assistant > .note");
-      if (computer?.inUse && note) note.textContent = say("Your messages are read by the AI on this computer. Only the conditions you see under “What I understood” go to our server, to search.", "あなたの発言は、このパソコンのAIが読みます。当サービスのサーバーへ送るのは、検索のための「読み取った条件」だけです。");
+      if (computer?.inUse && note) note.textContent = say("Your messages are read by the AI on this computer. Only what it looks up, such as a subject or a session, goes to our server.", "あなたの発言は、このパソコンのAIが読みます。当サービスのサーバーへ送るのは、分野や回など、調べるための条件だけです。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
     } else {
@@ -103,7 +125,9 @@ export async function mount(options: { base: string; greeting: string; review?: 
         : say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
         el("button", { type: "button", className: "secondary", onclick: () => { if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect an AI", "AIをつなぐ")));
     }
-    arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer);
+    arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer && { ...computer, can: options.onDevice!.can });
+    if (computer?.inUse) document.querySelector("#agent-app .assistant-panels")!.after(el("p", { className: "another-ai" }, say("Does an answer look wrong?", "回答がおかしいと思ったら"), " ",
+      el("button", { type: "button", className: "secondary", onclick: () => { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect another AI", "別のAIをつなぐ"))));
     sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;

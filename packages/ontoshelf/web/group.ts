@@ -4,6 +4,7 @@ import { LEVELS, type EventFacts, type Level, type MatchRequest } from "../../..
 import { Subjects } from "../../../shared/vocab.ts";
 import { confirmDialog, mount, whenAnswered, type Actions, type Review } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, loadSubjects, localTimes, me, page, say, showAccount, signInUrl, when, type Me } from "../../../shared/web/common.ts";
+import { onDeviceGroup } from "./on-device-group.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 import { conditionName } from "../../../shared/web/judgement.ts";
 
@@ -56,7 +57,7 @@ const applyReview = (facts: EventFacts, name?: string): Review => ({
 async function apply(id: string) {
   if (!(await who).user) {
     whenAnswered(() => setTimeout(() => location.assign(signInUrl(`/events/${encodeURIComponent(id)}`)), 1500));
-    return { ok: false, reason: "Nothing was applied yet. The sign-in page opens now. After that, the visitor can apply on the session's page." };
+    return { ok: false, sign_in: true, reason: "Nothing was applied yet. The sign-in page opens now. After that, the visitor can apply on the session's page." };
   }
   try {
     await api(`/api/events/${encodeURIComponent(id)}/apply`, {});
@@ -124,7 +125,7 @@ export function registerActions(actions: Actions) {
     execute: async ({ event_id }: { event_id: string }) => {
       try {
         const answer = await api(`/api/events/${encodeURIComponent(event_id)}/minutes`);
-        if (!answer.minutes) return { ok: false, reason: "The organizer has not published minutes for this session." };
+        if (!answer.minutes) return { ok: false, reason: say("The organizer has not published minutes for this session.", "この回の議事録は、まだ公開されていません。") };
         return { ok: true, session: answer.title, source: answer.source, summary: answer.minutes.summary, topics: answer.minutes.topics, ...(answer.minutes.summary_only ? { note: "This visitor may read the summary only." } : { transcript: answer.minutes.transcript.slice(0, 120) }) };
       } catch (error) { if (error instanceof ApiError) return { ok: false, reason: error.message }; throw error; }
     },
@@ -181,5 +182,5 @@ if (typeof document !== "undefined") {
   localTimes();
   void showAccount(); void showApply(); void showMinutes();
   // Only the group's own page has the assistant. A session's page has the way to apply instead.
-  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
+  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, onDevice: { can: say("It can look up sessions, check whether you can join, and start an application.", "できるのは、回を調べること、参加できるか確かめること、申し込みを始めることです。"), chat: (fill) => onDeviceGroup(fill, vocabulary, getFacts) }, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
 }

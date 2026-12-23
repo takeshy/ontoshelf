@@ -32,6 +32,7 @@ test("values outside the form are dropped, and a follow-up keeps the earlier wis
   const earlier: Wish = { subject: typeGuards, level: "beginner" };
   assert.deepEqual(await read("日本語がいい", earlier, subjects, model({ ...blank, adds_to_earlier: true, held_in: "ja", level: "expert" }).fill, "ja"), { kind: "search", wish: { ...earlier, language: "ja" } });
   assert.deepEqual(await read("hello", earlier, subjects, model({ ...blank, wants: "something_else" }).fill, "en"), { kind: "other" });
+  assert.deepEqual(await read("that is wrong", earlier, subjects, model({ ...blank, wants: "answer_was_wrong" }).fill, "en"), { kind: "wrong" });
   assert.deepEqual(await read("hello", undefined, subjects, model(blank).fill, "en"), { kind: "other" });
 });
 
@@ -52,6 +53,7 @@ test("the rules say what fits, and names stay names", () => {
   assert.match(say([]), /fits your conditions$/);
   assert.match(say(["a laptop"]), /fits if you have: a laptop$/);
   assert.match(say(undefined), /not decided yet/);
+  assert.match(say(["a laptop"], { level: undefined }), /not registered: level$/);
   assert.match(say([], { registered: 10 }), /full$/);
   assert.ok(say([], {}, "x](https://evil.example)").includes("x\\](https://evil.example)"));
 });

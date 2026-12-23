@@ -181,6 +181,7 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app .ai-row label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } #agent-app .ai-row small { display: block; color: var(--soft); font-size: 12px; }
 #agent-app .ns-settings .ai-region > summary { display: inline-block; padding: 9px 16px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; list-style: none; } #agent-app .ai-region > p { margin: 8px 0 0; }
 .on-device #agent-app :is(.ns-header, .ns-in-use) { display: none; }
+.another-ai { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 15px; color: var(--soft); } .another-ai button { margin-left: 6px; font-size: 15px; }
 .reading { padding: 14px 20px; border-top: 1px solid var(--line); font-size: 15px; } .reading p { margin: 0 0 8px; }
 .reading .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; } .reading label { font-size: 14px; } #agent-app .reading :is(input:not([type=checkbox]), select) { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 15px/1.4 var(--text); }
 .assistant-panels { display: grid; }

@@ -2,7 +2,7 @@ import { el, say } from "./common.ts";
 import { choose, prepare, type state } from "./on-device.ts";
 
 interface Provider { name: string; router: string; model: string }
-export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse: boolean }
+export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse: boolean; can: string }
 
 /**
  * Puts the runtime's AI settings in the order a visitor decides: how to connect first, then whose
@@ -43,7 +43,7 @@ export function arrangeSettings(root: HTMLElement, providerOf: (key: string) => 
       }
     });
     ways.push(way(say("Try this computer's AI", "このパソコンのAIで試す"),
-      el("p", {}, say("Free, with no key and no account. What you write stays on this computer. It can search for study groups, and nothing else.", "無料で、キーもアカウントも要りません。書いた内容はこのパソコンの外に出ません。できるのは勉強会を探すことだけです。"), computer.state === "available" ? "" : say(" Chrome first downloads a model of several GB.", " 最初に、Chromeが数GBのモデルをダウンロードします。")), button, note));
+      el("p", {}, say("Free, with no key and no account. What you write stays on this computer.", "無料で、キーもアカウントも要りません。書いた内容はこのパソコンの外に出ません。"), say(" ", ""), computer.can, say(" Hard questions need another AI below.", "難しい質問には、下の別のAIが必要です。"), computer.state === "available" ? "" : say(" Chrome first downloads a model of several GB.", " 最初に、Chromeが数GBのモデルをダウンロードします。")), button, note));
   }
   if (otari.length || openRouter) ways.push(way(say("Connect without making a key", "キーを作らずにつなぐ"),
     ...(otari.length ? [el("details", { className: "ai-region" }, el("summary", {}, say("Connect with Otari", "Otariで接続")), el("p", {}, say("Which region is your account in?", "アカウントの地域はどちらですか？")), el("div", { className: "ai-row" }, ...otari)),

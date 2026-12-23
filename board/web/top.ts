@@ -32,12 +32,17 @@ async function searchGroups(input: Search) {
   };
 }
 
+/** Leaves the visitor's conditions for the comparison page, and gives its address. */
+function handOver(ids: string[]) {
+  sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last?.conditions }));
+  return `/compare/${ids.join(",")}/`;
+}
+
 function openGroups({ groups }: { groups: string[] }) {
   const ids = [...new Set(groups)];
   if (!last || !ids.every((id) => last!.sites.has(id))) return { ok: false, reason: "Use ids from the last website_search_groups result." };
   const one = ids.length === 1 ? last.sites.get(ids[0])! : undefined;
-  const url = one ? inLang(one.site, lang) : `/compare/${ids.join(",")}/`;
-  if (!one) sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last.conditions }));
+  const url = one ? inLang(one.site, lang) : handOver(ids);
   whenAnswered(() => {
     const note = el("p", { className: "next", role: "status" }, one ? say(`Next: ${one.name}'s site. `, `次は${one.name}のサイトです。`) : say("Next: the comparison page. ", "次は比較ページです。"), el("a", { href: url }, say("Go now", "今すぐ移る")));
     document.getElementById("assistant")!.append(note);
@@ -75,5 +80,5 @@ export function registerActions(actions: Actions) {
 if (typeof document !== "undefined") {
   localTimes();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
-  void mount({ base: `${location.origin}/`, onDevice: (fill) => onDeviceGuide(fill, () => shown), greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
+  void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for study groups.", "できるのは勉強会を探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown, (ids) => location.assign(handOver(ids))) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

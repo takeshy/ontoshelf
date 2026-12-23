@@ -6,6 +6,7 @@ import { Subjects } from "../../shared/vocab.ts";
 import { ask, hasKey, mount, type Actions, type ActionContext } from "../../shared/web/assistant.ts";
 import { el, lang, loadSubjects, page, say, when } from "../../shared/web/common.ts";
 import { fillCard, type Verdict } from "./card.ts";
+import { onDeviceCompare } from "./on-device-compare.ts";
 import { HANDOVER } from "./handover.ts";
 
 interface Group { id: string; name: string; origin: string; key: string; ask: string }
@@ -129,14 +130,15 @@ export function registerActions(actions: Actions) {
   });
 }
 
+const COMPARE = say("Compare these groups with my conditions.", "この勉強会を、私の条件で比べてください。");
 async function start() {
   await ready;
   const fromSearch = readHandover();
   showConditions();
   const button = document.getElementById("compare") as HTMLButtonElement;
-  const compare = () => { button.disabled = ask(say("Compare these groups with my conditions.", "この勉強会を、私の条件で比べてください。")); setTimeout(() => { button.disabled = false; }, 5000); };
+  const compare = () => { button.disabled = ask(COMPARE); setTimeout(() => { button.disabled = false; }, 5000); };
   button.addEventListener("click", compare);
-  await mount({ base: page.base, greeting: say("I can ask each group's own assistant for the facts and compare them. You allow each one first.", "それぞれの勉強会のアシスタントに事実を聞いて比べます。聞く前に、1つずつ許可をお願いします。") });
+  await mount({ base: page.base, onDevice: { can: say("It can compare these groups by subject, language and level.", "できるのは、分野、言語、レベルで勉強会を比べることです。"), chat: (fill) => onDeviceCompare(fill, ready.then(() => subjects), COMPARE, () => groups.every((g) => received.has(g.id))) }, greeting: say("I can ask each group's own assistant for the facts and compare them. You allow each one first.", "それぞれの勉強会のアシスタントに事実を聞いて比べます。聞く前に、1つずつ許可をお願いします。") });
   // Someone who opened a shared link starts it with the button, so their key is not used unasked.
   if (fromSearch && hasKey()) compare();
 }

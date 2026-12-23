@@ -1,0 +1,108 @@
+import { levelName } from "../../../shared/lang.ts";
+import { LEVELS, type EventFacts, type Level } from "../../../shared/types.ts";
+import type { Subjects } from "../../../shared/vocab.ts";
+import { ANOTHER_AI, type ChatRequest } from "../../../shared/web/assistant.ts";
+import { lang, say } from "../../../shared/web/common.ts";
+import { conditionName } from "../../../shared/web/judgement.ts";
+import type { Fill } from "../../../shared/web/on-device.ts";
+import { answered, call, one, or, plain, SPOKEN, subjectOf, turn } from "../../../shared/web/steps.ts";
+import type { FactsAnswer, FactsInput } from "./facts.ts";
+
+const WANTS = ["dates_or_details", "which_session_covered_a_topic", "can_i_join", "apply", "what_happened_in_it", "answer_was_wrong", "something_else"] as const;
+const WHICH = ["next", "last", "same_as_before"] as const, words = { type: "array", maxItems: 5, items: { type: "string" } };
+export const FORM = {
+  type: "object", additionalProperties: false, required: ["wants", "session", "number", "topic", "level", "held_in", "has", "lacks"],
+  properties: { wants: { type: "string", enum: WANTS }, session: or("not_said", WHICH), number: { type: "integer" }, topic: { type: "string" }, level: or("not_said", LEVELS), held_in: or("not_said", SPOKEN), has: words, lacks: words },
+};
+const SYSTEM = `You read one message that a visitor sent on the site of a study group, and fill in a form. You never answer the message.
+Fill a field only when the message says it. Otherwise use "not_said", 0, "" or [].
+- wants: "dates_or_details" for when a session is, seats left, things to bring or topics planned. "which_session_covered_a_topic" when they look for the session about something. "can_i_join" when they ask whether they can apply, or whether a session suits them. "apply" only when they ask to be signed up. "what_happened_in_it" for the minutes, the contents or a summary of a past session. "answer_was_wrong" when they only say that the last answer was wrong or strange. "something_else" for the rest.
+- session: "next" for the coming one, "last" for the most recent past one, "same_as_before" for "it" or "that one".
+- number: the number of the session, such as 3 for "session 3" or 第3回. 0 when none is named.
+- topic: the subject they name, in their own words.
+- has, lacks: things to bring that they say they have, or do not have.`;
+const blank = { wants: "dates_or_details", session: "not_said", number: 0, topic: "", level: "not_said", held_in: "not_said", has: [], lacks: [] };
+const EXAMPLES = [
+  { from: "When is the next session, and are there seats left?", to: { ...blank, session: "next" } },
+  { from: "第2回はどんな内容だった？", to: { ...blank, wants: "what_happened_in_it", number: 2 } },
+  { from: "再帰を扱った回は？", to: { ...blank, wants: "which_session_covered_a_topic", topic: "再帰" } },
+  { from: "初心者でノートPCがないけど参加できる？", to: { ...blank, wants: "can_i_join", level: "beginner", lacks: ["ノートPC"] } },
+  { from: "Sign me up for session 4.", to: { ...blank, wants: "apply", number: 4 } },
+  { from: "それに申し込みたい", to: { ...blank, wants: "apply", session: "same_as_before" } },
+  { from: "答えがおかしい", to: { ...blank, wants: "answer_was_wrong" } },
+  { from: "What's the weather?", to: { ...blank, wants: "something_else" } },
+];
+const OTHER = say("This computer's AI can tell when sessions are, find the one that covered a topic, check whether you can join, show a summary and start an application. For other questions, use another AI, such as Otari.", "このパソコンのAIにできるのは、回の日時や空きを調べる、話題を扱った回を探す、参加できるか確かめる、要約を見せる、申し込みを始める、の5つです。ほかの質問には、Otariなど別のAIをお使いください。");
+const NONE = say("There is no such session.", "その回は見つかりません。");
+
+/** The session a number names: by its title or address, or else by its place in time. */
+export function numbered(sessions: EventFacts[], number: number): EventFacts | undefined {
+  const inTitle = (f: EventFacts) => Number(/第\s*(\d+)\s*[回章夜]|^\D{0,20}?(\d+)(?!\d)/.exec(f.title || "")?.slice(1).find(Boolean));
+  const inOrder = [...sessions].sort((a, b) => (a.starts_at || "").localeCompare(b.starts_at || ""));
+  return inOrder.find((f) => inTitle(f) === number) || inOrder.find((f) => f.event_id.endsWith(`-${number}`)) || (inOrder.some((f) => inTitle(f)) ? undefined : inOrder[number - 1]);
+}
+
+type Shown = Omit<EventFacts, "subjects"> & { when: string; apply_by?: string; seats_left?: number };
+const link = (f: { title?: string; source?: string; event_id?: string }) => (f.source ? `[${plain(f.title || f.event_id || "")}](${f.source})` : plain(f.title || ""));
+function line(f: Shown): string {
+  const over = !!f.ends_at && Date.parse(f.ends_at) <= Date.now();
+  return `- ${[`${link(f)}: ${f.when}`, over ? (f.covered_topics?.length ? say(`covered ${f.covered_topics.map(plain).join(", ")}`, `扱った話題は${f.covered_topics.map(plain).join("、")}`) : "") : f.seats_left === undefined ? say("not open for applications", "申し込みは受け付けていません") : f.seats_left ? say(`${f.seats_left} seats left`, `残り${f.seats_left}席`) : say("full", "満席"),
+    !over && f.level?.length ? f.level.map((l) => levelName(l, lang)).join(say(" or ", "・")) : "", !over && f.requires?.length ? say(`bring ${f.requires.map(plain).join(", ")}`, `持ち物は${f.requires.map(plain).join("、")}`) : ""].filter(Boolean).join(say(", ", "、"))}`;
+}
+const WHY: Record<string, string> = { seats: say("it is full", "満席"), deadline: say("applications are closed", "締め切り済み"), duplicate: say("you applied before", "申し込み済み") };
+interface Verdict { ok: boolean; reason?: string; status: string; session?: string; source?: string; not_met: { condition: string; items?: string[] }[]; missing: { condition: string; item?: string }[] }
+function verdict(v: Verdict): string {
+  const name = link({ title: v.session, source: v.source });
+  if (v.status === "entailed") return say(`Yes, ${name} fits. To apply, say so here or use the button on its page.`, `${name}に参加できます。申し込むには、ここで「申し込みたい」と書くか、回のページのボタンを押してください。`);
+  if (v.status === "refuted") return say(`No, ${name} does not fit: `, `${name}には参加できません。理由: `) + v.not_met.map((c) => (WHY[c.condition] || conditionName(c.condition as never)) + (c.items?.length ? ` (${c.items.map(plain).join(", ")})` : "")).join(say(", ", "、"));
+  const items = [...new Set(v.missing.flatMap((m) => m.item || []))].map(plain);
+  if (items.length && v.missing.every((m) => m.item || m.condition === "duplicate")) return say(`${name} fits if you have: ${items.join(", ")}.`, `${name}は、「${items.join("」「")}」があれば参加できます。`);
+  if (v.missing.every((m) => m.condition === "duplicate")) return say(`${name} is open. Sign in to see whether you applied before.`, `${name}は申し込みを受け付けています。すでに申し込んだかどうかは、ログインすると分かります。`);
+  return say(`I cannot tell for ${name} yet. Not registered: `, `${name}は、まだ決められません。登録されていない項目: `) + [...new Set(v.missing.map((m) => conditionName(m.condition as never)))].join(say(", ", "、"));
+}
+
+/** Takes the model's place on a group's site: one form to read, one of the page's actions, one answer in fixed words. */
+export function onDeviceGroup(fill: Fill, vocabulary: Promise<Subjects>, facts: (input: FactsInput) => Promise<FactsAnswer>) {
+  /** The session the talk is about. */
+  let current: string | undefined;
+  return async (request: ChatRequest) => {
+    const now = turn(request), last = now.called.at(-1), result = last ? now.result(last) : undefined;
+    if (last === "website_get_event_facts") {
+      const sessions = (result?.sessions || []) as Shown[];
+      if (sessions.length) current = sessions[0].event_id;
+      if (result?.choices?.length) return answered(say(`Which topic do you mean? ${result.choices.map((c: { name: string }) => plain(c.name)).join(", ")}`, `どの話題のことですか？ ${result.choices.map((c: { name: string }) => plain(c.name)).join("、")}`));
+      const head = !result?.topic ? "" : result.topic.covered ? say(`Sessions that covered ${plain(result.topic.name)}:`, `「${plain(result.topic.name)}」を扱った回です。`) : sessions.length ? say(`No past session covered ${plain(result.topic.name)}. These will:`, `「${plain(result.topic.name)}」を扱った回はまだありません。これから扱う回です。`) : "";
+      return answered(sessions.length ? `${head}\n\n${sessions.slice(0, 5).map(line).join("\n")}`.trim() : result?.topic ? say(`No session covers ${plain(result.topic.name)}.`, `「${plain(result.topic.name)}」を扱う回はありません。`) : NONE);
+    }
+    if (last === "website_check_application" || last === "website_check_match") return answered(result?.ok ? verdict(result) : plain(String(result?.reason || NONE)));
+    if (last === "website_get_minutes") return answered(result?.ok ? `**${plain(result.session)}**\n\n${result.summary ? String(result.summary).split("\n").map(plain).join("\n") : say("There is no summary. The full minutes are on the session's page.", "要約はありません。議事録の全文は、回のページにあります。")}\n\n[${say("Open the session's page", "回のページを開く")}](${result.source})` : plain(String(result?.reason || NONE)));
+    if (last === "website_apply_to_event") {
+      if (result?.ok) return answered(say("You have applied. Open the session's page when it starts.", "申し込みました。時間になったら、回のページを開いてください。"));
+      if (result?.sign_in) return answered(say("Please sign in first. The sign-in page opens now, and then you can apply on the session's page.", "先にログインが必要です。これからログイン画面が開きます。そのあと、回のページで申し込めます。"));
+      if (result?.reason) return answered(plain(String(result.reason)));
+      return answered(/cancel/i.test(now.text(last)) ? say("Nothing was applied.", "申し込みませんでした。") : say("I do not know whether it went through. Please check the session's page.", "申し込めたかどうか分かりません。回のページで確かめてください。"));
+    }
+
+    const form = await fill({ system: SYSTEM, examples: EXAMPLES, text: now.message.slice(0, 600), schema: FORM, signal: request.signal }) as Record<string, any>;
+    const wants = one(form.wants, WANTS), which = one(form.session, WHICH), number = Number.isInteger(form.number) && form.number > 0 ? form.number as number : 0;
+    if (wants === "answer_was_wrong") return answered(ANOTHER_AI);
+    if (!wants || wants === "something_else") return answered(OTHER);
+    const subjects = await vocabulary, said = typeof form.topic === "string" ? form.topic.trim().slice(0, 80) : "";
+    const topic = said ? await subjectOf(said, subjects, fill, lang, request.signal) : undefined;
+    if (wants === "which_session_covered_a_topic" && topic) return call(["website_get_event_facts", { topic }]);
+    const past = wants === "what_happened_in_it" || which === "last";
+    if (wants === "dates_or_details" && !number && (topic || !which)) return call(["website_get_event_facts", topic ? { topic } : {}]);
+    const [coming, over] = await Promise.all([facts({}), facts({ past: true })]), sessions = [...(coming.sessions || []), ...(over.sessions || [])];
+    const id = number ? numbered(sessions, number)?.event_id : (which === "same_as_before" || !which) && current && sessions.some((s) => s.event_id === current) ? current : (past ? over : coming).sessions?.[0]?.event_id;
+    if (!id) return answered(NONE);
+    current = id;
+    if (wants === "what_happened_in_it") return call(["website_get_minutes", { event_id: id }]);
+    if (wants === "apply") return call(["website_apply_to_event", { event_id: id }]);
+    if (wants !== "can_i_join") return call(["website_get_event_facts", { event_id: id }]);
+    const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && !!v.trim()).slice(0, 5).map((v) => v.trim().slice(0, 60)) : []);
+    // The rules know a thing to bring by its registered name.
+    const bring = sessions.find((s) => s.event_id === id)?.requires || [], fold = (t: string) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), things = (value: unknown) => bring.filter((item) => list(value).some((t) => fold(item).includes(fold(t)) || fold(t).includes(fold(item))));
+    const wish = { ...(topic && subjects.current(topic) ? { subject: topic } : {}), ...(one(form.level, LEVELS) ? { level: form.level as Level } : {}), ...(one(form.held_in, SPOKEN) ? { language: form.held_in as string } : {}), ...(things(form.has).length ? { has: things(form.has) } : {}), ...(things(form.lacks).length ? { lacks: things(form.lacks) } : {}) };
+    return Object.keys(wish).length ? call(["website_check_match", { event_id: id, ...wish }]) : call(["website_check_application", { event_id: id }]);
+  };
+}
