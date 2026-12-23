@@ -113,8 +113,18 @@ export class App extends WebServer {
     if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.", "1人で開ける勉強会は20までです。");
     const group: Group = { id: String(id), owner: user.id, ...this.readGroup(input) };
     await service.saveGroup(group);
+    if (service.config.board && plainLine(input.wanted, 60)) await this.askForSubject(group, input.wanted, input.wantedNote, context.lang);
     json(res, { ok: true, url: `${service.originOf(group)}/manage` });
     return true;
+  }
+
+  /** Asks the board's operator to add a subject to the shared list. */
+  private async askForSubject(group: Group, wanted: unknown, note: unknown, lang: SubjectRequest["lang"]) {
+    const name = plainLine(wanted, 60);
+    if (!name) throw new HttpError(400, "Name the subject.", "分野の名前を入力してください。");
+    const request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(note, 200) || "", at: new Date(this.service.now()).toISOString() };
+    await this.service.store.put("subjectRequest", request.id, request);
+    this.service.changed(group);
   }
 
   private readGroup(input: Record<string, unknown>) {
@@ -262,11 +272,7 @@ export class App extends WebServer {
       return true;
     }
     if (at === "/api/manage/subject-requests") {
-      const name = plainLine(input.name, 60);
-      if (!name) throw new HttpError(400, "Name the subject.", "分野の名前を入力してください。");
-      const request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(input.note, 200) || "", at: new Date(service.now()).toISOString() };
-      await store.put("subjectRequest", request.id, request);
-      service.changed(group);
+      await this.askForSubject(group, input.name, input.note, lang);
       json(res, { ok: true });
       return true;
     }

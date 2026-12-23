@@ -247,6 +247,14 @@ test("English is the default, and the visitor's choice of Japanese is kept", asy
   assert.match((await run.call(`${BOARD}/open/sites`, { method: "POST", origin: null, body: { site: "http://nobody.example/x" } })).json.error, /^[ -~]+$/);
 });
 
+test("a subject that is missing can be asked for while creating the group", async () => {
+  const cookie = await run.signInAt(HOME, "nina@example.com"), body = { id: "bonsai-club", name: "Bonsai Club", languages: ["en"], subjects: ["css"], wanted: "Bonsai history", wantedNote: "trees" };
+  assert.equal((await run.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { ...body, subjects: [] } })).status, 400);
+  assert.equal((await run.service.store.list("subjectRequest", "group", "bonsai-club")).length, 0, "nothing is sent for a group that was not created");
+  assert.equal((await run.call(`${HOME}/api/groups`, { method: "POST", cookie, body })).status, 200);
+  assert.deepEqual((await run.call("http://bonsai-club.groups.test/ontoshelf.json")).json.wanted_subjects.map((w: any) => [w.name, w.note]), [["Bonsai history", "trees"]]);
+});
+
 test("a new group's address: the reason says whether it is taken or badly written", async () => {
   const cookie = await run.signInAt(HOME, "nina@example.com"), ask = (id: unknown) => run.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { id, name: "X", languages: ["en"], subjects: ["css"] } });
   for (const [id, status, said] of [["ts-circle", 409, /taken/], ["ab", 400, /3 to 40/], ["Not-OK", 400, /3 to 40/], ["x".repeat(41), 400, /3 to 40/]] as const) {

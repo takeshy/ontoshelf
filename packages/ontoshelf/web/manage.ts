@@ -15,14 +15,19 @@ function groupForm(group: any, create = false, base?: string) {
   const text = el("textarea", { rows: 5, maxLength: 4000, value: group.description || "" }), languages = el("input", { type: "text", required: true, value: (group.languages || [lang]).join(", ") });
   const zone = el("input", { type: "text", value: group.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone });
   const picker = subjectPicker(group.subjects || []), listed = el("input", { type: "checkbox", checked: group.listed !== false }), meeting = el("input", { type: "url", maxLength: 500, value: group.meetingUrl || "", placeholder: "https://" });
-  const read = () => ({ ...(base ? { id: id.value } : {}), listed: listed.checked, meetingUrl: meeting.value, name: name.value, description: text.value, languages: lines(languages.value), timeZone: zone.value, subjects: picker.get() });
+  // Before the site exists, the request goes along with the form. Later the manage page has a form for it.
+  const wanted = el("input", { type: "text", maxLength: 60 }), note = el("input", { type: "text", maxLength: 200 });
+  const missing = create && page.board ? el("details", {}, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
+    el("p", {}, say("Choose the closest subject above for now, and write the one you want here. The board's operator gets your request when you create the site. Once it is added, you can choose it on the manage page.", "まず上の欄で、いちばん近い分野を選んでください。追加してほしい分野をここに書くと、サイトを作るときに掲示板の運営へ届きます。追加されたら、管理画面で選び直せます。")),
+    field(say("Subject to add", "追加してほしい分野"), wanted), field(say("What it is about (optional)", "どんな分野か（任意）"), note)) : null;
+  const read = () => ({ ...(missing && wanted.value.trim() ? { wanted: wanted.value, wantedNote: note.value } : {}), ...(base ? { id: id.value } : {}), listed: listed.checked, meetingUrl: meeting.value, name: name.value, description: text.value, languages: lines(languages.value), timeZone: zone.value, subjects: picker.get() });
   const suggest = el("button", { type: "button", className: "secondary", onclick: run(async () => {
     const found = (await api(create ? "/api/suggest" : "/api/manage/suggest", { text: `${name.value}\n${text.value}` })).subjects as { id: string; name: string }[];
     suggestions.replaceChildren(...(found.length ? found.map((s) => el("button", { type: "button", className: "secondary", onclick: () => picker.add(s.id) }, `+ ${s.name}`)) : [say("Nothing found. Type a subject instead.", "見つかりません。名前を入力してください。")]));
   }) }, say("Suggest from the description", "説明文から提案")), suggestions = el("div", { className: "options" });
   return { read, fields: [
     base ? field(say("Address", "アドレス"), id, `https://<address>.${base}`) : null, field(say("Name", "名前"), name), field(say("Description, shown as your own words", "説明（主催の言葉として表示されます）"), text),
-    field(say("Languages", "言語"), languages, say("Codes such as en, ja", "en、ja などのコード")), field(say("Subjects", "分野"), picker.box), suggest, suggestions, field(say("Time zone", "タイムゾーン"), zone),
+    field(say("Languages", "言語"), languages, say("Codes such as en, ja", "en、ja などのコード")), field(say("Subjects", "分野"), picker.box), suggest, suggestions, missing, field(say("Time zone", "タイムゾーン"), zone),
     field(say("Meeting address, if you use another service", "会議のアドレス（別のサービスを使う場合）"), meeting, say("Only people who applied see it, during the session. A meeting server connected here comes first.", "申し込んだ人だけに、開催時間のあいだ見せます。このサイトに会議サーバーがあれば、そちらを使います。")),
     page.board ? el("label", {}, listed, say(` List this group on ${new URL(page.board).host}`, ` ${new URL(page.board).host}の掲示板に載せる`)) : null,
   ] };
@@ -83,9 +88,10 @@ async function groupView() {
         el("button", { type: "button", className: "secondary", onclick: () => { editing.replaceChildren(eventForm(group, e, reload)); editing.scrollIntoView({ behavior: "smooth" }); } }, say("Change", "変更")),
         e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), reload) : null))),
     el("section", {}, el("h2", {}, say("The group", "勉強会")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
-    page.board ? el("section", {}, el("h2", {}, say("Ask for a new subject", "新しい分野を申請")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", { name: wanted.value, note: note.value }); reload(); }) },
-      field(say("Name", "名前"), wanted), field(say("Note for the board's operator", "掲示板の運営への説明"), note), el("button", {}, say("Send", "申請する")),
-      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("in the vocabulary now", "語彙に入りました") : say("waiting", "確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "");
+    page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
+      el("p", {}, say("All groups choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, you can choose it under Subjects.", "分野は、探す人が見つけやすいように、全勉強会で共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、「分野」の欄で選べるようになります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", { name: wanted.value, note: note.value }); reload(); }) },
+      field(say("Subject to add", "追加してほしい分野"), wanted), field(say("What it is about (optional)", "どんな分野か（任意）"), note), el("button", {}, say("Ask to add it", "追加を頼む")),
+      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added, you can choose it now", "追加されました。「分野」の欄で選べます") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "");
 }
 
 async function newView() {
