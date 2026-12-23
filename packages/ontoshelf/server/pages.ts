@@ -76,12 +76,11 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
     head: `<script type="application/ld+json">${data(ld)}</script>`,
     body: `${groupBar(group, lang)}
 <main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a></p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1></div>
-<div class="split"><div>
+<div class="split one"><div>
 <div id="apply"></div>
 ${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2>${prose(event.description)}</section>` : ""}
 <section id="minutes" hidden><h2>${say("Minutes", "議事録")}</h2><div></div></section>
 <section><h2>${say("Details", "詳細")}</h2><dl class="facts">${factRows(facts, subjects, lang).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section></div>
-${assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), say("Dates, seats, what each session covered, and applying.", "日時、残席、各回で扱った話題、申し込みについて答えます。"))}
 </div></main>${footer(view)}`,
   });
 }

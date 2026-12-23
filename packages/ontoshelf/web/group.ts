@@ -1,11 +1,11 @@
 import { isMoment } from "../../../shared/facts.ts";
-import { judgeApplication, judgeMatch, type Judgement } from "../../../shared/judge.ts";
+import { judgeApplication, judgeMatch, refusal, type Judgement } from "../../../shared/judge.ts";
 import { LEVELS, type EventFacts, type Level, type MatchRequest } from "../../../shared/types.ts";
 import { Subjects } from "../../../shared/vocab.ts";
 import { confirmDialog, mount, whenAnswered, type Actions, type Review } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, loadSubjects, localTimes, me, page, say, showAccount, signInUrl, when, type Me } from "../../../shared/web/common.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
-import { conditionList, conditionName, proof } from "../../../shared/web/judgement.ts";
+import { conditionName } from "../../../shared/web/judgement.ts";
 
 const vocabulary = loadSubjects().then((data) => new Subjects(data));
 let who: Promise<Me> = me();
@@ -152,14 +152,14 @@ async function showApply() {
   }
   const judgement = judgeApplication(facts, m.user ? false : undefined, { lang });
   const message = el("p", { role: "alert" });
-  const blocked = judgement.conditions.some((c) => c.key !== "duplicate" && c.status !== "entailed");
-  box.replaceChildren(conditionList(judgement), blocked ? el("p", {}, say("You cannot apply right now.", "今は申し込めません。"))
+  const blocked = refusal(judgement, lang);
+  box.replaceChildren(blocked ? el("p", {}, blocked)
     : !m.user ? el("a", { className: "button", href: signInUrl() }, say("Sign in to apply", "ログインして申し込む"))
     : el("button", { type: "button", onclick: async () => {
       if (!(await confirmDialog(applyReview(facts, m.user!.name)))) return;
       try { const result = await apply(facts.event_id); if (!result.ok) message.textContent = String(result.reason); }
       catch { message.textContent = say("We do not know whether it went through. Reload the page to see.", "申し込めたかどうか分かりません。ページを読み込み直して確かめてください。"); }
-    } }, say("Apply", "申し込む")), message, RECORDED ? el("p", { className: "note" }, RECORDED) : "", proof(judgement));
+    } }, say("Apply", "申し込む")), message, RECORDED ? el("p", { className: "note" }, RECORDED) : "");
 }
 
 async function showMinutes() {
@@ -176,5 +176,6 @@ async function showMinutes() {
 if (typeof document !== "undefined") {
   localTimes();
   void showAccount(); void showApply(); void showMinutes();
-  void mount({ base: `${location.origin}/`, review: reviewApplication, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
+  // Only the group's own page has the assistant. A session's page has the way to apply instead.
+  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
 }

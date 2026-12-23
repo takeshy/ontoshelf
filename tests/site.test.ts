@@ -262,3 +262,11 @@ test("a new group's address: the reason says whether it is taken or badly writte
     assert.equal(answer.status, status, String(id)); assert.match(answer.json.error, said);
   }
 });
+
+test("the assistant is on the group's page, not on a session's page", async () => {
+  const event = (await run.call(`${TS}/ontoshelf.json`)).json.sessions[0].source;
+  assert.ok((await run.call(`${TS}/`, { accept: "text/html" })).text.includes('id="agent-app"'));
+  const page = await run.call(event, { accept: "text/html" });
+  assert.equal(page.status, 200);
+  assert.ok(page.text.includes('id="apply"') && !page.text.includes('id="agent-app"'));
+});

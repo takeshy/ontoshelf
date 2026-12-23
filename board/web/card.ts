@@ -2,7 +2,7 @@ import { inLang } from "../../shared/lang.ts";
 import type { Judgement } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
 import { el, lang, say, when } from "../../shared/web/common.ts";
-import { conditionList, proof, statusText } from "../../shared/web/judgement.ts";
+import { conditionList, statusText } from "../../shared/web/judgement.ts";
 
 /** Without a judgement, the visitor asked who covered a subject, and this session did. */
 export interface Verdict { facts: EventFacts; judgement?: Judgement }
@@ -28,6 +28,6 @@ export function fillCard(card: HTMLElement, group: { name: string; origin: strin
   }
   const open = judgement.conditions.find((c) => c.key === "requires" && c.status === "unknown")?.items || [];
   const button = (item: string, yes: boolean) => el("button", { type: "button", className: "secondary", onclick: () => answer(item, yes) }, yes ? say("Yes", "はい") : say("No", "いいえ"));
-  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), proof(judgement), site);
+  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), site);
   return open;
 }

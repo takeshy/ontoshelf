@@ -176,3 +176,15 @@ export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: r
   const items = setEvent(world, facts, request, now, (id) => ids.has(id));
   return report(world.reason(), EVENT, "MatchesRequest", matching, items, lang);
 }
+
+/** Why a session does not accept an application, in words for people. Empty when nothing stands in the way. */
+export function refusal(judgement: Judgement, lang: "en" | "ja"): string {
+  const say = (en: string, ja: string) => (lang === "ja" ? ja : en);
+  const reasons = judgement.conditions.filter((c) => c.status === "refuted").map((c) =>
+    c.key === "seats" ? say("No seats are left.", "満席です。")
+    : c.key === "deadline" ? say("The deadline has passed.", "締め切りを過ぎています。")
+    : say("You have already applied to this session.", "この回には申し込み済みです。"));
+  if (reasons.length) return reasons.join(" ");
+  const missing = judgement.conditions.filter((c) => c.status === "unknown" && c.key !== "duplicate").map((c) => (c.key === "seats" ? say("the capacity", "定員") : say("the deadline", "締め切り")));
+  return !missing.length ? "" : say(`The organizer has not registered ${missing.join(" or ")} yet, so applications are not open.`, `主催が${missing.join("と")}をまだ登録していないので、申し込めません。`);
+}

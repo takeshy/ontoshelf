@@ -1,7 +1,6 @@
-import { inLang } from "../lang.ts";
 import type { Condition, Judgement } from "../judge.ts";
 import type { Status } from "../types.ts";
-import { el, lang, say } from "./common.ts";
+import { el, say } from "./common.ts";
 
 export const statusText = (status: Status) => ({
   entailed: say("Fits", "合う"), refuted: say("Does not fit", "合わない"), unknown: say("Undecided", "未確定"),
@@ -19,6 +18,3 @@ export function conditionList(judgement: Judgement) {
       c.status === "entailed" ? say("yes", "満たす") : c.status === "refuted" ? say("no", "満たさない") : say("not known", "分からない"),
       c.items?.length ? ` (${c.items.join(", ")})` : "")));
 }
-export const proof = (judgement: Judgement) => el("details", {}, el("summary", {}, say("How this was decided", "判定の根拠")),
-  el("pre", {}, [judgement.explanation, judgement.eventExplanation].filter(Boolean).join("\n\n")),
-  judgement.sources.length ? el("p", {}, say("Facts from: ", "事実の出典："), ...judgement.sources.map((url) => el("a", { href: inLang(url, lang) }, url))) : null);

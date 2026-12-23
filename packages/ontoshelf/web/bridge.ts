@@ -1,8 +1,7 @@
-import { judgeApplication } from "../../../shared/judge.ts";
+import { judgeApplication, refusal } from "../../../shared/judge.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { ActionContext, Actions } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, me, page, say, signInUrl, when } from "../../../shared/web/common.ts";
-import { conditionList, proof } from "../../../shared/web/judgement.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 
 /**
@@ -45,7 +44,7 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
     const draw = async () => {
       const who = await me(), judgement = judgeApplication(facts as EventFacts, who.user ? !!who.applied?.includes(event_id) : undefined, { lang });
       if (done) return;
-      const no = judgement.conditions.filter((c) => c.status === "refuted");
+      const no = refusal(judgement, lang);
       const problem = el("p", { role: "alert" });
       box.replaceChildren(el("h1", {}, say("Apply to this session?", "この回に申し込みますか？")),
         el("p", {}, say(`The assistant on ${caller} asked for this. It learns only whether you applied.`, `${caller}のアシスタントからの依頼です。相手に伝わるのは、申し込んだかどうかだけです。`)),
@@ -59,8 +58,8 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
               if (error instanceof ApiError && error.status < 500) end({ ok: false, reason: error.message }, error.message);
               else problem.textContent = say("We do not know whether it went through. Check the session's page.", "申し込めたかどうか分かりません。回のページで確かめてください。");
             }
-          }, disabled: no.length > 0 }, say(`Apply as ${who.user.name}`, `${who.user.name}として申し込む`)), cancel));
-      if (no.length) { problem.textContent = say("This session does not accept your application.", "この回には申し込めません。"); problem.after(conditionList(judgement), proof(judgement)); }
+          }, disabled: !!no }, say(`Apply as ${who.user.name}`, `${who.user.name}として申し込む`)), cancel));
+      if (no) problem.textContent = no;
     };
     // Signing in leaves this page, so it happens in a second window while this one waits.
     const signIn = () => {

@@ -1,5 +1,5 @@
 import { CAPACITY_MAX, isId, isLanguage, isMoment, ITEM_MAX, plainLine, TITLE_MAX } from "../../../shared/facts.ts";
-import { judgeApplication, type Judgement } from "../../../shared/judge.ts";
+import { judgeApplication, refusal, type Judgement } from "../../../shared/judge.ts";
 import { FORMATS, LEVELS, type Format, type Level } from "../../../shared/types.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, User } from "../../../shared/server/records.ts";
@@ -138,15 +138,4 @@ export class Events {
     });
     return minutes;
   }
-}
-
-export function refusal(judgement: Judgement, lang: "en" | "ja"): string {
-  const say = (en: string, ja: string) => (lang === "ja" ? ja : en);
-  const reasons = judgement.conditions.filter((c) => c.status === "refuted").map((c) =>
-    c.key === "seats" ? say("No seats are left.", "満席です。")
-    : c.key === "deadline" ? say("The deadline has passed.", "締め切りを過ぎています。")
-    : say("You have already applied to this session.", "この回には申し込み済みです。"));
-  if (reasons.length) return reasons.join(" ");
-  const missing = judgement.conditions.filter((c) => c.status === "unknown").map((c) => (c.key === "seats" ? say("the capacity", "定員") : say("the deadline", "締め切り")));
-  return say(`The organizer has not registered ${missing.join(" or ")} yet, so applications are not open.`, `主催が${missing.join("と")}をまだ登録していないので、申し込めません。`);
 }

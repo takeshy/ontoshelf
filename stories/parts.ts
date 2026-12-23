@@ -7,7 +7,7 @@ import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import { confirmDialog, type ActionDefinition, type Review } from "../shared/web/assistant.ts";
 import { el, lang, page } from "../shared/web/common.ts";
 import { subjectPicker, subjects, useSubjects } from "../shared/web/form.ts";
-import { conditionList, proof, statusText } from "../shared/web/judgement.ts";
+import { conditionList, statusText } from "../shared/web/judgement.ts";
 
 export interface Parts {
   judgement: { facts: EventFacts; request?: MatchRequest; applied?: boolean };
@@ -20,7 +20,7 @@ const app = document.getElementById("app")!;
 const draw: { [K in keyof Parts]: (args: Parts[K]) => void } = {
   judgement({ facts, request, applied }) {
     const result = request ? judgeMatch(facts, request, subjects.data, { lang }) : judgeApplication(facts, applied, { lang });
-    app.replaceChildren(el("div", { className: `card ${result.status}` }, el("p", { className: "verdict" }, statusText(result.status)), conditionList(result), proof(result)));
+    app.replaceChildren(el("div", { className: `card ${result.status}` }, el("p", { className: "verdict" }, statusText(result.status)), conditionList(result)));
   },
   card({ group, facts, request, notCovered = false }) {
     const card = el("article", {}), has: string[] = [], lacks: string[] = [];

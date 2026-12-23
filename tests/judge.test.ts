@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readFacts } from "../shared/facts.ts";
-import { judgeApplication, judgeMatch } from "../shared/judge.ts";
+import { judgeApplication, judgeMatch, refusal } from "../shared/judge.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import type { SubjectData } from "../shared/vocab.ts";
 
@@ -98,4 +98,14 @@ test("facts from another site keep only typed fields from that site", () => {
   assert.equal(read.title, "a b c");
   assert.equal(readFacts(facts(), "https://other.example"), null);
   assert.equal(readFacts({ ...facts(), starts_at: "2027-01-20T10:00:00" })!.starts_at, undefined);
+});
+
+test("why nobody can apply, in words, and nothing when they can", () => {
+  const why = (event: Partial<EventFacts>, applied?: boolean) => refusal(judgeApplication(facts(event), applied, { now }), "en");
+  assert.equal(why({}, false), "");
+  assert.equal(why({}, undefined), "", "not signed in yet is no reason");
+  assert.match(why({ capacity: 5, registered: 5 }, false), /No seats/);
+  assert.match(why({ deadline: "2020-01-01T00:00:00Z" }, false), /deadline has passed/);
+  assert.match(why({ capacity: undefined }, false), /not registered the capacity yet/);
+  assert.match(why({}, true), /already applied/);
 });
