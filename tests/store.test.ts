@@ -44,7 +44,8 @@ test("recordings stay inside their folder, and old ones are deleted", () => inFo
 test("the site makes a room's folder, so it can delete what the recorder puts there", () => inFolder(async (folder) => {
   const at = path.join(folder, "recordings", "s-1");
   await openRecordings(folder, "s-1"); await openRecordings(folder, "s-1");
-  assert.equal((await stat(at)).mode & 0o777, 0o777);
+  // Windows has no such permissions. The recorder runs on Linux or a Mac.
+  if (process.platform !== "win32") assert.equal((await stat(at)).mode & 0o777, 0o777);
   await assert.rejects(openRecordings(folder, "../../x"), /outside/);
   // Still empty while the meeting runs, so the clean-up leaves it.
   await cleanRecordings(folder, 30, Date.now());
