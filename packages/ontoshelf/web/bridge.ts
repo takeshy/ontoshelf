@@ -28,6 +28,9 @@ export function register(actions: Actions, callerOrigins: string[]) {
   });
 }
 
+/** The other site stops waiting after three minutes, and could not tell then what happened. */
+const LONGEST_MS = 170_000;
+
 async function applyHere({ event_id }: { event_id: string }, context: ActionContext) {
   const answer = await getFacts({ event_id }), facts = answer.sessions?.[0];
   if (!facts) return { ok: false, reason: answer.reason || "There is no such session." };
@@ -39,8 +42,11 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
   const caller = context.callerOrigin ? new URL(context.callerOrigin).host : say("another site", "ほかのサイト");
   return new Promise((resolve) => {
     const box = el("main", {}); document.body.append(el("header", { className: "bar" }, el("span", { className: "brand" }, page.name)), box);
-    let done = false, no = "";
+    let done = false, sending = false, no = "";
     const end = (result: object, text: string) => { done = true; box.replaceChildren(el("p", {}, text)); setTimeout(() => resolve(result), 900); };
+    // Without these the other site only knows that no answer came, and has to say that it may have happened.
+    addEventListener("pagehide", () => { if (!done && !sending) resolve({ ok: false, reason: say("The window was closed before the visitor confirmed. Nothing was sent.", "確定する前に窓が閉じられました。申し込みは送られていません。") }); });
+    setTimeout(() => { if (!done && !sending) end({ ok: false, reason: say("The visitor did not confirm in time. Nothing was sent.", "時間内に確定されませんでした。申し込みは送られていません。") }, say("This took too long, so nothing was sent. Please ask the assistant again.", "時間がかかりすぎたので、申し込みは送られていません。もう一度アシスタントに頼んでください。")); }, LONGEST_MS);
     const cancel = el("button", { type: "button", className: "secondary", onclick: () => end({ ok: false, reason: no || say("The visitor cancelled. Nothing was done.", "窓で取り消されました。") }, say("Cancelled. This window closes now.", "取り消しました。この窓は閉じます。")) }, say("Cancel", "やめる"));
     const draw = async () => {
       const who = await me(), judgement = judgeApplication(facts as EventFacts, who.user ? !!who.applied?.includes(event_id) : undefined, { lang });
@@ -56,6 +62,7 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
         el("div", { className: "actions" }, !who.user ? el("button", { type: "button", onclick: signIn }, say("Sign in", "ログイン"))
           : el("button", { type: "button", onclick: async (event: Event) => {
             (event.target as HTMLButtonElement).disabled = true;
+            sending = true;
             try {
               const { waiting } = await api(`/api/events/${encodeURIComponent(event_id)}/apply`, { wait, shown });
               if (waiting) end({ ok: true, event_id, waiting_list: true, note: "The visitor is on the waiting list, and has no seat yet." }, say("You are on the waiting list. This window closes now.", "キャンセル待ちに入りました。この窓は閉じます。"));

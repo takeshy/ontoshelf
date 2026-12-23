@@ -189,6 +189,7 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
 .no-key #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 220px; }
 #agent-app .ns-chat { background: var(--paper); border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+#agent-app .ns-send[aria-busy] { opacity: .45; cursor: progress; } #agent-app .ns-turn-status-text { font-size: 15px; }
 #agent-app .ns-action-status { font-size: 14px; }
 #agent-app .ns-msgs { padding: 14px 20px; } #agent-app .ns-msg { overflow-wrap: break-word; padding: 10px 14px; line-height: 1.5; font-size: 16px; }
 #agent-app .ns-inputbar { padding: 12px 20px; } #agent-app .ns-inputbar input { padding: 10px 12px; font-size: 16px; font-family: inherit; flex-basis: 160px; } #agent-app .ns-inputbar button { font-size: 16px; padding: 9px 16px; }

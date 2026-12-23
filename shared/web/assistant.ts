@@ -4,6 +4,7 @@ import { boardsAi, tellBoard } from "./relay.ts";
 import { arrangeSettings } from "./ai-settings.ts";
 import { chosen, filler, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
+import { waitForPartnerWindows } from "./partner-window.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
 // served from /runtime. It keeps the visitor's key in this browser and calls the model itself.
@@ -88,6 +89,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
       // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
       // The model below answers in its place.
       ...(computer?.inUse || onBoard ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
+    waitForPartnerWindows(booted.engine);
     if (onBoard) booted.engine.top.llm.chat = board.chat;
     if (computer?.inUse) {
       const { engine } = booted, chat = withAdvice(options.onDevice!.chat(board?.kind === "on-device" ? board.fill : filler())), compile = engine._compile.bind(engine);
