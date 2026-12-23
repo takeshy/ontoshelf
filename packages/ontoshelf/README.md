@@ -46,6 +46,8 @@ Pages open in English. A visitor can switch to Japanese in the header, and the s
 
 `dist/runtime/` is an unmodified copy of the runtime of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0, license in the folder).
 
+`dist/assets/vision/` holds [MediaPipe](https://github.com/google-ai-edge/mediapipe) and its model of a person's outline (Apache-2.0). It changes the background of a camera picture inside the visitor's browser.
+
 `dist/assets/fonts/` holds [Gabarito](https://github.com/naipefoundry/gabarito) and [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (SIL Open Font License 1.1, licenses in the folder).
 
 ## License
