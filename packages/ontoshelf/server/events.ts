@@ -4,6 +4,7 @@ import { FORMATS, LEVELS, type Format, type Level } from "../../../shared/types.
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, User } from "../../../shared/server/records.ts";
 import { newId } from "../../../shared/server/ids.ts";
+import { placeTopics } from "./openai.ts";
 import type { Service } from "./service.ts";
 
 /** A session can have started up to this long ago and still be running. */
@@ -134,21 +135,38 @@ export class Events {
     return event;
   }
 
-  /** What the organizer checked. Only now do the topics become facts. */
-  async confirmMinutes(group: Group, id: string, input: Record<string, unknown>): Promise<Minutes> {
-    const draft = await this.service.store.get("minutes", id);
-    if (!draft || draft.group !== group.id) throw new HttpError(404, "There is no draft for this session.", "この回には、議事録の下書きがありません。");
-    const topics = subjectIds(this.service, input.topics);
-    const summary = prose(input.summary, 8000) || draft.summary;
+  /**
+   * Keeps what the organizer wrote: the full text, the summary, the topics and who may read the summary.
+   * A draft is the organizer's alone. Only once it is confirmed can others read it, and its topics are facts.
+   */
+  async saveMinutes(group: Group, id: string, input: Record<string, unknown>, status: Minutes["status"]): Promise<Minutes> {
+    await this.get(group, id);
+    const { store, subjects } = this.service, before = await store.get("minutes", id);
+    if (before?.origin === "recording" && input.origin === "typed") throw new HttpError(409, "A draft from the recording has arrived meanwhile. Copy what you typed, and reload the page.", "その間に、録音からの下書きができました。入力した内容を控えてから、ページを読み込み直してください。");
+    const transcript = typeof input.text === "string" ? textLines(prose(input.text, TEXT_MAX)) : before?.transcript || [];
+    const summary = typeof input.summary === "string" ? prose(input.summary, 8000) : before?.summary || "", open = input.open === undefined ? !!before?.open : input.open === true;
+    if (!summary && !transcript.length) throw new HttpError(400, "Write the minutes or the summary.", "議事録か要約を書いてください。");
+    if (status === "confirmed" && open && !summary) throw new HttpError(400, "Write the summary that everyone can read.", "一般公開する要約を書いてください。");
+    const found = [...(Array.isArray(input.found) ? placeTopics(subjects, input.found.filter((t) => t && typeof t === "object")) : []), ...(before?.topics || [])].filter((t, i, all) => all.findIndex((o) => (t.subject ? o.subject === t.subject : o.words === t.words)) === i).slice(0, 40);
+    const topics = input.topics === undefined && before?.chosen ? before.chosen : subjectIds(this.service, input.topics);
     const minutes: Minutes = {
-      ...draft, status: "confirmed", summary,
-      topics: topics.map((subject) => draft.topics.find((t) => t.subject === subject) || { words: this.service.subjects.label(subject), subject }),
+      event: id, group: group.id, status, origin: before?.origin || "typed", summary, transcript, ...(open ? { open } : {}),
+      ...(status === "draft" ? { topics: found, chosen: topics } : { topics: topics.map((subject) => found.find((t) => t.subject === subject) || { words: subjects.label(subject), subject }) }),
     };
-    await this.service.store.put("minutes", id, minutes);
-    await this.change(group, id, (event) => {
+    await store.put("minutes", id, minutes);
+    if (status === "confirmed" || before?.status === "confirmed") await this.change(group, id, (event) => {
       const { covered_topics: _, minutesError: __, ...rest } = event;
-      return { ...rest, ...(topics.length ? { covered_topics: topics } : {}) };
+      return { ...rest, ...(status === "confirmed" && topics.length ? { covered_topics: topics } : {}) };
     });
     return minutes;
   }
+}
+
+const TEXT_MAX = 150_000;
+/** The full text as lines. A time at the start of a line, such as 12:40, is kept as its time. */
+export function textLines(text: string): Minutes["transcript"] {
+  return text.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 4000).map((line) => {
+    const [, at, rest] = /^((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(.+)$/.exec(line) || [];
+    return at ? { at, text: rest } : { text: line };
+  });
 }

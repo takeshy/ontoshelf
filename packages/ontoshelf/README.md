@@ -31,8 +31,8 @@ Set `BOARD` to a board's address. The board then lists your group, and visitors 
 
 Choose one:
 
-- **Another service.** Put its address on the manage page. People who applied see it during the session. You type the minutes.
-- **Your own meeting server.** `npx ontoshelf livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. Members see it only after you confirm it.
+- **Another service.** Put its address on the manage page. People who applied see it during the session. You write the minutes on the manage page.
+- **Your own meeting server.** `npx ontoshelf livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. You can edit the text and the summary, and save them for later. Others see them only after you confirm: members read everything, and you can open the summary alone to everyone.
 
 ## Many groups on one server
 

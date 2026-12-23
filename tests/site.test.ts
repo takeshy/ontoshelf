@@ -159,6 +159,31 @@ test("a recording becomes a draft, and its topics become facts only after the or
   assert.equal((await run.call(`${TS}/api/events/ts-circle-3/minutes`, { cookie: nina })).json.minutes.summary, "Checked.");
 });
 
+test("the organizer saves minutes for later, then opens only the summary to everyone", async () => {
+  const olivia = (await run.signIn("ts-circle", "olivia@example.com")).cookie, max = (await run.signIn("ts-circle", "max@example.com")).cookie, id = "ts-circle-1", read = async (cookie?: string) => run.call(`${TS}/api/events/${id}/minutes`, cookie ? { cookie } : {});
+  const before = (await run.service.store.get("minutes", id))!, save = (to: string, body: object) => post(`/api/manage/events/${id}/${to}`, olivia, { topics: [], ...body });
+  const text = "00:04 Speaker 1: Hello.\n\nNo time here.";
+  assert.equal((await save("minutes", { text, summary: "In short.", topics: ["generics"], open: true, origin: before.origin })).status, 200);
+  assert.deepEqual([(await read(max)).json.minutes, (await read()).status], [null, 401], "saved for later: nobody else sees it");
+  assert.equal("covered_topics" in (await run.call(`${TS}/api/facts?event_id=${id}`)).json.sessions[0], false);
+  assert.deepEqual((await run.service.store.get("minutes", id))!.chosen, ["generics"]);
+  assert.ok(!(await run.call(`${TS}/events/${id}`)).text.includes("In short."));
+
+  assert.equal((await save("confirm", { summary: "In short.", open: true })).status, 200, "topics are optional");
+  assert.deepEqual((await read(max)).json.minutes.transcript, [{ at: "00:04", text: "Speaker 1: Hello." }, { text: "No time here." }]);
+  const visitor = (await read()).json.minutes;
+  assert.deepEqual([visitor.summary, visitor.transcript, visitor.summary_only], ["In short.", [], true]);
+  const page = (await run.call(`${TS}/events/${id}`)).text;
+  assert.ok(page.includes("In short.") && !page.includes("Hello."));
+  assert.equal((await save("confirm", { summary: "", open: true })).status, 400);
+  assert.equal((await save("confirm", { summary: "In short.", open: false })).status, 200);
+  assert.equal((await read()).status, 401);
+  assert.equal((await save("confirm", { summary: "x", origin: "typed" })).status, before.origin === "recording" ? 409 : 200);
+  assert.equal((await post(`/api/manage/events/${id}/summarize`, max, { text })).status, 403);
+  await run.service.store.put("minutes", id, before);
+  await run.app.events.change((await run.service.group("ts-circle"))!, id, (e) => ({ ...e, covered_topics: before.topics.flatMap((t) => t.subject || []) }));
+});
+
 test("a new subject: asked for on a group's site, added on the board, used on both", async () => {
   const olivia = (await run.signIn("ts-circle", "olivia@example.com")).cookie;
   await post("/api/manage/subject-requests", olivia, { name: "Branded types", note: "for session 5" });
@@ -348,7 +373,7 @@ test("an organizer deletes a group with everything in it, and the board drops it
 test("a deleted demo group does not come back, and minutes being written for it are dropped", async () => {
   const group = (await run.service.group("nihongo-n2"))!, { store } = run.service, [event] = await run.app.events.of(group);
   await run.service.removeGroup(group);
-  await assert.rejects(run.app.meetings.typed(group, event.id, "Too late"), /no such session/);
+  await assert.rejects(run.app.events.saveMinutes(group, event.id, { text: "Too late" }, "draft"), /no such session/);
   await store.put("minutes", event.id, { event: event.id, group: group.id, status: "draft", origin: "typed", summary: "left over", transcript: [], topics: [] });
   await run.service.start(); await seed(run.app);
   assert.equal(await run.service.group("nihongo-n2"), undefined);

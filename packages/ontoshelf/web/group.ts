@@ -119,13 +119,13 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "get_minutes", effect: "read", availability: "local-only",
-    description: "Read the minutes of one past session: summary, topics with the words that show them, and the start of the transcript. Members only: refuses others. Changes nothing.",
+    description: "Read the minutes of one past session: summary, topics with the words that show them, and the start of the transcript. Others get the summary alone, and only if the organizer opened it to everyone. Changes nothing.",
     inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
     execute: async ({ event_id }: { event_id: string }) => {
       try {
         const answer = await api(`/api/events/${encodeURIComponent(event_id)}/minutes`);
         if (!answer.minutes) return { ok: false, reason: "The organizer has not published minutes for this session." };
-        return { ok: true, session: answer.title, source: answer.source, summary: answer.minutes.summary, topics: answer.minutes.topics, transcript: answer.minutes.transcript.slice(0, 120) };
+        return { ok: true, session: answer.title, source: answer.source, summary: answer.minutes.summary, topics: answer.minutes.topics, ...(answer.minutes.summary_only ? { note: "This visitor may read the summary only." } : { transcript: answer.minutes.transcript.slice(0, 120) }) };
       } catch (error) { if (error instanceof ApiError) return { ok: false, reason: error.message }; throw error; }
     },
   });
@@ -168,13 +168,13 @@ async function showApply() {
 
 async function showMinutes() {
   const section = document.getElementById("minutes");
-  if (!section || !page.over || !(await who).member) return;
+  if (!section || Date.parse(page.event.starts_at) > Date.now() || !(await who).member) return;
   const { minutes } = await api(`/api/events/${page.event.event_id}/minutes`);
   if (!minutes) return;
   section.hidden = false;
-  section.querySelector("div")!.replaceChildren(el("p", { className: "summary" }, minutes.summary),
+  section.querySelector("div")!.replaceChildren(minutes.summary ? el("p", { className: "summary" }, minutes.summary) : "",
     el("ul", {}, ...minutes.topics.map((t: { name: string; quote?: string }) => el("li", {}, el("strong", {}, t.name), t.quote ? ` “${t.quote}”` : ""))),
-    minutes.transcript.length ? el("details", {}, el("summary", {}, say("Transcript", "文字起こし")), ...minutes.transcript.map((l: { at?: string; speaker?: string; text: string }) => el("p", {}, el("small", {}, [l.at, l.speaker].filter(Boolean).join(" ")), " ", l.text))) : "");
+    minutes.transcript.length ? el("details", {}, el("summary", {}, say("Full minutes", "議事録の全文")), ...minutes.transcript.map((l: { at?: string; speaker?: string; text: string }) => el("p", {}, el("small", {}, [l.at, l.speaker].filter(Boolean).join(" ")), " ", l.text))) : "");
 }
 
 if (typeof document !== "undefined") {

@@ -51,6 +51,8 @@ test("a recording becomes a draft, and an error never shows the key", async () =
     });
     assert.deepEqual(await writer.fromAudio(file), { summary: "We met.", transcript: [{ at: "00:00", text: "Part 1." }, { at: "05:00", text: "Part 2." }], topics: [{ words: "Generics", subject: "generics", quote: "Part 1." }] });
     assert.deepEqual(asked, ["/audio/transcriptions", "/audio/transcriptions", "/responses"]);
+    const noSummary = openAIWriter({ apiKey: "sk-secret", model: "m" }, () => subjects, async (_, init) => (init!.body instanceof FormData ? Response.json({ text: "Said." }) : Response.json({}, { status: 500 })));
+    assert.deepEqual(await noSummary.fromAudio(file), { summary: "", transcript: [{ at: "00:00", text: "Said." }, { at: "05:00", text: "Said." }], topics: [] });
     const refused = openAIWriter({ apiKey: "sk-secret", model: "m" }, () => subjects, async () => Response.json({ error: { code: "invalid_api_key", message: "Incorrect key: sk-secret" } }, { status: 401 }));
     await assert.rejects(refused.fromText("x"), (error: Error) => error.message === "OpenAI answered 401 invalid_api_key");
   } finally { await rm(folder, { recursive: true, force: true }); }

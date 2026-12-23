@@ -56,7 +56,7 @@ ${assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), say("Dates
   });
 }
 
-export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts, now: number) {
+export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts, now: number, summary?: string) {
   const { group, subjects, lang, origin } = view, say = pick(lang), url = `${origin}/events/${event.id}`;
   const left = facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const ld = {
@@ -77,7 +77,7 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
 <div class="split one"><div>
 <div id="apply"></div>
 ${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2>${prose(event.description)}</section>` : ""}
-<section id="minutes" hidden><h2>${say("Minutes", "議事録")}</h2><div></div></section>
+<section id="minutes"${summary ? "" : " hidden"}><h2>${say("Minutes", "議事録")}</h2><div>${summary ? prose(summary) : ""}</div></section>
 <section><h2>${say("Details", "詳細")}</h2><dl class="facts">${factRows(facts, subjects, lang, event.ends_ms <= now).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section></div>
 </div></main>${footer(view)}`,
   });

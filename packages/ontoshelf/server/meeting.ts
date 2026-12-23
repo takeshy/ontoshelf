@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Config } from "./config.ts";
 import { LONGEST_EVENT_MS, type Events } from "./events.ts";
-import { plainDraft, type Writer } from "./openai.ts";
+import type { Writer } from "./openai.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, Recording, User } from "../../../shared/server/records.ts";
@@ -187,7 +187,10 @@ export class Meetings {
   }
 
   private async wrapUp(group: Group, event: EventRecord) {
-    if (this.busy.has(event.id) || event.minutesError || await this.service.store.get("minutes", event.id)) return;
+    if (this.busy.has(event.id) || event.minutesError) return;
+    const typed = await this.service.store.get("minutes", event.id);
+    // What the organizer typed before the recording was ready stays, and the recording is added to it.
+    if (typed && (typed.origin === "recording" || typed.status === "confirmed")) return;
     this.busy.add(event.id);
     try {
       await this.rooms.close(event);
@@ -205,7 +208,7 @@ export class Meetings {
       try {
         const drafts = [];
         for (const recording of saved) drafts.push(await this.rooms.withRecording(recording, (file) => writer.fromAudio(file)));
-        await this.save(group, event, "recording", {
+        await this.save(group, event, {
           summary: drafts.map((d) => d.summary).join("\n\n"), transcript: drafts.flatMap((d) => d.transcript),
           topics: drafts.flatMap((d) => d.topics).filter((t, i, all) => !t.subject || all.findIndex((o) => o.subject === t.subject) === i),
         });
@@ -216,24 +219,29 @@ export class Meetings {
     } finally { this.busy.delete(event.id); }
   }
 
-  private async save(group: Group, event: EventRecord, origin: Minutes["origin"], draft: Pick<Minutes, "summary" | "transcript" | "topics">) {
-    // Writing them takes a while. The group may be deleted by now.
+  private async save(group: Group, event: EventRecord, draft: Pick<Minutes, "summary" | "transcript" | "topics">) {
+    // Writing them takes a while. The group may be deleted by now, or the organizer may have typed something.
     await this.events.get(group, event.id);
-    const minutes: Minutes = { event: event.id, group: group.id, status: "draft", origin, ...draft };
+    const typed = await this.service.store.get("minutes", event.id);
+    if (typed?.status === "confirmed") return;
+    const minutes: Minutes = {
+      ...typed, event: event.id, group: group.id, status: "draft", origin: "recording", summary: [typed?.summary, draft.summary].filter(Boolean).join("\n\n"),
+      transcript: [...(typed?.transcript || []), ...draft.transcript], topics: [...(typed?.topics || []), ...draft.topics],
+    };
     await this.service.store.put("minutes", event.id, minutes);
     await this.tell(event, "draft", { en: "A draft of the minutes is ready for you to check.", ja: "議事録の下書きができました。確認してください。" });
-    return minutes;
   }
 
-  /** The organizer's own notes, instead of a recording. */
-  async typed(group: Group, id: string, text: string): Promise<Minutes> {
-    const event = await this.events.get(group, id);
-    if (!text) throw new HttpError(400, "Type what the session covered.", "回で扱ったことを入力してください。");
-    let draft = plainDraft(this.service.subjects, text);
-    if (this.writer) {
-      try { draft = await this.writer.fromText(text); } catch (error) { console.error("Minutes from notes:", error instanceof Error ? error.message : error); }
+  get canSummarize() { return !!this.writer; }
+  /** A summary and topics to look over. Nothing is saved. */
+  async summarize(text: string): Promise<Pick<Minutes, "summary" | "topics">> {
+    if (!this.writer) throw new HttpError(404, "This site has no AI for summaries.", "このサイトには、要約を作るAIがありません。");
+    if (!text) throw new HttpError(400, "Write the minutes first.", "先に、議事録を書いてください。");
+    try { const { summary, topics } = await this.writer.fromText(text); return { summary, topics }; }
+    catch (error) {
+      console.error("Summary:", error instanceof Error ? error.message : error);
+      throw new HttpError(502, "The summary could not be written. Try again, or write it yourself.", "要約を作れませんでした。もう一度試すか、手で書いてください。");
     }
-    return this.save(group, event, "typed", draft);
   }
 
   /** Subjects for a description, from the vocabulary only. */

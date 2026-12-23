@@ -202,7 +202,8 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       const page = /^\/events\/([a-z0-9-]+)$/.exec(at);
       if (page) {
         const event = await events.get(group, page[1]);
-        this.html(res, eventPage(v, event, service.facts(group, event), now));
+        const minutes = event.starts_ms <= now ? await service.store.get("minutes", event.id) : undefined;
+        this.html(res, eventPage(v, event, service.facts(group, event), now, minutes?.status === "confirmed" && minutes.open ? minutes.summary : undefined));
         return true;
       }
       if (at === "/bridge/action-bridge.html") {
@@ -231,15 +232,15 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);
       if (minutes) {
         const event = await events.get(group, minutes[1]);
-        if (!(await service.isMember(group, user))) throw new HttpError(user ? 403 : 401, "Only members of this group can read the minutes. People who applied to a session are members.", "議事録を読めるのは、この勉強会の会員だけです。回に申し込んだ人が会員になります。", user ? "not_member" : "sign_in");
-        const found = await service.store.get("minutes", event.id);
-        json(res, { event: event.id, title: event.title, source: service.eventUrl(group, event.id), minutes: found?.status === "confirmed" ? { summary: found.summary, transcript: found.transcript, topics: found.topics.flatMap((t) => (t.subject ? [{ id: t.subject, name: service.subjects.label(t.subject, lang), ...(t.quote ? { quote: t.quote } : {}) }] : [])) } : null });
+        const found = await service.store.get("minutes", event.id), member = await service.isMember(group, user), shown = found?.status === "confirmed" ? found : undefined;
+        if (!member && !shown?.open) throw new HttpError(user ? 403 : 401, "Only members of this group can read the minutes. People who applied to a session are members.", "議事録を読めるのは、この勉強会の会員だけです。回に申し込んだ人が会員になります。", user ? "not_member" : "sign_in");
+        json(res, { event: event.id, title: event.title, source: service.eventUrl(group, event.id), minutes: shown ? { summary: shown.summary, transcript: member ? shown.transcript : [], ...(member ? {} : { summary_only: true }), topics: shown.topics.flatMap((t) => (t.subject ? [{ id: t.subject, name: service.subjects.label(t.subject, lang), ...(t.quote && member ? { quote: t.quote } : {}) }] : [])) } : null });
         return true;
       }
       if (at === "/manage") {
         if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
         if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.", "このページは主催専用です。");
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", board: service.config.board }, body: `<div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", recorded, board: service.config.board }, body: `<div id="app"></div>` }));
         return true;
       }
     }
@@ -290,14 +291,15 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       json(res, {
         group, listing: listing ? { ok: listing.ok, text: listing.text[lang] } : null, events: all.reverse().map((e) => ({ ...e, minutesError: e.minutesError?.[lang] })), minutes,
         notices: notices.sort((a, b) => b.at.localeCompare(a.at)).map((n) => ({ ...n, text: n.text[lang] })),
-        requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.map((a) => ({ event: a.event, name: a.name, at: a.at })), now: service.now(), meeting: { demo: this.meetings.rooms.demo },
+        requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.map((a) => ({ event: a.event, name: a.name, at: a.at })), now: service.now(), meeting: { demo: this.meetings.rooms.demo }, summarize: this.meetings.canSummarize,
       });
       return true;
     }
     if (method !== "POST") return false;
     this.limit(context, "manage", 120);
     if (at === "/api/manage/suggest") { await this.suggest(context); return true; }
-    const input = await readJson(req);
+    // The full text of a long meeting is larger than anything else people send.
+    const input = await readJson(req, 1024 * 1024);
     if (at === "/api/manage/group") {
       const { meetingUrl: _, ...rest } = group;
       await service.saveGroup({ ...rest, ...this.readGroup(input) });
@@ -325,11 +327,12 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       json(res, { ok: true });
       return true;
     }
-    const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm|delete))?$/.exec(at);
+    const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm|summarize|delete))?$/.exec(at);
     if (!one) return false;
-    if (one[2] === "minutes") json(res, await this.meetings.typed(group, one[1], prose(input.text, 20_000)));
+    if (one[2] === "minutes") json(res, await events.saveMinutes(group, one[1], input, "draft"));
+    else if (one[2] === "summarize") { this.limit(context, "summarize", 10); await events.get(group, one[1]); json(res, await this.meetings.summarize(prose(input.text, 150_000))); }
     else if (one[2] === "delete") { await this.meetings.closeAll([await events.remove(group, one[1])]); json(res, { ok: true }); }
-    else if (one[2] === "confirm") json(res, await events.confirmMinutes(group, one[1], input));
+    else if (one[2] === "confirm") json(res, await events.saveMinutes(group, one[1], input, "confirmed"));
     else json(res, { ok: true, id: (await events.update(group, one[1], input)).id });
     return true;
   }

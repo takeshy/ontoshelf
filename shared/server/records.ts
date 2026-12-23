@@ -74,6 +74,10 @@ export interface Minutes {
   transcript: { at?: string; speaker?: string; text: string }[];
   topics: TopicCandidate[];
   origin: "recording" | "typed";
+  /** Subjects the organizer has chosen so far. Only in a draft, where `topics` are suggestions. */
+  chosen?: string[];
+  /** The organizer lets everyone read the summary. The full text stays with the members. */
+  open?: boolean;
 }
 
 export interface SubjectRequest { id: string; group: string; name: string; lang: string; note: string; at: string }

@@ -139,7 +139,7 @@ export async function seed(app: App) {
         topics: p.topics.map((subject) => ({ words: service.subjects.label(subject), subject, ...(p.quotes?.[subject] ? { quote: p.quotes[subject] } : {}) })),
       };
       await store.put("minutes", p.id, minutes);
-      await events.confirmMinutes(group, p.id, { topics: p.topics, summary: p.summary });
+      await events.saveMinutes(group, p.id, { topics: p.topics, summary: p.summary }, "confirmed");
     }
     let before = now;
     for (const n of next) {

@@ -41,10 +41,10 @@ export async function readBody(req: IncomingMessage, limit = 256 * 1024): Promis
   }
   return Buffer.concat(chunks).toString("utf8");
 }
-export async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
+export async function readJson(req: IncomingMessage, limit?: number): Promise<Record<string, unknown>> {
   if (!String(req.headers["content-type"] || "").startsWith("application/json")) throw new HttpError(415, "Send JSON.", "JSONで送ってください。");
   let value: unknown;
-  try { value = JSON.parse(await readBody(req)); } catch (error) {
+  try { value = JSON.parse(await readBody(req, limit)); } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(400, "The request is not valid JSON.", "送られた内容をJSONとして読めません。");
   }

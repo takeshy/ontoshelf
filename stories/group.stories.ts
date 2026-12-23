@@ -29,10 +29,10 @@ export const SessionWithMinutes = page(session(past[1], { user: max, applied: [p
 const manage = (more: (lang: Lang) => object = () => ({})) => (lang: Lang): Page => {
   const events = [...coming].reverse().concat(past);
   return {
-    html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", board: BOARD }, body: `<div id="app"></div>` }),
+    html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", recorded: true, board: BOARD }, body: `<div id="app"></div>` }),
     api: {
       "/api/me": { user: { name: "Olivia Organizer" }, organizer: true },
-      "/api/manage": { group: circle, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, ...more(lang) },
+      "/api/manage": { group: circle, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, summarize: true, ...more(lang) },
       "/api/manage/suggest": { subjects: ["typescript", "type-guards"].map((id) => vocabulary.view(id, lang)) },
     },
   };

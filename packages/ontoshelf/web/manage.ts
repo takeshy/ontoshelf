@@ -99,16 +99,46 @@ function invite(url: string, first: boolean) {
   return el("div", { className: "invite" }, el("p", {}, !first ? say("Link to send to people", "参加者に送るリンク") : say("Send this link to people. They sign in, apply, and join the meeting from the same page.", "このリンクを参加者に送ってください。参加者は同じページで、ログイン、申し込み、会議への入室ができます。")), el("div", {}, link, copy));
 }
 
-function minutesBox(event: any, minutes: any, reload: () => void) {
-  const notes = el("textarea", { rows: 5, placeholder: say("What the session covered, and where it stopped", "扱ったことと、どこまで進んだか") });
-  const typed = el("form", { onsubmit: run(async () => { await api(`/api/manage/events/${event.id}/minutes`, { text: notes.value }); reload(); }) }, field(say("Type the minutes instead", "議事録を手で入力"), notes), el("button", { className: "secondary" }, say("Make a draft", "下書きを作る")));
-  if (!minutes) return el("details", {}, el("summary", {}, say("Minutes", "議事録")), event.minutesError ? el("p", {}, event.minutesError) : null, typed);
-  const summary = el("textarea", { rows: 8, value: minutes.summary }), picker = subjectPicker(minutes.topics.filter((t: any) => t.subject && minutes.status === "confirmed").map((t: any) => t.subject));
-  return el("details", { open: minutes.status === "draft" }, el("summary", {}, say("Minutes", "議事録"), ": ", minutes.status === "draft" ? say("draft, waiting for you", "下書き（確認待ち）") : say("confirmed", "確定済み")),
-    el("form", { onsubmit: run(async () => { await api(`/api/manage/events/${event.id}/confirm`, { summary: summary.value, topics: picker.get() }); reload(); }) },
-      field(say("Summary, for members", "要約（会員向け）"), summary),
-      minutes.status === "draft" ? el("div", {}, el("p", {}, say("Topics found in the draft. Add the ones this session really covered.", "下書きから見つかった話題です。本当に扱ったものだけを加えてください。")), el("ul", {}, ...minutes.topics.map((t: any) => el("li", {}, t.subject ? el("button", { type: "button", className: "secondary", onclick: () => picker.add(t.subject) }, `+ ${subjects.label(t.subject, lang)}`) : el("em", {}, say(`"${t.words}" is not in the vocabulary`, `「${t.words}」は語彙にありません`)), t.quote ? ` “${t.quote}”` : "")))) : null,
-      field(say("Topics covered", "扱った話題"), picker.box), el("button", {}, say("Confirm", "確定する"))), typed);
+/** One form for the minutes: the full text, the summary made from it, the topics, and who may read the summary. */
+function minutesBox(event: any, minutes: any, summarize: boolean, now: number, reload: () => Promise<void>) {
+  const path = `/api/manage/events/${event.id}`, confirmed = minutes?.status === "confirmed";
+  const full = (minutes?.transcript || []).map((l: any) => [l.at, l.speaker && `${l.speaker}:`, l.text].filter(Boolean).join(" ")).join("\n");
+  const text = el("textarea", { rows: 10, value: full, placeholder: say("What was said and done, and where it stopped", "話したこと、やったこと、どこまで進んだか") }), summary = el("textarea", { rows: 7, maxLength: 8000, value: minutes?.summary || "" });
+  const picker = subjectPicker(minutes?.chosen || (confirmed ? minutes.topics.flatMap((t: any) => t.subject || []) : [])), suggestions = el("div", {});
+  let found: any[] = confirmed ? [] : minutes?.topics || [];
+  const suggest = () => {
+    const known = found.filter((t) => t.subject);
+    suggestions.replaceChildren(...(known.length ? [el("small", {}, say("Found in the minutes. Add the ones this session really covered.", "議事録から見つかった話題です。本当に扱ったものだけを加えてください。")),
+      el("ul", {}, ...known.map((t) => el("li", {}, el("button", { type: "button", className: "secondary", onclick: () => picker.add(t.subject) }, `+ ${subjects.label(t.subject, lang)}`), t.quote ? ` “${t.quote}”` : "")))] : []));
+  };
+  suggest();
+  const undo = el("button", { type: "button", className: "link", hidden: true }, say("Put my summary back", "元の要約に戻す")), working = el("span", { role: "status" });
+  const byAI = el("button", { type: "button", className: "secondary", title: say("Writes the summary below from the full text above", "上の全文から、下の要約を作ります"), onclick: run(async () => {
+    working.textContent = say("Writing the summary…", "要約しています…");
+    try {
+      const before = summary.value, made = await api(`${path}/summarize`, { text: text.value });
+      summary.value = made.summary; found = made.topics; suggest();
+      undo.hidden = !before.trim();
+      undo.onclick = () => { summary.value = before; undo.hidden = true; };
+    } finally { working.textContent = ""; }
+  }) }, say("Summarize with AI", "AIで要約"));
+  const who = (open: boolean, label: string) => el("label", {}, el("input", { type: "radio", name: `open-${event.id}`, value: open ? "all" : "", checked: !!minutes?.open === open }), ` ${label}`), readers = el("span", { className: "checks" }, who(false, say("Members only", "会員だけ")), who(true, say("Everyone", "誰でも（一般公開）")));
+  const save = (to: "minutes" | "confirm", done: string) => run(async () => {
+    // An untouched text is not sent, so a long recording keeps every line as it was.
+    await api(`${path}/${to}`, { ...(text.value === full ? {} : { text: text.value }), summary: summary.value, topics: picker.get(), found, origin: minutes?.origin || "typed", open: !!readers.querySelector<HTMLInputElement>("[value=all]")!.checked });
+    await reload();
+    message.textContent = done;
+  });
+  const waiting = page.recorded && !minutes && !event.minutesError && now < event.ends_ms + 3600_000;
+  return el("details", { open: minutes?.status === "draft" }, el("summary", {}, say("Minutes", "議事録"), !minutes ? "" : confirmed ? `: ${say("confirmed", "確定済み")}（${minutes.open ? say("summary open to everyone", "要約は一般公開") : say("members only", "会員だけ")}）` : say(": saved, not shown to anyone yet", "：仮保存（まだ誰にも見えません）")),
+    !minutes && event.minutesError ? el("p", {}, event.minutesError) : null,
+    waiting ? el("p", {}, say("If the meeting was recorded, its text and a summary appear here some minutes after it ends.", "録音した会議なら、終わって10分ほどすると、ここに全文と要約の下書きが入ります。")) : null,
+    el("form", { className: "minutes", onsubmit: save("confirm", say("Confirmed.", "確定しました。")) },
+      field(say("Minutes, the full text", "議事録（全文）"), text, say("Only members can read it, once you confirm.", "確定すると、会員だけが読めます。")),
+      summarize ? el("p", { className: "ai-summary" }, byAI, " ", undo, working) : null, field(say("Summary", "要約"), summary),
+      field(say("Who can read the summary", "要約を読める人"), readers),
+      field(say("Topics covered (optional)", "扱った話題（任意）"), picker.box, say("You can leave it empty. With it, people who look for a group that covered the topic can find yours.", "空のままで確定できます。入れると、その話題を扱った勉強会を探す人に見つかります。")), suggestions,
+      el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: save("minutes", say("Saved. Nobody else can see it yet.", "仮保存しました。まだ誰にも見えません。")) }, confirmed ? say("Hide it and save as a draft", "公開をやめて仮保存") : say("Save for now", "仮保存")), el("button", {}, confirmed ? say("Confirm the changes", "変更を確定する") : say("Confirm", "確定する")))));
 }
 
 function removal(event: any, now: number, reload: () => void) {
@@ -136,7 +166,7 @@ function deletion(group: any) {
 
 async function groupView() {
   const data = await api("/api/manage"), group = data.group;
-  const reload = () => void groupView().catch((error) => { message.textContent = error.message; });
+  const reload = () => groupView().catch((error) => { message.textContent = error.message; });
   const edit = groupForm(group), editing = el("div", {}), wanted = el("input", { type: "text", required: true, maxLength: 60 }), note = el("input", { type: "text", maxLength: 200 });
   const count = (id: string) => data.applications.filter((a: any) => a.event === id);
   const form = (event?: any) => { editing.replaceChildren(eventForm(group, event, reload)); editing.scrollIntoView({ behavior: "smooth" }); }, none = !data.events.length;
@@ -151,7 +181,7 @@ async function groupView() {
       ...events.map((e: any) => el("article", { className: "card" }, el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}`), el("p", { className: "state" }, applying(e, data.now)), e.ends_ms > data.now ? invite(new URL(`/events/${e.id}`, location.origin).href, e === events[0]) : null,
         count(e.id).length ? el("details", {}, el("summary", {}, say("Who applied", "申し込んだ人")), el("ul", {}, ...count(e.id).map((a: any) => el("li", {}, a.name)))) : null,
         el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: () => form(e) }, say("Change", "変更"))),
-        e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), reload) : null,
+        e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), data.summarize, data.now, reload) : null,
         removal(e, data.now, reload)))),
     el("details", { className: "settings" }, el("summary", {}, say("Settings of the group", "勉強会の設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
     page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),

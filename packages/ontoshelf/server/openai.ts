@@ -23,11 +23,6 @@ export function placeTopics(subjects: Subjects, raw: { words?: unknown; quote?: 
   return out;
 }
 
-/** Without a model: the typed text is the summary, and topics are the subjects it names. */
-export function plainDraft(subjects: Subjects, text: string): Draft {
-  return { summary: text, transcript: [], topics: subjects.mentionedIn(text).map((id) => ({ words: subjects.label(id), subject: id })) };
-}
-
 const strict = (properties: Record<string, object>) => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
 const SCHEMA = strict({
   summary: { type: "string", description: "5 to 12 short lines: what was covered, what was decided, where it stopped." },
@@ -86,7 +81,13 @@ export function openAIWriter(settings: { apiKey: string; model: string }, subjec
         const { text } = await post("/audio/transcriptions", form);
         sentences(String(text || "")).forEach((line, i) => transcript.push({ ...(i ? {} : { at: clock(part.at) }), text: line.slice(0, 2000) }));
       }
-      return minutes(`What was said, written down by a machine:\n${transcript.map((line) => line.text).join("\n") || "(no speech)"}`, transcript.slice(0, 4000));
+      try { return await minutes(`What was said, written down by a machine:\n${transcript.map((line) => line.text).join("\n") || "(no speech)"}`, transcript.slice(0, 4000)); }
+      catch (error) {
+        // The words are worth keeping. The organizer can ask for the summary again.
+        if (!transcript.length) throw error;
+        console.error("Summary of a recording:", error instanceof Error ? error.message : error);
+        return { summary: "", transcript: transcript.slice(0, 4000), topics: [] };
+      }
     },
     async fromText(text) { return minutes(`The organizer's notes:\n${text}`, []); },
     async suggest(text) {
