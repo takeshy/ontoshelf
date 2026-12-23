@@ -1,4 +1,4 @@
-import { isLanguage } from "../../shared/facts.ts";
+import { isFull, isLanguage } from "../../shared/facts.ts";
 import { FORMATS, LEVELS, type EventFacts, type Format, type Level } from "../../shared/types.ts";
 import type { Subjects, SubjectView } from "../../shared/vocab.ts";
 import type { Board, Entry } from "./board.ts";
@@ -104,7 +104,7 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
       bySite.set(entry.site.id, [...(bySite.get(entry.site.id) || []), entry]);
     }
     const sure = ({ facts }: Entry) => (query.level && !facts.level ? 1 : 0);
-    const full = ({ facts }: Entry) => (facts.capacity !== undefined && (facts.registered || 0) >= facts.capacity ? 1 : 0);
+    const full = ({ facts }: Entry) => (isFull(facts) ? 1 : 0);
     const closed = ({ facts }: Entry) => (facts.deadline && Date.parse(facts.deadline) < now ? 1 : 0);
     // Sessions the visitor can still join come first, then the soonest. For covered topics, the latest.
     const order = (a: Entry, b: Entry) => (query.covered ? b.starts - a.starts

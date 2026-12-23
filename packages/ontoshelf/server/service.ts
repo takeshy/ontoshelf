@@ -195,7 +195,8 @@ export class Service {
   languagesOf(group: Group, event: Pick<EventRecord, "languages">) { return [...new Set([...group.languages, ...event.languages])]; }
 
   /** The facts of a session. A value nobody registered is left out. `forPublic` also leaves
-   * out what the organizer chose not to share. */
+   * out what the organizer chose not to share. Without the number of seats it still says whether
+   * they are all taken, or no page could tell a visitor whether to apply or to wait. */
   facts(group: Group, event: EventRecord, forPublic = true): EventFacts {
     const seats = !forPublic || event.share.seats, topics = !forPublic || event.share.topics;
     const subjects = this.subjectsOf(group, event), languages = this.languagesOf(group, event);
@@ -203,6 +204,7 @@ export class Service {
     return {
       event_id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at,
       ...(seats && event.capacity !== undefined ? { capacity: event.capacity, registered: event.registered } : {}),
+      ...(!seats && event.capacity !== undefined ? { full: event.registered >= event.capacity } : {}),
       ...(event.deadline ? { deadline: event.deadline } : {}),
       ...(event.level?.length ? { level: event.level } : {}),
       ...(event.requires ? { requires: event.requires } : {}),

@@ -138,7 +138,7 @@ export function registerActions(actions: Actions) {
   const id = { type: "string", maxLength: 64, description: "The session's id from website_get_event_facts." };
   actions.register({
     name: "get_event_facts", effect: "read", availability: "local-only", inputSchema: FACTS_INPUT,
-    description: "Read the registered facts of this group's sessions: id, title, time, seats, deadline, level, things to bring, subjects, language, format, covered topics and source link. A missing field was not registered. Changes nothing.",
+    description: "Read the registered facts of this group's sessions: id, title, time, seats (or only whether it is full), deadline, level, things to bring, subjects, language, format, covered topics and source link. A missing field was not registered. Changes nothing.",
     execute: async (input: FactsInput) => {
       const [answer, subjects] = await Promise.all([read(input), vocabulary]);
       return { ...answer, sessions: answer.sessions?.map((f) => forModel(f, subjects)) };

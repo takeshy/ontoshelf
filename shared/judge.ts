@@ -38,17 +38,18 @@ const PART: Record<ConditionKey, string> = {
   language: "LanguageFits", level: "LevelFits", requires: "RequirementsMet", schedule: "FitsSchedule",
 };
 const PROPERTY: Record<string, ConditionKey> = {
-  seatsLeft: "seats", deadlinePassed: "deadline", duplicate: "duplicate", subject: "subject",
+  seatsLeft: "seats", full: "seats", deadlinePassed: "deadline", duplicate: "duplicate", subject: "subject",
   language: "language", level: "level", requires: "requires", scheduleClash: "schedule",
 };
 
-/** The rules of the plan. An axis the visitor did not name is left out of MatchesRequest. */
-function buildSchema(request: MatchRequest, subjects: readonly SubjectData[]): { schema: Schema; matching: ConditionKey[] } {
+/** The rules of the plan. An axis the visitor did not name is left out of MatchesRequest. `hidden`: the site says only whether seats are left, not how many. */
+function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], hidden: boolean): { schema: Schema; matching: ConditionKey[] } {
   const matching: ConditionKey[] = ["seats", "deadline"];
   const schema = define({ prefix: PREFIX }, (s) => {
     if (request.subject) addVocabulary(s, subjects);
     s.concept("Event", (c) => {
       c.property("seatsLeft", { type: "integer", functional: true });
+      c.property("full", { type: "boolean", functional: true });
       c.property("deadlinePassed", { type: "boolean", functional: true });
       if (request.subject) c.property("subject", { vocabulary: VOCABULARY, multiple: true });
       c.property("language", { multiple: true });
@@ -62,7 +63,7 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[]): {
     });
     s.concept("OwnedItem", () => {});
 
-    const seats = dataSomeValuesFrom("seatsLeft", { gte: 1 });
+    const seats = hidden ? hasValue("full", false) : dataSomeValuesFrom("seatsLeft", { gte: 1 });
     const deadline = hasValue("deadlinePassed", false);
     const first = hasValue("duplicate", false);
     s.concept("OpenEvent", (c) => c.equivalentTo(intersectionOf(seats, deadline)));
@@ -86,12 +87,15 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[]): {
   return { schema, matching };
 }
 
+const hidesSeats = (facts: EventFacts) => compute(facts, 0).full !== undefined;
+
 function setEvent(world: World, facts: EventFacts, request: MatchRequest, now: number, known: (id: string) => boolean) {
   const source = facts.source ? { source: "page" } : {};
   if (facts.source) world.source("page", { name: facts.event_id, url: facts.source });
   const event = world.individual(EVENT, { type: "Event", ...source });
   const values = compute(facts, now, request.busy);
   if (values.seatsLeft !== undefined) event.set("seatsLeft", values.seatsLeft, source);
+  if (values.full !== undefined) event.set("full", values.full, source);
   if (values.deadlinePassed !== undefined) event.set("deadlinePassed", values.deadlinePassed, source);
   if (values.scheduleClash !== undefined) event.set("scheduleClash", values.scheduleClash);
   if (request.subject && facts.subjects) {
@@ -158,7 +162,7 @@ function report(snapshot: Snapshot, target: string, concept: string, keys: Condi
 
 /** 申し込めるか. `duplicate` is left out when nobody knows whether the visitor applied before. */
 export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, { now = Date.now(), lang = "en" }: JudgeOptions = {}): Judgement {
-  const { schema } = buildSchema({}, []);
+  const { schema } = buildSchema({}, [], hidesSeats(facts));
   const world = schema.newWorld();
   const items = setEvent(world, facts, {}, now, () => false);
   const application = world.individual(APPLICATION, { type: "Application" });
@@ -171,7 +175,7 @@ export function judgeApplication(facts: EventFacts, duplicate: boolean | undefin
 export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: readonly SubjectData[], { now = Date.now(), lang = "en" }: JudgeOptions = {}): Judgement {
   const ids = new Set(subjects.map((s) => s.id));
   if (request.subject && !ids.has(request.subject)) throw new Error(`Unknown subject: ${request.subject}`);
-  const { schema, matching } = buildSchema(request, subjects);
+  const { schema, matching } = buildSchema(request, subjects, hidesSeats(facts));
   const world = schema.newWorld();
   const items = setEvent(world, facts, request, now, (id) => ids.has(id));
   return report(world.reason(), EVENT, "MatchesRequest", matching, items, lang);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readFacts } from "../shared/facts.ts";
-import { judgeApplication, judgeMatch, refusal } from "../shared/judge.ts";
+import { judgeApplication, judgeMatch, onlyFull, refusal } from "../shared/judge.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import type { SubjectData } from "../shared/vocab.ts";
 
@@ -108,4 +108,15 @@ test("why nobody can apply, in words, and nothing when they can", () => {
   assert.match(why({ deadline: "2020-01-01T00:00:00Z" }, false), /deadline has passed/);
   assert.match(why({ capacity: undefined }, false), /not registered the capacity yet/);
   assert.match(why({}, true), /already applied/);
+});
+
+test("a session that hides its seats is open or full, never undecided", () => {
+  const hidden = (full: unknown) => readFacts({ ...facts({ capacity: undefined, registered: undefined }), full })!;
+  const open = judgeApplication(hidden(false), false, { now }), taken = judgeApplication(hidden(true), false, { now });
+  assert.equal(open.status, "entailed"); assert.equal(refusal(open, "en"), "");
+  assert.equal(taken.status, "refuted"); assert.ok(onlyFull(taken));
+  assert.deepEqual(decided(taken.conditions, "refuted"), ["seats"]);
+  assert.equal(judgeMatch(hidden(false), wanted, subjects, { now }).status, "entailed");
+  assert.equal("full" in hidden("no"), false);
+  assert.equal(judgeApplication({ ...facts(), full: true }, false, { now }).status, "entailed", "the numbers come first");
 });

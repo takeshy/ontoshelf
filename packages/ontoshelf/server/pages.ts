@@ -1,5 +1,6 @@
 import { markdown, plainText } from "./markdown.ts";
 import type { EventRecord, Group } from "../../../shared/server/records.ts";
+import { isFull } from "../../../shared/facts.ts";
 import { formatName, inLang, languageName, levelName } from "../../../shared/lang.ts";
 import { assistant, clock, data, day, escape, langLink, manualLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
 import { toneOf } from "../../../shared/tone.ts";
@@ -12,7 +13,7 @@ const time = (iso: string, end?: string) => `<time datetime="${escape(iso)}"${en
 function factRows(facts: EventFacts, subjects: Subjects, lang: Lang, over: boolean): [string, string][] {
   const say = pick(lang), unset = "";
   const list = (items: string[] | undefined) => (items?.length ? items.map(escape).join(say(", ", "、")) : unset);
-  const seats = facts.capacity === undefined ? unset : say(`${Math.max(0, facts.capacity - (facts.registered || 0))} of ${facts.capacity} left`, `${facts.capacity}席中 残り${Math.max(0, facts.capacity - (facts.registered || 0))}席`);
+  const seats = facts.capacity === undefined ? (facts.full === undefined ? unset : facts.full ? say("Full", "満席") : say("Available", "空きあり")) : say(`${Math.max(0, facts.capacity - (facts.registered || 0))} of ${facts.capacity} left`, `${facts.capacity}席中 残り${Math.max(0, facts.capacity - (facts.registered || 0))}席`);
   const rows: [string, string][] = [
     [say("When", "日時"), time(facts.starts_at!, facts.ends_at!)],
     [say("Seats", "残席"), over ? unset : seats],
@@ -33,7 +34,7 @@ const prose = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${escape(p).
 function eventRow(facts: EventFacts, { subjects, lang, group }: GroupView, over = false) {
   const say = pick(lang), left = over || facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const more = facts.covered_topics ? `${say("Covered", "扱った話題")}: ${facts.covered_topics.map((t) => escape(subjects.label(t, lang))).join(say(", ", "、"))}` : over ? "" : facts.level?.map((l) => levelName(l, lang)).join(say(", ", "、"));
-  return `<li>${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+  return `<li>${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && (over || !isFull(facts)) ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
 }
 
 export interface GroupView { group: Group; board?: string; recorded: boolean; origin: string; subjects: Subjects; lang: Lang }

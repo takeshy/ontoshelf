@@ -6,6 +6,7 @@ import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
 import type { Writer } from "../packages/ontoshelf/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
 import { seed } from "../packages/ontoshelf/server/seed.ts";
+import { judgeApplication, onlyFull } from "../shared/judge.ts";
 import { ALONE, BOARD, DEMO_KEY, HOME, start, type Running } from "./helpers.ts";
 
 let run: Running;
@@ -105,7 +106,28 @@ test("the organizer decides what a session shares", async () => {
   await run.app.events.change(group, "ts-circle-2", (e) => ({ ...e, share: { seats: false, topics: false } }));
   const [facts] = (await run.call(`${TS}/api/facts?event_id=ts-circle-2`)).json.sessions;
   for (const key of ["capacity", "registered", "covered_topics"]) assert.equal(key in facts, false, key);
+  assert.equal(facts.full, false);
   assert.equal((await run.service.tellBoard(), await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
+});
+
+test("a session that hides its seats still takes applications, and says when it is full", async (t) => {
+  const run = await start(); t.after(run.stop);
+  const TS = run.site("ts-circle"), group = (await run.service.group("ts-circle"))!;
+  const input = { title: "Hidden seats", starts_at: "2027-01-08T10:00:00Z", ends_at: "2027-01-08T11:00:00Z", capacity: 1, deadline: "2027-01-08T09:00:00Z", subjects: ["css"], languages: ["en"], share: { seats: false } };
+  const { id } = await run.app.events.create(group, input), { id: unset } = await run.app.events.create(group, { ...input, capacity: "" });
+  const read = async (event = id) => (await run.call(`${TS}/api/facts?event_id=${event}`)).json.sessions[0], page = async () => (await run.call(`${TS}/events/${id}`)).text;
+  const judged = async () => judgeApplication(await read(), false, { now: run.clock.now });
+  assert.equal((await judged()).status, "entailed");
+  assert.match(await page(), /<dt>Seats<\/dt><dd>Available<\/dd>/);
+  assert.equal("full" in await read(unset), false, "nobody said how many seats there are");
+  const nina = await run.signIn("ts-circle", "nina@example.com");
+  assert.equal((await run.call(`${TS}/api/events/${id}/apply`, { method: "POST", body: {}, cookie: nina.cookie })).json.ok, true);
+  assert.ok(onlyFull(await judged()));
+  assert.match(await page(), /<dt>Seats<\/dt><dd>Full<\/dd>/);
+  await run.service.tellBoard();
+  const listed = (await run.call("/catalog/en/css.json")).json.events.find((e: any) => e.event_id === id);
+  assert.equal(listed.full, true);
+  for (const key of ["capacity", "registered"]) assert.equal(key in listed, false, key);
 });
 
 test("cancelling frees the seat, until the session starts", async (t) => {

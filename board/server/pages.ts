@@ -1,3 +1,4 @@
+import { isFull } from "../../shared/facts.ts";
 import { inLang, languageName, levelName } from "../../shared/lang.ts";
 import type { SearchResult } from "./search.ts";
 import { SAMPLES } from "./agentic.ts";
@@ -13,7 +14,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
     const left = event.capacity === undefined ? undefined : Math.max(0, event.capacity - (event.registered || 0));
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && !isFull(event) ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
   };
   const heading = !words ? say("Sessions you can join", "参加できる勉強会") : say(`Results for “${words}”`, `「${words}」の検索結果`);
   const note = status === "widened" ? say(`Nothing on ${result.widenedFrom!.name} right now. These are on ${result.subject!.name}, which is close.`, `「${result.widenedFrom!.name}」の回は今ありません。近い分野の「${result.subject!.name}」を表示しています。`)

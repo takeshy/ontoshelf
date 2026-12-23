@@ -19,7 +19,7 @@ sources:
   - id: words
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts"
     title: "shared/web/judgement.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 ---
 
 # 判定の規則
@@ -40,7 +40,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 | キー | 満たす条件 | 使う判定 |
 | --- | --- | --- |
-| `seats` | 残席が1以上 | 両方 |
+| `seats` | 残席が1以上。残席を公開しない回では、満席でない | 両方 |
 | `deadline` | 締め切りを過ぎていない | 両方 |
 | `duplicate` | まだ申し込んでいない | 申し込めるか |
 | `subject` | 希望の分野か、その下位の分野 | 条件に合うか |

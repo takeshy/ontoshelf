@@ -41,7 +41,7 @@ type Shown = Omit<EventFacts, "subjects"> & { when: string; apply_by?: string; s
 const link = (f: { title?: string; source?: string; event_id?: string }) => (f.source ? `[${plain(f.title || f.event_id || "")}](${f.source})` : plain(f.title || ""));
 function line(f: Shown): string {
   const over = !!f.ends_at && Date.parse(f.ends_at) <= Date.now();
-  return `- ${[`${link(f)}: ${f.when}`, over ? (f.covered_topics?.length ? say(`covered ${f.covered_topics.map(plain).join(", ")}`, `扱った話題は${f.covered_topics.map(plain).join("、")}`) : "") : f.seats_left === undefined ? say("not open for applications", "申し込みは受け付けていません") : f.seats_left ? say(`${f.seats_left} seats left`, `残り${f.seats_left}席`) : say("full", "満席"),
+  return `- ${[`${link(f)}: ${f.when}`, over ? (f.covered_topics?.length ? say(`covered ${f.covered_topics.map(plain).join(", ")}`, `扱った話題は${f.covered_topics.map(plain).join("、")}`) : "") : f.seats_left === undefined ? (f.full === undefined ? say("not open for applications", "申し込みは受け付けていません") : f.full ? say("full", "満席") : say("seats available", "空きあり")) : f.seats_left ? say(`${f.seats_left} seats left`, `残り${f.seats_left}席`) : say("full", "満席"),
     !over && f.level?.length ? f.level.map((l) => levelName(l, lang)).join(say(" or ", "・")) : "", !over && f.requires?.length ? say(`bring ${f.requires.map(plain).join(", ")}`, `持ち物は${f.requires.map(plain).join("、")}`) : ""].filter(Boolean).join(say(", ", "、"))}`;
 }
 const WHY: Record<string, string> = { seats: say("it is full", "満席"), deadline: say("applications are closed", "締め切り済み"), duplicate: say("you applied before", "申し込み済み") };

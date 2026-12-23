@@ -77,6 +77,8 @@ test("answers on a group's site repeat what the rules said", async () => {
   assert.match(await say("website_check_match", { ...base, status: "unknown", missing: [{ condition: "requires", item: "Laptop" }] }), /fits if you have: Laptop/);
   assert.match(await say("website_check_application", { ...base, status: "refuted", not_met: [{ condition: "seats" }] }), /^No.*it is full/);
   assert.match(await say("website_apply_to_event", { ok: true }), /You have applied/);
+  const line = (more: object) => say("website_get_event_facts", { ok: true, sessions: [{ ...session(3, 7), when: "soon", ...more }] });
+  assert.match(await line({ full: false }), /seats available/); assert.match(await line({ full: true }), /full/); assert.match(await line({}), /not open for applications/);
   assert.match((await chat({ messages: [{ role: "user", content: "?" }, { role: "tool", name: "website_apply_to_event", content: '{"status":"unknown"}' }] })).content, /do not know whether/);
 });
 

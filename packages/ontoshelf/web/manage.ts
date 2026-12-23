@@ -84,7 +84,7 @@ function eventForm(group: any, event: any, done: () => void, cancel?: () => void
   more(field(`${say("Applications close", "申し込みの締め切り")}${there}`, deadline, say("Empty: people can apply until the session ends.", "空なら、終了時刻まで申し込めます。")), field(say("Level", "対象レベル"), level.box),
     field(say("Things to bring, one per line", "持ち物・環境（1行に1つ）"), bring), el("label", { className: "field" }, nothing, say(" Nothing is needed", " 何も要らない")), field(say("Format", "形式"), format),
     field(say("More subjects, for this session only", "この回だけの分野"), picker.box, always(group.subjects.map((id: string) => subjects.label(id, lang)))), field(say("More languages, for this session only", "この回だけの言語"), languages.box, always(group.languages.map((l: string) => languageName(l, lang)))),
-    field(say("What other sites may show", "ほかのサイトに見せてよいもの"), share.box)),
+    field(say("What other sites may show", "ほかのサイトに見せてよいもの"), share.box, say("Without the seats left, pages still say whether the session is full.", "「残席」を外しても、満席かどうかは表示されます。"))),
   el("div", { className: "actions" }, el("button", {}, event ? say("Save", "保存") : say("Publish the session", "この回を公開")), cancel ? el("button", { type: "button", className: "secondary", onclick: cancel }, say("Cancel", "キャンセル")) : null));
 }
 

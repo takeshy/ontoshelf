@@ -1,3 +1,4 @@
+import { isFull } from "../../shared/facts.ts";
 import { judgeApplication, onlyFull, refusal } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
 import { whenAnswered } from "../../shared/web/assistant.ts";
@@ -33,7 +34,7 @@ async function apply({ group, facts }: Candidate) {
 /** The two things to do with a session: read about it on the group's site, inside this page, or apply in the group's window. */
 export function choices(candidate: Candidate): HTMLElement[] {
   const { group, facts } = candidate, outcome = outcomes.get(`${group.id}/${facts.event_id}`), settled = outcome === "open" || outcome?.kind === "applied" || outcome?.kind === "waiting";
-  const can = coming(facts) && !refused(facts) && !settled, full = facts.capacity !== undefined && (facts.registered || 0) >= facts.capacity;
+  const can = coming(facts) && !refused(facts) && !settled, full = isFull(facts);
   return [
     el("div", { className: "actions" },
       el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id, facts.source)) }, say("Details", "詳しく")),

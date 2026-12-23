@@ -59,6 +59,7 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   add("ends_at", isMoment(raw.ends_at) ? raw.ends_at : undefined);
   add("capacity", isCount(raw.capacity) ? raw.capacity : undefined);
   add("registered", isCount(raw.registered) ? raw.registered : undefined);
+  add("full", typeof raw.full === "boolean" ? raw.full : undefined);
   add("deadline", isMoment(raw.deadline) ? raw.deadline : undefined);
   add("level", nonEmpty(list(raw.level, 3, (v) => (LEVELS.includes(v as Level) ? (v as Level) : undefined))));
   add("requires", list(raw.requires, 20, (v) => plainLine(v, ITEM_MAX)));
@@ -70,8 +71,13 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   return facts;
 }
 
+/** Whether every seat is taken. Undefined when nobody registered how many there are. */
+export const isFull = ({ capacity, registered, full }: EventFacts) => (capacity !== undefined && registered !== undefined ? registered >= capacity : full);
+
 export interface Computed {
   seatsLeft?: number;
+  /** Stands in for seatsLeft when the organizer does not share the numbers. */
+  full?: boolean;
   deadlinePassed?: boolean;
   scheduleClash?: boolean;
 }
@@ -80,6 +86,7 @@ export interface Computed {
 export function compute(facts: EventFacts, now: number, busy?: readonly { start: string; end: string }[]): Computed {
   const out: Computed = {};
   if (facts.capacity !== undefined && facts.registered !== undefined) out.seatsLeft = Math.max(0, facts.capacity - facts.registered);
+  else if (facts.full !== undefined) out.full = facts.full;
   if (facts.deadline) out.deadlinePassed = now > Date.parse(facts.deadline);
   if (busy && facts.starts_at && facts.ends_at) {
     const start = Date.parse(facts.starts_at), end = Date.parse(facts.ends_at);

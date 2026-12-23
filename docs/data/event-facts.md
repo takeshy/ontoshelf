@@ -16,7 +16,7 @@ sources:
   - id: service
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
     title: "packages/ontoshelf/server/service.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 ---
 
 # 回の事実（EventFacts）
@@ -31,6 +31,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 | `title` | 題名。80文字まで |
 | `starts_at`、`ends_at`、`deadline` | ISO 8601。時差の指定が必須 |
 | `capacity`、`registered` | 定員と申込数 |
+| `full` | 満席かどうか。主催が残席を公開しない回だけにあり、上の2つの代わりになる |
 | `level` | `beginner`、`intermediate`、`advanced` の一覧 |
 | `requires` | 持ち物。`[]` は「何も要らない」と主催が答えたこと |
 | `subjects` | 分野のID（[語彙](../rules/vocabulary.md)） |
@@ -50,7 +51,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 ## 公開の範囲
 
-主催は回ごとに、残席（`capacity` と `registered`）と、扱った話題を公開しないことを選べる。公開しなくても、サーバーは申し込みを本当の値で判定する。[^service] ただし画面の判定は公開している値だけを使うので、残席を公開しない回には申し込みのボタンが出ない（[今あるずれ](../system/implementation.md#今あるずれ)）。
+主催は回ごとに、残席（`capacity` と `registered`）と、扱った話題を公開しないことを選べる。残席を公開しない回でも、満席かどうか（`full`）だけは伝わる。画面が申し込みとキャンセル待ちのどちらを出すかを決めるため。サーバーは、公開の範囲によらず本当の値で判定する。[^service]
 
 ## 公開ファイル `/ontoshelf.json`
 

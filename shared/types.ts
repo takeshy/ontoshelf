@@ -13,6 +13,8 @@ export interface EventFacts {
   ends_at?: string;
   capacity?: number;
   registered?: number;
+  /** Whether every seat is taken. Only where the organizer keeps the two numbers above to themselves. */
+  full?: boolean;
   deadline?: string;
   level?: Level[];
   /** What to bring or have. [] means the organizer said nothing is needed. */

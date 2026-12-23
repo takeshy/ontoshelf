@@ -49,9 +49,6 @@ sources:
   - id: compare
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
     title: "board/web/compare.ts"
-  - id: group
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts"
-    title: "packages/ontoshelf/web/group.ts"
   - id: bridge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
     title: "packages/ontoshelf/web/bridge.ts"
@@ -70,7 +67,7 @@ sources:
   - id: storetest
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts"
     title: "tests/store.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 ---
 
 # 実装ポイント
@@ -93,6 +90,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 - `requires` がなければ「未確定」、`[]` なら「何も要らない」で条件を満たす。[^judge]
 - 受け取った一覧に1つでも不正な値があれば、一覧ごと捨てる。その値だけを除くと、完全な一覧だと偽ることになる。[^facts]
+- 主催が隠した値も、受け取る側には「未登録」と同じに見える。残席を隠した回は代わりに `full`（満席か）を出す。これがないと、申し込める回なのに画面がボタンを出さない。隠せる項目を増やすときは、判定に要る分を別の形で残す。[^service]
 - 言語、レベル、持ち物は `closeProperty` で閉じ、分野は閉じない。条件を足すときは、どちらにするかを決める。[^judge]
 
 ## 回の更新は、残す項目を名指しする
@@ -143,10 +141,6 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 `/catalog/` は、`covered_topics` を除いた事実をそのまま書き出す。[^catalog] `EventFacts` に足した項目は、何もしなくても公開される。
 
-## 今あるずれ
-
-主催が残席を公開しない回（`share.seats` が `false`）では、**回のページに申し込みのボタンが出ない**。画面の判定は公開している事実だけを使うので、定員が「未登録」に見え、「主催が定員をまだ登録していないので、申し込めません」と表示される。[^group] サーバーは本当の値で判定するので、同じ回への `apply` は通る。[^events] 掲示板から開く小窓も同じ判定を使う。[^bridge]
-
 [^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
 [^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
 [^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
@@ -162,7 +156,6 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)
 [^sagentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
-[^group]: [packages/ontoshelf/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts)
 [^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
 [^common]: [shared/web/common.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts)
 [^spages]: [shared/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/pages.ts)
