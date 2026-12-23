@@ -7,7 +7,7 @@ sources:
   - id: readme
     resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
     title: "README.ja.md"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # このwikiの更新のしかた
@@ -16,7 +16,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 読むとき
 
-[索引](../index.md)から始め、必要なページだけを開く。全体像は[システム概要](../overview.md)。
+[索引](../index.md)から始め、必要なページだけを開く。全体像は[システム概要](../overview.md)、コードを変える前は[実装ポイント](../system/implementation.md)と[変更の当たりどころ](../system/change-guide.md)。
 
 ## コードを変えたとき
 

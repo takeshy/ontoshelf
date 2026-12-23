@@ -22,10 +22,13 @@ sources:
   - id: build
     resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs"
     title: "scripts/build.mjs"
+  - id: manual
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/manual.ts"
+    title: "shared/server/manual.ts"
   - id: readme
     resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
     title: "README.ja.md"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # 共通部品（shared/）
@@ -35,7 +38,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | 場所 | 動く所 | 内容 |
 | --- | --- | --- |
 | `shared/*.ts` | 両方 | [事実の型と検証](../data/event-facts.md)、[判定](../rules/judgement.md)、[語彙](../rules/vocabulary.md)、公開ファイルの形、言語、時刻、色 |
-| `shared/server/` | サーバー | HTTPの土台、[ログイン](../flows/sign-in.md)、[保存](../data/store.md)、外部サイトの読み取り、エージェントのファイル生成、ページの枠 |
+| `shared/server/` | サーバー | HTTPの土台、[ログイン](../flows/sign-in.md)、[保存](../data/store.md)、外部サイトの読み取り、エージェントのファイル生成、ページの枠、使い方のマニュアル |
 | `shared/web/` | ブラウザ | [アシスタント](assistant.md)の組み込み、AI設定、内蔵のモデル、フォーム、スタイル |
 | `shared/vocab/` | データ | 分野の語彙 |
 
@@ -60,7 +63,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 画面
 
-フレームワークは使わない。サーバーがHTMLを作り、ブラウザは `el()` で要素を足す。文字列は常に文字として入り、HTMLにならない。[^common] esbuildがページごとに束ね、`vendor/agentic/runtime` はそのまま写す。[^build]
+使い方のマニュアル（`/manual`、`/manual/host`）は `manual.ts` に1つだけあり、掲示板とどの勉強会のサイトでも開ける。[^manual] フレームワークは使わない。サーバーがHTMLを作り、ブラウザは `el()` で要素を足す。文字列は常に文字として入り、HTMLにならない。[^common] esbuildがページごとに束ね、`vendor/agentic/runtime` はそのまま写す。[^build]
 
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
 [^http]: [shared/server/http.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/http.ts)
@@ -68,4 +71,5 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 [^tone]: [shared/tone.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/tone.ts)
 [^common]: [shared/web/common.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts)
 [^build]: [scripts/build.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs)
+[^manual]: [shared/server/manual.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/manual.ts)
 [^readme]: [README.ja.md](https://github.com/takeshy/ontoshelf/blob/main/README.ja.md)

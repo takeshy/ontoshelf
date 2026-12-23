@@ -16,7 +16,7 @@ sources:
   - id: service
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
     title: "packages/ontoshelf/server/service.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # 回の事実（EventFacts）
@@ -50,7 +50,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 公開の範囲
 
-主催は回ごとに、残席（`capacity` と `registered`）と、扱った話題を公開しないことを選べる。公開しなくても、申し込みの判定には本当の値を使う。[^service]
+主催は回ごとに、残席（`capacity` と `registered`）と、扱った話題を公開しないことを選べる。公開しなくても、サーバーは申し込みを本当の値で判定する。[^service] ただし画面の判定は公開している値だけを使うので、残席を公開しない回には申し込みのボタンが出ない（[今あるずれ](../system/implementation.md#今あるずれ)）。
 
 ## 公開ファイル `/ontoshelf.json`
 

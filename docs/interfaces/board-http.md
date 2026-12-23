@@ -16,7 +16,7 @@ sources:
   - id: catalog
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/catalog.ts"
     title: "board/server/catalog.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # 掲示板のHTTP
@@ -43,7 +43,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `/?q=&in=` | トップ。[検索](../flows/search.md)と案内役 |
 | `/compare/<id>,<id>/` | [比較](../flows/compare.md)。3つまで |
 | `/visit/<id>/?at=` | [訪問](../flows/visit.md) |
-| `/join`、`/host` | 参加する人、開く人への説明 |
+| `/join`、`/host` | 参加する人、開く人への紹介 |
+| `/manual`、`/manual/host` | 参加する人、開く人のマニュアル |
 | `/run` | 勉強会を開く方法。サイトを読ませるフォーム |
 | `/admin` | 運営専用 |
 

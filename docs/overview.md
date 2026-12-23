@@ -23,7 +23,7 @@ sources:
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # システム概要
@@ -62,6 +62,8 @@ flowchart LR
   group -- "部屋・録音" --> livekit
   group -- "議事録の下書き" --> openai
 ```
+
+コードの層と依存の向きは[アーキテクチャ](system/architecture.md)にある。
 
 ## 押さえておくこと
 

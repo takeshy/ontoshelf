@@ -16,18 +16,19 @@ sources:
   - id: files
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts"
     title: "packages/ontoshelf/server/files.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ---
 
 # 勉強会サーバーのHTTP
 
-多数の勉強会を動かすときは、下の経路が勉強会ごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`。[^app]
+多数の勉強会を動かすときは、下の経路が勉強会ごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`、マニュアル。[^app]
 
 ## 誰でも読めるもの
 
 | 経路 | 内容 |
 | --- | --- |
 | `/`、`/events/<回>` | 勉強会と回のページ。回のページにはschema.orgの `Event` も入る |
+| `/manual`、`/manual/host` | 参加する人、開く人のマニュアル |
 | `/ontoshelf.json` | [掲示板向けの公開ファイル](../data/event-facts.md) |
 | `/agent-manifest.json`、`/study_group.network.json` | アシスタントの定義 |
 | `/api/facts` | 回の事実。`event_id`、`topic`、`past`。一度に5件まで |
