@@ -105,7 +105,7 @@ After changing the code or the settings, commit and do step 3 again. The VM rest
 
 For a meeting server at home, set `RECORDING_BUCKET` to the output `recording_bucket`, and put a key of `recorder_account` in `livekit/keys/recorder.json`. This key can only add recordings.
 
-The demo sessions are dated from the first start. Just before a public period, start with an empty database or change the dates on the manage pages.
+The demo sessions are dated from the first start and go on for six to eight weeks. Sessions added to `packages/ontoshelf/server/seed.ts` reach a running site at its next deployment, a week apart after the last one, and change nothing that is there.
 
 ## License
 

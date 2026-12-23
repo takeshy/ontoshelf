@@ -96,10 +96,12 @@ test("the catalog follows registered, changed and ended sessions, and holds no p
   await run.service.tellBoard();
   assert.ok((await list("/catalog/en/generics.json")).json.events.some((e: any) => e.event_id === id));
   assert.ok((await list("/catalog/fr/typescript.json")).json.events.some((e: any) => e.event_id === id), "a session adds a language to its group's");
+  assert.equal((await list("/catalog/fr/generics.json")).status, 200);
   assert.ok((await list("/vocab/generics.json")).json.catalogs.some((c: any) => c.language === "fr" && c.events === 1));
   await run.app.events.update(group, id, { ...input, title: "Extra, renamed", subjects: ["css"] });
   await run.service.tellBoard();
-  assert.equal((await list("/catalog/en/generics.json")).status, 404, "a list nobody is in any more goes away");
+  assert.ok(!(await list("/catalog/en/generics.json")).json.events.some((e: any) => e.event_id === id));
+  assert.equal((await list("/catalog/fr/generics.json")).status, 404, "a list nobody is in any more goes away");
   assert.equal((await list("/catalog/en/css.json")).json.events[0].title, "Extra, renamed");
   const { cookie } = await run.signIn("ts-circle", "nina@example.com");
   assert.equal((await run.call(`${run.site("ts-circle")}/api/events/${id}/apply`, { method: "POST", body: {}, cookie })).json.ok, true);

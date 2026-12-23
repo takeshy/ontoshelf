@@ -11,7 +11,8 @@ export const DEV_PEOPLE = [
 ];
 
 interface Past { id: string; title: string; daysAgo: number; topics: string[]; summary: string; quotes?: Record<string, string>; transcript?: [string, string, string][] }
-interface Next { id: string; title: string; inDays: number; hours?: number; description?: string; capacity?: number; registered?: number; deadline?: false; level?: string[] | null; requires?: string[] | null; subjects?: string[]; format?: string }
+/** Without `inDays`, a session comes a week after the one before it. */
+interface Next { id: string; title: string; inDays?: number; hours?: number; description?: string; capacity?: number; registered?: number; deadline?: false; level?: string[] | null; requires?: string[] | null; subjects?: string[]; format?: string }
 interface Demo { group: Omit<Group, "owner" | "demo" | "listed">; hour: number; past: Past[]; next: Next[] }
 
 const DEMOS: Demo[] = [
@@ -35,6 +36,10 @@ const DEMOS: Demo[] = [
       { id: "ts-circle-4", title: "Session 4: Reading tsconfig together", inDays: 12, capacity: 12, registered: 12, subjects: ["typescript-config"] },
       { id: "ts-circle-5", title: "Session 5: Type guards again, with exercises", inDays: 19, capacity: 20, registered: 3, subjects: ["type-guards"] },
       { id: "ts-circle-6", title: "Session 6: Build a small library", inDays: 26, capacity: 20, registered: 1 },
+      { id: "ts-circle-7", title: "Session 7: Generics in practice", capacity: 20, registered: 4, subjects: ["generics"] },
+      { id: "ts-circle-8", title: "Session 8: Union types from the start", capacity: 20, registered: 2, subjects: ["union-types"], description: "A fresh start for people who join now. No earlier session is needed." },
+      { id: "ts-circle-9", title: "Session 9: Reading errors calmly", capacity: 20, registered: 1 },
+      { id: "ts-circle-10", title: "Session 10: Conditional types, second try", capacity: 20, registered: 0, subjects: ["conditional-types"] },
     ],
   },
   {
@@ -51,6 +56,10 @@ const DEMOS: Demo[] = [
       { id: "type-night-3", title: "Night 3: Inference puzzles", inDays: 6, capacity: 30, registered: 8, level: ["intermediate", "advanced"], format: "discussion" },
       { id: "type-night-4", title: "Night 4: Bring your own type", inDays: 13, capacity: 30, registered: 2, level: ["advanced"], format: "discussion" },
       { id: "type-night-5", title: "Night 5: Variance", inDays: 24, capacity: 30, registered: 0, level: ["advanced"], format: "talk" },
+      { id: "type-night-6", title: "Night 6: Template literal puzzles", capacity: 30, registered: 5, level: ["intermediate", "advanced"], format: "discussion" },
+      { id: "type-night-7", title: "Night 7: Recursive types", capacity: 30, registered: 3, level: ["advanced"], format: "discussion" },
+      { id: "type-night-8", title: "Night 8: Generics, the hard parts", capacity: 30, registered: 1, level: ["intermediate", "advanced"], subjects: ["generics"], format: "talk" },
+      { id: "type-night-9", title: "Night 9: Bring your own puzzle", capacity: 30, registered: 0, level: ["intermediate", "advanced"], format: "discussion" },
     ],
   },
   {
@@ -59,6 +68,10 @@ const DEMOS: Demo[] = [
     next: [
       { id: "rust-evenings-7", title: "Chapter 7: Modules", inDays: 8, capacity: 15, registered: 6, format: "reading", level: null },
       { id: "rust-evenings-8", title: "Chapter 8: Collections", inDays: 22, capacity: 15, registered: 1, format: "reading", level: null },
+      { id: "rust-evenings-9", title: "Chapter 9: Error handling", capacity: 15, registered: 4, format: "reading", level: null },
+      { id: "rust-evenings-10", title: "Chapter 10: Generics and traits", capacity: 15, registered: 2, format: "reading", level: null },
+      { id: "rust-evenings-11", title: "Chapter 11: Writing tests", capacity: 15, registered: 1, format: "reading", level: null },
+      { id: "rust-evenings-12", title: "Chapter 12: A command line program", capacity: 15, registered: 0, format: "hands-on", level: null },
     ],
   },
   {
@@ -68,6 +81,10 @@ const DEMOS: Demo[] = [
     next: [
       { id: "python-asa-2", title: "第2回 内包表記", inDays: 4, hours: 1, capacity: 10, registered: 4 },
       { id: "python-asa-3", title: "第3回 ファイルを読む", inDays: 18, hours: 1, capacity: 10, registered: 0 },
+      { id: "python-asa-4", title: "第4回 関数に分ける", hours: 1, capacity: 10, registered: 3 },
+      { id: "python-asa-5", title: "第5回 日付と時刻", hours: 1, capacity: 10, registered: 2 },
+      { id: "python-asa-6", title: "第6回 例外の扱い", hours: 1, capacity: 10, registered: 1 },
+      { id: "python-asa-7", title: "第7回 小さな道具を作る", hours: 1, capacity: 10, registered: 0 },
     ],
   },
   {
@@ -77,6 +94,10 @@ const DEMOS: Demo[] = [
     next: [
       { id: "jazz-kenban-2", title: "第2回 左手の和音", inDays: 9, capacity: 8, registered: 5, requires: ["キーボードかピアノ"], deadline: false },
       { id: "jazz-kenban-3", title: "第3回 アドリブの入り口", inDays: 23, capacity: 8, registered: 0, requires: ["キーボードかピアノ"], subjects: ["improvisation"] },
+      { id: "jazz-kenban-4", title: "第4回 ブルースを1曲", capacity: 8, registered: 3, requires: ["キーボードかピアノ"] },
+      { id: "jazz-kenban-5", title: "第5回 伴奏のリズム", capacity: 8, registered: 2, requires: ["キーボードかピアノ"] },
+      { id: "jazz-kenban-6", title: "第6回 ツーファイブをもう一度", capacity: 8, registered: 1, requires: ["キーボードかピアノ"], subjects: ["jazz-harmony"] },
+      { id: "jazz-kenban-7", title: "第7回 小さな発表会", capacity: 8, registered: 0, requires: ["キーボードかピアノ"] },
     ],
   },
   {
@@ -85,22 +106,32 @@ const DEMOS: Demo[] = [
     next: [
       { id: "nihongo-n2-1", title: "Grammar: わけ and はず", inDays: 7, capacity: 25, registered: 9, level: ["intermediate"], requires: [] },
       { id: "nihongo-n2-2", title: "Reading an editorial", inDays: 21, capacity: 25, registered: 2, level: ["intermediate"], requires: [], format: "reading" },
+      { id: "nihongo-n2-3", title: "Grammar: ものの and ながらも", capacity: 25, registered: 6, level: ["intermediate"], requires: [] },
+      { id: "nihongo-n2-4", title: "Reading a short essay", capacity: 25, registered: 3, level: ["intermediate"], requires: [], format: "reading" },
+      { id: "nihongo-n2-5", title: "Vocabulary: words for work", capacity: 25, registered: 1, level: ["intermediate"], requires: [] },
+      { id: "nihongo-n2-6", title: "A practice test, half length", capacity: 25, registered: 0, level: ["intermediate"], requires: [] },
     ],
   },
 ];
 
-/** Adds the demo groups that are not there yet. A server for one group gets the first one. */
+/**
+ * Adds the demo groups, and the sessions of theirs, that are not there yet. A server that is
+ * already in use gets the sessions added here since, after the ones it has.
+ * A server for one group gets the first group.
+ */
 export async function seed(app: App) {
   const { service, events } = app, { store, config } = service, now = service.now();
   const owner = userId(config.devLogin ? "olivia@example.com" : config.organizer || "olivia@example.com"), max = DEV_PEOPLE[1];
   for (const { group: base, hour, past, next } of config.many ? DEMOS : DEMOS.slice(0, 1)) {
-    if (await service.group(base.id)) continue;
-    const group: Group = { ...base, owner, listed: true, demo: true };
-    await service.saveGroup(group);
+    const found = await service.group(base.id);
+    // Someone's own group may have taken the name.
+    if (found && !found.demo) continue;
+    const group: Group = found || { ...base, owner, listed: true, demo: true };
+    if (!found) await service.saveGroup(group);
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);
     const common = { level: ["beginner"], requires: ["Laptop", "Node.js 24"], format: "hands-on" };
     if (base.id !== "ts-circle") common.requires = base.id === "python-asa" ? ["ノートPC"] : ["Laptop"];
-    for (const p of past) {
+    for (const p of found ? [] : past) {
       await events.create(group, { ...common, title: p.title, starts_at: at(-p.daysAgo), ends_at: at(-p.daysAgo, 2), capacity: 20, deadline: at(-p.daysAgo, -3), subjects: p.topics }, p.id);
       const minutes: Minutes = {
         event: p.id, group: group.id, status: "draft", origin: p.transcript ? "recording" : "typed", summary: p.summary,
@@ -110,15 +141,20 @@ export async function seed(app: App) {
       await store.put("minutes", p.id, minutes);
       await events.confirmMinutes(group, p.id, { topics: p.topics, summary: p.summary });
     }
+    let before = now;
     for (const n of next) {
+      const there = found && await store.get("event", n.id);
+      if (there) { before = Math.max(before, there.starts_ms); continue; }
+      const on = (add: number) => (n.inDays === undefined ? zoned(before, 7, hour + add, group.timeZone) : at(n.inDays, add)), starts_at = on(0);
       await events.create(group, {
-        ...common, title: n.title, description: n.description, starts_at: at(n.inDays), ends_at: at(n.inDays, n.hours ?? 2), capacity: n.capacity,
-        ...(n.deadline === false ? {} : { deadline: at(n.inDays, -3) }),
+        ...common, title: n.title, description: n.description, starts_at, ends_at: on(n.hours ?? 2), capacity: n.capacity,
+        ...(n.deadline === false ? {} : { deadline: on(-3) }),
         ...(n.level === undefined ? {} : { level: n.level }), ...(n.requires === undefined ? {} : { requires: n.requires }), ...(n.format ? { format: n.format } : {}), subjects: n.subjects || [],
       }, n.id);
       if (n.registered) await events.change(group, n.id, (e) => ({ ...e, registered: n.registered! }));
+      before = Date.parse(starts_at);
     }
-    if (config.devLogin && base.id === "ts-circle") {
+    if (!found && config.devLogin && base.id === "ts-circle") {
       // One session that is running now, to try the meeting page.
       await events.create(group, { ...common, title: "Open practice hour", starts_at: new Date(now - 600_000).toISOString(), ends_at: new Date(now + 3 * 3600_000).toISOString(), capacity: 20, deadline: new Date(now + 3600_000).toISOString(), format: "co-working", }, "ts-circle-now");
       for (const id of ["ts-circle-1", "ts-circle-now"]) {
