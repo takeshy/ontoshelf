@@ -4,7 +4,7 @@
 # Needs gcloud (signed in), terraform, docker, and app.env next to this file. ACCOUNT=<email> picks one of several gcloud accounts.
 set -euo pipefail
 cd "$(dirname "$0")"
-project=${1:?Give the project id.} region=asia-northeast1 zone=asia-northeast1-b name=ontomeet
+project=${1:?Give the project id.} region=asia-northeast1 zone=asia-northeast1-b name=ontoshelf
 stop() { echo "$*" >&2; exit 1; }
 value() { sed -n "s/^$1=//p" app.env | tail -1; }
 

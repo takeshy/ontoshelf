@@ -14,7 +14,7 @@ export interface SubjectData {
 }
 
 export const VOCABULARY = "subjects";
-export const PREFIX = "https://ontomeet.example/ns#";
+export const PREFIX = "https://ontoshelf.example/ns#";
 
 /** Adds the subjects to a schema as a SKOS vocabulary. */
 export function addVocabulary(s: SchemaBuilder, subjects: readonly SubjectData[]) {

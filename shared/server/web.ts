@@ -41,7 +41,7 @@ export abstract class WebServer {
   private readonly root: string;
   private readonly people: Person[];
   private readonly limiter = new Limiter();
-  protected readonly brand: string = "Ontomeet";
+  protected readonly brand: string = "OntoShelf";
 
   /** `root` is the folder that holds dist/. `people` can be signed in as on a local machine. */
   constructor(web: WebConfig, root: string, people: Person[] = []) { this.web = web; this.root = root; this.people = people; }

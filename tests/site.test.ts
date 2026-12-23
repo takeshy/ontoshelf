@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MemoryStore } from "../shared/server/store.ts";
-import type { Rooms } from "../packages/ontomeet/server/meeting.ts";
-import type { Writer } from "../packages/ontomeet/server/openai.ts";
+import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
+import type { Writer } from "../packages/ontoshelf/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
 import { ALONE, BOARD, HOME, start, type Running } from "./helpers.ts";
 
@@ -202,7 +202,7 @@ test("a server for one group: only the organizer can set it up, and it signs peo
   const at = (path: string, cookie?: string, body?: unknown) => run.call(ALONE + path, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { method: "POST", body }) });
   const { service } = run.single, input = { name: "Alone", description: "One group.", languages: ["en"], subjects: ["css"], timeZone: "Asia/Tokyo", meetingUrl: "https://meet.example/x" };
   assert.equal((await run.call(ALONE + "/", { accept: "text/html" })).status, 200);
-  assert.equal((await at("/ontomeet.json")).status, 404);
+  assert.equal((await at("/ontoshelf.json")).status, 404);
   assert.equal((await at("/api/groups", undefined, input)).status, 401);
   service.config.organizer = "olivia@example.com";
   assert.equal((await at("/api/groups", await run.signInAt(ALONE, "max@example.com"), input)).status, 403);

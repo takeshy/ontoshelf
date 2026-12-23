@@ -6,7 +6,7 @@ import { assistant, BRAND, escape, KEY_STEPS, langLink, pick, shell, simplePage,
 export function topPage(lang: Lang, example?: string) {
   const say = pick(lang), samples = SAMPLES[lang];
   return shell({
-    lang, kind: "service", script: "top", title: say("Ontomeet: find a study group", "Ontomeet：勉強会を探す"),
+    lang, kind: "service", script: "top", title: say("OntoShelf: find a study group", "OntoShelf：勉強会を探す"),
     description: "Study groups on every subject, found by asking. Each group has its own site and assistant.",
     page: { lang },
     body: `<header class="bar">${BRAND}<nav><a href="/run">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
@@ -50,9 +50,9 @@ export function runPage(lang: Lang, origin: string, hosted: string | undefined) 
 ${hosted ? `<section class="panel"><h2>${say("Let us host the site", "ここに置いて始める")}</h2><p>${say("Sign in, describe the group, and it is on the board.", "ログインして勉強会を説明すると、掲示板に載ります。")}</p><p><a class="button" href="${escape(inLang(`${hosted}/new`, lang))}">${say("Start a group", "勉強会を作る")}</a></p></section>` : ""}
 <section class="panel"><h2>${say("Host it yourself", "自分のサーバーに置く")}</h2>
 <ol><li>${say("Install Node.js 24 or later, and make a folder for the site.", "Node.js 24以降を入れて、サイト用のフォルダーを作ります。")}</li>
-<li><code>npx ontomeet init</code></li>
+<li><code>npx ontoshelf init</code></li>
 <li>${say("In .env, set your address and", ".envに、サイトのアドレスと次の行を書きます：")} <code>BOARD=${escape(origin)}</code></li>
-<li><code>npx ontomeet</code></li></ol></section>
+<li><code>npx ontoshelf</code></li></ol></section>
 <section class="panel"><h2>${say("Add a site that is already running", "動いているサイトを載せる")}</h2>
 <p>${say("Sites normally add themselves. Use this when one is missing. We read the site and list it only if its organizer chose this board.", "ふつうはサイトが自分で登録します。載っていないときに使ってください。サイトを読み、主催がこの掲示板を選んでいる場合だけ載せます。")}</p>
 <form id="add"><label class="field"><span>${say("The site's address", "サイトのアドレス")}</span><input type="url" name="site" required placeholder="https://"></label><button>${say("Read this site", "このサイトを読む")}</button><p id="added" role="status"></p></form></section>`,

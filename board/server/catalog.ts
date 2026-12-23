@@ -75,7 +75,7 @@ export class Catalog {
 
   llms(): string {
     const { subjects } = this.board;
-    return `# Ontomeet
+    return `# OntoShelf
 
 > Study groups on any subject, each with its own site and assistant. This file and the files it links to are public: no key, no sign-in.
 

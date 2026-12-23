@@ -1,5 +1,5 @@
-import { groupFiles } from "../packages/ontomeet/server/agentic.ts";
-import type { GroupView } from "../packages/ontomeet/server/pages.ts";
+import { groupFiles } from "../packages/ontoshelf/server/agentic.ts";
+import type { GroupView } from "../packages/ontoshelf/server/pages.ts";
 import type { EventRecord, Group, Minutes } from "../shared/server/records.ts";
 import type { Lang } from "../shared/server/pages.ts";
 import { BUNDLED } from "../shared/server/vocabulary.ts";

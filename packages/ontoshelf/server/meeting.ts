@@ -114,7 +114,7 @@ export async function liveKitRooms(settings: NonNullable<Config["livekit"]>): Pr
       const token = await new GoogleAuth({ scopes: "https://www.googleapis.com/auth/devstorage.read_only" }).getAccessToken();
       const answer = await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(kept.bucket)}/o/${encodeURIComponent(recording.path)}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
       if (!answer.ok || !answer.body) throw new Error(`Cloud Storage answered ${answer.status} for the recording.`);
-      const folder = await mkdtemp(path.join(tmpdir(), "ontomeet-"));
+      const folder = await mkdtemp(path.join(tmpdir(), "ontoshelf-"));
       try {
         const file = path.join(folder, "meeting.ogg");
         await pipeline(Readable.fromWeb(answer.body as never), createWriteStream(file));

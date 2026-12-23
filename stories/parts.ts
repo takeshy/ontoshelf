@@ -1,6 +1,6 @@
 // Parts of the pages, one at a time. A story names one in its page data.
 import { fillCard } from "../board/web/card.ts";
-import { register } from "../packages/ontomeet/web/bridge.ts";
+import { register } from "../packages/ontoshelf/web/bridge.ts";
 import { judgeApplication, judgeMatch } from "../shared/judge.ts";
 import { toneOf } from "../shared/tone.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";

@@ -160,7 +160,7 @@ export class Service {
     // The coming sessions, soonest first, then the past ones, latest first.
     events.sort((a, b) => Number(a.ends_ms <= now) - Number(b.ends_ms <= now) || (a.ends_ms > now ? a.starts_ms - b.starts_ms : b.starts_ms - a.starts_ms));
     return {
-      ontomeet: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [], partners: group.links,
+      ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [], partners: group.links,
       wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note }) => ({ name, lang, note })),
       sessions: events.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
     };

@@ -136,7 +136,7 @@ test("comparisons take listed groups only, three at most", async () => {
   const manifest = await run.call(`${base}agent-manifest.json`);
   assert.equal(manifest.headers["access-control-allow-origin"], "*");
   assert.deepEqual(manifest.json.allowed_peers, [run.site("ts-circle"), run.site("jazz-kenban")]);
-  const network = await run.call(`${base}ontomeet_compare.network.json`);
+  const network = await run.call(`${base}ontoshelf_compare.network.json`);
   const asks = network.json.tools.filter((t: any) => /^ask_/.test(t.name));
   assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_facts: "facts_1" }, { event_facts: "facts_2" }]);
   assert.ok(!network.text.includes("type-night"));

@@ -21,7 +21,7 @@ variable "recording_days" {
   default     = 30
   description = "Days until a recording is deleted. The minutes stay."
 }
-locals { name = "ontomeet" }
+locals { name = "ontoshelf" }
 provider "google" {
   project = var.project_id
   region  = var.region
@@ -35,12 +35,12 @@ resource "google_project_service" "used" {
 }
 resource "google_service_account" "app" {
   account_id   = local.name
-  display_name = "Ontomeet server"
+  display_name = "OntoShelf server"
 }
 # The home meeting server saves recordings as this account. It can add files and read none.
 resource "google_service_account" "recorder" {
   account_id   = "${local.name}-recorder"
-  display_name = "Ontomeet recorder"
+  display_name = "OntoShelf recorder"
 }
 
 resource "google_firestore_database" "app" {
@@ -55,7 +55,7 @@ resource "google_project_iam_member" "database" {
   role    = "roles/datastore.user"
   member  = "serviceAccount:${google_service_account.app.email}"
   condition {
-    title      = "ontomeet_database_only"
+    title      = "ontoshelf_database_only"
     expression = "resource.name == 'projects/${var.project_id}/databases/${local.name}'"
   }
 }

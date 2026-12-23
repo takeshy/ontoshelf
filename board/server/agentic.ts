@@ -9,7 +9,7 @@ export const SAMPLES: Record<Lang, string[]> = {
 
 export function topFiles(origin: string): Files {
   return build({
-    brand: "Ontomeet", name: "ontomeet_guide", color: "#15171c",
+    brand: "OntoShelf", name: "ontoshelf_guide", color: "#15171c",
     description: `Tell me what you want to learn and I will find study groups for it. AI agents can also read the public list of sessions at ${origin}/llms.txt.`,
     samples: SAMPLES.en,
     module: "/assets/top.js", actions: ["search_groups", "open_groups"], peers: [],
@@ -17,7 +17,7 @@ export function topFiles(origin: string): Files {
       name: "guide",
       description: "Finds study groups by subject, language, time, level and format.",
       instructions: `
-You are the guide of Ontomeet, a board that lists study groups on every subject, each with its own site. You help a visitor find two or three groups to compare.
+You are the guide of OntoShelf, a board that lists study groups on every subject, each with its own site. You help a visitor find two or three groups to compare.
 ${RULES}
 How to work:
 - For any question about finding a group, call website_search_groups at once. Put each condition the visitor named in its own field, and leave the others out. Give the subject in the visitor's own words. "from" and "to" are ISO 8601 with an offset: work them out from the "today" in a result or from the visitor's words.
@@ -38,7 +38,7 @@ ${STYLE}`,
 export function compareFiles(peers: Peer[]): Files {
   const receptors = peers.map((p, i) => receptor(p, i + 1));
   return build({
-    brand: "Ontomeet comparison", name: "ontomeet_compare", color: "#15171c",
+    brand: "OntoShelf comparison", name: "ontoshelf_compare", color: "#15171c",
     description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts.`,
     samples: ["Compare these groups for me.", "Which one can a beginner join in English?"],
     module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates"], peers,
@@ -46,7 +46,7 @@ export function compareFiles(peers: Peer[]): Files {
       name: "comparer",
       description: "Asks each chosen study group for its facts and compares them with the visitor's conditions.",
       instructions: `
-You compare study groups on Ontomeet. The groups were already chosen. You ask each group's assistant for facts and let the page judge them.
+You compare study groups on OntoShelf. The groups were already chosen. You ask each group's assistant for facts and let the page judge them.
 ${RULES}
 How to work:
 - To compare, call website_get_comparison. It lists each group with the agent to ask and the exact request.

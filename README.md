@@ -1,4 +1,4 @@
-# Ontomeet
+# OntoShelf
 
 勉強会ごとにサイトとエージェントを持ち、掲示板で探して比べ、申し込み、会議、議事録までつなぐ。[Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) の応募作。デモの勉強会と人物は架空。
 
@@ -6,10 +6,10 @@
 
 | | 内容 | 動かす人 |
 | --- | --- | --- |
-| **勉強会** [`packages/ontomeet`](packages/ontomeet/README.md) | 勉強会のサイト、エージェント、ログイン、申し込み、会議と録音（LiveKit）、議事録。npmパッケージ | 主催が自分で。または運営が複数の勉強会をまとめて |
+| **勉強会** [`packages/ontoshelf`](packages/ontoshelf/README.md) | 勉強会のサイト、エージェント、ログイン、申し込み、会議と録音（LiveKit）、議事録。npmパッケージ | 主催が自分で。または運営が複数の勉強会をまとめて |
 | **掲示板** `board` | 案内役、検索、比較、公開カタログ（`llms.txt`）、分野の語彙 | 運営 |
 
-- **載せる:** 勉強会のサイトが `/ontomeet.json` に回の事実を公開し、変わると掲示板に知らせる。掲示板は読みに行き、主催がこの掲示板を選んでいるサイトだけを載せる。10分ごとにも読み直す。会員、議事録、主催の説明文は渡らない。
+- **載せる:** 勉強会のサイトが `/ontoshelf.json` に回の事実を公開し、変わると掲示板に知らせる。掲示板は読みに行き、主催がこの掲示板を選んでいるサイトだけを載せる。10分ごとにも読み直す。会員、議事録、主催の説明文は渡らない。
 - **探す:** 案内役が、載っている回から3件まで選ぶ。分野は言語や表記によらず1つのIDにそろえ、上位・下位の分野もたどる。
 - **比べる:** 比較ページのエージェントが、訪問者の許可を得て各勉強会のエージェントに聞く。型の決まった事実だけがブラウザ内で渡り、[onto-ts](https://www.npmjs.com/package/onto-ts-core) の規則が「合う・合わない・未確定」と根拠を出す。
 - **申し込む:** 勉強会のサイトで、本人がログインして確認する。別サイトのエージェントから頼んだときも、勉強会側の小窓で行う。
@@ -53,7 +53,7 @@ npm run storybook
 http://localhost:6007 に、掲示板と勉強会の全ページと部品が、満席、未ログイン、会議の準備中などの状態ごとに並ぶ。言語は上のツールバーで切り替える（最初は英語）。
 
 - 表示するのは本物のページとスクリプト。サーバーの答えだけを `stories/` の架空のデータに置き換える。外部には通信せず、保存済みのAIのキーも読まない。
-- `shared/`、`board/web/`、`packages/ontomeet/web/` を変えると作り直して読み込み直す。
+- `shared/`、`board/web/`、`packages/ontoshelf/web/` を変えると作り直して読み込み直す。
 - LiveKitにつないだ会議室の中と、AIとの会話は、ストーリーにない。
 - `npm run build:storybook` で `storybook-static/` に書き出す。置く先のサーバーは `.mjs` をJavaScriptとして返す必要がある。
 
@@ -74,7 +74,7 @@ npm run build && npm run check:site -- <agentic-webの複製の場所> [Chrome�
 | 場所 | 内容 |
 | --- | --- |
 | `shared/` | 両方に組み込む部品。事実の型と検証、判定の規則、[語彙](shared/vocab/README.md)、保存、ログイン、画面の土台 |
-| `packages/ontomeet/` | 勉強会。`livekit/` は会議サーバー一式（[手順](packages/ontomeet/livekit/README.md)） |
+| `packages/ontoshelf/` | 勉強会。`livekit/` は会議サーバー一式（[手順](packages/ontoshelf/livekit/README.md)） |
 | `board/` | 掲示板 |
 | `stories/`、`.storybook/` | 画面と部品の一覧（Storybook） |
 | `vendor/agentic/` | 参照実装のランタイム。変更しない |
@@ -94,7 +94,7 @@ npm run build && npm run check:site -- <agentic-webの複製の場所> [Chrome�
 `infra/cloud/` は未適用。費用が発生し、データベースには削除保護がかかる。1台のVMで掲示板と勉強会のサーバーを動かす。
 
 1. Google の OAuth クライアントを作り、掲示板と勉強会の `<アドレス>/auth/google` をリダイレクト先に登録する。
-2. `infra/cloud/app.env.example` を `app.env` に写して埋める。Git管理外で、シークレット `ontomeet-env` に登録される。
+2. `infra/cloud/app.env.example` を `app.env` に写して埋める。Git管理外で、シークレット `ontoshelf-env` に登録される。
 3. `bash infra/cloud/deploy.sh <プロジェクトID>` を動かす。置き場、イメージ、設定、VMの順に作る。Terraformは変更の前に確認を求める。録音は30日で自動的に消える（`recording_days`）。議事録は残る。
 4. 掲示板のホスト、勉強会のホスト、そのワイルドカード（`board.example.com`、`groups.example.com`、`*.groups.example.com`）を、表示されたIPアドレスに向ける。
 

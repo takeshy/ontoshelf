@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { splitOgg } from "../packages/ontomeet/server/ogg.ts";
-import { clock, openAIWriter, sentences } from "../packages/ontomeet/server/openai.ts";
+import { splitOgg } from "../packages/ontoshelf/server/ogg.ts";
+import { clock, openAIWriter, sentences } from "../packages/ontoshelf/server/openai.ts";
 import { Subjects } from "../shared/vocab.ts";
 
 /** One Ogg page with one packet that ends `second` seconds into the sound. */
@@ -38,7 +38,7 @@ test("a transcript keeps every word, in short lines", () => {
 });
 
 test("a recording becomes a draft, and an error never shows the key", async () => {
-  const folder = await mkdtemp(path.join(tmpdir(), "ontomeet-test-")), file = path.join(folder, "a.ogg");
+  const folder = await mkdtemp(path.join(tmpdir(), "ontoshelf-test-")), file = path.join(folder, "a.ogg");
   try {
     await writeFile(file, recording(400));
     const asked: string[] = [];

@@ -2,11 +2,11 @@ import { isId, plainLine, readFacts } from "./facts.ts";
 import type { EventFacts } from "./types.ts";
 
 /** Every study group's site publishes this file. A board and partner groups read it. */
-export const FEED_PATH = "/ontomeet.json";
+export const FEED_PATH = "/ontoshelf.json";
 export const FEED_SESSIONS = 500;
 
 export interface Feed {
-  ontomeet: 1;
+  ontoshelf: 1;
   /** The short name the group would like in a board's addresses. */
   id: string;
   name: string;
@@ -32,10 +32,10 @@ export function siteOrigin(value: unknown, local = false): string | undefined {
 export function readFeed(value: unknown, origin: string, local = false): Feed | undefined {
   if (!value || typeof value !== "object") return undefined;
   const raw = value as Record<string, unknown>, name = plainLine(raw.name, 60);
-  if (raw.ontomeet !== 1 || !name || !isId(raw.id)) return undefined;
+  if (raw.ontoshelf !== 1 || !name || !isId(raw.id)) return undefined;
   const origins = (list: unknown) => (Array.isArray(list) ? [...new Set(list.slice(0, 20).map((o) => siteOrigin(o, local)).filter((o) => o !== undefined))] : []);
   return {
-    ontomeet: 1, id: raw.id, name, boards: origins(raw.boards), partners: origins(raw.partners),
+    ontoshelf: 1, id: raw.id, name, boards: origins(raw.boards), partners: origins(raw.partners),
     wanted_subjects: (Array.isArray(raw.wanted_subjects) ? raw.wanted_subjects : []).slice(0, 20).flatMap((w) => {
       const wanted = plainLine(w?.name, 60);
       return wanted ? [{ name: wanted, lang: w.lang === "ja" ? "ja" : "en", note: plainLine(w.note, 200) || "" }] : [];

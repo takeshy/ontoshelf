@@ -23,7 +23,7 @@ export async function start(config: Config) {
     server.listen(port, host, () => console.log(text));
     servers.push(server);
   };
-  listen(config.port, config.host, `Ontomeet: ${config.origin}`);
+  listen(config.port, config.host, `OntoShelf: ${config.origin}`);
   // On one machine, a group with an address of its own needs a port of its own.
   for (const origin of new Set(config.groupOrigins.values())) {
     const url = new URL(origin);

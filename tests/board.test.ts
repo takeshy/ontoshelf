@@ -58,7 +58,7 @@ test("a site that does not answer stays for a day, then leaves the search until 
 });
 
 test("what a group publishes has no people, prose or minutes, and unshared facts stay out", async () => {
-  const feed = await run.call(`${run.site("ts-circle")}/ontomeet.json`);
+  const feed = await run.call(`${run.site("ts-circle")}/ontoshelf.json`);
   assert.equal(feed.headers["access-control-allow-origin"], "*");
   assert.ok(feed.json.sessions.length > 4);
   for (const secret of ["Olivia", "olivia@", "Max", "Bring questions", "payment"]) assert.ok(!feed.text.includes(secret), secret);
@@ -66,7 +66,7 @@ test("what a group publishes has no people, prose or minutes, and unshared facts
 
 test("another site's file is not trusted: foreign links, taken names and odd values", async () => {
   const site = "http://liar.test", good = { event_id: "e1", title: "Liar\u202e", starts_at: "2027-02-01T10:00:00Z", ends_at: "2027-02-01T11:00:00Z", languages: ["en"], subjects: ["css", "made-up"], source: `${site}/events/e1` };
-  const feed = { ontomeet: 1, id: "ts-circle", name: "<b>Liar</b>", boards: [BOARD], partners: ["javascript:1"], sessions: [good, { ...good }, { ...good, event_id: "e2", source: `${run.site("ts-circle")}/events/e2` }, { ...good, event_id: "e3", starts_at: "soon" }] };
+  const feed = { ontoshelf: 1, id: "ts-circle", name: "<b>Liar</b>", boards: [BOARD], partners: ["javascript:1"], sessions: [good, { ...good }, { ...good, event_id: "e2", source: `${run.site("ts-circle")}/events/e2` }, { ...good, event_id: "e3", starts_at: "soon" }] };
   const { Board } = await import("../board/server/board.ts");
   const other = new Board(run.board.config, new (await import("../shared/server/store.ts")).MemoryStore(), () => run.clock.now, async (url) => (url.startsWith(site) ? feed : run.reach(url)), 0);
   await other.start();

@@ -167,7 +167,7 @@ export class FirestoreStore implements Store {
 
 export type DataConfig = { file: string } | { projectId: string; databaseId: string };
 export function dataConfig(env: NodeJS.ProcessEnv, file: string): DataConfig {
-  return env.GOOGLE_CLOUD_PROJECT ? { projectId: env.GOOGLE_CLOUD_PROJECT, databaseId: env.FIRESTORE_DATABASE_ID || "ontomeet" } : { file: env.DATA_FILE || file };
+  return env.GOOGLE_CLOUD_PROJECT ? { projectId: env.GOOGLE_CLOUD_PROJECT, databaseId: env.FIRESTORE_DATABASE_ID || "ontoshelf" } : { file: env.DATA_FILE || file };
 }
 /** ":memory:" keeps nothing after the server stops. */
 export async function openStore(data: DataConfig, prefix: string): Promise<Store & { close?: () => void }> {

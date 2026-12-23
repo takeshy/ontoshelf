@@ -1,4 +1,4 @@
-# Both servers are one image. Settings come from /etc/ontomeet/app.env, and each server gets only its own.
+# Both servers are one image. Settings come from /etc/ontoshelf/app.env, and each server gets only its own.
 x-server: &server
   image: ${APP_IMAGE:?}
   restart: unless-stopped
@@ -22,10 +22,10 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?}
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?}
-      FIRESTORE_DATABASE_ID: ${FIRESTORE_DATABASE_ID:-ontomeet}
+      FIRESTORE_DATABASE_ID: ${FIRESTORE_DATABASE_ID:-ontoshelf}
   groups:
     <<: *server
-    command: node packages/ontomeet/dist/cli.js
+    command: node packages/ontoshelf/dist/cli.js
     environment:
       ORIGIN: ${GROUPS_ORIGIN:?}
       BOARD: ${BOARD_ORIGIN:?}
@@ -37,7 +37,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?}
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?}
-      FIRESTORE_DATABASE_ID: ${FIRESTORE_DATABASE_ID:-ontomeet}
+      FIRESTORE_DATABASE_ID: ${FIRESTORE_DATABASE_ID:-ontoshelf}
       LIVEKIT_URL: ${LIVEKIT_URL-}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET-}
@@ -51,6 +51,6 @@ services:
     environment:
       BOARD_ORIGIN: ${BOARD_ORIGIN:?}
     volumes:
-      - /opt/ontomeet/Caddyfile:/etc/caddy/Caddyfile:ro
-      - /var/lib/ontomeet/caddy:/data
+      - /opt/ontoshelf/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /var/lib/ontoshelf/caddy:/data
     logging: *logging

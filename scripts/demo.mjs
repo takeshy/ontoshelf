@@ -9,7 +9,7 @@ export function runDemo(port, extra = {}, stdio = "inherit") {
   const run = (file, env) => spawn(process.execPath, [file], { env: { ...process.env, ...LOCAL, ...env }, stdio });
   const servers = [
     run("board/server/index.ts", { ORIGIN: board, PORT: String(port), HOSTED: home, EXAMPLE: "ts-circle,type-night" }),
-    run("packages/ontomeet/server/cli.ts", { ...extra, ORIGIN: home, PORT: String(port + 10), MANY_GROUPS: "true", DEMO_DATA: "true", BOARD: board, GROUP_ORIGINS: Object.entries(groups).map((g) => g.join("=")).join(",") }),
+    run("packages/ontoshelf/server/cli.ts", { ...extra, ORIGIN: home, PORT: String(port + 10), MANY_GROUPS: "true", DEMO_DATA: "true", BOARD: board, GROUP_ORIGINS: Object.entries(groups).map((g) => g.join("=")).join(",") }),
   ];
   const stop = () => { for (const server of servers) server.kill(); };
   for (const server of servers) server.on("exit", stop);

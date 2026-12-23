@@ -1,14 +1,14 @@
 {
-  "name": "ontomeet",
+  "name": "ontoshelf",
   "version": "0.1.0",
   "private": true,
   "description": "A site for your study group: sessions, applications, meetings, minutes, and an assistant that runs in the visitor's browser.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24.0.0" },
-  "bin": { "ontomeet": "dist/cli.js" },
+  "bin": { "ontoshelf": "dist/cli.js" },
   "files": ["dist", "livekit", "!livekit/.env", "!livekit/keys", "!livekit/recordings", "env.example"],
-  "scripts": { "prepack": "cd ../.. && node scripts/build.mjs ontomeet" },
+  "scripts": { "prepack": "cd ../.. && node scripts/build.mjs ontoshelf" },
   "dependencies": {
     "google-auth-library": "^10.9.1",
     "livekit-server-sdk": "^2.21.0",

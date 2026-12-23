@@ -37,7 +37,7 @@ export function remote({ local = false } = {}): Remote {
     const body = send === undefined ? undefined : JSON.stringify(send);
     const req = (secure ? httpsRequest : httpRequest)(url, {
       method: body === undefined ? "GET" : "POST", lookup, signal: AbortSignal.timeout(10_000),
-      headers: { Accept: "application/json", "User-Agent": "ontomeet", ...(body === undefined ? {} : { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) }) },
+      headers: { Accept: "application/json", "User-Agent": "ontoshelf", ...(body === undefined ? {} : { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) }) },
     }, (res) => {
       const chunks: Buffer[] = [];
       let size = 0;

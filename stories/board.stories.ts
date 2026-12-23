@@ -21,7 +21,7 @@ export const Compare = page((lang) => ({
 const run = (lang: Lang) => runPage(lang, BOARD, "https://groups.example.com");
 export const RunAGroup = page((lang) => ({ html: run(lang), api: { "/open/sites": { name: circle.name, site: origin } } }));
 export const RunAGroupNotAccepted = page((lang) => ({
-  html: run(lang).replace('placeholder="https://"', 'value="https://blog.example.com"'), api: { "/open/sites": new Refusal(422, { error: pick(lang)("This is not a study group's site made with ontomeet.", "ontomeetで作った勉強会のサイトではありません。") }) },
+  html: run(lang).replace('placeholder="https://"', 'value="https://blog.example.com"'), api: { "/open/sites": new Refusal(422, { error: pick(lang)("This is not a study group's site made with ontoshelf.", "ontoshelfで作った勉強会のサイトではありません。") }) },
 }), "#add button");
 
 const admin = (sites: object[], wanted: object[]) => (lang: Lang): Page => ({

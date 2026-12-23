@@ -2,7 +2,7 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY board/package.json board/
-COPY packages/ontomeet/package.json packages/ontomeet/
+COPY packages/ontoshelf/package.json packages/ontoshelf/
 RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
