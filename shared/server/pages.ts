@@ -5,7 +5,7 @@ export interface Person { email: string; name: string; role: Words }
 /** Switches this page to the other language. The server remembers the choice in a cookie. */
 export const langLink = (lang: Lang) => (lang === "ja" ? `<a href="?lang=en" lang="en">English</a>` : `<a href="?lang=ja" lang="ja">日本語</a>`);
 /** The board's name, half of it highlighted. */
-export const BRAND = `<a class="brand" href="/">Onto<mark>meet</mark></a>`;
+export const BRAND = `<a class="brand" href="/">Onto<mark>Shelf</mark></a>`;
 export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
