@@ -15,7 +15,7 @@ test("one subject whatever the language or spelling, and broader subjects find n
   const [ja, en] = await Promise.all([find({ subject: "プログラミング", language: "en" }), find({ subject: "Programming", language: "en" })]);
   assert.deepEqual(ids(ja), ids(en));
   assert.ok(ids(ja).includes("ts-circle"));
-  assert.ok(!ids(ja).includes("python-asa"), "a Japanese-only session is left out");
+  assert.deepEqual(ids(await find({ subject: "Programming", language: "ja" })), ["python-asa"], "sessions in English only are left out");
 });
 
 test("level, format, time and a missing level", async () => {
@@ -108,7 +108,7 @@ test("the catalog follows registered, changed and ended sessions, and holds no p
   await run.service.tellBoard();
   const text = (await Promise.all(["/catalog/en/css.json", "/catalog/en/programming.json", "/catalog/ja/programming.json", "/llms.txt"].map(list))).map((a) => a.text).join();
   assert.match(text, /"registered": 1/);
-  for (const secret of ["Nina", "nina@", "Secret prose", "SYSTEM NOTE", "covered_topics", "We modelled", "家計簿"]) assert.ok(!text.includes(secret), secret);
+  for (const secret of ["Nina", "nina@", "Secret prose", "SYSTEM NOTE", "covered_topics", "We modelled", "household budget"]) assert.ok(!text.includes(secret), secret);
   run.clock.now = Date.parse("2027-01-06T11:00:01Z");
   run.board.catalog.sweep();
   assert.equal((await list("/catalog/en/css.json")).status, 404);

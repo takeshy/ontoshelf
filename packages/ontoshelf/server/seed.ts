@@ -14,7 +14,8 @@ export const DEV_PEOPLE = [
 interface Past { id: string; title: string; daysAgo: number; topics: string[]; summary: string; quotes?: Record<string, string>; transcript?: [string, string, string][] }
 /** Without `inDays`, a session comes a week after the one before it. */
 interface Next { id: string; title: string; inDays?: number; hours?: number; capacity?: number; registered?: number; deadline?: false; level?: string[] | null; requires?: string[] | null; subjects?: string[]; format?: string; presenters?: number; openMembers?: true }
-interface Demo { group: Omit<Group, "owner" | "demo" | "listed" | "description">; hour: number; past: Past[]; next: Next[] }
+/** `edition` is that of the texts, 1 unless given. With a higher number, a demo group that is there gets the new ones, over what it has. */
+interface Demo { edition?: number; group: Omit<Group, "owner" | "demo" | "listed" | "description">; hour: number; past: Past[]; next: Next[] }
 
 const DEMOS: Demo[] = [
   {
@@ -74,38 +75,41 @@ const DEMOS: Demo[] = [
     ],
   },
   {
-    group: { id: "python-asa", name: "朝のPython会", timeZone: "Asia/Tokyo", languages: ["ja"], subjects: ["python"] },
+    edition: 2,
+    group: { id: "python-asa", name: "Morning Python", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["python"] },
     hour: 7,
-    past: [{ id: "python-asa-1", title: "第1回 リストと辞書", daysAgo: 10, topics: ["python"], summary: "リストと辞書の使い分けを、家計簿の例で練習しました。内包表記の手前で終わりました。" }],
+    past: [{ id: "python-asa-1", title: "Session 1: Lists and dictionaries", daysAgo: 10, topics: ["python"], summary: "We chose between lists and dictionaries for a household budget.\nWe stopped just before list comprehensions." }],
     next: [
-      { id: "python-asa-2", title: "第2回 内包表記", inDays: 4, hours: 1, capacity: 10, registered: 4 },
-      { id: "python-asa-3", title: "第3回 ファイルを読む", inDays: 18, hours: 1, capacity: 10, registered: 0 },
-      { id: "python-asa-4", title: "第4回 関数に分ける", hours: 1, capacity: 10, registered: 3 },
-      { id: "python-asa-5", title: "第5回 日付と時刻", hours: 1, capacity: 10, registered: 2 },
-      { id: "python-asa-6", title: "第6回 例外の扱い", hours: 1, capacity: 10, registered: 1 },
-      { id: "python-asa-7", title: "第7回 小さな道具を作る", hours: 1, capacity: 10, registered: 0 },
+      { id: "python-asa-2", title: "Session 2: List comprehensions", inDays: 4, hours: 1, capacity: 10, registered: 4 },
+      { id: "python-asa-3", title: "Session 3: Reading a file", inDays: 18, hours: 1, capacity: 10, registered: 0 },
+      { id: "python-asa-4", title: "Session 4: Splitting into functions", hours: 1, capacity: 10, registered: 3 },
+      { id: "python-asa-5", title: "Session 5: Dates and times", hours: 1, capacity: 10, registered: 2 },
+      { id: "python-asa-6", title: "Session 6: Handling exceptions", hours: 1, capacity: 10, registered: 1 },
+      { id: "python-asa-7", title: "Session 7: Build a small tool", hours: 1, capacity: 10, registered: 0 },
     ],
   },
   {
-    group: { id: "jazz-kenban", name: "ジャズ鍵盤の会", timeZone: "Asia/Tokyo", languages: ["ja"], subjects: ["jazz-piano"] },
+    edition: 2,
+    group: { id: "jazz-kenban", name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en"], subjects: ["jazz-piano"] },
     hour: 20,
-    past: [{ id: "jazz-kenban-1", title: "第1回 ツーファイブ", daysAgo: 12, topics: ["jazz-harmony"], summary: "ツーファイブワンの和音を3つの調で弾きました。" }],
+    past: [{ id: "jazz-kenban-1", title: "Session 1: Two-five-one", daysAgo: 12, topics: ["jazz-harmony"], summary: "We played the chords of a two-five-one in three keys." }],
     next: [
-      { id: "jazz-kenban-2", title: "第2回 左手の和音", inDays: 9, capacity: 8, registered: 5, requires: ["キーボードかピアノ"], deadline: false },
-      { id: "jazz-kenban-3", title: "第3回 アドリブの入り口", inDays: 23, capacity: 8, registered: 0, requires: ["キーボードかピアノ"], subjects: ["improvisation"] },
-      { id: "jazz-kenban-4", title: "第4回 ブルースを1曲", capacity: 8, registered: 3, requires: ["キーボードかピアノ"] },
-      { id: "jazz-kenban-5", title: "第5回 伴奏のリズム", capacity: 8, registered: 2, requires: ["キーボードかピアノ"] },
-      { id: "jazz-kenban-6", title: "第6回 ツーファイブをもう一度", capacity: 8, registered: 1, requires: ["キーボードかピアノ"], subjects: ["jazz-harmony"] },
-      { id: "jazz-kenban-7", title: "第7回 小さな発表会", capacity: 8, registered: 0, requires: ["キーボードかピアノ"], presenters: 4, openMembers: true },
+      { id: "jazz-kenban-2", title: "Session 2: Left-hand chords", inDays: 9, capacity: 8, registered: 5, requires: ["Keyboard or piano"], deadline: false },
+      { id: "jazz-kenban-3", title: "Session 3: First steps in improvising", inDays: 23, capacity: 8, registered: 0, requires: ["Keyboard or piano"], subjects: ["improvisation"] },
+      { id: "jazz-kenban-4", title: "Session 4: One blues, start to end", capacity: 8, registered: 3, requires: ["Keyboard or piano"] },
+      { id: "jazz-kenban-5", title: "Session 5: Comping rhythms", capacity: 8, registered: 2, requires: ["Keyboard or piano"] },
+      { id: "jazz-kenban-6", title: "Session 6: Two-five-one again", capacity: 8, registered: 1, requires: ["Keyboard or piano"], subjects: ["jazz-harmony"] },
+      { id: "jazz-kenban-7", title: "Session 7: A small recital", capacity: 8, registered: 0, requires: ["Keyboard or piano"], presenters: 4, openMembers: true },
     ],
   },
   {
+    edition: 2,
     group: { id: "nihongo-n2", name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
     hour: 21, past: [],
     next: [
-      { id: "nihongo-n2-1", title: "Grammar: わけ and はず", inDays: 7, capacity: 25, registered: 9, level: ["intermediate"], requires: [] },
+      { id: "nihongo-n2-1", title: "Grammar: wake and hazu", inDays: 7, capacity: 25, registered: 9, level: ["intermediate"], requires: [] },
       { id: "nihongo-n2-2", title: "Reading an editorial", inDays: 21, capacity: 25, registered: 2, level: ["intermediate"], requires: [], format: "reading" },
-      { id: "nihongo-n2-3", title: "Grammar: ものの and ながらも", capacity: 25, registered: 6, level: ["intermediate"], requires: [] },
+      { id: "nihongo-n2-3", title: "Grammar: mono no and nagara mo", capacity: 25, registered: 6, level: ["intermediate"], requires: [] },
       { id: "nihongo-n2-4", title: "Reading a short essay", capacity: 25, registered: 3, level: ["intermediate"], requires: [], format: "reading" },
       { id: "nihongo-n2-5", title: "Vocabulary: words for work", capacity: 25, registered: 1, level: ["intermediate"], requires: [] },
       { id: "nihongo-n2-6", title: "A practice test, half length", capacity: 25, registered: 0, level: ["intermediate"], requires: [] },
@@ -113,8 +117,7 @@ const DEMOS: Demo[] = [
   },
 ];
 
-/** The edition of the texts. With a higher number, the demo groups that are there get the new ones, over what they have. */
-const EDITION = 1, HOUR = 3600_000, DAY = 24 * HOUR, OPEN_ROOM = "open-room", OPENS_AT = 10 * HOUR;
+const OPEN_ROOM_EDITION = 1, HOUR = 3600_000, DAY = 24 * HOUR, OPEN_ROOM = "open-room", OPENS_AT = 10 * HOUR;
 const text = (id: string) => (TEXTS[id] || "").trim();
 
 /**
@@ -126,15 +129,15 @@ const text = (id: string) => (TEXTS[id] || "").trim();
 export async function seed(app: App) {
   const { service, events } = app, { store, config } = service, now = service.now();
   const owner = userId(config.devLogin ? "olivia@example.com" : config.organizer || "olivia@example.com"), max = DEV_PEOPLE[1];
-  for (const { group: base, hour, past, next } of config.many ? DEMOS : DEMOS.slice(0, 1)) {
+  for (const { edition = 1, group: base, hour, past, next } of config.many ? DEMOS : DEMOS.slice(0, 1)) {
     const found = await service.group(base.id);
     // Someone's own group may have taken the name, or the organizer deleted this one.
     if ((found && !found.demo) || service.wasRemoved(base.id)) continue;
-    const renew = !!found && (found.demoText || 0) < EDITION, group: Group = found || { ...base, description: text(base.id), owner, listed: true, demo: true, demoText: EDITION };
+    const renew = !!found && (found.demoText || 0) < edition, group: Group = found || { ...base, description: text(base.id), owner, listed: true, demo: true, demoText: edition };
     if (!found) await service.saveGroup(group);
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);
     const common = { level: ["beginner"], requires: ["Laptop", "Node.js 24"], format: "hands-on" };
-    if (base.id !== "ts-circle") common.requires = base.id === "python-asa" ? ["ノートPC"] : ["Laptop"];
+    if (base.id !== "ts-circle") common.requires = ["Laptop"];
     const confirm = async (id: string, m: Pick<Past, "topics" | "summary" | "quotes" | "transcript">) => {
       await store.put("minutes", id, {
         event: id, group: group.id, status: "draft", origin: m.transcript ? "recording" : "typed", summary: m.summary,
@@ -143,8 +146,16 @@ export async function seed(app: App) {
       });
       await events.saveMinutes(group, id, { topics: m.topics, summary: m.summary }, "confirmed");
     };
+    // Minutes someone typed get the new words too. Those from a recording are what was really said.
+    const reword = async (id: string, m?: Pick<Past, "topics" | "summary">) => {
+      const there = m && await store.get("minutes", id);
+      if (there?.origin === "typed") await events.saveMinutes(group, id, { topics: m!.topics, summary: m!.summary }, there.status);
+    };
     for (const p of past) {
-      if (found) { if (renew && await store.get("event", p.id)) await events.change(group, p.id, (e) => ({ ...e, description: text(p.id) })); continue; }
+      if (found) {
+        if (renew && await store.get("event", p.id)) { await events.change(group, p.id, (e) => ({ ...e, title: p.title, description: text(p.id), requires: common.requires })); await reword(p.id, p); }
+        continue;
+      }
       await events.create(group, { ...common, title: p.title, description: text(p.id), starts_at: at(-p.daysAgo), ends_at: at(-p.daysAgo, 2), capacity: 20, deadline: at(-p.daysAgo, -3), subjects: p.topics }, p.id);
       await confirm(p.id, p);
     }
@@ -154,7 +165,11 @@ export async function seed(app: App) {
       const there = found && await store.get("event", n.id);
       if (there) {
         before = Math.max(before, there.starts_ms);
-        if (renew && there.ends_ms > now) await dress(app, group, n);
+        if (renew) {
+          const requires = n.requires === undefined ? common.requires : n.requires;
+          await events.change(group, n.id, (e) => ({ ...e, title: n.title, description: text(n.id), ...(requires ? { requires } : {}) }));
+          if (there.ends_ms > now) await dress(app, group, n); else await reword(n.id, AFTER[n.id]);
+        }
         // A meeting that really took place has a recording, and its minutes are the organizer's.
         const after = AFTER[n.id];
         if (after && there.ends_ms + 3 * HOUR < now && !there.recordings.length && !there.minutesError && !(await store.get("minutes", n.id))) await confirm(n.id, after);
@@ -169,7 +184,7 @@ export async function seed(app: App) {
       await dress(app, group, n);
       before = Date.parse(starts_at);
     }
-    if (renew) await service.saveGroup({ ...(await service.group(base.id))!, description: text(base.id), demoText: EDITION });
+    if (renew) await service.saveGroup({ ...(await service.group(base.id))!, name: base.name, languages: base.languages, description: text(base.id), demoText: edition });
     if (!found && config.devLogin && base.id === "ts-circle") {
       // One session that is running now, to try the meeting page.
       await events.create(group, { ...common, title: "Open practice hour", description: text("ts-circle-now"), starts_at: new Date(now - 600_000).toISOString(), ends_at: new Date(now + 3 * HOUR).toISOString(), capacity: 20, deadline: new Date(now + HOUR).toISOString(), format: "co-working" }, "ts-circle-now");
@@ -199,8 +214,8 @@ async function dress({ service, events }: App, group: Group, n: Next) {
 async function openRoom({ service, events }: App, owner: string) {
   const { store } = service, now = service.now(), found = await service.group(OPEN_ROOM);
   if ((found && !found.demo) || service.wasRemoved(OPEN_ROOM)) return;
-  const renew = !found || (found.demoText || 0) < EDITION, group: Group = found || { id: OPEN_ROOM, name: "Open Room", timeZone: "UTC", languages: ["en", "ja"], subjects: ["ai-agents"], description: text(OPEN_ROOM), owner, listed: true, demo: true, demoText: EDITION };
-  if (renew) await service.saveGroup({ ...group, description: text(OPEN_ROOM), demoText: EDITION });
+  const renew = !found || (found.demoText || 0) < OPEN_ROOM_EDITION, group: Group = found || { id: OPEN_ROOM, name: "Open Room", timeZone: "UTC", languages: ["en", "ja"], subjects: ["ai-agents"], description: text(OPEN_ROOM), owner, listed: true, demo: true, demoText: OPEN_ROOM_EDITION };
+  if (renew) await service.saveGroup({ ...group, description: text(OPEN_ROOM), demoText: OPEN_ROOM_EDITION });
   const today = Math.floor((now - OPENS_AT) / DAY) * DAY + OPENS_AT, day = new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
   for (const starts of [0, 1, 2].map((n) => today + n * DAY)) {
     const id = `${OPEN_ROOM}-${new Date(starts).toISOString().slice(0, 10)}`, ends_at = new Date(starts + DAY).toISOString();

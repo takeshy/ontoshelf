@@ -74,3 +74,18 @@ test("a demo that is already in use gets the new texts once, and keeps what real
   await store.put("group", "ts-circle", { ...(await store.get("group", "ts-circle"))!, description: "Mine" }); await run(store, now + 120_000);
   assert.equal((await store.get("group", "ts-circle"))!.description, "Mine");
 });
+
+test("every word of the demo is in English, also in a demo that was in use before", async () => {
+  const store = new MemoryStore(), now = Date.UTC(2026, 11, 23, 2), words = /[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}]/u; await run(store, now);
+  const kinds = ["group", "event", "minutes", "application"] as const, clean = async () => { for (const kind of kinds) for (const r of await store.list(kind)) assert.ok(!words.test(JSON.stringify(r)), `${kind} ${JSON.stringify(r).slice(0, 200)}`); };
+  const fresh = await store.list("event", "group", "python-asa");
+  await store.put("group", "python-asa", { ...(await store.get("group", "python-asa"))!, name: "朝のPython会", description: "朝", languages: ["ja"], demoText: 1 });
+  for (const e of fresh) await store.put("event", e.id, { ...e, title: "第1回", description: "説明", requires: ["ノートPC"] });
+  await store.put("minutes", "python-asa-1", { ...(await store.get("minutes", "python-asa-1"))!, summary: "要約", open: true });
+  await store.put("event", "python-asa-3", { ...(await store.get("event", "python-asa-3"))!, registered: 1 });
+  await store.put("application", "python-asa-3_real", { id: "python-asa-3_real", event: "python-asa-3", group: "python-asa", user: "real", name: "Real", at: "2026-12-23T00:00:00Z" });
+  await run(store, now + 60_000); await clean();
+  assert.equal((await store.get("group", "python-asa"))!.name, "Morning Python"); assert.equal((await store.get("minutes", "python-asa-1"))!.open, true);
+  assert.deepEqual(await store.list("event", "group", "python-asa"), fresh.map((e) => (e.id === "python-asa-3" ? { ...e, registered: 1 } : e)), "a real application still counts");
+  await run(store, Date.UTC(2027, 0, 26)); await clean();
+});
