@@ -51,7 +51,7 @@ export const KEY_STEPS = (lang: Lang) => {
   return `<section id="key-guide" class="panel" hidden>
 <h2>${say("Add your AI key to start", "はじめに、AIのキーを設定してください")}</h2>
 <ol>
-<li>${say("Open <strong>AI model settings</strong> below the chat.", "チャットの下の<strong>AI model settings</strong>を開きます。")}</li>
+<li>${say("Open <strong>AI model settings</strong> below the chat.", "チャットの下の<strong>⚙ AIモデル設定</strong>を開きます。")}</li>
 <li>${say("Connect Otari or OpenRouter, or paste a key from another provider.", "OtariかOpenRouterに接続するか、ほかの提供元のキーを貼り付けます。")}</li>
 <li>${say("Choose a model, then ask your question.", "モデルを選んで、質問します。")}</li>
 </ol>

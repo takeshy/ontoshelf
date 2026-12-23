@@ -1,4 +1,4 @@
-import { el, say } from "./common.ts";
+import { el, lang, say } from "./common.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
 // served from /runtime. It keeps the visitor's key in this browser and calls the model itself.
@@ -58,6 +58,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
     const { boot } = await import("/runtime/index.js" as string);
     const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href });
     engine = booted.engine as Engine;
+    const ja = lang === "ja" ? await import("./chat-ja.ts") : undefined;
     const current = engine, defaultReview = current.onActionConfirm, runTurn = current.runTurn.bind(current);
     current.onActionConfirm = async (items) => {
       if (!options.review || items.some((i) => i.origin !== location.origin)) return defaultReview(items);
@@ -78,7 +79,13 @@ export async function mount(options: { base: string; greeting: string; review?: 
       status.textContent = say("The assistant is ready.", "アシスタントを使えます。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
-    } else status.textContent = say("The assistant needs your AI provider key. Add it in AI model settings below the chat.", "アシスタントを使うには、AIのキーが必要です。チャットの下のAI model settingsで設定してください。");
+    } else {
+      // The runtime's first message says what the site does, in English, and then how to set up a key.
+      const first = document.querySelector("#ns-msgs .ns-msg.bot"), how = first?.textContent?.split("\n\n").at(-1);
+      if (ja && first && how) first.textContent = `${options.greeting}\n\n${ja.inJapanese(how) || how}`;
+      status.textContent = say("The assistant needs your AI provider key. Add it in AI model settings below the chat.", "アシスタントを使うには、AIのキーが必要です。チャットの下の「⚙ AIモデル設定」で設定してください。");
+    }
+    if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;
   } catch (error) {
     status.textContent = say("The assistant could not load. The rest of this page still works.", "アシスタントを読み込めませんでした。ほかの部分はそのまま使えます。");
