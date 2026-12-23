@@ -77,7 +77,7 @@ async function groupView() {
   app.replaceChildren(el("h1", {}, say("Manage", "管理"), `: ${group.name}`), message,
     group.listed && data.listing && !data.listing.ok ? el("p", { className: "panel", role: "status" }, say("The board does not list this group yet: ", "掲示板にまだ載っていません："), data.listing.text) : "",
     data.notices.length ? el("section", { className: "panel" }, el("h2", {}, say("Notices", "お知らせ")), el("ul", {}, ...data.notices.slice(0, 10).map((n: any) => el("li", {}, `${when(n.at)}: ${n.text} (${data.events.find((e: any) => e.id === n.event)?.title || n.event})`)))) : "",
-    el("section", {}, el("h2", {}, say("Sessions", "回")), el("button", { type: "button", onclick: () => { editing.replaceChildren(eventForm(group, undefined, reload)); } }, say("Add a session", "回を追加")), editing,
+    el("section", { ariaLabel: say("Sessions", "回") }, el("button", { type: "button", onclick: () => { editing.replaceChildren(eventForm(group, undefined, reload)); } }, say("Add a session", "回を追加")), editing,
       ...data.events.map((e: any) => el("article", { className: "card" }, el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}`),
         count(e.id).length ? el("details", {}, el("summary", {}, say("Who applied", "申し込んだ人")), el("ul", {}, ...count(e.id).map((a: any) => el("li", {}, a.name)))) : null,
         el("button", { type: "button", className: "secondary", onclick: () => { editing.replaceChildren(eventForm(group, e, reload)); editing.scrollIntoView({ behavior: "smooth" }); } }, say("Change", "変更")),
