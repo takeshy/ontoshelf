@@ -111,6 +111,14 @@ function minutesBox(event: any, minutes: any, reload: () => void) {
       field(say("Topics covered", "扱った話題"), picker.box), el("button", {}, say("Confirm", "確定する"))), typed);
 }
 
+function removal(event: any, now: number, reload: () => void) {
+  const people = event.registered, started = event.starts_ms <= now;
+  return el("details", {}, el("summary", {}, say("Delete this session", "この回を消す")),
+    el("p", {}, say("This cannot be undone. ", "元には戻せません。"), people ? say(`${people} ${people === 1 ? "person has" : "people have"} applied. They are not told, so tell them yourself. `, `${people}人が申し込んでいます。知らせは届かないので、ご自分で伝えてください。`) : "",
+      started ? say("Its minutes are deleted too, and a meeting that is running ends.", "議事録も消え、開催中の会議は終了します。") : ""),
+    el("button", { type: "button", className: "danger", onclick: run(async () => { await api(`/api/manage/events/${event.id}/delete`, {}); reload(); }) }, say("Delete for good", "完全に消す")));
+}
+
 /** Deleting cannot be undone, so the organizer types the name first. */
 function deletion(group: any) {
   const name = el("input", { type: "text", autocomplete: "off" }), button = el("button", { className: "danger", disabled: true }, say("Delete this group for good", "この勉強会を完全に消す"));
@@ -143,7 +151,8 @@ async function groupView() {
       ...events.map((e: any) => el("article", { className: "card" }, el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}`), el("p", { className: "state" }, applying(e, data.now)), e.ends_ms > data.now ? invite(new URL(`/events/${e.id}`, location.origin).href, e === events[0]) : null,
         count(e.id).length ? el("details", {}, el("summary", {}, say("Who applied", "申し込んだ人")), el("ul", {}, ...count(e.id).map((a: any) => el("li", {}, a.name)))) : null,
         el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: () => form(e) }, say("Change", "変更"))),
-        e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), reload) : null))),
+        e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), reload) : null,
+        removal(e, data.now, reload)))),
     el("details", { className: "settings" }, el("summary", {}, say("Settings of the group", "勉強会の設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
     page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
       el("p", {}, say("All groups choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, you can choose it under Subjects.", "分野は、探す人が見つけやすいように、全勉強会で共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、「分野」の欄で選べるようになります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", { name: wanted.value, note: note.value }); reload(); }) },

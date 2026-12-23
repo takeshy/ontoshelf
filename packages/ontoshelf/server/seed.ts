@@ -143,6 +143,7 @@ export async function seed(app: App) {
     }
     let before = now;
     for (const n of next) {
+      if (found?.removedSessions?.includes(n.id)) continue;
       const there = found && await store.get("event", n.id);
       if (there) { before = Math.max(before, there.starts_ms); continue; }
       const on = (add: number) => (n.inDays === undefined ? zoned(before, 7, hour + add, group.timeZone) : at(n.inDays, add)), starts_at = on(0);

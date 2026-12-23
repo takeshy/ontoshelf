@@ -354,3 +354,22 @@ test("a deleted demo group does not come back, and minutes being written for it 
   assert.equal(await run.service.group("nihongo-n2"), undefined);
   assert.equal(await store.get("minutes", event.id), undefined, "a start finishes what was left");
 });
+
+test("an organizer deletes one session, and a demo session stays away after the next start", async () => {
+  const { store } = run.service, group = (await run.service.group("jazz-kenban"))!, all = await run.app.events.of(group), id = "jazz-kenban-4", site = "http://jazz-kenban.groups.test";
+  const { cookie } = await run.signIn("jazz-kenban", "olivia@example.com"), other = await run.signIn("jazz-kenban", "nina@example.com"), remove = (cookie: string, which = id) => run.call(`${site}/api/manage/events/${which}/delete`, { method: "POST", body: {}, cookie });
+  for (const which of [id, "jazz-kenban-5"]) assert.equal((await run.call(`${site}/api/events/${which}/apply`, { method: "POST", body: {}, cookie: other.cookie })).status, 200);
+  assert.equal((await remove(other.cookie)).status, 403);
+  assert.equal((await remove(cookie, "ts-circle-5")).status, 404, "not another group's");
+  await store.put("minutes", id, { event: id, group: group.id, status: "draft", origin: "typed", summary: "x", transcript: [], topics: [] });
+  assert.equal((await remove(cookie)).status, 200);
+  assert.equal(await store.get("minutes", id), undefined);
+  assert.deepEqual(await store.list("application", "event", id), []);
+  assert.equal((await store.list("application", "event", "jazz-kenban-5")).length, 1, "other sessions keep theirs");
+  assert.equal((await run.call(`${site}/events/${id}`)).status, 404);
+  assert.equal((await remove(cookie)).status, 404);
+  await run.service.tellBoard();
+  assert.ok(![...run.board.all()].some((e) => e.facts.event_id === id)); assert.ok([...run.board.all()].some((e) => e.facts.event_id === "jazz-kenban-5"));
+  await seed(run.app);
+  assert.equal((await run.app.events.of((await run.service.group("jazz-kenban"))!)).length, all.length - 1);
+});

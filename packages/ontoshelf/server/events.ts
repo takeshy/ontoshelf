@@ -122,6 +122,18 @@ export class Events {
     return result;
   }
 
+  /** Deletes a session with its applications and minutes. The session goes first, so nobody can apply meanwhile. */
+  async remove(group: Group, id: string): Promise<EventRecord> {
+    const event = await this.get(group, id), { store } = this.service;
+    if (group.demo) await this.service.saveGroup({ ...group, removedSessions: [...new Set([...(group.removedSessions || []), id])] });
+    await store.delete("event", id);
+    for (const a of await store.list("application", "event", id)) await store.delete("application", a.id);
+    for (const n of await store.list("notice", "event", id)) await store.delete("notice", n.id);
+    await store.delete("minutes", id);
+    this.service.changed(group);
+    return event;
+  }
+
   /** What the organizer checked. Only now do the topics become facts. */
   async confirmMinutes(group: Group, id: string, input: Record<string, unknown>): Promise<Minutes> {
     const draft = await this.service.store.get("minutes", id);

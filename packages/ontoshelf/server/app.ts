@@ -325,9 +325,10 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       json(res, { ok: true });
       return true;
     }
-    const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm))?$/.exec(at);
+    const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm|delete))?$/.exec(at);
     if (!one) return false;
     if (one[2] === "minutes") json(res, await this.meetings.typed(group, one[1], prose(input.text, 20_000)));
+    else if (one[2] === "delete") { await this.meetings.closeAll([await events.remove(group, one[1])]); json(res, { ok: true }); }
     else if (one[2] === "confirm") json(res, await events.confirmMinutes(group, one[1], input));
     else json(res, { ok: true, id: (await events.update(group, one[1], input)).id });
     return true;

@@ -90,7 +90,7 @@ Decisions:
 - The seats shown on the board are from its last reading. Comparing and applying ask the group's site.
 - A site that has not answered for a day leaves the search until it answers. A site the operator took down stays away until the operator brings it back.
 - The board and the study group server each run on one machine.
-- An organizer can delete a group with everything in it. Only its address and owner's ID are kept, so the board drops it and nobody else can take the address. Recordings go after 30 days, like all others.
+- An organizer can delete a session, or a group with everything in it. Of a group, only its address and owner's ID are kept, so the board drops it and nobody else can take the address. Recordings go after 30 days, like all others.
 - The organizer's own text is only shown on the page. It is never given to agents or other sites.
 
 ## Put it online

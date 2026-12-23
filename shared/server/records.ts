@@ -23,6 +23,8 @@ export interface Group {
   /** Where people meet when this server runs no meetings of its own. */
   meetingUrl?: string;
   demo?: boolean;
+  /** Sessions of a demo group that its organizer deleted. The next start must not add them again. */
+  removedSessions?: string[];
 }
 
 /** What stays of a group its organizer deleted. The site can then tell boards to drop it, and nobody else can take its address. */
