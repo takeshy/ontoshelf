@@ -255,124 +255,124 @@ We put everything together and write a small **search tool for the command line*
 `,
 
   "python-asa": `
-出勤前の1時間、Pythonの小さな課題を一緒に解きます。**初めての方も歓迎です。**
+An hour before work, solving small Python exercises together. **Beginners are welcome.**
 
-### 朝の流れ
+### How a morning goes
 
-| 時刻 | 内容 |
+| Time | What we do |
 | --- | --- |
-| 7:00 | 今日の課題の説明 |
-| 7:10 | 各自で解く（質問はいつでも） |
-| 7:40 | 2人の答えを見くらべる |
-| 7:55 | 次回の予告 |
+| 7:00 | Today's exercise, explained |
+| 7:10 | Everyone works on it. Ask at any time |
+| 7:40 | We compare two answers |
+| 7:55 | A look at the next session |
 
-### 参加のしかた
+### Joining in
 
-- カメラはオフでかまいません。朝ごはんを食べながらでも大丈夫です。
-- 途中で出勤しても大丈夫です。扱ったことは議事録に残ります。
+- Your camera can stay off. Breakfast at the keyboard is fine.
+- Leave for work whenever you need to. The minutes keep what we covered.
 
-> 続けるコツは、がんばりすぎないこと。解けない日があっても気にしません。
+> The trick to keeping it up is not to try too hard. Some mornings nothing works, and that is fine.
 `,
-  "python-asa-1": "家計簿を例に、リストと辞書を使い分けます。",
+  "python-asa-1": "We keep a household budget, and see when a list fits and when a dictionary does.",
   "python-asa-2": `
-\`for\` で書いた3行を、**内包表記の1行**にします。
+We turn three lines with \`for\` into **one line with a list comprehension**.
 
 ~~~python
 prices = [120, 80, 300]
 with_tax = [round(p * 1.1) for p in prices if p >= 100]
 ~~~
 
-1. まず \`for\` で書く
-2. 内包表記に直す
-3. 読みにくくなったら、元に戻す
+1. Write it with \`for\` first
+2. Turn it into a comprehension
+3. If it got harder to read, turn it back
 
-3がいちばん大事です。
+Step 3 matters most.
 `,
   "python-asa-3": `
-テキストファイルを開いて、**1行ずつ**読みます。
+We open a text file and read it **line by line**.
 
-- \`with open(...)\` を使う理由
-- 文字化けしたときに見るところ
-- 課題：日記のファイルから、「雨」の日を数える
+- Why we write \`with open(...)\`
+- Where to look when the letters come out garbled
+- Exercise: count the rainy days in a diary file
 
-練習用のファイルは、当日チャットで配ります。
+You get the practice file in the chat on the day.
 `,
   "python-asa-4": `
-長くなったプログラムを、**名前の付いた関数**に分けます。
+We split a program that got too long into **functions with names**.
 
 ~~~python
 def total(items: list[dict]) -> int:
     return sum(item["price"] * item["count"] for item in items)
 ~~~
 
-### 今日の合言葉
+### Today's motto
 
-> 1つの関数には、1つの仕事。
+> One function, one job.
 
-第1回の家計簿を使いますが、続きのコードを配るので、今回からの参加でも大丈夫です。
+We use the household budget from session 1. You get the code so far, so you can start with this session.
 `,
   "python-asa-5": `
-日付の計算は、**手で書くとまちがえます**。\`datetime\` にまかせましょう。
+Date arithmetic **goes wrong when you do it by hand**. Let \`datetime\` do it.
 
-- 「30日後」を求める
-- 曜日を日本語で出す
-- 東京とロンドンの時刻を並べる
+- Find the date 30 days from now
+- Print the day of the week
+- Show the time in Tokyo and in London side by side
 `,
   "python-asa-6": `
-エラーは、こわいものではなく**お知らせ**です。
+An error is not a threat. It is **a message**.
 
-| 例外 | よくある原因 |
+| Exception | Common cause |
 | --- | --- |
-| \`KeyError\` | 辞書に、そのキーがない |
-| \`ValueError\` | 「十」を数に直そうとした |
-| \`FileNotFoundError\` | 場所か名前がちがう |
+| \`KeyError\` | The dictionary has no such key |
+| \`ValueError\` | You tried to turn "ten" into a number |
+| \`FileNotFoundError\` | The folder or the name is wrong |
 
-どこで受け止め、どこで止めるかを、一緒に考えます。
+We work out together where to catch one, and where to let the program stop.
 `,
-  "python-asa-7": "6回分をまとめて、**自分が毎朝使う道具**を1つ作ります。作りたいものを、申し込みの「ひとこと」に書いてください。",
+  "python-asa-7": "We put the six sessions together and build **one tool you will use every morning**. Write what you want to make in \"A few words\" when you apply.",
 
   "jazz-kenban": `
-ジャズピアノの**和音とアドリブ**を、曲を1つ決めて練習する会です。
+We practise **jazz piano chords and improvisation**, one tune at a time.
 
-### こんな方に
+### This is for you if
 
-- 楽譜は読めるけれど、コードネームで止まってしまう
-- アドリブは「なんとなく」で弾いている
-- 一人の練習に飽きてきた
+- you read music, but a chord symbol stops you
+- you improvise by feel, and wonder what you are doing
+- you are tired of practising alone
 
-### 進め方
+### How it works
 
-1. 主催が手元を映して、和音を1つずつ弾きます
-2. 各自、マイクを切って練習します
-3. 弾いてみたい方は、最後に1コーラス。**聴くだけでも歓迎です**
+1. The organizer shows the keys on camera, one chord at a time
+2. Everyone practises with the microphone off
+3. At the end, play one chorus if you like. **Listening is welcome too**
 
-> 鍵盤が要ります。61鍵の小さなキーボードで十分です。夜なので、ヘッドホンがあると安心です。
+> You need a keyboard. A small one with 61 keys is plenty. It is evening, so headphones help.
 `,
-  "jazz-kenban-1": "ツーファイブワンの和音を、3つの調で弾きます。",
+  "jazz-kenban-1": "We play the chords of a two-five-one in three keys.",
   "jazz-kenban-2": `
-左手だけで、**ルートを弾かない和音**を覚えます。
+We learn **chords without the root**, for the left hand alone.
 
-| コード | 左手の音 |
+| Chord | Left hand |
 | --- | --- |
-| Dm7 | ファ・ラ・ド・ミ |
-| G7 | ファ・ラ・シ・ミ |
-| Cmaj7 | ミ・ソ・シ・レ |
+| Dm7 | F, A, C, E |
+| G7 | F, A, B, E |
+| Cmaj7 | E, G, B, D |
 
-指がほとんど動かないことに、きっと驚きます。
+You will be surprised how little your fingers move.
 
-申し込みの受付は、まだ準備中です。
+Applications are not ready yet.
 `,
   "jazz-kenban-3": `
-アドリブの**最初の一歩**です。使う音は、5つだけにします。
+The **first step** into improvising. We use five notes only.
 
-1. 右手は、ド・レ・ミ・ソ・ラだけ
-2. リズムをまねる（音は何でもよい）
-3. 4小節ずつ、交代で弾く
+1. The right hand plays C, D, E, G and A, nothing else
+2. Copy a rhythm, on any note
+3. Take turns, four bars each
 
-うまく弾くより、**休符を入れる**ことを目標にします。
+The goal is not to play well. It is to **leave some silence**.
 `,
   "jazz-kenban-4": `
-12小節のブルースを、**最後まで止まらずに**弾きます。キーはFです。
+We play a twelve-bar blues **to the end without stopping**. The key is F.
 
 ~~~text
 | F7  | B♭7 | F7  | F7  |
@@ -380,18 +380,18 @@ def total(items: list[dict]) -> int:
 | Gm7 | C7  | F7  | C7  |
 ~~~
 
-- まず左手だけで3周
-- 右手を、1小節に1音だけ足す
-- 最後に、全員で順番に1周ずつ
+- Three times round with the left hand alone
+- Then add one note per bar in the right hand
+- At the end, everyone takes one round in turn
 `,
-  "jazz-kenban-5": "同じ和音でも、**入れる場所**で曲が変わります。4つの伴奏のリズムを、手拍子から始めます。",
-  "jazz-kenban-6": "第1回のツーファイブを、**左手の新しい和音**で弾き直します。初めての方は、ここから入ると楽です。",
+  "jazz-kenban-5": "The same chords make another tune when you **place them differently**. Four comping rhythms, starting with clapping.",
+  "jazz-kenban-6": "We play the two-five from session 1 again, with **the new left-hand chords**. If you are new, this is an easy place to start.",
   "jazz-kenban-7": `
-小さな発表会です。**1人5分まで**、途中で止まってもかまいません。
+A small recital. **Five minutes each at most**, and it is fine to stop halfway.
 
-- 弾く方は、「発表者として参加する」を選んで、曲名を書いてください
-- 聴くだけの方は、通常の参加でどうぞ
-- 拍手は、マイクをオンにして
+- To play, apply as a presenter and write the name of your tune
+- To listen, apply the usual way
+- Microphones on for the applause
 `,
 
   "nihongo-n2": `
@@ -401,7 +401,7 @@ Grammar and reading for the **JLPT N2**, explained in English, with practice in 
 
 - **Grammar nights:** two forms that look alike, and how to tell them apart
 - **Reading nights:** one short text, read slowly, with every hard sentence taken apart
-- **日本語で話す時間:** the last 15 minutes are in Japanese only
+- **Speaking time:** the last 15 minutes are in Japanese only
 
 ### Is it for me?
 
@@ -411,23 +411,23 @@ Grammar and reading for the **JLPT N2**, explained in English, with practice in 
 | follow N3 grammar without looking it up | Come along |
 | not read kana yet | Start with a beginners' course, then join us |
 
-You need nothing but a pen. 質問は、英語でも日本語でもどうぞ。
+You need nothing but a pen. Ask in English or in Japanese.
 `,
   "nihongo-n2-1": `
 Two words that both become "should" or "reason" in English, and are **not the same** at all.
 
 | | Meaning | Example |
 | --- | --- | --- |
-| はず | I expect it, for a reason | 三時に出たから、もう着く**はず**だ。 |
-| わけ | So that is why | 道理で寒い**わけ**だ。雪が降っている。 |
+| *hazu* | I expect it, for a reason | They left at three, so they **should** be there by now. |
+| *wake* | So that is why | **No wonder** it is cold. It is snowing. |
 
-We finish with ten sentences where only one of the two fits.
+We finish with ten Japanese sentences where only one of the two fits.
 `,
   "nihongo-n2-2": `
 We read one short editorial, **sentence by sentence**.
 
 1. Read it once without a dictionary
-2. Mark where the writer changes direction: しかし、だが、とはいえ
+2. Mark where the writer changes direction: *shikashi*, *da ga*, *to wa ie*
 3. Say the main point in one Japanese sentence
 
 The text is written for this group, so there is nothing to buy or to print.
@@ -435,8 +435,8 @@ The text is written for this group, so there is nothing to buy or to print.
   "nihongo-n2-3": `
 Both mean "although", and both sound like a book.
 
-- 引き受けた**ものの**、どこから始めればいいか分からない。
-- 狭い**ながらも**、居心地のいい部屋だ。
+- *mono no*: I took the job, **but** I have no idea where to start.
+- *nagara mo*: **Though** it is small, it is a comfortable room.
 
 We look at what comes **before** each form, because that is what the test asks.
 `,
@@ -444,11 +444,11 @@ We look at what comes **before** each form, because that is what the test asks.
   "nihongo-n2-5": `
 Words you meet in the first week at a Japanese company.
 
-| Word | Reading | Meaning |
-| --- | --- | --- |
-| 打ち合わせ | うちあわせ | a meeting to plan something |
-| 締め切り | しめきり | a deadline |
-| 承知しました | しょうちしました | understood (polite) |
+| Word | Meaning |
+| --- | --- |
+| *uchiawase* | a meeting to plan something |
+| *shimekiri* | a deadline |
+| *shouchi shimashita* | understood (polite) |
 `,
   "nihongo-n2-6": "**Half a practice test**, with a clock. Then we go through every answer, also the right ones.",
 
@@ -493,13 +493,13 @@ export const AFTER: Record<string, { topics: string[]; summary: string }> = {
   "type-night-5": { topics: ["type-systems"], summary: "Two short talks on variance, with cats and animals.\nWe marked type parameters with in and out, and saw what the compiler then checks." },
   "rust-evenings-7": { topics: ["rust"], summary: "We split one long main.rs into three modules.\nPaths with crate:: were the easiest to follow.\nWe agreed to start private and open up later." },
   "rust-evenings-8": { topics: ["rust"], summary: "We counted words with the entry API of HashMap.\nWe saw why a String has no index: a letter can take several bytes.\nNext time: errors." },
-  "python-asa-2": { topics: ["python"], summary: "forの3行を、内包表記の1行に直しました。\n条件が2つになったら、forに戻すほうが読みやすいと分かりました。" },
-  "python-asa-3": { topics: ["python"], summary: "日記のファイルを1行ずつ読み、雨の日を数えました。\n文字化けは、encodingを指定して直しました。" },
-  "python-asa-4": { topics: ["python"], summary: "家計簿のプログラムを、3つの関数に分けました。\n名前が決まらないときは、仕事が2つ混ざっていました。" },
-  "jazz-kenban-2": { topics: ["jazz-harmony"], summary: "Dm7、G7、Cmaj7を、ルートなしの左手で弾きました。\n次の和音へは、動く指だけを意識すると楽でした。" },
-  "jazz-kenban-3": { topics: ["improvisation"], summary: "5つの音だけで、4小節ずつ交代で弾きました。\n休符を入れると、急に歌らしくなりました。" },
-  "nihongo-n2-1": { topics: ["jlpt-n2"], summary: "We sorted twenty sentences into わけ and はず.\nはず looks ahead to what we expect. わけ explains what we already see.\nThe last 15 minutes were in Japanese." },
-  "nihongo-n2-2": { topics: ["jlpt-n2"], summary: "We read a short editorial sentence by sentence.\nThe turn came at とはいえ, and the main point right after it.\nEveryone said the point in one Japanese sentence." },
+  "python-asa-2": { topics: ["python"], summary: "We turned three lines with for into one list comprehension.\nWith two conditions, going back to for was easier to read." },
+  "python-asa-3": { topics: ["python"], summary: "We read a diary file line by line and counted the rainy days.\nGarbled letters went away once we gave open an encoding." },
+  "python-asa-4": { topics: ["python"], summary: "We split the budget program into three functions.\nWhen no name would fit, the function was doing two jobs." },
+  "jazz-kenban-2": { topics: ["jazz-harmony"], summary: "We played Dm7, G7 and Cmaj7 in the left hand without the root.\nIt got easier once we thought only of the fingers that move." },
+  "jazz-kenban-3": { topics: ["improvisation"], summary: "We improvised with five notes, in turns of four bars.\nAs soon as we left rests, it began to sing." },
+  "nihongo-n2-1": { topics: ["jlpt-n2"], summary: "We sorted twenty sentences into wake and hazu.\nHazu looks ahead to what we expect. Wake explains what we already see.\nThe last 15 minutes were in Japanese." },
+  "nihongo-n2-2": { topics: ["jlpt-n2"], summary: "We read a short editorial sentence by sentence.\nThe turn came at to wa ie, and the main point right after it.\nEveryone said the point in one Japanese sentence." },
 };
 
 /** Fictional people who take part, on top of the counts. `talk` makes someone a presenter. */
@@ -507,5 +507,5 @@ export const PEOPLE: Record<string, { name: string; comment?: string; talk?: str
   "ts-circle-6": [{ name: "Priya", comment: "I want to publish my date helpers at last." }, { name: "Tomás", comment: "First time here. Looking forward to it!" }, { name: "Lena" }],
   "type-night-5": [{ name: "Marek", comment: "Slides are ready. Cats included.", talk: "Cats, animals and arrays: variance in ten minutes, with one bug that reached production." }],
   "type-night-6": [{ name: "Yuki", comment: "It is slower than it looks.", talk: "A calculator in template literal types. It can add, and it regrets it." }],
-  "jazz-kenban-7": [{ name: "さくら", comment: "緊張しますが、弾きます。", talk: "枯葉を、ゆっくりめのテンポで1コーラス弾きます。" }],
+  "jazz-kenban-7": [{ name: "Sakura", comment: "I am nervous, but I will play.", talk: "Autumn Leaves, one chorus at a slow tempo." }],
 };
