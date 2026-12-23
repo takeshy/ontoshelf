@@ -55,7 +55,10 @@ export class Chat {
     const text = this.input.value.trim();
     if (!text) return;
     this.problem.textContent = "";
-    try { await this.send.text(text); this.add(undefined, ...this.words(text)); if (this.input.value.trim() === text) { this.input.value = ""; this.fit(); } } catch { this.problem.textContent = say("The message was not sent. Try again.", "送れませんでした。もう一度試してください。"); }
+    // Emptied before it goes out: pressing Enter again while it is on its way must not send it twice.
+    this.input.value = ""; this.fit();
+    try { await this.send.text(text); this.add(undefined, ...this.words(text)); }
+    catch { this.input.value = [text, this.input.value].filter(Boolean).join("\n"); this.fit(); this.problem.textContent = say("The message was not sent. Try again.", "送れませんでした。もう一度試してください。"); }
   }
   private files(files: FileList | null | undefined) { for (const file of [...(files || [])]) void this.file(file); }
   private async file(file: File) {

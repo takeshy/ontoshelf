@@ -1,4 +1,5 @@
 import { el, lang, say } from "./common.ts";
+import { sendOnce } from "./once.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
 // served from /runtime. It keeps the visitor's key in this browser and calls the model itself.
@@ -88,6 +89,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
       status.replaceChildren(say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
         el("button", { type: "button", className: "secondary", onclick: () => { if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect an AI", "AIをつなぐ")));
     }
+    sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;
   } catch (error) {
