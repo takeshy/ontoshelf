@@ -2,7 +2,11 @@ import type { Words } from "../lang.ts";
 import type { Format, Level } from "../types.ts";
 import type { SubjectData } from "../vocab.ts";
 
-export interface User { id: string; email: string; name: string }
+export interface User {
+  id: string; email: string; name: string;
+  /** Came in by the demo link, without an account. They take no seats, and groups they start are marked as demos. */
+  demo?: true;
+}
 export interface Session { user: User; expires: number }
 
 export interface Group {

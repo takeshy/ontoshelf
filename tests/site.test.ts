@@ -4,7 +4,7 @@ import { MemoryStore } from "../shared/server/store.ts";
 import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
 import type { Writer } from "../packages/ontoshelf/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
-import { ALONE, BOARD, HOME, start, type Running } from "./helpers.ts";
+import { ALONE, BOARD, DEMO_KEY, HOME, start, type Running } from "./helpers.ts";
 
 let run: Running;
 const log: string[] = [];
@@ -269,4 +269,32 @@ test("the assistant is on the group's page, not on a session's page", async () =
   const page = await run.call(event, { accept: "text/html" });
   assert.equal(page.status, 200);
   assert.ok(page.text.includes('id="apply"') && !page.text.includes('id="agent-app"'));
+});
+
+test("the demo link signs in a visitor of its own, who can use every group", async () => {
+  const link = `${HOME}/auth/demo/${DEMO_KEY}`, cookies = (a: { headers: Record<string, any> }) => [a.headers["set-cookie"] || []].flat().map((c: string) => c.split(";")[0]).filter((c: string) => !c.endsWith("=")).join("; ");
+  assert.equal((await run.call(`${HOME}/auth/demo/${DEMO_KEY.replace("1", "2")}`)).status, 404);
+  assert.equal((await run.call(link.replace(HOME, TS))).status, 404, "only on the server's own address");
+  const page = await run.call(link);
+  assert.equal(page.status, 200); assert.match(page.text, /Enter as a demo visitor/); assert.equal(cookies(page), "", "looking at the link signs nobody in");
+  assert.equal((await run.call(link, { method: "POST", origin: "http://evil.test" })).status, 403);
+  const enter = async () => {
+    const pressed = await run.call(link, { method: "POST" }), home = cookies(pressed), first = await run.call(String(pressed.headers.location));
+    const back = await run.call(String(first.headers.location), { cookie: home }), done = await run.call(String(back.headers.location), { cookie: cookies(first) });
+    return { home, site: cookies(done) };
+  };
+  const a = await enter(), b = await enter(), who = async (cookie: string) => (await run.call(`${TS}/api/me`, { cookie })).json;
+  assert.match((await who(a.site)).user.name, /^Demo Visitor [0-9A-F]{4}$/); assert.equal((await who(a.site)).organizer, false);
+  const group = (await run.service.group("ts-circle"))!, now = run.clock.now;
+  const { id } = await run.app.events.create(group, { title: "Open", starts_at: new Date(now + 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 1, deadline: new Date(now + 50_000).toISOString() });
+  for (const { site } of [a, b]) assert.equal((await post(`/api/events/${id}/apply`, site)).status, 200);
+  assert.equal((await run.service.store.get("event", id))!.registered, 0, "no seat is taken");
+  assert.deepEqual((await who(a.site)).applied, [id]);
+  // Any group is open to them, and they can start one.
+  const made = await run.call(`${HOME}/api/groups`, { method: "POST", cookie: a.home, body: { id: "by-demo", name: "By a visitor", languages: ["en"], subjects: ["css"] } });
+  assert.equal(made.status, 200); assert.equal((await run.service.group("by-demo"))!.demo, true);
+  await run.service.saveGroup({ ...group, id: "real-one", demo: undefined } as any);
+  const real = (await run.service.group("real-one"))!, { id: other } = await run.app.events.create(real, { title: "Other", starts_at: new Date(now + 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 5, deadline: new Date(now + 50_000).toISOString() });
+  const first = await run.call("http://real-one.groups.test/auth/login?next=/"), back = await run.call(String(first.headers.location), { cookie: b.home }), done = await run.call(String(back.headers.location), { cookie: cookies(first) });
+  assert.equal((await run.call(`http://real-one.groups.test/api/events/${other}/apply`, { method: "POST", body: {}, cookie: cookies(done) })).status, 200);
 });

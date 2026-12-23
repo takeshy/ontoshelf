@@ -15,7 +15,7 @@ const SESSION_MS = 7 * 86400_000;
 const secret = () => randomBytes(32).toString("base64url");
 export const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 export const userId = (email: string) => digest(`user:${email.toLowerCase()}`).slice(0, 24);
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+export const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** Where to go after sign-in: a path on the same site, never another address. */
 export function localPath(value: string | null | undefined): string {

@@ -13,6 +13,7 @@ import type { Remote } from "../shared/server/remote.ts";
 import { MemoryStore, type Store } from "../shared/server/store.ts";
 
 export const BOARD = "http://board.test", HOME = "http://groups.test", ALONE = "http://alone.test";
+export const DEMO_KEY = "demo-key-for-the-tests-0001";
 export interface Answer { status: number; headers: Record<string, string | string[] | undefined>; text: string; json: any }
 interface CallOptions { method?: string; body?: unknown; cookie?: string; origin?: string | null; accept?: string; headers?: Record<string, string> }
 
@@ -58,7 +59,7 @@ export async function start({ rooms, writer, demo = true, store = new MemoryStor
   await listen("board.test", boardApp.server());
 
   const common = { DEV_LOGIN: "true", NODE_ENV: "test", BOARD };
-  const service = new Service(loadConfig({ ...common, ORIGIN: HOME, MANY_GROUPS: "true" }), store, now, reach);
+  const service = new Service(loadConfig({ ...common, ORIGIN: HOME, MANY_GROUPS: "true", DEMO_LOGIN_KEY: DEMO_KEY }), store, now, reach);
   await service.start();
   const app = new App(service, rooms, writer);
   if (demo) await seed(app);

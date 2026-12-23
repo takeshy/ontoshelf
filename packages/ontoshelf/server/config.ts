@@ -20,6 +20,8 @@ export interface Config {
   /** The board that lists groups, if any. */
   board?: string;
   demo: boolean;
+  /** The secret part of the link that signs people in as a demo visitor. Without it there is no such link. */
+  demoKey?: string;
   data: DataConfig;
   livekit?: { url: string; apiKey: string; apiSecret: string; recordings: Recordings };
   openai?: { apiKey: string; model: string };
@@ -35,6 +37,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (env.OPENAI_API_KEY && !env.OPENAI_MODEL) throw new Error("OPENAI_MODEL is required with OPENAI_API_KEY.");
   if (env.LIVEKIT_URL && !(env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET)) throw new Error("LIVEKIT_API_KEY and LIVEKIT_API_SECRET are required with LIVEKIT_URL.");
   if (env.LIVEKIT_URL && !env.RECORDING_BUCKET && !env.RECORDINGS_DIR) throw new Error("RECORDINGS_DIR or RECORDING_BUCKET is required with LIVEKIT_URL.");
+  const demoKey = env.DEMO_LOGIN_KEY?.trim();
+  if (demoKey && !/^[\w-]{24,}$/.test(demoKey)) throw new Error("DEMO_LOGIN_KEY must be 24 or more letters, digits, - and _.");
   const days = Number(env.RECORDING_DAYS || 30);
   if (!(days > 0)) throw new Error("RECORDING_DAYS must be a number of days.");
   return {
@@ -43,7 +47,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       const at = pair.indexOf("=");
       return [pair.slice(0, at), new URL(pair.slice(at + 1)).origin];
     })),
-    ...(organizer ? { organizer } : {}), ...(board ? { board } : {}),
+    ...(demoKey && many ? { demoKey } : {}), ...(organizer ? { organizer } : {}), ...(board ? { board } : {}),
     ...(env.LIVEKIT_URL ? { livekit: {
       url: env.LIVEKIT_URL, apiKey: env.LIVEKIT_API_KEY!, apiSecret: env.LIVEKIT_API_SECRET!,
       recordings: env.RECORDING_BUCKET ? { bucket: env.RECORDING_BUCKET } : { folder: env.RECORDINGS_DIR!, days },

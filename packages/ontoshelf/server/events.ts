@@ -114,7 +114,8 @@ export class Events {
       const judgement = judgeApplication(this.service.facts(group, event, false), !!earlier, { now, lang });
       if (judgement.status !== "entailed") return { ok: false as const, reason: refusal(judgement, lang), judgement };
       tx.put("application", key, { id: key, event: id, group: group.id, user: user.id, name: user.name, at: new Date(now).toISOString() });
-      tx.put("event", id, { ...event, registered: event.registered + 1 });
+      // Demo visitors take no seat, or a few test runs would fill the demo sessions for everyone after them.
+      if (!user.demo) tx.put("event", id, { ...event, registered: event.registered + 1 });
       return { ok: true as const, application: key };
     });
     if (result.ok) this.service.changed(group);

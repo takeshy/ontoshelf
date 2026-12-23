@@ -94,6 +94,8 @@ export class Service {
 
   async group(id: string) { await this.fresh(); return this.groups.get(id); }
   async groupAt(host: string) { await this.fresh(); return this.groups.get(this.hosts.get(host) || ""); }
+  /** A made-up group, to begin with. */
+  async demoGroup() { await this.fresh(); return [...this.groups.values()].filter((g) => g.demo).sort((a, b) => Number(b.id === "ts-circle") - Number(a.id === "ts-circle"))[0] as Group | undefined; }
   async groupsOf(user: User) { await this.fresh(); return [...this.groups.values()].filter((g) => g.owner === user.id); }
   async saveGroup(group: Group) {
     await this.store.put("group", group.id, group);

@@ -1,12 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { isId, plainLine } from "../../../shared/facts.ts";
 import { FEED_PATH } from "../../../shared/feed.ts";
 import { toneOf } from "../../../shared/tone.ts";
-import { Auth } from "../../../shared/server/auth.ts";
+import { Auth, same, userId } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
 import { newId } from "../../../shared/server/ids.ts";
 import { data, simplePage, type Lang } from "../../../shared/server/pages.ts";
-import type { Group, SubjectRequest } from "../../../shared/server/records.ts";
+import type { Group, SubjectRequest, User } from "../../../shared/server/records.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../../shared/server/web.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import { bridgeManifest, bridgeModule, groupFiles } from "./agentic.ts";
@@ -70,7 +71,7 @@ export class App extends WebServer {
   /** With many groups: the page where people start one, and the sign-in for all of them. */
   private async home(context: Context): Promise<boolean> {
     const { res, path: at, method, lang, user, origin } = context, ja = lang === "ja";
-    if (await this.common(context) || await this.signIn(context)) return true;
+    if (await this.common(context) || await this.signIn(context) || await this.demoLink(context)) return true;
     if (method === "GET" && at === "/") { redirect(res, "/new"); return true; }
     if (method === "GET" && at === "/new") {
       if (!user) redirect(res, "/auth/login?next=/new");
@@ -78,6 +79,32 @@ export class App extends WebServer {
       return true;
     }
     return method === "POST" && this.start(context);
+  }
+
+  /**
+   * The link that lets someone, a judge or a test, use everything without a Google account. Each use makes a
+   * visitor of its own, so people who try it at the same time do not meet each other's applications.
+   * A press of a button comes first: a program that only looks at links must not sign in.
+   */
+  private async demoLink(context: Context): Promise<boolean> {
+    const { res, path: at, method, lang, user } = context, { demoKey } = this.service.config, given = /^\/auth\/demo\/([\w-]+)$/.exec(at)?.[1], ja = lang === "ja";
+    if (!given) return false;
+    this.limit(context, "demo", 20);
+    const group = await this.service.demoGroup();
+    if (!demoKey || !same(given, demoKey) || !group) throw new HttpError(404, "This demo link is not valid.", "このデモ用リンクは使えません。");
+    if (method === "POST") {
+      const id = randomBytes(8).toString("hex"), visitor: User = { id: userId(`demo-${id}`), email: `demo-${id}@demo.invalid`, name: `Demo Visitor ${id.slice(0, 4).toUpperCase()}`, demo: true };
+      await this.auth.signIn(res, visitor, this.service.config.origin);
+      redirect(res, `${this.service.originOf(group)}/auth/login?next=/`);
+      return true;
+    }
+    if (method !== "GET") return false;
+    const title = ja ? "デモを試す" : "Try the demo";
+    this.html(res, simplePage({ lang, title, script: "plain", page: { lang }, body: `<h1>${title}</h1>
+<p class="lead">${ja ? "Googleアカウントなしで、勉強会への申し込みや参加、開催を試せます。" : "Apply to study groups, join them, and run one of your own, without a Google account."}</p>
+<ul><li>${ja ? "作った勉強会は、デモと表示されて掲示板に載ります。" : "A group you start is marked as a demo and appears on the board."}</li><li>${ja ? "申し込みは本物と同じ流れですが、席は減りません。" : "Applying works as it does for everyone, but takes no seat."}</li><li>${ja ? "あなたの名前は「Demo Visitor」と番号になります。7日で使えなくなります。" : "Your name is “Demo Visitor” with a number. It works for 7 days."}</li></ul>
+${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り替わります。" : "You are signed in already. This changes to the demo visitor."}</p>` : ""}<form method="post" action="${at}"><button>${ja ? "デモ参加者として入る" : "Enter as a demo visitor"}</button></form>` }), { forms: `'self' ${this.service.originOf(group)}` });
+    return true;
   }
 
   /** With one group: the site before its organizer has set it up. */
@@ -111,7 +138,7 @@ export class App extends WebServer {
       ? new HttpError(409, "This address is taken. Choose another one.", "このアドレスは使われています。別の名前にしてください。")
       : new HttpError(400, "Use 3 to 40 lowercase letters, digits and hyphens for the address.", "アドレスは、英小文字、数字、ハイフンで、3〜40文字にしてください。");
     if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.", "1人で開ける勉強会は20までです。");
-    const group: Group = { id: String(id), owner: user.id, ...this.readGroup(input) };
+    const group: Group = { id: String(id), owner: user.id, ...this.readGroup(input), ...(user.demo ? { demo: true } : {}) };
     await service.saveGroup(group);
     if (service.config.board && plainLine(input.wanted, 60)) await this.askForSubject(group, input.wanted, input.wantedNote, context.lang);
     json(res, { ok: true, url: `${service.originOf(group)}/manage` });
