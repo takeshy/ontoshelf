@@ -25,6 +25,9 @@ export interface Group {
   demo?: boolean;
 }
 
+/** What stays of a group its organizer deleted. The site can then tell boards to drop it, and nobody else can take its address. */
+export interface Removed { id: string; owner: string; at: string }
+
 export interface Recording { egressId: string; path: string; state: "active" | "saved" | "failed" }
 
 export interface EventRecord {
@@ -83,6 +86,7 @@ export interface Kinds {
   login: { returnHost?: string; nonce?: string; next: string; verifier: string; expires: number };
   // A study group server.
   group: Group;
+  removed: Removed;
   event: EventRecord;
   application: Application;
   minutes: Minutes;

@@ -2,7 +2,7 @@ import { isId, isLanguage, plainLine } from "../../../shared/facts.ts";
 import { type Feed, FEED_SESSIONS } from "../../../shared/feed.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { wordsOf } from "../../../shared/server/http.ts";
-import type { EventRecord, Group, User } from "../../../shared/server/records.ts";
+import type { EventRecord, Group, Removed, User } from "../../../shared/server/records.ts";
 import { type Remote, remote } from "../../../shared/server/remote.ts";
 import type { Store } from "../../../shared/server/store.ts";
 import { BUNDLED } from "../../../shared/server/vocabulary.ts";
@@ -35,6 +35,7 @@ export class Service {
   private readonly remote: Remote;
   subjects = new Subjects(BUNDLED);
   private groups = new Map<string, Group>();
+  private removed = new Map<string, Removed>();
   private hosts = new Map<string, string>();
   private loaded = 0;
   private vocabularyRead = -Infinity;
@@ -52,6 +53,8 @@ export class Service {
     if (saved) this.useSubjects(saved.subjects);
     await this.loadGroups();
     for (const group of this.groups.values()) this.changed(group);
+    // Whatever a deletion did not finish, or came in while it ran.
+    for (const id of this.removed.keys()) await this.clear(id);
   }
 
   /** The bundled vocabulary, with what the board added or changed on top. */
@@ -75,9 +78,10 @@ export class Service {
   }
 
   private async loadGroups() {
-    const groups = await this.store.list("group");
+    const [groups, removed] = await Promise.all([this.store.list("group"), this.store.list("removed")]);
     this.groups = new Map(groups.map((g) => [g.id, g]));
-    this.hosts = new Map(groups.map((g) => [new URL(this.originOf(g)).host, g.id]));
+    this.removed = new Map(removed.map((r) => [r.id, r]));
+    this.hosts = new Map([...removed, ...groups].map((g) => [new URL(this.originOf(g)).host, g.id]));
     this.loaded = this.now();
   }
   private async fresh() { if (this.now() - this.loaded > GROUPS_MS) await this.loadGroups(); }
@@ -94,15 +98,36 @@ export class Service {
 
   async group(id: string) { await this.fresh(); return this.groups.get(id); }
   async groupAt(host: string) { await this.fresh(); return this.groups.get(this.hosts.get(host) || ""); }
+  /** The group that was deleted at this address, if there is no new one. */
+  async removedAt(host: string) { await this.fresh(); const id = this.hosts.get(host) || ""; return this.groups.has(id) ? undefined : this.removed.get(id); }
+  wasRemoved(id: string) { return this.removed.has(id) && !this.groups.has(id); }
   /** A made-up group, to begin with. */
   async demoGroup() { await this.fresh(); return [...this.groups.values()].filter((g) => g.demo).sort((a, b) => Number(b.id === "ts-circle") - Number(a.id === "ts-circle"))[0] as Group | undefined; }
   async groupsOf(user: User) { await this.fresh(); return [...this.groups.values()].filter((g) => g.owner === user.id); }
   async saveGroup(group: Group) {
-    await this.store.put("group", group.id, group);
+    await this.store.transaction(async (tx) => { tx.put("group", group.id, group); tx.delete("removed", group.id); });
     await this.loadGroups();
     this.changed(group);
   }
-  freeName(id: unknown): id is string { return isId(id) && id.length >= 3 && id.length <= 40 && !id.endsWith("-") && !RESERVED.has(id) && !this.groups.has(id); }
+  /** Deletes a group with its sessions, applications and minutes. The site is gone first, so nothing new comes in. */
+  async removeGroup(group: Group) {
+    await this.store.transaction(async (tx) => { tx.put("removed", group.id, { id: group.id, owner: group.owner, at: new Date(this.now()).toISOString() }); tx.delete("group", group.id); });
+    await this.loadGroups();
+    if (group.listed) this.changed(group);
+    await this.clear(group.id);
+  }
+  private async clear(group: string) {
+    const { store } = this;
+    // The sessions first: without them nobody can apply, and no minutes are saved.
+    for (const event of await store.list("event", "group", group)) await store.delete("event", event.id);
+    const [applications, minutes, notices, requests] = await Promise.all([store.list("application", "group", group), store.list("minutes", "group", group), store.list("notice", "group", group), store.list("subjectRequest", "group", group)]);
+    for (const a of applications) await store.delete("application", a.id);
+    for (const m of minutes) await store.delete("minutes", m.event);
+    for (const n of notices) await store.delete("notice", n.id);
+    for (const r of requests) await store.delete("subjectRequest", r.id);
+  }
+  /** The address of a deleted group is free only for the person who had it: its links are still around. */
+  freeName(id: unknown, user: User): id is string { return isId(id) && id.length >= 3 && id.length <= 40 && !id.endsWith("-") && !RESERVED.has(id) && !this.groups.has(id) && (this.removed.get(id)?.owner ?? user.id) === user.id; }
 
   /** Something other sites can see has changed. */
   changed(group: Group) { if (this.config.board) this.unread.add(group.id); }
@@ -115,6 +140,11 @@ export class Service {
         const group = await this.group(id);
         this.unread.delete(id);
         // A group that left also says so, but only if this server knows it was listed.
+        if (!group && this.wasRemoved(id)) {
+          // The board reads that the group is gone, and answers that it does not list it. If it cannot be reached, its own round finds out.
+          await this.remote(`${this.config.board}/open/sites`, { site: this.originOf({ id }) }).catch(() => {});
+          this.listings.delete(id);
+        }
         if (!group || (!group.listed && !this.listings.has(id))) continue;
         try {
           await this.remote(`${this.config.board}/open/sites`, { site: this.originOf(group) });
@@ -127,6 +157,9 @@ export class Service {
       }
     } finally { this.telling = false; }
   }
+
+  /** What the site of a deleted group publishes, so that boards drop it. */
+  goneFeed({ id }: Removed): Feed { return { ontoshelf: 1, id, name: id, boards: [], wanted_subjects: [], sessions: [] }; }
 
   /** What this group's site publishes for boards. */
   async feed(group: Group): Promise<Feed> {

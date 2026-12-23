@@ -42,6 +42,7 @@ export const ManageWithNotices = page(manage((lang) => ({
   listing: { ok: false, text: pick(lang)("The site answered 502.", "サイトの応答は 502 でした。") }, notices: [{ id: "n1", group: circle.id, event: coming[0].id, text: pick(lang)("The meeting server does not answer, so nobody can join yet.", "会議サーバーが応答しないので、まだ誰も入れません。"), at: today }],
   requests: [{ id: "r1", name: "Template literal types", added: false }, { id: "r2", name: "Decorators", added: true }],
 })));
+export const ManageDeleting = page(manage(), "details:last-of-type > summary");
 export const ManageChangingASession = page(manage(), "article button.secondary");
 
 const create = (base?: string) => (lang: Lang): Page => ({

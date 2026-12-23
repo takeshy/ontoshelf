@@ -111,6 +111,21 @@ function minutesBox(event: any, minutes: any, reload: () => void) {
       field(say("Topics covered", "扱った話題"), picker.box), el("button", {}, say("Confirm", "確定する"))), typed);
 }
 
+/** Deleting cannot be undone, so the organizer types the name first. */
+function deletion(group: any) {
+  const name = el("input", { type: "text", autocomplete: "off" }), button = el("button", { className: "danger", disabled: true }, say("Delete this group for good", "この勉強会を完全に消す"));
+  name.addEventListener("input", () => { button.disabled = name.value.trim() !== group.name; });
+  return el("details", {}, el("summary", {}, say("Delete this group", "勉強会を消す")), el("form", { className: "panel", onsubmit: run(async () => {
+    location.assign((await api("/api/manage/delete", { name: name.value })).next);
+    await new Promise((done) => setTimeout(done, 10_000));
+  }) }, el("div", {}, el("p", {}, say("This cannot be undone.", "元には戻せません。")), el("ul", {},
+    el("li", {}, say("The site, all sessions, applications and minutes are deleted.", "サイト、すべての回、申し込み、議事録が消えます。")),
+    el("li", {}, say("People who applied are not told. A meeting that is running ends.", "申し込んだ人に知らせは届きません。開催中の会議は終了します。")),
+    page.board ? el("li", {}, say("The board stops listing the group, usually within a minute.", "掲示板からも、ふつう1分ほどで外れます。")) : null,
+    el("li", {}, say("Sound recordings are deleted 30 days after they were made, as always.", "録音は、これまでどおり録音から30日後に消えます。")))),
+  field(say(`To go on, type the name: ${group.name}`, `消すには、名前を入力してください：${group.name}`), name), button));
+}
+
 async function groupView() {
   const data = await api("/api/manage"), group = data.group;
   const reload = () => void groupView().catch((error) => { message.textContent = error.message; });
@@ -133,7 +148,8 @@ async function groupView() {
     page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
       el("p", {}, say("All groups choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, you can choose it under Subjects.", "分野は、探す人が見つけやすいように、全勉強会で共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、「分野」の欄で選べるようになります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", { name: wanted.value, note: note.value }); reload(); }) },
       field(say("Subject to add", "追加してほしい分野"), wanted), field(say("What it is about (optional)", "どんな分野か（任意）"), note), el("button", {}, say("Ask to add it", "追加を頼む")),
-      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added, you can choose it now", "追加されました。「分野」の欄で選べます") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "");
+      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added, you can choose it now", "追加されました。「分野」の欄で選べます") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "",
+    deletion(group));
 }
 
 async function newView() {

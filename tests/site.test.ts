@@ -4,6 +4,7 @@ import { MemoryStore } from "../shared/server/store.ts";
 import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
 import type { Writer } from "../packages/ontoshelf/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
+import { seed } from "../packages/ontoshelf/server/seed.ts";
 import { ALONE, BOARD, DEMO_KEY, HOME, start, type Running } from "./helpers.ts";
 
 let run: Running;
@@ -307,4 +308,49 @@ test("a sign-in lasts 30 days", async () => {
     run.clock.now = start + 30 * 86400_000 - 1000; assert.equal((await user()).name, "Nina Newcomer");
     run.clock.now = start + 30 * 86400_000 + 1000; assert.equal(await user(), null);
   } finally { run.clock.now = start; }
+});
+
+test("an organizer deletes a group with everything in it, and the board drops it", async () => {
+  const owner = await run.signInAt(HOME, "nina@example.com"), site = "http://to-delete.groups.test", create = (cookie: string) => run.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { id: "to-delete", name: "To delete", languages: ["en"], subjects: ["css"] } });
+  assert.equal((await create(owner)).status, 200);
+  const group = (await run.service.group("to-delete"))!, now = run.clock.now, { store } = run.service;
+  const { id } = await run.app.events.create(group, { title: "Only one", starts_at: new Date(now - 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 5, deadline: new Date(now + 50_000).toISOString() });
+  const { cookie } = await run.signIn("to-delete", "nina@example.com"), other = await run.signIn("to-delete", "max@example.com");
+  const manage = (path: string, body: object, cookie: string) => run.call(`${site}/api/manage/${path}`, { method: "POST", cookie, body });
+  assert.equal((await run.call(`${site}/api/events/${id}/apply`, { method: "POST", body: {}, cookie: other.cookie })).status, 200);
+  assert.equal((await manage(`events/${id}/minutes`, { text: "We met." }, cookie)).status, 200);
+  assert.equal((await manage("subject-requests", { name: "Unheard of" }, cookie)).status, 200);
+  await run.service.tellBoard();
+  assert.ok(run.board.site("to-delete"));
+
+  assert.equal((await manage("delete", { name: "To delete" }, other.cookie)).status, 403, "only the organizer");
+  assert.equal((await manage("delete", { name: "Something else" }, cookie)).status, 400);
+  assert.ok(await store.get("event", id));
+  const others = (await store.list("application")).filter((a) => a.group !== "to-delete").length;
+  assert.equal((await manage("delete", { name: "To delete" }, cookie)).json.next, `${HOME}/new`);
+  for (const kind of ["event", "application", "minutes", "notice", "subjectRequest"] as const) assert.deepEqual(await store.list(kind, "group", "to-delete"), [], kind);
+  assert.equal((await store.list("application")).length, others, "other groups keep theirs");
+  assert.equal(await store.get("group", "to-delete"), undefined);
+  const page = await run.call(`${site}/`, { accept: "text/html" });
+  assert.equal(page.status, 404); assert.match(page.text, /deleted by its organizer/);
+  assert.equal((await run.call(`${site}/events/${id}`)).status, 404);
+  await run.service.tellBoard();
+  assert.equal(run.board.site("to-delete"), undefined, "the board drops it at once");
+
+  // Its links are still around, so only the same person can use the address again.
+  assert.equal((await create(await run.signInAt(HOME, "max@example.com"))).status, 409);
+  assert.equal((await create(owner)).status, 200);
+  await run.service.tellBoard();
+  assert.ok(run.board.site("to-delete"));
+  assert.deepEqual(await run.app.events.of((await run.service.group("to-delete"))!), []);
+});
+
+test("a deleted demo group does not come back, and minutes being written for it are dropped", async () => {
+  const group = (await run.service.group("nihongo-n2"))!, { store } = run.service, [event] = await run.app.events.of(group);
+  await run.service.removeGroup(group);
+  await assert.rejects(run.app.meetings.typed(group, event.id, "Too late"), /no such session/);
+  await store.put("minutes", event.id, { event: event.id, group: group.id, status: "draft", origin: "typed", summary: "left over", transcript: [], topics: [] });
+  await run.service.start(); await seed(run.app);
+  assert.equal(await run.service.group("nihongo-n2"), undefined);
+  assert.equal(await store.get("minutes", event.id), undefined, "a start finishes what was left");
 });

@@ -154,6 +154,12 @@ export class Meetings {
   /** Whether a meeting of this group is recorded, so pages can say so before anyone applies. */
   recorded(group: Group) { return !this.rooms.demo || (!group.meetingUrl && this.service.config.devLogin); }
 
+  /** Ends the meetings of a group that are running now. */
+  async closeAll(events: EventRecord[]) {
+    const now = this.service.now();
+    for (const event of events) if (event.starts_ms <= now && now < event.ends_ms + OVERRUN_MS) await this.rooms.close(event).catch((error) => console.error(`Closing ${event.id}:`, error instanceof Error ? error.message : error));
+  }
+
   private async tell(event: EventRecord, kind: string, text: Words) {
     const id = `${event.id}_${kind}`;
     if (await this.service.store.get("notice", id)) return;
@@ -211,6 +217,8 @@ export class Meetings {
   }
 
   private async save(group: Group, event: EventRecord, origin: Minutes["origin"], draft: Pick<Minutes, "summary" | "transcript" | "topics">) {
+    // Writing them takes a while. The group may be deleted by now.
+    await this.events.get(group, event.id);
     const minutes: Minutes = { event: event.id, group: group.id, status: "draft", origin, ...draft };
     await this.service.store.put("minutes", event.id, minutes);
     await this.tell(event, "draft", { en: "A draft of the minutes is ready for you to check.", ja: "議事録の下書きができました。確認してください。" });

@@ -124,8 +124,8 @@ export async function seed(app: App) {
   const owner = userId(config.devLogin ? "olivia@example.com" : config.organizer || "olivia@example.com"), max = DEV_PEOPLE[1];
   for (const { group: base, hour, past, next } of config.many ? DEMOS : DEMOS.slice(0, 1)) {
     const found = await service.group(base.id);
-    // Someone's own group may have taken the name.
-    if (found && !found.demo) continue;
+    // Someone's own group may have taken the name, or the organizer deleted this one.
+    if ((found && !found.demo) || service.wasRemoved(base.id)) continue;
     const group: Group = found || { ...base, owner, listed: true, demo: true };
     if (!found) await service.saveGroup(group);
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);

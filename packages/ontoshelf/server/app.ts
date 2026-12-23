@@ -7,7 +7,7 @@ import { Auth, same, userId } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
 import { newId } from "../../../shared/server/ids.ts";
 import { data, simplePage, type Lang } from "../../../shared/server/pages.ts";
-import type { Group, SubjectRequest, User } from "../../../shared/server/records.ts";
+import type { Group, Removed, SubjectRequest, User } from "../../../shared/server/records.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../../shared/server/web.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import { bridgeManifest, bridgeModule, groupFiles } from "./agentic.ts";
@@ -40,11 +40,25 @@ export class App extends WebServer {
     if (many) {
       if (own) return { origin, answer: (c) => this.home(c) };
       const group = await service.groupAt(host);
-      return group && { origin: service.originOf(group), answer: (c) => this.group(group, c) };
+      if (group) return { origin: service.originOf(group), answer: (c) => this.group(group, c) };
+      const removed = await service.removedAt(host);
+      return removed && { origin: service.originOf(removed), answer: (c) => this.gone(removed, c) };
     }
     if (!own) return undefined;
     const group = await service.groupAt(host);
-    return { origin, answer: async (c) => (await this.signIn(c)) || (group ? this.group(group, c) : this.setUp(c)) };
+    const removed = await service.removedAt(host);
+    return { origin, answer: async (c) => (await this.signIn(c)) || (group ? this.group(group, c) : (removed && this.goneFeed(removed, c)) || this.setUp(c)) };
+  }
+
+  private goneFeed(removed: Removed, { res, path: at, method }: Context): boolean {
+    if (method !== "GET" || at !== FEED_PATH) return false;
+    json(res, this.service.goneFeed(removed), 200, PUBLIC);
+    return true;
+  }
+  /** The address of a group that was deleted. */
+  private async gone(removed: Removed, context: Context): Promise<boolean> {
+    if (this.goneFeed(removed, context)) return true;
+    throw new HttpError(404, "This study group was deleted by its organizer.", "この勉強会は、主催が削除しました。");
   }
 
   /** What every site here answers. */
@@ -134,7 +148,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     const input = await readJson(req);
     if (!many && !service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
     const id = many ? input.id : new URL(origin).hostname.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
-    if (many && !service.freeName(id)) throw /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(String(id))
+    if (many && !service.freeName(id, user)) throw /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(String(id))
       ? new HttpError(409, "This address is taken. Choose another one.", "このアドレスは使われています。別の名前にしてください。")
       : new HttpError(400, "Use 3 to 40 lowercase letters, digits and hyphens for the address.", "アドレスは、英小文字、数字、ハイフンで、3〜40文字にしてください。");
     if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.", "1人で開ける勉強会は20までです。");
@@ -288,6 +302,14 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       const { meetingUrl: _, ...rest } = group;
       await service.saveGroup({ ...rest, ...this.readGroup(input) });
       json(res, { ok: true });
+      return true;
+    }
+    if (at === "/api/manage/delete") {
+      if (plainLine(input.name, 60) !== group.name) throw new HttpError(400, "Type the name of the group exactly as it is.", "勉強会の名前を、表示のとおりに入力してください。");
+      const all = await events.of(group);
+      await service.removeGroup(group);
+      await this.meetings.closeAll(all);
+      json(res, { ok: true, next: service.config.many ? `${service.config.origin}/new` : "/" });
       return true;
     }
     if (at === "/api/manage/events") { json(res, { ok: true, id: (await events.create(group, input)).id }); return true; }
