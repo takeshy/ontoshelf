@@ -77,7 +77,7 @@ export function readQuery(params: URLSearchParams): SearchQuery | string {
   return query;
 }
 
-export function search(board: Board, query: SearchQuery): SearchResult {
+export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): SearchResult {
   const { subjects } = board, now = board.now(), lang = query.lang || "en";
   const named = (id: string) => ({ id, name: subjects.label(id, lang) });
   let subject: string | undefined;
@@ -111,7 +111,7 @@ export function search(board: Board, query: SearchQuery): SearchResult {
       : closed(a) - closed(b) || full(a) - full(b) || sure(a) - sure(b) || a.starts - b.starts) || a.id.localeCompare(b.id);
     return [...bySite.values()].map((list) => list.sort(order)[0]).sort(order);
   };
-  const pack = (found: Entry[]): Found[] => found.slice(0, MAX_RESULTS).map(({ site, facts }) => ({ group: site.id, name: site.name, site: `${site.origin}/`, event: facts }));
+  const pack = (found: Entry[]): Found[] => found.slice(0, most).map(({ site, facts }) => ({ group: site.id, name: site.name, site: `${site.origin}/`, event: facts }));
 
   const direct = run(subject);
   if (direct.length) {
@@ -132,3 +132,17 @@ export function search(board: Board, query: SearchQuery): SearchResult {
   }
   return { status: "none", ...(subject ? { subject: named(subject) } : {}), groups: [], total: 0 };
 }
+
+/** The list a person sees on the start page: by subject, or by a word in the name of a group or a session. */
+export function browse(board: Board, words: string, language: string | undefined, lang: string, most = 12): SearchResult {
+  const base = { lang, ...(language ? { language } : {}) }, result = search(board, { ...base, ...(words ? { subject: words } : {}) }, most);
+  if (!words || result.status === "found") return result;
+  const part = words.toLowerCase(), all = search(board, base, Infinity).groups;
+  const named = new Set(all.filter((g) => g.name.toLowerCase().includes(part)).map((g) => g.group)), now = board.now();
+  const titled = [...board.all()].filter((e) => e.starts > now && (!language || e.keys.has(`${language}|${ANY}`)) && !named.has(e.site.id) && e.facts.title?.toLowerCase().includes(part)).sort((a, b) => a.starts - b.starts);
+  const groups = new Map(titled.reverse().map((e): [string, Found] => [e.site.id, { group: e.site.id, name: e.site.name, site: `${e.site.origin}/`, event: e.facts }]));
+  const found = [...all.filter((g) => named.has(g.group)), ...groups.values()];
+  return found.length ? { status: "found", groups: found.slice(0, most), total: found.length } : result;
+}
+/** The languages of the sessions to come, for the start page's menu. */
+export const languagesHeld = (board: Board) => [...new Set([...board.all()].filter((e) => e.starts > board.now()).flatMap((e) => (e.facts.languages || []).map((l) => l.toLowerCase())))].sort();

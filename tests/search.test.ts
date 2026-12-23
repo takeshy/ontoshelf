@@ -142,3 +142,13 @@ test("comparisons take listed groups only, three at most", async () => {
   assert.ok(!network.text.includes("type-night"));
   assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
 });
+
+test("the start page finds sessions without an AI: by subject, by name, and with a hint when nothing fits", async () => {
+  const page = async (query: string) => (await run.call(`/?${query}`, { accept: "text/html" })).text;
+  const all = await page("");
+  assert.match(all, /class="search"/); assert.match(all, /\/events\//);
+  assert.match(await page("q=TypeScript"), /TypeScript Circle/);
+  const named = await page("q=type+night"); assert.match(named, /Type Night/); assert.ok(!named.includes("<p>TypeScript Circle</p>"));
+  assert.match(await page("q=zzzzzz"), /Nothing found/);
+  assert.ok(!(await page(`q=${encodeURIComponent('"><script>x')}`)).includes("<script>x"), "the visitor's words are text");
+});

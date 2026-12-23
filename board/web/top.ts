@@ -2,7 +2,7 @@ import { inLang } from "../../shared/lang.ts";
 import { FORMATS, LEVELS, type Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "../server/search.ts";
 import { ask, mount, whenAnswered, type Actions } from "../../shared/web/assistant.ts";
-import { api, el, lang, say, when } from "../../shared/web/common.ts";
+import { api, el, lang, localTimes, say, when } from "../../shared/web/common.ts";
 import { HANDOVER } from "./handover.ts";
 
 let last: { conditions: Conditions; sites: Map<string, { site: string; name: string }> } | undefined;
@@ -67,6 +67,7 @@ export function registerActions(actions: Actions) {
 }
 
 if (typeof document !== "undefined") {
+  localTimes();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
   void mount({ base: `${location.origin}/`, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

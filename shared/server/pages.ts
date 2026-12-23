@@ -1,4 +1,4 @@
-import { pick, type Lang, type Words } from "../lang.ts";
+import { pick, type Lang, type Words, dayParts } from "../lang.ts";
 
 export { pick, type Lang };
 export interface Person { email: string; name: string; role: Words }
@@ -46,18 +46,9 @@ export function assistant(lang: Lang, heading: string, intro: string) {
 </section>`;
 }
 
-export const KEY_STEPS = (lang: Lang) => {
-  const say = pick(lang);
-  return `<section id="key-guide" class="panel" hidden>
-<h2>${say("Add your AI key to start", "はじめに、AIのキーを設定してください")}</h2>
-<ol>
-<li>${say("Open <strong>AI model settings</strong> below the chat.", "チャットの下の<strong>⚙ AIモデル設定</strong>を開きます。")}</li>
-<li>${say("Connect Otari or OpenRouter, or paste a key from another provider.", "OtariかOpenRouterに接続するか、ほかの提供元のキーを貼り付けます。")}</li>
-<li>${say("Choose a model, then ask your question.", "モデルを選んで、質問します。")}</li>
-</ol>
-<p>${say("The key stays in this browser. Requests go straight to the provider.", "キーはこのブラウザの中にだけ保存され、依頼は提供元へ直接送られます。")}</p>
-</section>`;
-};
+// The browser writes these again in the visitor's own zone.
+export const clock = (iso: string, end: string) => `<time class="clock" datetime="${escape(iso)}" data-end="${escape(end)}">${escape(iso.slice(11, 16))} – ${escape(end.slice(11, 16))}</time>`;
+export const day = (iso: string, lang: Lang, zone: string) => { const [number, month, weekday] = dayParts(iso, lang, zone); return `<time class="day" datetime="${escape(iso)}"><span>${month}</span><b>${number}</b><span>${weekday}</span></time>`; };
 
 /** `fixed` leaves out the language switch, for a page whose address cannot be opened again. */
 export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean }) {

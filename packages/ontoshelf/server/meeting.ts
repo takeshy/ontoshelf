@@ -94,7 +94,7 @@ export async function liveKitRooms(settings: NonNullable<Config["livekit"]>): Pr
     async token(event, user) {
       const until = event.ends_ms + OVERRUN_MS;
       const token = new sdk.AccessToken(settings.apiKey, settings.apiSecret, { identity: user.id, name: user.name, ttl: Math.max(60, Math.ceil((until - Date.now()) / 1000)) });
-      token.addGrant({ roomJoin: true, room: event.id, canPublish: true, canSubscribe: true, canPublishData: false });
+      token.addGrant({ roomJoin: true, room: event.id, canPublish: true, canSubscribe: true, canPublishData: true });
       return { url: settings.url, token: await token.toJwt() };
     },
     async close(event) {

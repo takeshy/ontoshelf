@@ -2,16 +2,17 @@ import { compareFiles, topFiles } from "../board/server/agentic.ts";
 import { comparePage, runPage, topPage } from "../board/server/pages.ts";
 import { factsKey } from "../shared/server/agentic.ts";
 import { messagePage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
-import { BOARD, circle, night, now, origin, rust, today } from "./data.ts";
+import { BOARD, circle, coming, facts, night, now, origin, rust, today, vocabulary } from "./data.ts";
 import { page, Refusal, type Page } from "./frame.ts";
 
 export default { title: "Board/Pages" };
 
 const top = (key: boolean) => (lang: Lang): Page => {
-  return { html: topPage(lang, "/compare/ts-circle,type-night/"), files: topFiles(BOARD), key };
+  return { html: topPage(lang, { words: "", held: ["en", "ja"], result: { status: "found", total: 1, groups: [{ group: circle.id, name: circle.name, site: `${origin}/`, event: facts(coming[0]) }] } }, "/compare/ts-circle,type-night/"), files: topFiles(BOARD), key };
 };
 export const Start = page(top(true));
 export const StartWithoutKey = page(top(false));
+export const StartNothingFound = page((lang) => ({ html: topPage(lang, { words: "guard", held: ["en"], result: { status: "choose_subject", total: 0, groups: [], choices: [vocabulary.view("type-guards", lang)] } }), files: topFiles(BOARD) }));
 
 const compared = [{ ...circle, origin }, night, rust];
 export const Compare = page((lang) => ({

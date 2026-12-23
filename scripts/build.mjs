@@ -1,6 +1,6 @@
 // Builds the browser files of the board and of the study group package, and the package's server.
 //   node scripts/build.mjs [board] [ontoshelf] [stories]     without names: the board and the package
-import { cp, rm } from "node:fs/promises";
+import { cp, readFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 
 const wanted = process.argv.slice(2), pick = (name) => !wanted.length || wanted.includes(name);
@@ -27,6 +27,12 @@ if (wanted.includes("stories")) await site("stories", ["stories/parts.ts"]);
 if (pick("ontoshelf")) {
   const root = "packages/ontoshelf";
   await site(root, [shared, ...["group", "bridge", "manage", "meet"].map((n) => `${root}/web/${n}.ts`)]);
+  // What changes a camera's background: Google's MediaPipe, served from here so that no visitor has to ask another company for it.
+  const { version } = JSON.parse(await readFile("node_modules/@mediapipe/tasks-vision/package.json", "utf8")), vision = `${root}/dist/assets/vision/${version}`;
+  if (!(await readFile(`${root}/web/devices.ts`, "utf8")).includes(`/assets/vision/${version}"`)) throw new Error(`web/devices.ts must name MediaPipe ${version}.`);
+  await cp(`${root}/web/static/vision`, vision, { recursive: true });
+  await cp(`${root}/web/static/backgrounds`, `${root}/dist/assets/backgrounds`, { recursive: true });
+  for (const file of ["vision_wasm_internal.js", "vision_wasm_internal.wasm"]) await cp(`node_modules/@mediapipe/tasks-vision/wasm/${file}`, `${vision}/${file}`);
   // Node.js does not run TypeScript from node_modules, so the package carries one JavaScript file.
   await build({ entryPoints: [`${root}/server/cli.ts`], outfile: `${root}/dist/cli.js`, bundle: true, packages: "external", platform: "node", format: "esm", target: "node24", banner: { js: "#!/usr/bin/env node" }, logLevel: "warning" });
 }

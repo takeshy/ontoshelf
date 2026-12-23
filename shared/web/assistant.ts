@@ -32,7 +32,7 @@ export function ask(text: string): boolean {
   input.value = text;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("assistant")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (!hasKey()) { input.focus(); return false; }
+  if (!hasKey()) { document.querySelector<HTMLButtonElement>("#assistant-status button")?.click(); return false; }
   send.click();
   return true;
 }
@@ -73,17 +73,20 @@ export async function mount(options: { base: string; greeting: string; review?: 
         if (!turns) for (const run of afterTurn.splice(0)) setTimeout(run, 0);
       }
     };
-    const guide = document.getElementById("key-guide");
-    if (guide) guide.hidden = hasKey();
     if (hasKey()) {
       status.textContent = say("The assistant is ready.", "アシスタントを使えます。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
     } else {
-      // The runtime's first message says what the site does, in English, and then how to set up a key.
-      const first = document.querySelector("#ns-msgs .ns-msg.bot"), how = first?.textContent?.split("\n\n").at(-1);
-      if (ja && first && how) first.textContent = `${options.greeting}\n\n${ja.inJapanese(how) || how}`;
-      status.textContent = say("The assistant needs your AI provider key. Add it in AI model settings below the chat.", "アシスタントを使うには、AIのキーが必要です。チャットの下の「⚙ AIモデル設定」で設定してください。");
+      // The runtime explains the key in three places. One is enough: the line above the chat, with a button to the form.
+      document.getElementById("assistant")!.classList.add("no-key");
+      const first = document.querySelector("#ns-msgs .ns-msg.bot"), repeated = document.querySelector("#agent-app .ns-settings-body > .ns-hint.warn:last-child, #agent-app #ns-profile-hint");
+      if (first) first.textContent = options.greeting;
+      if (repeated) repeated.textContent = "";
+      const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings");
+      if (form) form.open = false;
+      status.replaceChildren(say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
+        el("button", { type: "button", className: "secondary", onclick: () => { if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect an AI", "AIをつなぐ")));
     }
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;

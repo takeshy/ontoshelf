@@ -8,7 +8,7 @@ import { pick } from "../lang.ts";
 import { devLoginPage, messagePage, type Lang, type Person } from "./pages.ts";
 import type { User } from "./records.ts";
 
-export const TYPES: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".map": "application/json" };
+export const TYPES: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".jpg": "image/jpeg", ".wasm": "application/wasm" };
 
 const LANG = "lang";
 
@@ -96,12 +96,12 @@ export abstract class WebServer {
     this.limiter.check(`${name}:${forwarded || req.socket.remoteAddress}`, max, Date.now());
   }
 
-  protected html(res: ServerResponse, body: string, { status = 200, frames = [], forms = "'self'" }: { status?: number; frames?: string[]; forms?: string } = {}) {
+  protected html(res: ServerResponse, body: string, { status = 200, frames = [], forms = "'self'", meeting = false }: { status?: number; frames?: string[]; forms?: string; meeting?: boolean } = {}) {
     send(res, status, TYPES[".html"], body, {
       "Cache-Control": "no-store", "Referrer-Policy": "strict-origin-when-cross-origin",
       // The visitor chooses the AI provider, so the browser may connect to any address.
       "Content-Security-Policy": [
-        "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:", "connect-src *", "worker-src 'self' blob:", "media-src 'self' blob:",
+        "default-src 'self'", `script-src 'self'${meeting ? " 'wasm-unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https:${meeting ? " blob:" : ""}`, "connect-src *", "worker-src 'self' blob:", "media-src 'self' blob:",
         `frame-src ${["'self'", ...frames].join(" ")}`, "object-src 'none'", "base-uri 'none'", ...(forms ? [`form-action ${forms}`] : []), "frame-ancestors 'none'",
       ].join("; "),
     });
@@ -115,7 +115,8 @@ export abstract class WebServer {
     let body: Buffer;
     try { body = await readFile(path.join(this.root, "dist", folder, relative)); } catch { throw new HttpError(404, "There is no such file.", "ファイルが見つかりません。"); }
     send(res, 200, TYPES[path.extname(relative)] || "application/octet-stream", body, {
-      "Cache-Control": "no-cache",
+      // Nine megabytes that change only with the version in their address.
+      "Cache-Control": name.startsWith("/assets/vision/") ? "public, max-age=31536000, immutable" : "no-cache",
       ...(name === "/runtime/sandbox-worker.js" ? { "Content-Security-Policy": "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" } : {}),
     });
     return true;

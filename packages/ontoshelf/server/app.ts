@@ -184,7 +184,7 @@ export class App extends WebServer {
       const meet = /^\/meet\/([a-z0-9-]+)$/.exec(at);
       if (meet) {
         const event = await events.get(group, meet[1]);
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }), { meeting: true });
         return true;
       }
       const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);

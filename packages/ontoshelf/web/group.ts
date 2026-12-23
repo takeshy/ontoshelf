@@ -147,19 +147,23 @@ async function showApply() {
   const join = el("a", { className: "button", href: `/meet/${facts.event_id}` }, say("Join the meeting", "会議に入る"));
   if (page.over) { box.replaceChildren(el("p", {}, say("This session is over.", "この回は終わりました。"))); return; }
   if (applied || m.organizer) {
-    box.replaceChildren(el("p", {}, applied ? say("You have applied. ", "申し込み済みです。") : say("You run this group. ", "あなたが主催の勉強会です。"), now < start ? say(`The meeting opens at ${when(facts.starts_at)}.`, `会議は${when(facts.starts_at)}に開きます。`) : ""), now >= start && now < end ? join : "");
+    const open = now >= start && now < end;
+    box.replaceChildren(el("p", { className: "verdict" }, applied ? say("You have applied", "申し込み済みです") : say("You run this group", "あなたが主催の勉強会です")),
+      el("p", {}, open ? say("The meeting is open.", "会議が開いています。") : say(`Open this page again at ${when(facts.starts_at)}. The button to join appears here.`, `${when(facts.starts_at)}になったら、このページを開いてください。ここに「会議に入る」ボタンが出ます。`), !open && applied ? say(" We send no reminder, so please note the time.", "お知らせのメールは送らないので、日時を控えておいてください。") : ""), open ? join : "");
+    // Someone who waits on this page sees the button when it is time.
+    if (now < start && start - now < 12 * 3600_000) setTimeout(() => void showApply(), start - now + 1000);
     return;
   }
   const judgement = judgeApplication(facts, m.user ? false : undefined, { lang });
   const message = el("p", { role: "alert" });
   const blocked = refusal(judgement, lang);
   box.replaceChildren(blocked ? el("p", {}, blocked)
-    : !m.user ? el("a", { className: "button", href: signInUrl() }, say("Sign in to apply", "ログインして申し込む"))
+    : !m.user ? el("div", {}, el("a", { className: "button", href: signInUrl() }, say("Sign in to apply", "ログインして申し込む")), el("p", { className: "note" }, say("You sign in with a Google account, and come back to this page.", "Googleアカウントでログインすると、このページに戻ります。")))
     : el("button", { type: "button", onclick: async () => {
       if (!(await confirmDialog(applyReview(facts, m.user!.name)))) return;
       try { const result = await apply(facts.event_id); if (!result.ok) message.textContent = String(result.reason); }
       catch { message.textContent = say("We do not know whether it went through. Reload the page to see.", "申し込めたかどうか分かりません。ページを読み込み直して確かめてください。"); }
-    } }, say("Apply", "申し込む")), message, RECORDED ? el("p", { className: "note" }, RECORDED) : "");
+    } }, say("Apply", "申し込む")), message, RECORDED && !blocked ? el("p", { className: "note" }, RECORDED) : "");
 }
 
 async function showMinutes() {

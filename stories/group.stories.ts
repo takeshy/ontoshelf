@@ -58,10 +58,10 @@ const meet = (answer?: unknown, recorded = true) => (lang: Lang): Page => ({
 });
 export const MeetingLobby = page(meet());
 export const MeetingLobbyNotRecorded = page(meet(undefined, false));
-export const MeetingServerStarting = page(meet({ state: "preparing" }), "#app button");
-export const MeetingElsewhere = page(meet({ state: "elsewhere", url: "https://meet.example.com/ts-circle" }, false), "#app button");
-export const MeetingStandIn = page(meet({ state: "ready", demo: true }), "#app button");
-export const MeetingNotApplied = page(meet(new Refusal(403, { code: "not_applied" })), "#app button");
-export const MeetingNotSignedIn = page(meet(new Refusal(401, { code: "sign_in" })), "#app button");
+export const MeetingServerStarting = page(meet({ state: "preparing" }), "#join");
+export const MeetingElsewhere = page(meet({ state: "elsewhere", url: "https://meet.example.com/ts-circle" }, false), "#join");
+export const MeetingStandIn = page(meet({ state: "ready", demo: true }), "#join");
+export const MeetingNotApplied = page(meet(new Refusal(403, { code: "not_applied" })), "#join");
+export const MeetingNotSignedIn = page(meet(new Refusal(401, { code: "sign_in" })), "#join");
 
 export const DemoSignIn = page((lang) => ({ html: devLoginPage(lang, [{ email: "max@example.com", name: max.name, role: { en: "has applied before", ja: "申し込んだことがある人" } }, { email: "nina@example.com", name: "Nina Newcomer", role: { en: "has not applied yet", ja: "まだ申し込んでいない人" } }], { next: "/" }) }));

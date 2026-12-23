@@ -27,3 +27,5 @@ const FORMAT: Record<Format, Words> = {
 };
 export const levelName = (level: Level, lang: Lang) => LEVEL[level][lang];
 export const formatName = (format: Format, lang: Lang) => FORMAT[format][lang];
+/** A language in the words of the page. */
+export const languageName = (code: string, lang: Lang) => { try { return new Intl.DisplayNames([lang], { type: "language" }).of(code) || code; } catch { return code; } };

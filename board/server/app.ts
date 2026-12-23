@@ -9,7 +9,7 @@ import { type Context, type Place, TYPES, WebServer } from "../../shared/server/
 import { compareFiles, topFiles } from "./agentic.ts";
 import type { Board } from "./board.ts";
 import { comparePage, runPage, topPage } from "./pages.ts";
-import { readQuery, search } from "./search.ts";
+import { browse, languagesHeld, readQuery, search } from "./search.ts";
 
 export const MAX_COMPARED = 3;
 // Fictional people for work on one machine.
@@ -56,8 +56,9 @@ export class App extends WebServer {
     }
     if (method !== "GET") return false;
     if (at === "/") {
-      const { example } = board.config, files = topFiles(origin) as { manifest: { networks: { sample_queries: string[] }[] } } & ReturnType<typeof topFiles>;
-      this.html(res, topPage(lang, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
+      const { example } = board.config, words = (url.searchParams.get("q") || "").trim().slice(0, 80), held = languagesHeld(board), language = held.find((l) => l === url.searchParams.get("in"));
+      if (words) this.limit(context, "search", 60);
+      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
       return true;
     }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
