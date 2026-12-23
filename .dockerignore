@@ -8,3 +8,8 @@ tests
 .storybook
 stories
 storybook-static
+tmp
+packages/ontomeet/livekit/keys
+packages/ontomeet/livekit/recordings
+**/*.tfvars
+**/*.tfstate*

@@ -93,11 +93,12 @@ npm run build && npm run check:site -- <agentic-webの複製の場所> [Chrome�
 
 `infra/cloud/` は未適用。費用が発生し、データベースには削除保護がかかる。1台のVMで掲示板と勉強会のサーバーを動かす。
 
-1. `terraform -chdir=infra/cloud init`、`plan`、`apply`（`project_id` と `app_image` を渡す）。録音は30日で自動的に消える（`recording_days` で変えられる）。議事録は残る。
-2. 掲示板のホスト、勉強会のホスト、そのワイルドカード（`board.example.com`、`groups.example.com`、`*.groups.example.com`）を、出力された `ip_address` に向ける。
-3. Google の OAuth クライアントを作り、両方の `<アドレス>/auth/google` をリダイレクト先に登録する。
-4. `infra/cloud/app.env.example` を埋め、シークレット `ontomeet-env` の版として登録する。
-5. イメージを作って Artifact Registry に送り、VMを再起動する。設定やイメージを替えたときも再起動で反映する。
+1. Google の OAuth クライアントを作り、掲示板と勉強会の `<アドレス>/auth/google` をリダイレクト先に登録する。
+2. `infra/cloud/app.env.example` を `app.env` に写して埋める。Git管理外で、シークレット `ontomeet-env` に登録される。
+3. `bash infra/cloud/deploy.sh <プロジェクトID>` を動かす。置き場、イメージ、設定、VMの順に作る。Terraformは変更の前に確認を求める。録音は30日で自動的に消える（`recording_days`）。議事録は残る。
+4. 掲示板のホスト、勉強会のホスト、そのワイルドカード（`board.example.com`、`groups.example.com`、`*.groups.example.com`）を、表示されたIPアドレスに向ける。
+
+コードや設定を替えたときは、コミットして3をもう一度行う。VMが再起動し、そのあいだ数分止まる。Terraformの状態は `infra/cloud/terraform.tfstate` に残る。Git管理外なので、なくさないように控える。
 
 会議サーバーを自宅に置くときは、`RECORDING_BUCKET` を出力の `recording_bucket` にし、`recorder_account` の鍵を `livekit/keys/recorder.json` に置く。この鍵でできるのは録音の追加だけ。
 
