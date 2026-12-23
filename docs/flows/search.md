@@ -1,0 +1,76 @@
+---
+type: "Flow"
+title: "検索と案内役"
+description: "トップの検索、一覧、AIの案内役が使う検索の決まり。絞り込み、並び順、見つからないときの広げ方。"
+tags: [flow, search]
+sources:
+  - id: search
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/search.ts"
+    title: "board/server/search.ts"
+  - id: top
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts"
+    title: "board/web/top.ts"
+  - id: agentic
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts"
+    title: "board/server/agentic.ts"
+  - id: reading
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/reading.ts"
+    title: "board/web/reading.ts"
+  - id: candidates
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/candidates.ts"
+    title: "board/web/candidates.ts"
+  - id: tests
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/search.test.ts"
+    title: "tests/search.test.ts"
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+---
+
+# 検索と案内役
+
+検索は1つ。トップの一覧（AIもJavaScriptも不要）も、案内役の `search_groups` も、同じ `search()` を通る。[^search]
+
+## 絞り込み
+
+| 条件 | 扱い |
+| --- | --- |
+| 分野 | 下位の分野の回も含む |
+| 言語、形式 | 一致するものだけ |
+| レベル | 登録がない回は残し、判定で「未確定」にする |
+| 時期 | 開始時刻で見る。始まった回は出さない |
+| `covered` | 始まった回から、確定した「扱った話題」で探す |
+
+結果は1つの勉強会につき1回だけ。案内役には3件まで、トップの一覧は12件まで返す。[^search]
+
+## 並び順
+
+締め切り前 → 空席あり → レベルが登録済み → 早い順。`covered` のときは新しい順。[^search]
+
+## 結果の状態
+
+| 状態 | 意味 |
+| --- | --- |
+| `found` | 見つかった。4件以上なら、下位の分野を `choices` で示す |
+| `widened` | その分野になかったので、上位の分野で見つけた。元の分野は `widenedFrom` |
+| `choose_subject` | 言葉が1つの分野に決まらない。`choices` から選ぶ |
+| `none` | 上位まで広げてもない |
+
+トップの一覧では、分野で見つからないときに、勉強会の名前と回の題名も探す。[^search]
+
+## 検索キー
+
+回ごとに「言語 × 分野（上位も含む）」のキーを先に作っておき、検索はその一致を見る。扱った話題は別の `past:` キーになる。だから、語彙が変わると全部作り直す。[^search] 絞り込み、広げ方、件数にはテストがある。[^tests]
+
+## 案内役の動き
+
+1. 訪問者の言葉から条件を分け、`search_groups` を呼ぶ。分野は訪問者の言葉のまま渡し、IDに直すのは語彙。[^agentic]
+2. 答えの下に、AIが何を書いたかに関係なく、ページが候補ごとに「詳しく」と「申し込む」のボタンを置く。[^candidates]
+3. 2件以上なら「比べる」ボタンも出る。条件は `sessionStorage` で[比較](compare.md)ページへ引き継ぐ。[^top]
+
+内蔵のモデルを使うときは、発言を条件の用紙に直し、読み取った条件を画面に出す。訪問者はそこを直して探し直せる。[^reading]
+
+[^search]: [board/server/search.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/search.ts)
+[^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)
+[^agentic]: [board/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts)
+[^reading]: [board/web/reading.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/reading.ts)
+[^candidates]: [board/web/candidates.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/candidates.ts)
+[^tests]: [tests/search.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/search.test.ts)

@@ -1,0 +1,76 @@
+---
+type: "Rule"
+title: "判定の規則"
+description: "申し込めるか、条件に合うかをonto-tsで決める規則。「合う・合わない・未確定」の3つの結果と、その根拠の出し方。"
+tags: [rules, onto-ts]
+sources:
+  - id: judge
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
+    title: "shared/judge.ts"
+  - id: facts
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts"
+    title: "shared/facts.ts"
+  - id: tests
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts"
+    title: "tests/judge.test.ts"
+  - id: events
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
+    title: "packages/ontoshelf/server/events.ts"
+  - id: words
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts"
+    title: "shared/web/judgement.ts"
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+---
+
+# 判定の規則
+
+合うかどうかを決めるのは、AIでも画面のコードでもなく、`shared/judge.ts` の1か所。同じ規則を、勉強会のサーバー、勉強会の画面、掲示板の画面が使う。
+
+## 3つの結果
+
+| 値 | 画面の言葉 | 意味 |
+| --- | --- | --- |
+| `entailed` | 合う | 事実から確かに言える |
+| `refuted` | 合わない | 事実から確かに否定できる |
+| `unknown` | 未確定 | 登録されていない事実がある |
+
+「未確定」を「合う」として見せない。[^words] 足りない事実は `missing` に入るので、画面はそれを訪問者に聞ける。[^judge]
+
+## 条件
+
+| キー | 満たす条件 | 使う判定 |
+| --- | --- | --- |
+| `seats` | 残席が1以上 | 両方 |
+| `deadline` | 締め切りを過ぎていない | 両方 |
+| `duplicate` | まだ申し込んでいない | 申し込めるか |
+| `subject` | 希望の分野か、その下位の分野 | 条件に合うか |
+| `language` | 希望の言語で開かれる | 条件に合うか |
+| `level` | 希望のレベルが対象に入る | 条件に合うか |
+| `requires` | 持ち物を全部持っている | 条件に合うか |
+| `schedule` | 予定と重ならない | 条件に合うか |
+
+- `judgeApplication`（申し込めるか）は、最初の3つ。
+- `judgeMatch`（条件に合うか）は、`seats`、`deadline`、`requires` と、訪問者が挙げた条件。挙げなかった条件は規則に入れない。[^judge]
+
+## 閉じる一覧と閉じない一覧
+
+onto-tsは、書かれていないことを「偽」とせず「不明」とみなす。そのため、一覧を「これで全部」と閉じるかどうかで結果が変わる。
+
+- **閉じる:** 言語、レベル、持ち物。登録があれば完全な一覧とみなすので、入っていない言語は「合わない」になり、持ち物が `[]` なら「合う」になる。
+- **閉じない:** 分野。登録された分野と違っても「合わない」とは言えず「未確定」になる。[^judge] [^tests]
+
+残席、締め切り、予定の重なりの計算はonto-tsの外（`compute`）で行い、結果だけを渡す。[^facts]
+
+## 満席の扱い
+
+`onlyFull` は、満席だけが妨げになっているかを見る。そうであれば、[申し込み](../flows/apply.md)はキャンセル待ちに進める。[^events]
+
+## 申し込みは「確か」なときだけ
+
+サーバーは、結果が `entailed` のときだけ席を渡す。だから、定員か締め切りが未登録の回は申し込みを受け付けない。[^events]
+
+[^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
+[^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
+[^tests]: [tests/judge.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts)
+[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
+[^words]: [shared/web/judgement.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts)

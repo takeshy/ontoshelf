@@ -1,0 +1,72 @@
+---
+type: "Data Model"
+title: "回の事実（EventFacts）"
+description: "サイト間とエージェント間を渡る、1回の勉強会の型の決まったデータ。日時、定員、分野など。"
+tags: [data, facts, feed]
+sources:
+  - id: types
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/types.ts"
+    title: "shared/types.ts"
+  - id: facts
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts"
+    title: "shared/facts.ts"
+  - id: feed
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts"
+    title: "shared/feed.ts"
+  - id: service
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
+    title: "packages/ontoshelf/server/service.ts"
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+---
+
+# 回の事実（EventFacts）
+
+サイトの外へ出る回の情報は、すべてこの形になる。登録されていない値は、空の値にせず項目ごと省く。省かれた項目を使う規則は「未確定」になる。[^types]
+
+## 項目
+
+| 項目 | 内容 |
+| --- | --- |
+| `event_id` | 回のID。必須。英小文字、数字、ハイフンで64文字まで |
+| `title` | 題名。80文字まで |
+| `starts_at`、`ends_at`、`deadline` | ISO 8601。時差の指定が必須 |
+| `capacity`、`registered` | 定員と申込数 |
+| `level` | `beginner`、`intermediate`、`advanced` の一覧 |
+| `requires` | 持ち物。`[]` は「何も要らない」と主催が答えたこと |
+| `subjects` | 分野のID（[語彙](../rules/vocabulary.md)） |
+| `languages` | BCP 47のコード |
+| `format` | `talk`、`hands-on`、`reading`、`co-working`、`discussion` |
+| `covered_topics` | 主催が確定した「扱った話題」だけ |
+| `source` | その回のページ |
+
+分野と言語には、勉強会そのものに付けたものも足される。[^service]
+
+## 受け取る側の検証
+
+`readFacts` は、知っている項目を正しい型のときだけ残す。
+
+- 相手のサイトを指定して読むとき、`source` がそのサイトのものでなければ、全体を捨てる。
+- 一覧に1つでも不正な値があれば、その一覧ごと「不明」にする。1つだけ落とすと、完全な一覧だと偽ることになるため。[^facts]
+
+## 公開の範囲
+
+主催は回ごとに、残席（`capacity` と `registered`）と、扱った話題を公開しないことを選べる。公開しなくても、申し込みの判定には本当の値を使う。[^service]
+
+## 公開ファイル `/ontoshelf.json`
+
+勉強会のサイトが掲示板のために出すファイル。形は `Feed`。[^feed]
+
+| 項目 | 内容 |
+| --- | --- |
+| `ontoshelf` | 形式の版。`1` |
+| `id`、`name` | 希望する短い名前と、勉強会の名前 |
+| `boards` | 載せてよい掲示板。空ならどこにも載らない |
+| `wanted_subjects` | 語彙に足してほしい分野。20件まで |
+| `sessions` | 回の事実。500件まで。これからの回を近い順、続けて終わった回を新しい順 |
+
+使われ方は[掲載](../flows/listing.md)。
+
+[^types]: [shared/types.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/types.ts)
+[^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
+[^feed]: [shared/feed.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts)
+[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)

@@ -1,0 +1,60 @@
+---
+type: "Decision"
+title: "設計で決めていること"
+description: "実装を読むだけでは理由が分かりにくい決めごとと、その根拠。"
+tags: [decisions]
+sources:
+  - id: readme
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
+    title: "README.ja.md"
+  - id: store
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts"
+    title: "shared/server/store.ts"
+  - id: board
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts"
+    title: "board/server/board.ts"
+  - id: seed
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts"
+    title: "packages/ontoshelf/server/seed.ts"
+  - id: events
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
+    title: "packages/ontoshelf/server/events.ts"
+  - id: start
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
+    title: "packages/ontoshelf/server/start.ts"
+  - id: vendor
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/README.md"
+    title: "vendor/agentic/README.md"
+  - id: build
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs"
+    title: "scripts/build.mjs"
+generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+---
+
+# 設計で決めていること
+
+| 決めたこと | 理由・結果 |
+| --- | --- |
+| 掲示板は写しだけを持つ | 正本は勉強会のサイト。掲示板の残席は最後に読んだ時点のもので、比較と申し込みのときは勉強会のサイトで確かめる[^readme] |
+| 載せるかは相手のサイトが決める | 誰が登録を頼んでも、サイトの `boards` にこの掲示板がなければ載せない[^board] |
+| 1日答えないサイトは検索から外す | 答えれば自動で戻る。運営の取り下げは自動では戻らない[^board] |
+| 定員か締め切りが未登録なら受け付けない | 申し込めるのは、規則で確かに開いていると言えるときだけ[^events] |
+| 取り消しは開始まで。締め切り後もできる | 空いた席はその場で、待っている先頭の人に渡る[^events] |
+| サーバーは1台ずつ | 状態をメモリに持つ。SQLiteのファイルも1つのサーバーしか開けない[^readme] [^store] |
+| 参照実装を変更しない | 直しは外側から差し替える。更新はフォルダーごと入れ替える[^vendor] |
+| パッケージのサーバーはJavaScript1本に束ねる | Node.jsは `node_modules` の中のTypeScriptを動かさない[^build] |
+| 掲示板のサーバーはTypeScriptのまま動かす | Node.js 24以降が前提 |
+| 勉強会が消えても、アドレスは元の主催だけが使える | 古いリンクが、別の人の勉強会に着くのを防ぐ[^readme] |
+| デモ参加者は、ほかの人の勉強会で席を取らない | 試すたびに満席になってしまうため[^events] |
+| デモの回は動いているサイトにも足す | 1時間ごとに確かめ、すでにある回の日時は変えない[^seed] [^start] |
+
+関連: [信頼の境界](trust-boundaries.md)、[判定の規則](judgement.md)、[ストア](../data/store.md)
+
+[^readme]: [README.ja.md](https://github.com/takeshy/ontoshelf/blob/main/README.ja.md)
+[^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
+[^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
+[^seed]: [packages/ontoshelf/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts)
+[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
+[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
+[^vendor]: [vendor/agentic/README.md](https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/README.md)
+[^build]: [scripts/build.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs)
