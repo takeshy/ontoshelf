@@ -6,10 +6,10 @@ import { conditionList, statusText } from "../../shared/web/judgement.ts";
 
 /** Without a judgement, the visitor asked who covered a subject, and this session did. */
 export interface Verdict { facts: EventFacts; judgement?: Judgement }
-interface Options { notCovered: boolean; label: (subject: string) => string; answer: (item: string, yes: boolean) => void; apply?: () => void }
+interface Options { notCovered: boolean; note?: string; label: (subject: string) => string; answer: (item: string, yes: boolean) => void; apply?: () => void }
 
 /** One group's card on the comparison page. Returns the things to bring that it asks the visitor about. */
-export function fillCard(card: HTMLElement, group: { id: string; name: string }, verdict: Verdict | undefined, { notCovered, label, answer, apply }: Options): string[] {
+export function fillCard(card: HTMLElement, group: { id: string; name: string }, verdict: Verdict | undefined, { notCovered, note, label, answer, apply }: Options): string[] {
   const site = el("p", {}, el("a", { href: visitPath(group.id) }, say("Open this group's site", "この勉強会のサイトを開く")));
   card.className = "card";
   card.replaceChildren(el("h3", {}, group.name));
@@ -29,6 +29,6 @@ export function fillCard(card: HTMLElement, group: { id: string; name: string },
   const open = judgement.conditions.find((c) => c.key === "requires" && c.status === "unknown")?.items || [];
   const button = (item: string, yes: boolean) => el("button", { type: "button", className: "secondary", onclick: () => answer(item, yes) }, yes ? say("Yes", "はい") : say("No", "いいえ"));
   const wait = onlyFull(judgement);
-  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), apply && (judgement.status !== "refuted" || wait) ? el("p", {}, el("button", { type: "button", onclick: apply }, wait ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む"))) : "", site);
+  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), apply && (judgement.status !== "refuted" || wait) ? el("p", {}, el("button", { type: "button", onclick: apply }, wait ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む"))) : "", note ? el("p", { className: "note" }, note) : "", site);
   return open;
 }

@@ -170,6 +170,8 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app .ns-header { border: 0; padding: 8px 20px; flex-wrap: wrap; gap: 8px; } #agent-app .ns-title { display: none; }
 #agent-app .ns-llmbadge { margin: 0 auto 0 0; padding: 0; border: 0; background: none; color: var(--soft); font-weight: 500; font-size: 14px; } #agent-app .ns-llmbadge.error { color: var(--no); font-weight: 600; } #agent-app .ns-llmbadge.real { color: var(--yes); }
 #agent-app .ns-devtoggle { font-size: 14px; font-weight: 500; }
+/* Why it failed, which the runtime puts only in a tooltip. */
+#agent-app .ns-llmbadge.error { white-space: normal; overflow: visible; max-width: 100%; } #agent-app .ns-llmbadge.error[title]::after { content: attr(title); display: block; font-weight: 400; color: var(--soft); }
 #assistant-status:has(button) { padding-top: 16px; padding-bottom: 16px; font-size: 16px; color: var(--ink); } #assistant-status button { display: block; margin-top: 10px; }
 /* Until an AI is connected there is nothing to watch or to tune. */
 .no-key #agent-app :is(.ns-header, .ns-action-status, .ns-agents, .ns-in-use, .ns-settings-body > label:has(#ns-profile), .ns-settings-body > div:has(> label > #ns-profile)) { display: none; }

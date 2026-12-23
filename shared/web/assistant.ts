@@ -4,6 +4,7 @@ import { boardsAi, tellBoard } from "./relay.ts";
 import { arrangeSettings } from "./ai-settings.ts";
 import { chosen, filler, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
+import { steady } from "./steady.ts";
 import { waitForPartnerWindows } from "./partner-window.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
@@ -91,6 +92,11 @@ export async function mount(options: { base: string; greeting: string; review?: 
       ...(computer?.inUse || onBoard ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
     waitForPartnerWindows(booted.engine);
     if (onBoard) booted.engine.top.llm.chat = board.chat;
+    else if (!computer?.inUse) {
+      const { engine } = booted, compile = engine._compile.bind(engine), kept = (llm: { chat: Chat }) => { llm.chat = steady(llm.chat.bind(llm)); };
+      kept(engine.top.llm);
+      engine._compile = async (...args: unknown[]) => { const made = await compile(...args); kept(made.llm); return made; };
+    }
     if (computer?.inUse) {
       const { engine } = booted, chat = withAdvice(options.onDevice!.chat(board?.kind === "on-device" ? board.fill : filler())), compile = engine._compile.bind(engine);
       engine.top.llm.chat = chat;

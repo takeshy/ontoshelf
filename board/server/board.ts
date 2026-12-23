@@ -60,6 +60,8 @@ export class Board {
   }
 
   site(id: string): Site | undefined { const site = this.sites.get(id); return site && !site.hidden ? site : undefined; }
+  /** What a listed site last published about its coming sessions. */
+  coming(id: string): EventFacts[] { return (this.entries.get(id) || []).filter((e) => e.starts > this.now()).map((e) => e.facts); }
   *all(): Iterable<Entry> { for (const list of this.entries.values()) yield* list; }
 
   /** Puts a site's sessions in the search and the catalog, or takes them out. */

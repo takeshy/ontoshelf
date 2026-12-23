@@ -69,6 +69,11 @@ export class App extends WebServer {
       return true;
     }
     if (at === "/api/visit") { json(res, this.visited(url.searchParams.get("id") || "")); return true; }
+    if (at === "/api/sessions") {
+      const { id } = this.visited(url.searchParams.get("id") || "");
+      json(res, { sessions: board.coming(id) });
+      return true;
+    }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
     if (at === "/llms.txt") { send(res, 200, TYPES[".txt"], board.catalog.llms(), PUBLIC); return true; }
     if (at === "/robots.txt") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }

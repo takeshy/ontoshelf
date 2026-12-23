@@ -32,6 +32,13 @@ test("addresses that are not a study group's site", async () => {
   assert.equal((await add("http://groups.test")).status, 422);
 });
 
+test("the board gives a listed group's coming sessions, so an application needs no question first", async () => {
+  const { json, status } = await run.call("/api/sessions?id=ts-circle");
+  assert.equal(status, 200); assert.ok(json.sessions.length);
+  for (const s of json.sessions) { assert.ok(Date.parse(s.starts_at) > run.board.now()); assert.match(s.source, /ts-circle/); }
+  assert.equal((await run.call("/api/sessions?id=nobody")).status, 404);
+});
+
 test("the operator can remove a site, and it stays removed", async () => {
   const cookie = await run.signInAt(BOARD, "opal@example.com"), hide = (hidden: boolean) => run.call("/api/admin/sites", { method: "POST", cookie, body: { id: "rust-evenings", hidden } });
   assert.equal((await hide(true)).status, 200);

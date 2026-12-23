@@ -17,6 +17,9 @@ let conditions: Conditions = {};
 let subjects: Subjects;
 /** The facts each group handed over, kept on the page. They never enter the chat. */
 const received = new Map<string, EventFacts[]>();
+/** The board's own copy of the coming sessions, for a group that has handed over nothing (yet). */
+const listed = new Map<string, EventFacts[]>();
+let compared = false;
 /** What the visitor said about things to bring, on this page. */
 const has = new Set<string>(), lacks = new Set<string>();
 
@@ -51,8 +54,7 @@ function requestFor(group: Group): string {
 }
 
 const wish = (): MatchRequest => ({ ...(conditions.subject ? { subject: conditions.subject } : {}), ...(conditions.language ? { language: conditions.language } : {}), ...(conditions.level ? { level: conditions.level } : {}), has: [...has], lacks: [...lacks] });
-function judge(group: Group): Verdict | undefined {
-  const all = received.get(group.id);
+function judge(group: Group, all = received.get(group.id)): Verdict | undefined {
   if (!all?.length) return undefined;
   if (conditions.covered) {
     const topic = conditions.covered, found = all.find((f) => f.covered_topics?.some((id) => subjects.covers(topic, id)));
@@ -66,10 +68,13 @@ function judge(group: Group): Verdict | undefined {
 
 function showResults(): object[] {
   return groups.map((group, i) => {
-    const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, verdict = judge(group), place = { place: i + 1, name: group.name };
+    const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, handed = received.has(group.id), verdict = judge(group), shown = verdict || (handed || conditions.covered ? undefined : judge(group, listed.get(group.id))), place = { place: i + 1, name: group.name };
     const notCovered = !!conditions.covered && received.has(group.id);
-    const open = fillCard(card, group, verdict, {
-      notCovered, label: (id) => subjects.label(id, lang), apply: verdict?.judgement && coming(verdict.facts) && !refused(verdict.facts) ? () => applyButton(i + 1, group, verdict.facts) : undefined,
+    // Nobody asked yet, and the board knows nothing: the card stays as the page came.
+    if (!shown && !handed && !compared) return { ...place, status: "no_facts" };
+    const open = fillCard(card, group, shown, {
+      note: verdict ? undefined : compared ? say("The group itself handed over no facts. This is what the board lists.", "勉強会からは事実を受け取れませんでした。掲示板に載っている情報です。") : say("This is what the board lists. Compare asks the group itself.", "掲示板に載っている情報です。「比べる」を押すと、勉強会に直接確かめます。"),
+      notCovered, label: (id) => subjects.label(id, lang), apply: shown?.judgement && coming(shown.facts) && !refused(shown.facts) ? () => applyButton(i + 1, group, shown.facts) : undefined,
       answer: (item, yes) => { has.delete(item); lacks.delete(item); (yes ? has : lacks).add(item); showResults(); },
     });
     if (!verdict) return { ...place, status: notCovered ? "not_covered" : "no_facts" };
@@ -109,15 +114,33 @@ function take(context: ActionContext) {
   }
 }
 
+/**
+ * Reads the board's own copy of a group's coming sessions. A message may ask each group only once, so
+ * asking for the facts first would leave no way to send the application.
+ */
+async function readListed(group: Group): Promise<EventFacts[]> {
+  try {
+    const answer = await fetch(`/api/sessions?id=${encodeURIComponent(group.id)}`), { sessions } = await answer.json();
+    listed.set(group.id, (sessions as unknown[]).map((f) => readFacts(f, group.origin)).filter((f) => f !== null).sort((a, b) => (a.starts_at || "").localeCompare(b.starts_at || "")));
+  } catch { /* What was read before stays. */ }
+  return (listed.get(group.id) || []).filter(coming);
+}
+
 /** Picks the session and words the request. The group itself takes the application, in its own window. */
-function prepareApplication({ place, session }: { place: number; session?: string }, context: ActionContext) {
+async function prepareApplication({ place, session }: { place: number; session?: string }, context: ActionContext) {
   take(context);
   const group = groups[place - 1];
   if (!group) return { ok: false, reason: "There is no group in that place." };
-  const list = (received.get(group.id) || []).filter(coming), number = /^\d{1,3}$/.test(session || "") ? Number(session) : 0;
-  const best = judge(group)?.facts, facts = number ? numbered(list, number) : session ? list.find((f) => f.event_id === session) : best && coming(best) ? best : list[0];
-  if (!facts) return { ok: false, reason: say("No such coming session is known here.", "これから開く回の中に、その回は見つかりません。"), ask: group.ask, request: "Facts of the coming sessions, please.", sessions: list.map((f) => ({ session: f.event_id, when: when(f.starts_at) })) };
-  if (received.size) showResults();
+  const number = /^\d{1,3}$/.test(session || "") ? Number(session) : 0, best = (judge(group) || judge(group, listed.get(group.id)))?.facts;
+  const pick = (list: EventFacts[]) => (number ? numbered(list, number) : session ? list.find((f) => f.event_id === session) : best && coming(best) ? best : list[0]);
+  let list = (received.get(group.id) || []).filter(coming), facts = pick(list);
+  if (!facts) {
+    const known = await readListed(group);
+    if (known.length) list = known;
+    facts = pick(list);
+  }
+  if (!facts) return { ok: false, reason: list.length ? say("No such coming session is known here.", "これから開く回の中に、その回は見つかりません。") : say("This group has no coming session listed here.", "この勉強会には、これから開く回が載っていません。"), sessions: list.map((f) => ({ session: f.event_id, when: when(f.starts_at) })) };
+  showResults();
   const no = refused(facts);
   if (no) return { ok: false, reason: no };
   const verdict = judgeMatch(facts, wish(), subjects.data, { lang });
@@ -126,6 +149,7 @@ function prepareApplication({ place, session }: { place: number; session?: strin
 
 async function judgeCandidates(input: { subject?: string; language?: string; level?: Conditions["level"] }, context: ActionContext) {
   take(context);
+  compared = true;
   if (input.subject) {
     const id = subjects.current(input.subject) || subjects.lookup(input.subject, lang).id;
     if (!id) return { ok: false, reason: "That is not one subject.", choices: subjects.lookup(input.subject, lang).candidates.slice(0, 12).map((c) => ({ id: c.id, name: c.name })) };
@@ -166,10 +190,10 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "prepare_application", effect: "read", availability: "local-only", slyData: { reads: keys },
-    description: "Get the agent and the exact request that apply for the visitor to one session. Nothing is applied yet. Without a session it takes the one in the table.",
+    description: "Get the agent and the exact request that apply for the visitor to one session. Nothing is applied yet. It needs no comparison first. Without a session it takes the one in the table, or else the next one.",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["place"],
-      properties: { place: { type: "integer", minimum: 1, maximum: groups.length || 1, description: "The group's place, from 1." }, session: { type: "string", maxLength: 64, description: "The session's id, or its number, such as 3." } },
+      properties: { place: { type: "integer", minimum: 1, maximum: groups.length || 1, description: "The group's place, from 1." }, session: { type: "string", maxLength: 64, description: "Only when the visitor named a session: its id, or its number, such as 3. \"The first one\" is a group's place, not a session." } },
     },
     execute: async (input, context) => { await ready; return prepareApplication(input, context); },
   });
@@ -181,6 +205,7 @@ async function start() {
   await ready;
   const fromSearch = readHandover();
   showConditions();
+  void Promise.all(groups.map(readListed)).then(() => showResults());
   const button = document.getElementById("compare") as HTMLButtonElement;
   const compare = () => { button.disabled = ask(COMPARE); setTimeout(() => { button.disabled = false; }, 5000); };
   button.addEventListener("click", compare);
