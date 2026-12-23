@@ -96,10 +96,10 @@ button:disabled { opacity: .45; cursor: default; }
 .samples ul { list-style: none; padding: 0; margin: 0 0 20px; border-bottom: 1px solid var(--line); } .samples li { border-top: 1px solid var(--line); } .samples h2 { font-size: 20px; margin: 36px 0 10px; }
 .samples button { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 13px 10px; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 500; text-align: left; } .samples button::after { content: "→" / ""; }
 .signin { list-style: none; padding: 0; } .signin li { border-top: 1px solid var(--line); padding: 14px 0; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }
-input:is([type=text], [type=url]), input[type="number"], input[type="datetime-local"], textarea, select { font: inherit; width: 100%; padding: 9px 12px; border: 1px solid #868c99; border-radius: 8px; background: #fff; color: var(--ink); }
+input:is([type=text], [type=url]), input[type="number"], input:is([type=date], [type=time], [type="datetime-local"]), textarea, select { font: inherit; width: 100%; padding: 9px 12px; border: 1px solid #868c99; border-radius: 8px; background: #fff; color: var(--ink); }
 input:is([type=checkbox], [type=radio]) { accent-color: var(--ink); width: 18px; height: 18px; vertical-align: -3px; margin: 0 4px 0 0; }
 form.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; padding: 26px; } form.panel > * { grid-column: 1 / -1; margin: 0; } form.panel > :is(button, .button) { justify-self: start; }
-form.panel > .field:has(> :is([type="datetime-local"], [type="number"], select)) { grid-column: auto; }
+form.panel > .field:has(> :is([type=time], [type="datetime-local"], [type="number"], select)) { grid-column: auto; }
 .options:empty { display: none; }
 .field { display: block; margin: 0 0 16px; } .field > span:first-child { display: block; font-weight: 600; margin-bottom: 5px; } .field small { display: block; margin-top: 5px; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 20px; } .picker { display: block; }

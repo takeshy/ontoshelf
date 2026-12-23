@@ -28,28 +28,32 @@ function groupForm(group: any, create = false, base?: string) {
   ] };
 }
 
+const nextDay = (date: string) => new Date(Date.parse(`${date}T00:00Z`) + 86400_000).toISOString().slice(0, 10);
+
 function eventForm(group: any, event: any, done: () => void) {
   const zone = group.timeZone, local = (iso?: string) => (iso ? onClock(iso, zone) : "");
   const title = el("input", { type: "text", required: true, maxLength: 80, value: event?.title || "" }), text = el("textarea", { rows: 3, value: event?.description || "" });
-  const start = el("input", { type: "datetime-local", required: true, value: local(event?.starts_at) }), end = el("input", { type: "datetime-local", required: true, value: local(event?.ends_at) }), deadline = el("input", { type: "datetime-local", value: local(event?.deadline) });
+  const [date, from] = local(event?.starts_at).split("T"), [, to] = local(event?.ends_at).split("T");
+  const day = el("input", { type: "date", required: true, value: date || "" }), start = el("input", { type: "time", required: true, value: from || "" }), end = el("input", { type: "time", required: true, value: to || "" }), deadline = el("input", { type: "datetime-local", value: local(event?.deadline) });
   const capacity = el("input", { type: "number", min: "1", value: event?.capacity ? String(event.capacity) : "" }), level = checks(LEVELS, (l) => levelName(l, lang), event?.level), bring = el("textarea", { rows: 2, value: (event?.requires || []).join("\n") });
   const nothing = el("input", { type: "checkbox", checked: event?.requires?.length === 0 }), picker = subjectPicker(event?.subjects || []), languages = el("input", { type: "text", value: (event?.languages || []).join(", ") });
   const format = el("select", {}, el("option", { value: "" }, "–"), ...FORMATS.map((f) => el("option", { value: f }, formatName(f, lang))));
   format.value = event?.format || "";
   const share = checks(["seats", "topics"] as const, (s) => (s === "seats" ? say("Seats left", "残席") : say("Topics covered", "扱った話題")), Object.entries(event?.share || { seats: true, topics: true }).filter(([, v]) => v).map(([k]) => k));
-  const iso = (input: HTMLInputElement) => (input.value ? withOffset(input.value, zone) : "");
+  const always = (names: string[]) => say(`Already included from the group: ${names.join(", ")}. Leave this empty if that is all.`, `勉強会に登録した「${names.join("、")}」は自動で入ります。ほかになければ空のままにします。`);
+  const iso = (clock: string) => (clock ? withOffset(clock, zone) : "");
   return el("form", { className: "panel", onsubmit: run(async () => {
     const requires = bring.value.split("\n").map((s) => s.trim()).filter(Boolean);
     await api(event ? `/api/manage/events/${event.id}` : "/api/manage/events", {
-      title: title.value, description: text.value, starts_at: iso(start), ends_at: iso(end), deadline: iso(deadline), capacity: capacity.value ? Number(capacity.value) : "", level: level.get(),
+      title: title.value, description: text.value, starts_at: iso(`${day.value}T${start.value}`), ends_at: iso(`${end.value < start.value ? nextDay(day.value) : day.value}T${end.value}`), deadline: iso(deadline.value), capacity: capacity.value ? Number(capacity.value) : "", level: level.get(),
       ...(requires.length || nothing.checked ? { requires } : {}), subjects: picker.get(), languages: lines(languages.value), format: format.value, share: { seats: share.get().includes("seats"), topics: share.get().includes("topics") },
     });
     done();
   }) }, el("h3", {}, event ? say("Change the session", "回を変更") : say("New session", "新しい回")),
-  field(say("Title", "題名"), title), field(say("Description, shown as your own words", "説明（主催の言葉として表示されます）"), text), field(`${say("Starts", "開始")} (${zone})`, start), field(`${say("Ends", "終了")} (${zone})`, end),
-  field(`${say("Apply by", "締め切り")} (${zone})`, deadline, say("Applications open only once capacity and deadline are set.", "定員と締め切りの両方を入れると、申し込みを受け付けます。")), field(say("Capacity", "定員"), capacity),
+  field(say("Title", "題名"), title), field(say("Description, shown as your own words", "説明（主催の言葉として表示されます）"), text), field(say("Date of the session", "開催日"), day), field(`${say("Start time", "開始時刻")} (${zone})`, start), field(`${say("End time", "終了時刻")} (${zone})`, end, say("Earlier than the start means the next day.", "開始より早い時刻は、翌日になります。")),
+  field(`${say("Applications close", "申し込みの締め切り")} (${zone})`, deadline, say("Applications open only once capacity and deadline are set.", "定員と締め切りの両方を入れると、申し込みを受け付けます。")), field(say("Capacity", "定員"), capacity),
   field(say("Level", "対象レベル"), level.box), field(say("Things to bring, one per line", "持ち物・環境（1行に1つ）"), bring), el("label", {}, nothing, say(" Nothing is needed", " 何も要らない")),
-  field(say("Subjects on top of the group's", "勉強会の分野に足す分野"), picker.box), field(say("Languages on top of the group's", "勉強会の言語に足す言語"), languages), field(say("Format", "形式"), format),
+  field(say("More subjects, for this session only", "この回だけの分野（任意）"), picker.box, always(group.subjects.map((id: string) => subjects.label(id, lang)))), field(say("More languages, for this session only", "この回だけの言語（任意）"), languages, `${always(group.languages)} ${say("Codes such as en, ja.", "en、ja などのコードで入力します。")}`), field(say("Format", "形式"), format),
   field(say("Share with other sites", "ほかのサイトに渡してよいもの"), share.box), el("button", {}, say("Save", "保存")));
 }
 
