@@ -36,7 +36,7 @@ export function topPage(lang: Lang, found: Finder, example?: string) {
 <h1>${say("What do you want to <mark>learn</mark>?", "何を<mark>学び</mark>たいですか？")}</h1>
 <p class="lead">${say("Find an online study group, apply, and join from your browser.", "オンラインの勉強会を探して、申し込み、ブラウザからそのまま参加できます。")}</p>
 ${finder(lang, found)}</div>
-<div>${assistant(lang, say("Not sure? Ask the AI guide", "迷ったら、AIの案内役に相談"), say("Tell it what you want. It finds two or three groups and compares them.", "希望を伝えると、合いそうな勉強会を2〜3件選んで比べます。"))}
+<div>${assistant(lang, say("Not sure? Ask the AI guide", "迷ったら、AIの案内役に相談"), say("Tell it what you want. It finds up to three groups, and you can compare them or apply.", "希望を伝えると、合いそうな勉強会を3件まで選びます。そこから比べたり、申し込んだりできます。"))}
 <section class="samples" aria-label="${say("Sample questions", "質問の例")}"><h2>${say("For example", "たとえば")}</h2>
 <ul>${samples.map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul>
 ${example ? `<p><a href="${escape(example)}">${say("See an example comparison", "比較の例を見る")}</a></p>` : ""}</section></div>

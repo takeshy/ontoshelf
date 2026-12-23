@@ -12,16 +12,16 @@ import { answer, read, TIMES, toSearch, type Time, type Wish } from "./reading.t
 const TIME: Record<Time, string> = {
   this_week: say("This week", "今週"), weekend: say("This weekend", "今度の週末"), next_week: say("Next week", "来週"), this_month: say("This month", "今月"), next_month: say("Next month", "来月"),
 };
-const HOW = say("Each study group has its own site and its own assistant. Open a group from the list, and apply on its site after you sign in there.", "勉強会ごとに、自分のサイトとアシスタントがあります。一覧から勉強会を開き、そのサイトでログインすると申し込めます。");
+const HOW = say("Each study group has its own site and its own assistant. Press Details to see it, or Apply to sign up in the group's own window.", "勉強会ごとに、自分のサイトとアシスタントがあります。「詳しく」で中身を見られます。「申し込む」を押すと、勉強会の窓が開き、ログインして申し込めます。");
 const OTHER = say("This computer's AI can only search for study groups. Tell me what you want to learn. For other questions, connect an AI such as Otari in the settings below.", "このパソコンのAIにできるのは、勉強会を探すことだけです。学びたいことを教えてください。ほかの質問には、下の設定でOtariなどのAIをつないでください。");
 
 /** Takes the model's place in the guide: one form to read, one search, one answer in fixed words. */
-export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined, compare: (groups: string[]) => void) {
+export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined) {
   const vocabulary = loadSubjects().then((data) => new Subjects(data));
   let wish: Wish | undefined, corrected: { text: string; wish: Wish } | undefined;
 
   function show(subjects: Subjects) {
-    const groups = found()?.groups.map((g) => g.group) || [], now = wish!, select = (name: string, label: string, values: readonly string[], text: (v: string) => string, value?: string) =>
+    const now = wish!, select = (name: string, label: string, values: readonly string[], text: (v: string) => string, value?: string) =>
       el("label", {}, label, el("select", { name }, new Option(say("Any", "指定なし"), ""), ...values.map((v) => new Option(text(v), v, false, v === value))));
     const form = el("form", { id: "reading", className: "reading" },
       el("p", {}, el("strong", {}, say("What I understood", "読み取った条件")), " ", say("Wrong? Change it and search again.", "違うところは直して、探し直せます。")),
@@ -33,8 +33,7 @@ export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined,
         select("time", say("When", "時期"), TIMES, (v) => TIME[v as Time], now.time),
         el("label", { className: "check" }, el("input", { type: "checkbox", name: "covered", checked: !!now.covered }), say("Already covered it", "扱ったことがある"))),
       el("datalist", { id: "reading-subjects" }, ...subjects.data.map((s) => el("option", { value: subjects.label(s.id, lang) }))),
-      el("div", { className: "actions" }, el("button", { className: "secondary" }, say("Search again", "この条件で探し直す")),
-        groups.length > 1 ? el("button", { type: "button", onclick: () => compare(groups) }, say(`Compare these ${groups.length}`, `この${groups.length}件を比べる`)) : null));
+      el("div", { className: "actions" }, el("button", { className: "secondary" }, say("Search again", "この条件で探し直す"))));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const data = new FormData(form), get = (name: string) => String(data.get(name) || "").trim() || undefined, words = get("subject");

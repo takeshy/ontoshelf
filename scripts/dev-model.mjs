@@ -20,7 +20,6 @@ function next(messages, tools) {
   if (has("website_search_groups")) {
     if (!called.length) return [call("website_search_groups", { ...(subject ? { subject } : {}), ...(/covered|扱った/.test(said) ? { covered: true } : {}), ...(LANGUAGES.find(([, r]) => r.test(said)) ? { language: LANGUAGES.find(([, r]) => r.test(said))[0] } : {}), ...(/beginner|初級|初心者/.test(said) ? { level: "beginner" } : {}) })];
     const found = result("website_search_groups");
-    if (called.length === 1 && found?.groups?.length) return [call("website_open_groups", { groups: found.groups.map((g) => g.id) })];
     return found?.groups?.length ? `${found.status}: ${found.groups.map((g) => `${g.name} (${g.session.when})`).join("; ")}` : `Nothing to open: ${found?.status || "no result"}.`;
   }
   if (has("website_get_comparison")) {

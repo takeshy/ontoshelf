@@ -73,6 +73,8 @@ p.panel { max-width: none; } .panel ul:has(button) { list-style: none; padding: 
 .facts > * { padding: 9px 0; border-top: 1px solid var(--line); } .facts > :nth-child(-n + 2) { border-top: 0; }
 .facts dt { color: var(--soft); padding-right: 28px; } .facts dd { margin: 0; overflow-wrap: anywhere; font-weight: 500; }
 
+.outcome { font-weight: 700; } .card > .actions { margin: 14px 0; } :is(.card > .actions, .candidates .actions) button { padding: 8px 18px; font-size: 16px; border: 2px solid var(--ink); }
+#agent-app .candidates { display: grid; gap: 14px; max-width: 100%; } #agent-app .candidates p { margin: 0; } #agent-app .candidates .actions { margin-top: 8px; gap: 8px; } #agent-app .candidates section + section, #agent-app .candidates section + .actions { border-top: 1px solid var(--line); padding-top: 14px; }
 /* A verdict never relies on colour alone: it has a sign and a word. */
 .verdict { font-size: 19px; font-weight: 700; margin: 0 0 12px; }
 :is(.entailed, .refuted, .unknown) > .verdict { display: inline-flex; gap: .4em; align-items: center; padding: 4px 14px 4px 11px; border-radius: 99px; border: 2px solid; }

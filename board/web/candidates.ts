@@ -1,0 +1,61 @@
+import { judgeApplication, onlyFull, refusal } from "../../shared/judge.ts";
+import type { EventFacts } from "../../shared/types.ts";
+import { whenAnswered } from "../../shared/web/assistant.ts";
+import { el, lang, say, when } from "../../shared/web/common.ts";
+import { applyInWindow, type Outcome } from "./apply-window.ts";
+import { open, visitPath } from "./visit.ts";
+
+export interface Group { id: string; name: string; origin: string }
+export interface Candidate { group: Group; facts: EventFacts }
+
+export const coming = (f: EventFacts) => Date.parse(f.starts_at || "") > Date.now();
+/** Why nobody can apply. A full session has a waiting list, so it is no reason. */
+export const refused = (f: EventFacts) => { const judged = judgeApplication(f, undefined, { lang }); return onlyFull(judged) ? "" : refusal(judged, lang); };
+
+/** What came of pressing Apply, by session, wherever on the page it was pressed. */
+const outcomes = new Map<string, Outcome | "open">();
+/** What shows an outcome: the cards of the page, and the latest candidates in the chat. */
+const redraw: { page?: () => void; chat?: () => void } = {};
+export const onOutcome = (run: () => void) => { redraw.page = run; };
+function outcomeText(outcome: Outcome | "open"): string {
+  if (outcome === "open") return say("Finish this in the window that opened.", "開いた窓で、手続きを終えてください。");
+  if (outcome.kind === "applied") return say("You have applied.", "申し込みました。");
+  if (outcome.kind === "waiting") return say("You are on the waiting list. When a seat becomes free, the first in line gets it at once.", "キャンセル待ちに入りました。席が空くと、先に並んだ人から自動で確定します。");
+  return outcome.reason || "";
+}
+async function apply({ group, facts }: Candidate) {
+  const key = `${group.id}/${facts.event_id}`, set = (outcome: Outcome | "open") => { outcomes.set(key, outcome); redraw.page?.(); redraw.chat?.(); };
+  if (outcomes.get(key) === "open") return;
+  const answer = applyInWindow(group.origin, facts.event_id);
+  set("open"); set(await answer);
+}
+
+/** The two things to do with a session: read about it on the group's site, inside this page, or apply in the group's window. */
+export function choices(candidate: Candidate): HTMLElement[] {
+  const { group, facts } = candidate, outcome = outcomes.get(`${group.id}/${facts.event_id}`), settled = outcome === "open" || outcome?.kind === "applied" || outcome?.kind === "waiting";
+  const can = coming(facts) && !refused(facts) && !settled, full = facts.capacity !== undefined && (facts.registered || 0) >= facts.capacity;
+  return [
+    el("div", { className: "actions" },
+      el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id, facts.source)) }, say("Details", "詳しく")),
+      can ? el("button", { type: "button", onclick: () => void apply(candidate) }, full ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")) : ""),
+    ...(outcome ? [el("p", { role: "status", className: "outcome" }, outcomeText(outcome))] : []),
+  ];
+}
+
+/** Puts the candidates under the answer in the chat, whatever the AI wrote. Only the latest ones stay. */
+export function offerInChat(candidates: Candidate[], compare?: () => void) {
+  whenAnswered(() => {
+    const messages = document.querySelector("#ns-msgs");
+    document.querySelector("#ns-msgs .candidates")?.remove();
+    if (!messages || !candidates.length) return;
+    const box = el("div", { className: "ns-msg bot candidates" });
+    const draw = () => box.replaceChildren(
+      ...candidates.map((c) => el("section", {}, el("p", {}, el("strong", {}, c.facts.title || c.facts.event_id), el("br"), `${c.group.name} · ${when(c.facts.starts_at)}`), ...choices(c))),
+      ...(compare && candidates.length > 1 ? [el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: compare }, say(`Compare these ${candidates.length}`, `この${candidates.length}件を比べる`)))] : []));
+    draw(); redraw.chat = draw;
+    messages.append(box);
+    // From the start of the answer, not only its last button.
+    const answer = box.previousElementSibling || box;
+    messages.scrollTop += answer.getBoundingClientRect().top - messages.getBoundingClientRect().top - 10;
+  });
+}

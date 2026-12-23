@@ -37,7 +37,7 @@ export function factsFor(request: string): { event_id?: string; topic?: string }
 }
 
 /** Takes the model's place in the comparison: the comparer, the askers and the groups' own agents, which all run on this page. */
-export function onDeviceCompare(fill: Fill, vocabulary: Promise<Subjects>, compare: string, page: { names: string[]; complete(): boolean; button(text: string): { place: number; session: string } | undefined }) {
+export function onDeviceCompare(fill: Fill, vocabulary: Promise<Subjects>, compare: string, page: { names: string[]; complete(): boolean }) {
   const { names, complete } = page;
   const choose = async (text: string, signal?: AbortSignal) => {
     const form = await fill({ system: SYSTEM, text: `Groups:\n${names.join("\n")}\n\nThe visitor said: ${text.slice(0, 600)}`, signal, schema: { type: "object", additionalProperties: false, required: ["wants", "group", "place", "number"], properties: { wants: { type: "string", enum: WANTS }, group: or("not_said", names), place: { type: "integer" }, number: { type: "integer" } } } }) as Record<string, unknown>;
@@ -65,8 +65,7 @@ export function onDeviceCompare(fill: Fill, vocabulary: Promise<Subjects>, compa
       return told(/handed over/i.test(now.text(last || "")) ? "Handed over." : now.text(last || "").slice(0, 300) || "No answer.");
     }
     if (!last) {
-      changes = {}; applying = page.button(now.message);
-      if (applying) return call(["website_prepare_application", applying]);
+      changes = {}; applying = undefined;
       if (now.message !== compare) {
         const { wants, place, number } = await choose(now.message, request.signal);
         if (wants === "answer_was_wrong") return answered(ANOTHER_AI);

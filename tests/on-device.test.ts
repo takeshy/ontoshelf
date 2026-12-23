@@ -82,7 +82,7 @@ test("answers on a group's site repeat what the rules said", async () => {
 
 test("the comparison asks every group with its fixed request, then lets the rules judge", async () => {
   const never = async () => { throw new Error("the page's own button needs no reading"); };
-  const chat = onDeviceCompare(never, vocabulary, "Compare.", { names: ["A", "B"], complete: () => false, button: () => undefined }), start = user("Compare.", "website_get_comparison", "website_judge_candidates", "ask_1", "ask_2");
+  const chat = onDeviceCompare(never, vocabulary, "Compare.", { names: ["A", "B"], complete: () => false }), start = user("Compare.", "website_get_comparison", "website_judge_candidates", "ask_1", "ask_2");
   assert.deepEqual(asked(await chat(start)), [["website_get_comparison", {}]]);
   const plan = after(start, "website_get_comparison", { ok: true, groups: [{ ask: "ask_1", request: "Facts of session a-3, please." }, { ask: "ask_2", request: "Facts of the coming sessions, please." }] });
   assert.deepEqual(asked(await chat(plan)), [["ask_1", { request: "Facts of session a-3, please." }], ["ask_2", { request: "Facts of the coming sessions, please." }]]);
@@ -96,9 +96,8 @@ test("the comparison asks every group with its fixed request, then lets the rule
 
 test("an application goes through the group's own agent, and only its answer counts", async () => {
   const offers = ["website_get_comparison", "website_judge_candidates", "website_prepare_application", "ask_1", "ask_2"], apply = "Apply to session b-3, please.";
-  const form = { wants: "apply", group: "B", place: 0, number: 3 }, page = { names: ["A", "B"], complete: () => true, button: (text: string) => (text === "The button." ? { place: 1, session: "a-9" } : undefined) };
+  const form = { wants: "apply", group: "B", place: 0, number: 3 }, page = { names: ["A", "B"], complete: () => true };
   const chat = onDeviceCompare(async () => form, vocabulary, "Compare.", page), start = user("Apply to session 3 of B", ...offers);
-  assert.deepEqual(asked(await chat(user("The button.", ...offers))), [["website_prepare_application", { place: 1, session: "a-9" }]]);
   assert.deepEqual(asked(await chat(start)), [["website_prepare_application", { place: 2, session: "3" }]]);
   const ready = after(start, "website_prepare_application", { ok: true, ask: "ask_2", request: apply });
   assert.deepEqual(asked(await chat(ready)), [["ask_2", { request: apply }]]);
@@ -117,7 +116,7 @@ test("an application goes through the group's own agent, and only its answer cou
 });
 
 test("the group's agent opens its window only for the fixed request", async () => {
-  const chat = onDeviceCompare(async () => ({}), vocabulary, "Compare.", { names: ["A"], complete: () => true, button: () => undefined }), start = user("Apply to session a-3, please.", "website_get_event_facts", "website_apply_to_event");
+  const chat = onDeviceCompare(async () => ({}), vocabulary, "Compare.", { names: ["A"], complete: () => true }), start = user("Apply to session a-3, please.", "website_get_event_facts", "website_apply_to_event");
   assert.deepEqual(asked(await chat(start)), [["website_apply_to_event", { event_id: "a-3" }]]);
   assert.equal((await chat(after(start, "website_apply_to_event", { ok: true }))).content, "Applied.");
   assert.equal((await chat(after(start, "website_apply_to_event", { ok: true, waiting_list: true }))).content, "On the waiting list.");

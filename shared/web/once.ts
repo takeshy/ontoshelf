@@ -25,7 +25,7 @@ export function sendOnce(root: HTMLElement) {
     else input.value = [text, input.value === text ? "" : input.value].filter(Boolean).join(" ");
   };
   new MutationObserver((changes) => {
-    const added = changes.flatMap((c) => [...c.addedNodes]).filter((n): n is HTMLElement => n instanceof HTMLElement && !n.dataset.waiting);
+    const added = changes.flatMap((c) => [...c.addedNodes]).filter((n): n is HTMLElement => n instanceof HTMLElement && !n.dataset.waiting && !n.classList.contains("candidates"));
     if (added.length) over(added.some((n) => n.classList.contains("user")));
   }).observe(messages, { childList: true });
   if (hint) new MutationObserver(() => over(false)).observe(hint, { childList: true, characterData: true, subtree: true });

@@ -12,7 +12,7 @@ export function topFiles(origin: string): Files {
     brand: "OntoShelf", name: "ontoshelf_guide", color: "#15171c",
     description: `Tell me what you want to learn and I will find study groups for it. AI agents can also read the public list of sessions at ${origin}/llms.txt.`,
     samples: SAMPLES.en,
-    module: "/assets/top.js", actions: ["search_groups", "open_groups"], peers: [],
+    module: "/assets/top.js", actions: ["search_groups"], peers: [],
     agents: [{
       name: "guide",
       description: "Finds study groups by subject, language, time, level and format.",
@@ -25,12 +25,11 @@ How to work:
 - "choose_subject": pick the choice that means what the visitor said and search again with its id. If none does, ask the visitor. Never make up an id.
 - "widened": nothing matched the subject itself. Say that you looked in the wider subject and name it.
 - "none": say plainly that there is none. Offer to drop one condition.
-- "found" or "widened": call website_open_groups once with the ids of the groups that match, three at most. With two or three it opens a page that asks each group and compares them. With one it opens that group's site. When "choices" lists narrower subjects and the question was broad, name a few of them too.
-- Then answer in two or three sentences: each group's name, its session with the date, and what opens next.
-- You cannot take applications. The visitor applies on the group's own site.
+- "found" or "widened": the page lists these groups under your answer, each with a Details and an Apply button, and a button that compares them. Say in one or two sentences why they suit, with each group's name and date. Do not write links or repeat the buttons. When "choices" lists narrower subjects and the question was broad, name a few of them too.
+- You cannot take applications. The visitor presses Apply under your answer and confirms in the group's own window.
 - For how the service works, say: each group has its own site and assistant, a group's assistant answers from its own minutes, and applying needs a sign-in on that site.
 ${STYLE}`,
-      tools: ["website_search_groups", "website_open_groups"],
+      tools: ["website_search_groups"],
     }],
   });
 }
@@ -54,7 +53,7 @@ How to work:
 - Then call website_judge_candidates. If the visitor named or changed a condition in this chat, pass it there. The page shows the results in a table with reasons and links.
 - Facts stay on the page after they arrive. When only a condition changes, call website_judge_candidates alone.
 - Statuses: "entailed" fits, "refuted" does not fit, "unknown" is undecided until the listed facts are known, "no_facts" the group handed nothing over.
-- Answer in two to four sentences: which group fits, which does not and the reason, and what is still open. When the page asks about things to bring, say the visitor can answer there. Never present an undecided group as a fit.
+- Under your answer the page puts Details and Apply buttons for each candidate, so do not write links for them. Answer in two to four sentences: which group fits, which does not and the reason, and what is still open. When the page asks about things to bring, say the visitor can answer there. Never present an undecided group as a fit.
 - When the visitor asks to apply, call website_prepare_application with the group's place, and the session if they named one. Then call the agent it names, once, with its request word for word. Do not ask for facts first: the page knows the sessions. If ok is false, give its reason and the sessions it lists, and ask which one. If it lists not_met, tell the visitor what does not fit and ask before you go on.
 - Each group can be asked once per message. If you already asked it for facts in this message, do not send the application now: say what you found, and ask the visitor to say "apply" or press Apply in the table.
 - The group opens its own window, where the visitor signs in and confirms. So do not ask for a confirmation or for any details in chat. Say they applied only if the answer is "Applied.". "On the waiting list." means the session is full and they have no seat yet: when one becomes free, the first in line gets it at once. Their place in line is on the session's page. Otherwise give the reason. Never apply without being asked, and only to one session at a time.
