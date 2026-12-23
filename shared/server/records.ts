@@ -12,8 +12,6 @@ export interface Group {
   owner: string;
   languages: string[];
   subjects: string[];
-  /** Addresses of the groups this group's assistant may ask, and that may ask it. */
-  links: string[];
   /** The time zone the organizer types times in. */
   timeZone: string;
   /** The organizer wants it on the board. */

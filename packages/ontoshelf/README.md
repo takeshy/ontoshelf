@@ -27,8 +27,6 @@ All data is in `ontoshelf.db`. Copy it while the server is stopped, together wit
 
 Set `BOARD` to a board's address. The board then lists your group, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the facts of your sessions. It holds no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
 
-To connect with a partner group, both organizers enter each other's address on the manage page. The groups can be on different servers.
-
 ## Meetings and minutes
 
 Choose one:

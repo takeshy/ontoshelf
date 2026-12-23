@@ -13,9 +13,9 @@ const checks = <T extends string>(values: readonly T[], name: (value: T) => stri
 function groupForm(group: any, create = false, base?: string) {
   const id = el("input", { type: "text", required: true, pattern: "[a-z0-9][a-z0-9\\-]{2,39}" }), name = el("input", { type: "text", required: true, maxLength: 60, value: group.name || "" });
   const text = el("textarea", { rows: 5, maxLength: 4000, value: group.description || "" }), languages = el("input", { type: "text", required: true, value: (group.languages || [lang]).join(", ") });
-  const zone = el("input", { type: "text", value: group.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone }), links = el("input", { type: "text", value: (group.links || []).join(", ") });
+  const zone = el("input", { type: "text", value: group.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone });
   const picker = subjectPicker(group.subjects || []), listed = el("input", { type: "checkbox", checked: group.listed !== false }), meeting = el("input", { type: "url", maxLength: 500, value: group.meetingUrl || "", placeholder: "https://" });
-  const read = () => ({ ...(create ? {} : { links: lines(links.value) }), ...(base ? { id: id.value } : {}), listed: listed.checked, meetingUrl: meeting.value, name: name.value, description: text.value, languages: lines(languages.value), timeZone: zone.value, subjects: picker.get() });
+  const read = () => ({ ...(base ? { id: id.value } : {}), listed: listed.checked, meetingUrl: meeting.value, name: name.value, description: text.value, languages: lines(languages.value), timeZone: zone.value, subjects: picker.get() });
   const suggest = el("button", { type: "button", className: "secondary", onclick: run(async () => {
     const found = (await api(create ? "/api/suggest" : "/api/manage/suggest", { text: `${name.value}\n${text.value}` })).subjects as { id: string; name: string }[];
     suggestions.replaceChildren(...(found.length ? found.map((s) => el("button", { type: "button", className: "secondary", onclick: () => picker.add(s.id) }, `+ ${s.name}`)) : [say("Nothing found. Type a subject instead.", "見つかりません。名前を入力してください。")]));
@@ -23,7 +23,6 @@ function groupForm(group: any, create = false, base?: string) {
   return { read, fields: [
     base ? field(say("Address", "アドレス"), id, `https://<address>.${base}`) : null, field(say("Name", "名前"), name), field(say("Description, shown as your own words", "説明（主催の言葉として表示されます）"), text),
     field(say("Languages", "言語"), languages, say("Codes such as en, ja", "en、ja などのコード")), field(say("Subjects", "分野"), picker.box), suggest, suggestions, field(say("Time zone", "タイムゾーン"), zone),
-    create ? null : field(say("Partner groups", "つながる勉強会"), links, say("The addresses of their sites. It works once both groups list each other.", "相手のサイトのアドレス。両方が登録すると、つながります。")),
     field(say("Meeting address, if you use another service", "会議のアドレス（別のサービスを使う場合）"), meeting, say("Only people who applied see it, during the session. A meeting server connected here comes first.", "申し込んだ人だけに、開催時間のあいだ見せます。このサイトに会議サーバーがあれば、そちらを使います。")),
     page.board ? el("label", {}, listed, say(` List this group on ${new URL(page.board).host}`, ` ${new URL(page.board).host}の掲示板に載せる`)) : null,
   ] };
@@ -89,7 +88,11 @@ async function newView() {
   const form = groupForm({}, true, page.base), who = await showAccount();
   app.replaceChildren(el("h1", {}, say("Run a study group", "勉強会を開く")), message,
     who.groups?.length ? el("section", { className: "panel" }, el("h2", {}, say("Your groups", "あなたの勉強会")), el("ul", {}, ...who.groups.map((g) => el("li", {}, el("a", { href: g.url }, g.name))))) : "",
-    el("form", { className: "panel", onsubmit: run(async () => { location.assign((await api("/api/groups", form.read())).url); }) }, ...form.fields, el("button", {}, say("Create the site", "サイトを作る"))));
+    el("form", { className: "panel", onsubmit: run(async () => {
+      location.assign((await api("/api/groups", form.read())).url);
+      // The new page takes a moment to open. Until then the button stays off.
+      await new Promise((done) => setTimeout(done, 10_000));
+    }) }, ...form.fields, el("button", {}, say("Create the site", "サイトを作る"))));
 }
 
 (async () => {

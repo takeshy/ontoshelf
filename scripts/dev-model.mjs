@@ -33,12 +33,6 @@ function next(messages, tools) {
   const partner = names.find((n) => !/^(website_|ask_|render_cruse$)/.test(n));
   if (partner && !has("website_get_event_facts")) return called.length ? (/^the facts were handed over/i.test(String(results[0]?.content).replace(/^[{"\s]+/, "")) || /handed over/i.test(String(results[0]?.content)) ? "Handed over." : String(results[0]?.content).slice(0, 400)) : [call(partner, { request: said.replace(/^.*?"request":\s*"|"\s*}\s*$/g, "") })];
   if (has("website_get_event_facts")) {
-    if (/apply at/i.test(said) && event && has("ask_1")) return called.length ? `Partner: ${String(results[0].content).slice(0, 500)}` : [call("ask_1", { request: `Apply me to ${event}, please.` })];
-    if (/type night|partner/i.test(said) && has("ask_1")) {
-      if (!called.length) return [call("ask_1", { request: "Which sessions covered generics? Facts, please." })];
-      if (called.length === 1) return [call("website_show_partner_facts")];
-      return JSON.stringify(result("website_show_partner_facts"));
-    }
     if (/^apply/i.test(said) && event) { if (!called.length) return [call("website_apply_to_event", { event_id: event })]; return `Applying: ${String(results[0].content).slice(0, 600)}`; }
     if (/minutes|議事録/i.test(said) && event && has("website_get_minutes")) { if (!called.length) return [call("website_get_minutes", { event_id: event })]; return String(results[0].content).slice(0, 900); }
     if (!called.length) return [call("website_get_event_facts", event ? { event_id: event } : subject ? { topic: subject } : {})];

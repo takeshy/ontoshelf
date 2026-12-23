@@ -181,12 +181,12 @@ test("a new subject: asked for on a group's site, added on the board, used on bo
   assert.ok(found.groups.some((g: any) => g.group === "type-night"), "sessions read before are found under the new broader subject");
 });
 
-test("a group's public files let only the board and its partners call", async () => {
+test("a group's public files let only the board call", async () => {
   const manifest = await run.call(`${TS}/agent-manifest.json`);
   assert.equal(manifest.headers["access-control-allow-origin"], "*");
-  assert.deepEqual(manifest.json.allowed_peers, ["http://type-night.groups.test"]);
+  assert.deepEqual(manifest.json.allowed_peers, []);
   const bridge = await run.call(`${TS}/bridge/bridge-actions.js`);
-  assert.ok(bridge.text.includes(JSON.stringify([BOARD, "http://type-night.groups.test"])));
+  assert.ok(bridge.text.includes(JSON.stringify([BOARD])));
   assert.ok(!String((await run.call(`${TS}/bridge/action-bridge.html`)).headers["content-security-policy"]).includes("frame-ancestors"));
   assert.match(String((await run.call(`${TS}/`)).headers["content-security-policy"]), /frame-ancestors 'none'/);
   assert.equal((await run.call("http://nobody.groups.test/")).status, 404);
@@ -226,21 +226,6 @@ test("a server for one group: only the organizer can set it up, and it signs peo
   assert.ok(run.board.site("alone-test"));
 });
 
-test("partners on different servers: both must name each other", async () => {
-  const { service } = run.single, far = (await service.group("alone-test"))!, near = (await run.service.group("ts-circle"))!, TS_SITE = run.site("ts-circle");
-  const { cookie } = await run.signIn("ts-circle", "olivia@example.com");
-  const save = async (links: string[]) => post("/api/manage/group", cookie, { ...near, links });
-  assert.equal((await save([...near.links, ALONE])).status, 200);
-  assert.deepEqual(run.service.linked((await run.service.group("ts-circle"))!).map((l) => l.origin), [run.site("type-night")], "one side only");
-  await service.saveGroup({ ...far, links: [TS_SITE] });
-  assert.deepEqual(service.linked((await service.group("alone-test"))!), [{ name: "TypeScript Circle", origin: TS_SITE }]);
-  await run.service.refresh(true);
-  assert.deepEqual(run.service.linked((await run.service.group("ts-circle"))!).map((l) => l.origin), [run.site("type-night"), ALONE]);
-  assert.ok((await run.call(TS + "/agent-manifest.json")).json.allowed_peers.includes(ALONE));
-  assert.equal((await save(["ftp://x.example"])).status, 400);
-  await save(near.links);
-});
-
 test("English is the default, and the visitor's choice of Japanese is kept", async () => {
   const home = `${run.site("ts-circle")}/`, page = (await run.call(home, { headers: { "Accept-Language": "ja,en;q=0.5" } })).text;
   assert.ok(page.includes('<html lang="en">') && page.includes("Coming sessions"), "the browser's own language does not decide");
@@ -260,4 +245,12 @@ test("English is the default, and the visitor's choice of Japanese is kept", asy
   assert.ok(ja.includes("この回は見つかりません。") && ja.includes("見つかりません</h1>"));
   assert.match((await run.call(`${home}api/manage`, { cookie })).json.error, /主催だけ/);
   assert.match((await run.call(`${BOARD}/open/sites`, { method: "POST", origin: null, body: { site: "http://nobody.example/x" } })).json.error, /^[ -~]+$/);
+});
+
+test("a new group's address: the reason says whether it is taken or badly written", async () => {
+  const cookie = await run.signInAt(HOME, "nina@example.com"), ask = (id: unknown) => run.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { id, name: "X", languages: ["en"], subjects: ["css"] } });
+  for (const [id, status, said] of [["ts-circle", 409, /taken/], ["ab", 400, /3 to 40/], ["Not-OK", 400, /3 to 40/], ["x".repeat(41), 400, /3 to 40/]] as const) {
+    const answer = await ask(id);
+    assert.equal(answer.status, status, String(id)); assert.match(answer.json.error, said);
+  }
 });

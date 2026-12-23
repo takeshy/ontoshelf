@@ -12,7 +12,7 @@ import type { Page } from "./frame.ts";
 export const now = Date.now(), today = new Date(now).toISOString();
 export const BOARD = "https://board.example.com";
 export const circle: Group = {
-  id: "ts-circle", name: "TypeScript Circle", owner: "olivia", timeZone: "Europe/London", languages: ["en"], subjects: ["typescript"], links: ["https://type-night.example.com"], listed: true, demo: true,
+  id: "ts-circle", name: "TypeScript Circle", owner: "olivia", timeZone: "Europe/London", languages: ["en"], subjects: ["typescript"], listed: true, demo: true,
   description: "We learn TypeScript from the start, one small idea each time. Bring questions.\n\nEach session has a short talk and an exercise in pairs.",
 };
 export const origin = "https://ts-circle.example.com";
@@ -53,6 +53,6 @@ export const draft: Minutes = {
 
 export const max = { name: "Max Member" };
 export const vocabulary = new Subjects(BUNDLED);
-export const view = (lang: Lang, more: Partial<GroupView> = {}): GroupView => ({ group: circle, linked: [night], board: BOARD, recorded: true, origin, subjects: vocabulary, lang, ...more });
+export const view = (lang: Lang, more: Partial<GroupView> = {}): GroupView => ({ group: circle, board: BOARD, recorded: true, origin, subjects: vocabulary, lang, ...more });
 /** What every page of the group's site gets from its server. */
-export const site = (me: object = { user: null }): Pick<Page, "api" | "files"> => ({ api: { "/api/me": me }, files: groupFiles(circle, [night], true) });
+export const site = (me: object = { user: null }): Pick<Page, "api" | "files"> => ({ api: { "/api/me": me }, files: groupFiles(circle, true) });

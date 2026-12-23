@@ -1,5 +1,5 @@
 import { isId, isLanguage, plainLine } from "../../../shared/facts.ts";
-import { type Feed, FEED_PATH, FEED_SESSIONS, readFeed } from "../../../shared/feed.ts";
+import { type Feed, FEED_SESSIONS } from "../../../shared/feed.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { wordsOf } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, User } from "../../../shared/server/records.ts";
@@ -12,7 +12,7 @@ import type { Config } from "./config.ts";
 
 /** Names a group cannot take on a server for many groups, because they are used as hosts. */
 const RESERVED = new Set(["www", "app", "api", "admin", "auth", "mail", "livekit", "turn", "meet", "static", "assets", "compare", "new", "board"]);
-const GROUPS_MS = 30_000, PARTNER_MS = 10 * 60_000, VOCABULARY_MS = 60 * 60_000;
+const GROUPS_MS = 30_000, VOCABULARY_MS = 60 * 60_000;
 
 /** A vocabulary read from a board: only entries of the right form. */
 function readSubjects(value: unknown): SubjectData[] {
@@ -25,10 +25,9 @@ function readSubjects(value: unknown): SubjectData[] {
   });
 }
 
-interface Partner { name: string; partners: string[] }
 export interface Listing { ok: boolean; text: Words }
 
-/** What every part of the server shares: settings, data, the groups, their partners and the vocabulary. */
+/** What every part of the server shares: settings, data, the groups and the vocabulary. */
 export class Service {
   readonly config: Config;
   readonly store: Store;
@@ -38,9 +37,6 @@ export class Service {
   private groups = new Map<string, Group>();
   private hosts = new Map<string, string>();
   private loaded = 0;
-  /** Partner sites as they were last read. */
-  private readonly partners = new Map<string, Partner>();
-  private partnersRead = -Infinity;
   private vocabularyRead = -Infinity;
   /** Groups whose changes the board has not read yet, and what it said last. */
   private readonly unread = new Set<string>();
@@ -66,7 +62,7 @@ export class Service {
     catch (error) { console.error("The board's vocabulary cannot be used:", error instanceof Error ? error.message : error); return false; }
   }
 
-  /** Reads what other sites publish: partners every 10 minutes, the board's vocabulary every hour. */
+  /** Reads the board's vocabulary every hour. */
   async refresh(force = false) {
     const now = this.now();
     if (this.config.board && (force || now - this.vocabularyRead > VOCABULARY_MS)) {
@@ -76,19 +72,6 @@ export class Service {
         if (subjects.length && this.useSubjects(subjects)) await this.store.put("vocabulary", "board", { subjects });
       } catch (error) { console.error("Reading the board's vocabulary:", error instanceof Error ? error.message : error); }
     }
-    if (force || now - this.partnersRead > PARTNER_MS) {
-      this.partnersRead = now;
-      await this.fresh();
-      await Promise.all([...new Set([...this.groups.values()].flatMap((g) => g.links))].map((origin) => this.readPartner(origin)));
-    }
-  }
-  /** A partner that does not answer keeps what was read last. */
-  private async readPartner(origin: string) {
-    if (this.hosts.has(new URL(origin).host)) return;
-    try {
-      const feed = readFeed(await this.remote(origin + FEED_PATH), origin, !this.config.secure);
-      if (feed) this.partners.set(origin, { name: feed.name, partners: feed.partners });
-    } catch { /* tried again later */ }
   }
 
   private async loadGroups() {
@@ -115,20 +98,9 @@ export class Service {
   async saveGroup(group: Group) {
     await this.store.put("group", group.id, group);
     await this.loadGroups();
-    await Promise.all(group.links.map((origin) => this.readPartner(origin)));
     this.changed(group);
   }
   freeName(id: unknown): id is string { return isId(id) && id.length >= 3 && id.length <= 40 && !id.endsWith("-") && !RESERVED.has(id) && !this.groups.has(id); }
-
-  /** The groups this one is connected to, both ways, so each can ask the other. */
-  linked(group: Group): { name: string; origin: string }[] {
-    const own = this.originOf(group);
-    return group.links.flatMap((origin) => {
-      const here = this.groups.get(this.hosts.get(new URL(origin).host) || "");
-      const partner = here ? { name: here.name, partners: here.links } : this.partners.get(origin);
-      return partner?.partners.includes(own) ? [{ name: partner.name, origin }] : [];
-    }).slice(0, 4);
-  }
 
   /** Something other sites can see has changed. */
   changed(group: Group) { if (this.config.board) this.unread.add(group.id); }
@@ -154,13 +126,13 @@ export class Service {
     } finally { this.telling = false; }
   }
 
-  /** What this group's site publishes for boards and partners. */
+  /** What this group's site publishes for boards. */
   async feed(group: Group): Promise<Feed> {
     const [events, wanted] = await Promise.all([this.store.list("event", "group", group.id), this.store.list("subjectRequest", "group", group.id)]), now = this.now();
     // The coming sessions, soonest first, then the past ones, latest first.
     events.sort((a, b) => Number(a.ends_ms <= now) - Number(b.ends_ms <= now) || (a.ends_ms > now ? a.starts_ms - b.starts_ms : b.starts_ms - a.starts_ms));
     return {
-      ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [], partners: group.links,
+      ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [],
       wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note }) => ({ name, lang, note })),
       sessions: events.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
     };

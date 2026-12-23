@@ -1,15 +1,12 @@
-import { isMoment, readFacts } from "../../../shared/facts.ts";
-import { inLang } from "../../../shared/lang.ts";
+import { isMoment } from "../../../shared/facts.ts";
 import { judgeApplication, judgeMatch, type Judgement } from "../../../shared/judge.ts";
 import { LEVELS, type EventFacts, type Level, type MatchRequest } from "../../../shared/types.ts";
 import { Subjects } from "../../../shared/vocab.ts";
-import { confirmDialog, mount, whenAnswered, type ActionContext, type Actions, type Review } from "../../../shared/web/assistant.ts";
+import { confirmDialog, mount, whenAnswered, type Actions, type Review } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, loadSubjects, localTimes, me, page, say, showAccount, signInUrl, when, type Me } from "../../../shared/web/common.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 import { conditionList, conditionName, proof } from "../../../shared/web/judgement.ts";
 
-const partners: { name: string; origin: string }[] = page.partners || [];
-const partnerKey = (i: number) => `facts_${i + 1}`;
 const vocabulary = loadSubjects().then((data) => new Subjects(data));
 let who: Promise<Me> = me();
 
@@ -137,25 +134,6 @@ export function registerActions(actions: Actions) {
     description: "Apply for the signed-in visitor to one session. The browser asks them to confirm first. It cannot be cancelled. Returns ok true once it is done, or the site's reason.",
     inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
     execute: ({ event_id }: { event_id: string }) => apply(event_id),
-  });
-  if (partners.length) actions.register({
-    name: "show_partner_facts", effect: "read", availability: "local-only", slyData: { reads: partners.map((_, i) => partnerKey(i)) },
-    description: "Read the facts a partner group handed over after you asked it, and show them on the page. Call it after an ask_ agent said they were handed over.",
-    inputSchema: { type: "object", additionalProperties: false, properties: {} },
-    execute: async (_input: object, context: ActionContext) => {
-      const subjects = await vocabulary;
-      const found = partners.map((partner, i) => {
-        const value = context.slyData[partnerKey(i)];
-        return { partner, facts: Array.isArray(value) ? value.slice(0, 10).map((v) => readFacts(v, partner.origin)).filter((f) => f !== null) : [] };
-      }).filter((p) => p.facts.length);
-      if (!found.length) return { ok: false, reason: "No partner has handed over facts yet." };
-      let box = document.getElementById("partner-facts");
-      if (!box) { box = el("section", { id: "partner-facts", className: "panel" }); document.getElementById("assistant")!.append(box); }
-      box.replaceChildren(el("h3", {}, say("Facts from partner groups", "つながっている勉強会からの事実")), ...found.map(({ partner, facts }) => el("div", {}, el("h4", {}, partner.name),
-        el("ul", {}, ...facts.map((f) => el("li", {}, el("a", { href: inLang(f.source || partner.origin, lang) }, f.title || f.event_id), ` · ${when(f.starts_at)}`, f.covered_topics ? ` · ${say("covered", "扱った話題")}: ${f.covered_topics.map((t) => subjects.label(t, lang)).join(", ")}` : ""))))));
-      // Another site's titles stay on the page. The model gets ids, times and our own subject names.
-      return { ok: true, groups: found.map(({ partner, facts }) => ({ group: partner.name, sessions: facts.map((f) => { const { title: _, requires: __, ...rest } = forModel(f, subjects); return rest; }) })) };
-    },
   });
 }
 

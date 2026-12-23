@@ -5,10 +5,19 @@ export const app = document.getElementById("app")!;
 export let subjects: Subjects;
 export async function useSubjects(fresh = false) { subjects = new Subjects(await loadSubjects(fresh)); }
 export const message = el("p", { role: "alert" });
-export const run = (work: () => Promise<unknown>) => async (event: Event) => {
-  event.preventDefault();
-  message.textContent = "";
-  try { await work(); } catch (error) { message.textContent = (error as Error).message; message.scrollIntoView({ block: "center" }); }
+/** Runs the work of a form or a button, once at a time: a second press while it runs does nothing. */
+export const run = (work: () => Promise<unknown>) => {
+  let busy = false;
+  return async (event: Event) => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    const pressed = event instanceof SubmitEvent ? event.submitter : event.currentTarget, button = pressed instanceof HTMLButtonElement ? pressed : undefined;
+    if (button) button.disabled = true;
+    message.textContent = "";
+    try { await work(); } catch (error) { message.textContent = (error as Error).message; message.scrollIntoView({ block: "center" }); }
+    finally { busy = false; if (button) button.disabled = false; }
+  };
 };
 // A label around several buttons would press the first one, so those get a plain box.
 export const field = (label: string, input: HTMLElement, hint?: string) => el(input.tagName === "SPAN" ? "div" : "label", { className: "field" }, el("span", {}, label), input, hint ? el("small", {}, hint) : null);

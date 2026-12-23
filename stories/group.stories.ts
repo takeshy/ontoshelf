@@ -8,7 +8,7 @@ import { page, Refusal, type Page } from "./frame.ts";
 export default { title: "Study group/Pages" };
 
 export const Home = page((lang) => ({ html: groupPage(view(lang), coming.map(facts), past.map(facts)), ...site(), key: true }));
-export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { linked: [], board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
+export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
 
 const session = (event: EventRecord, me?: object, api: (lang: Lang) => object = () => ({})) => (lang: Lang): Page => {
   const { api: common, files } = site(me);
@@ -32,7 +32,7 @@ const manage = (more: (lang: Lang) => object = () => ({})) => (lang: Lang): Page
     html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", board: BOARD }, body: `<div id="app"></div>` }),
     api: {
       "/api/me": { user: { name: "Olivia Organizer" }, organizer: true },
-      "/api/manage": { group: circle, linked: circle.links, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, ...more(lang) },
+      "/api/manage": { group: circle, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, ...more(lang) },
       "/api/manage/suggest": { subjects: ["typescript", "type-guards"].map((id) => vocabulary.view(id, lang)) },
     },
   };

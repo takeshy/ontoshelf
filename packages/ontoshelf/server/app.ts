@@ -1,8 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { isId, plainLine } from "../../../shared/facts.ts";
-import { FEED_PATH, siteOrigin } from "../../../shared/feed.ts";
+import { FEED_PATH } from "../../../shared/feed.ts";
 import { toneOf } from "../../../shared/tone.ts";
-import type { Peer } from "../../../shared/server/agentic.ts";
 import { Auth } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send } from "../../../shared/server/http.ts";
 import { newId } from "../../../shared/server/ids.ts";
@@ -18,7 +17,7 @@ import { eventPage, groupPage, type GroupView } from "./pages.ts";
 import { DEV_PEOPLE } from "./seed.ts";
 import type { Service } from "./service.ts";
 
-const MAX_FACTS = 5, MAX_PARTNERS = 4;
+const MAX_FACTS = 5;
 
 /** A server for one study group's site, or for many of them. */
 export class App extends WebServer {
@@ -108,9 +107,11 @@ export class App extends WebServer {
     const input = await readJson(req);
     if (!many && !service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
     const id = many ? input.id : new URL(origin).hostname.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
-    if (many && !service.freeName(id)) throw new HttpError(400, "This address is taken or not allowed. Use 3 to 40 lowercase letters, digits and hyphens.", "このアドレスは使用中か、使えない名前です。英小文字、数字、ハイフンで、3〜40文字にしてください。");
+    if (many && !service.freeName(id)) throw /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(String(id))
+      ? new HttpError(409, "This address is taken. Choose another one.", "このアドレスは使われています。別の名前にしてください。")
+      : new HttpError(400, "Use 3 to 40 lowercase letters, digits and hyphens for the address.", "アドレスは、英小文字、数字、ハイフンで、3〜40文字にしてください。");
     if (many && (await service.groupsOf(user)).length >= 20) throw new HttpError(403, "One person can run 20 groups at most.", "1人で開ける勉強会は20までです。");
-    const group: Group = { id: String(id), owner: user.id, links: [], ...this.readGroup(input) };
+    const group: Group = { id: String(id), owner: user.id, ...this.readGroup(input) };
     await service.saveGroup(group);
     json(res, { ok: true, url: `${service.originOf(group)}/manage` });
     return true;
@@ -139,18 +140,18 @@ export class App extends WebServer {
   private async group(group: Group, context: Context): Promise<boolean> {
     const { req, res, url, path: at, method, origin, lang, user } = context, { service, events } = this, now = service.now();
     if (await this.common(context, group)) return true;
-    const linked: Peer[] = service.linked(group), recorded = this.meetings.recorded(group), board = group.listed ? service.config.board : undefined;
-    const v: GroupView = { group, linked, ...(board ? { board } : {}), recorded, origin, subjects: service.subjects, lang };
+    const recorded = this.meetings.recorded(group), board = group.listed ? service.config.board : undefined;
+    const v: GroupView = { group, ...(board ? { board } : {}), recorded, origin, subjects: service.subjects, lang };
     if (method === "GET") {
       if (at === "/") {
         const all = await events.of(group);
-        this.html(res, groupPage(v, all.filter((e) => e.ends_ms > now).slice(0, 20).map((e) => service.facts(group, e)), all.filter((e) => e.ends_ms <= now).reverse().slice(0, 30).map((e) => service.facts(group, e))), { frames: v.linked.map((l) => l.origin) });
+        this.html(res, groupPage(v, all.filter((e) => e.ends_ms > now).slice(0, 20).map((e) => service.facts(group, e)), all.filter((e) => e.ends_ms <= now).reverse().slice(0, 30).map((e) => service.facts(group, e))));
         return true;
       }
       const page = /^\/events\/([a-z0-9-]+)$/.exec(at);
       if (page) {
         const event = await events.get(group, page[1]);
-        this.html(res, eventPage(v, event, service.facts(group, event), now), { frames: v.linked.map((l) => l.origin) });
+        this.html(res, eventPage(v, event, service.facts(group, event), now));
         return true;
       }
       if (at === "/bridge/action-bridge.html") {
@@ -161,11 +162,11 @@ export class App extends WebServer {
       }
       if (at === "/bridge/agent-manifest.json") { send(res, 200, TYPES[".json"], JSON.stringify(bridgeManifest), PUBLIC); return true; }
       if (at === "/bridge/bridge-actions.js") {
-        send(res, 200, TYPES[".js"], bridgeModule([...(board ? [board] : []), ...linked.map((l) => l.origin)]), { "Cache-Control": "no-cache" });
+        send(res, 200, TYPES[".js"], bridgeModule(board ? [board] : []), { "Cache-Control": "no-cache" });
         return true;
       }
       if (at === FEED_PATH) { json(res, await service.feed(group), 200, PUBLIC); return true; }
-      if (/^\/[\w-]+(\.network)?\.json$/.test(at) && this.publish(context, at.slice(1), groupFiles(group, linked, recorded))) return true;
+      if (/^\/[\w-]+(\.network)?\.json$/.test(at) && this.publish(context, at.slice(1), groupFiles(group, recorded))) return true;
       if (at === "/api/facts") { json(res, await this.facts(group, url.searchParams, lang)); return true; }
       if (at === "/auth/login") { this.limit(context, "login", 30); this.auth.startOnGroup(res, origin, url.searchParams.get("next") || "/"); return true; }
       if (at === "/auth/complete") { await this.auth.complete(req, res, origin, url); return true; }
@@ -236,7 +237,7 @@ export class App extends WebServer {
       const [all, minutes, notices, requests, applications] = await Promise.all([
         events.of(group), store.list("minutes", "group", group.id), store.list("notice", "group", group.id), store.list("subjectRequest", "group", group.id), store.list("application", "group", group.id)]), listing = service.listings.get(group.id);
       json(res, {
-        group, linked: service.linked(group).map((g) => g.origin), listing: listing ? { ok: listing.ok, text: listing.text[lang] } : null, events: all.reverse().map((e) => ({ ...e, minutesError: e.minutesError?.[lang] })), minutes,
+        group, listing: listing ? { ok: listing.ok, text: listing.text[lang] } : null, events: all.reverse().map((e) => ({ ...e, minutesError: e.minutesError?.[lang] })), minutes,
         notices: notices.sort((a, b) => b.at.localeCompare(a.at)).map((n) => ({ ...n, text: n.text[lang] })),
         requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.map((a) => ({ event: a.event, name: a.name, at: a.at })), now: service.now(), meeting: { demo: this.meetings.rooms.demo },
       });
@@ -247,13 +248,8 @@ export class App extends WebServer {
     if (at === "/api/manage/suggest") { await this.suggest(context); return true; }
     const input = await readJson(req);
     if (at === "/api/manage/group") {
-      const links = Array.isArray(input.links) ? [...new Set(input.links.map((link) => {
-        const origin = siteOrigin(link, !service.config.secure);
-        if (!origin) throw new HttpError(400, `Not an https address: ${String(link).slice(0, 80)}`, `https のアドレスではありません：${String(link).slice(0, 80)}`);
-        return origin;
-      }))].filter((origin) => origin !== context.origin).slice(0, MAX_PARTNERS) : group.links;
       const { meetingUrl: _, ...rest } = group;
-      await service.saveGroup({ ...rest, ...this.readGroup(input), links });
+      await service.saveGroup({ ...rest, ...this.readGroup(input) });
       json(res, { ok: true });
       return true;
     }

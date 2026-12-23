@@ -1,7 +1,7 @@
 import { isId, plainLine, readFacts } from "./facts.ts";
 import type { EventFacts } from "./types.ts";
 
-/** Every study group's site publishes this file. A board and partner groups read it. */
+/** Every study group's site publishes this file. A board reads it. */
 export const FEED_PATH = "/ontoshelf.json";
 export const FEED_SESSIONS = 500;
 
@@ -12,8 +12,6 @@ export interface Feed {
   name: string;
   /** Boards that may list this group. A board lists nobody who does not name it here. */
   boards: string[];
-  /** Groups this one wants to be connected to. It counts once both name each other. */
-  partners: string[];
   wanted_subjects: { name: string; lang: string; note: string }[];
   /** Facts only: no people, no minutes and none of the organizer's prose. */
   sessions: EventFacts[];
@@ -35,7 +33,7 @@ export function readFeed(value: unknown, origin: string, local = false): Feed | 
   if (raw.ontoshelf !== 1 || !name || !isId(raw.id)) return undefined;
   const origins = (list: unknown) => (Array.isArray(list) ? [...new Set(list.slice(0, 20).map((o) => siteOrigin(o, local)).filter((o) => o !== undefined))] : []);
   return {
-    ontoshelf: 1, id: raw.id, name, boards: origins(raw.boards), partners: origins(raw.partners),
+    ontoshelf: 1, id: raw.id, name, boards: origins(raw.boards),
     wanted_subjects: (Array.isArray(raw.wanted_subjects) ? raw.wanted_subjects : []).slice(0, 20).flatMap((w) => {
       const wanted = plainLine(w?.name, 60);
       return wanted ? [{ name: wanted, lang: w.lang === "ja" ? "ja" : "en", note: plainLine(w.note, 200) || "" }] : [];
