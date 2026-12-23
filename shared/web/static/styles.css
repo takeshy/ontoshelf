@@ -238,3 +238,18 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 .markdown, .attach { display: block; } .attach { margin-top: 8px; } .attach small { display: inline !important; }
 .wysimark [contenteditable]:focus-visible { outline: none; }
 .field[hidden] { display: none; }
+
+/* The two pages that show what the service does */
+.bar [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--tone); }
+.lp > section { max-width: 1288px; margin: 0 auto; padding: 56px 24px; }
+.lp h2 { font-size: clamp(27px, 3vw, 38px); margin: 0 0 16px; } .lp .actions { margin: 26px 0 0; max-width: none; } .lp .button.secondary:not(:hover) { background: var(--paper); color: var(--ink); }
+.lp-top, .lp-part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px 64px; align-items: center; }
+.lp-top h1 { font-size: clamp(38px, 5vw, 66px); } .lp-top:lang(ja) h1 { font-size: clamp(33px, 4vw, 52px); }
+.lp-part:nth-of-type(odd) figure { order: -1; } .lp-part:nth-of-type(odd) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.lp-part ul { padding-left: 1.2em; margin: 0; } .lp-part li { margin: 0 0 6px; }
+.lp figure { margin: 0; } .lp figure img { display: block; width: auto; max-width: 100%; height: auto; max-height: 640px; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 36px #15171c1f; }
+.lp figcaption { text-align: center; margin-top: 10px; font-size: 14px; color: var(--soft); }
+.lp-steps { padding-left: 1.3em; margin: 0; font-size: 20px; } .lp-steps li { padding: 6px 0 6px 6px; } .lp-steps li::marker { font: 800 1em var(--display); }
+.lp .cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } .lp .cards .card { margin: 0; }
+main.lp > .lp-end { max-width: none; background: var(--tone); text-align: center; margin-top: 32px; } .lp-end .actions { justify-content: center; }
+@media (max-width: 860px) { .lp > section { padding-block: 36px; } .lp-top, .lp-part, .lp-part:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr); } .lp-part:nth-of-type(odd) figure { order: 0; } }

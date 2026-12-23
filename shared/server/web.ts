@@ -8,7 +8,7 @@ import { pick } from "../lang.ts";
 import { devLoginPage, messagePage, type Lang, type Person } from "./pages.ts";
 import type { User } from "./records.ts";
 
-export const TYPES: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".jpg": "image/jpeg", ".wasm": "application/wasm" };
+export const TYPES: Record<string, string> = { ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".jpg": "image/jpeg", ".webp": "image/webp", ".wasm": "application/wasm" };
 
 const LANG = "lang";
 

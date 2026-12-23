@@ -1,4 +1,5 @@
 import { compareFiles, topFiles } from "../board/server/agentic.ts";
+import { hostPage, joinPage } from "../board/server/lp.ts";
 import { comparePage, runPage, topPage } from "../board/server/pages.ts";
 import { factsKey } from "../shared/server/agentic.ts";
 import { messagePage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
@@ -18,6 +19,9 @@ const compared = [{ ...circle, origin }, night, rust];
 export const Compare = page((lang) => ({
   html: comparePage(lang, `${location.origin}/`, compared.map(({ id, name, origin }, i) => ({ id, name, origin, key: factsKey(i + 1), ask: `ask_${i + 1}` }))), files: compareFiles(compared), key: true,
 }));
+
+export const ForPeopleWhoJoin = page((lang) => ({ html: joinPage(lang) }));
+export const ForPeopleWhoRunAGroup = page((lang) => ({ html: hostPage(lang, "https://groups.example.com") }));
 
 const run = (lang: Lang) => runPage(lang, BOARD, "https://groups.example.com");
 export const RunAGroup = page((lang) => ({ html: run(lang), api: { "/open/sites": { name: circle.name, site: origin } } }));

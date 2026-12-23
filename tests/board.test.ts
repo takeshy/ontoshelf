@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
@@ -95,4 +96,16 @@ test("the server's own network cannot be read through the board", async () => {
     await assert.rejects(local(`http://localhost:${port}/moved`), /302/);
     await assert.rejects(local(`http://localhost:${port}/big`), /too large/);
   } finally { server.close(); server.closeAllConnections(); }
+});
+
+test("the two pages about the service show every picture they name, in both languages", async () => {
+  for (const [path, to] of [["/join", `href="/"`], ["/host", `/new`]]) for (const lang of ["en", "ja"]) {
+    const page = await run.call(path, { cookie: `lang=${lang}` }), html = page.text, shots = [...html.matchAll(/src="\/assets\/(lp\/[\w-]+\.webp)" width="(\d+)" height="(\d+)" alt="[^"]+"/g)];
+    assert.equal(page.status, 200); assert.ok(html.includes(to)); assert.ok(shots.length >= 5);
+    for (const [, file, width, height] of shots) {
+      // A lossy WebP keeps its size at byte 26.
+      const picture = await readFile(new URL(`../board/web/static/${file}`, import.meta.url)), ratio = (picture.readUInt16LE(26) & 0x3fff) / (picture.readUInt16LE(28) & 0x3fff);
+      assert.ok(file.endsWith(`-${lang}.webp`)); assert.ok(Math.abs(ratio - Number(width) / Number(height)) < .02, file);
+    }
+  }
 });

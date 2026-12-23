@@ -9,6 +9,7 @@ import { simplePage, type Person } from "../../shared/server/pages.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../shared/server/web.ts";
 import { compareFiles, topFiles } from "./agentic.ts";
 import type { Board } from "./board.ts";
+import { hostPage, joinPage } from "./lp.ts";
 import { comparePage, visitPage, runPage, topPage } from "./pages.ts";
 import { browse, languagesHeld, readQuery, search } from "./search.ts";
 
@@ -74,6 +75,8 @@ export class App extends WebServer {
       json(res, { sessions: board.coming(id) });
       return true;
     }
+    if (at === "/join") { this.html(res, joinPage(lang)); return true; }
+    if (at === "/host") { this.html(res, hostPage(lang, board.config.hosted)); return true; }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
     if (at === "/llms.txt") { send(res, 200, TYPES[".txt"], board.catalog.llms(), PUBLIC); return true; }
     if (at === "/robots.txt") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }

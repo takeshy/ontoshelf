@@ -109,7 +109,7 @@ export function inJapanese(text: string): string | undefined {
 
 const ATTRIBUTES = ["placeholder", "title", "aria-label"];
 /** The visitor's words, and answers of the assistant. Notices of the runtime are single plain texts too, so those are looked at. */
-const written = (node: Node) => !!(node instanceof Element ? node : node.parentElement)?.closest("dialog.review, .ns-msg.user, .ns-msg.bot:not(.ns-consent) :is(li, a), .ns-consent-req, pre, [contenteditable]");
+const written = (node: Node) => !!(node instanceof Element ? node : node.parentElement)?.closest("dialog.review, .candidates, .ns-msg.user, .ns-msg.bot:not(.ns-consent) :is(li, a), .ns-consent-req, pre, [contenteditable]");
 
 function translate(root: Node) {
   const text = (node: Text) => {

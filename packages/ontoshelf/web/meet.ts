@@ -90,6 +90,8 @@ async function room(url: string, token: string) {
   const see = (p: Participant, publication: RemoteTrackPublication | LocalTrackPublication) => {
     const { track, source } = publication;
     if (!track) return;
+    // A picture can come before the news that its owner is here, who then has no name yet.
+    arrive(p);
     if (track.kind === Track.Kind.Audio) { if (p !== me) sounds.append(track.attach()); return; }
     stage.video(p.identity, publication.isMuted ? undefined : track.attach(), isScreen(source));
   };

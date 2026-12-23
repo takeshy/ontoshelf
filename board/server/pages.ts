@@ -31,7 +31,7 @@ export function topPage(lang: Lang, found: Finder, example?: string) {
     lang, kind: "service", script: "top", title: say("OntoShelf: find a study group", "OntoShelf：勉強会を探す"),
     description: "Study groups on every subject. Find one, apply, and join online. Each group has its own site and assistant.",
     page: { lang },
-    body: `<header class="bar">${BRAND}<nav><a href="/run">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
+    body: `<header class="bar">${BRAND}<nav><a href="/join">${say("How it works", "使い方")}</a><a href="/host">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
 <main class="wide top"><div class="split"><div>
 <h1>${say("What do you want to <mark>learn</mark>?", "何を<mark>学び</mark>たいですか？")}</h1>
 <p class="lead">${say("Find an online study group, apply, and join from your browser.", "オンラインの勉強会を探して、申し込み、ブラウザからそのまま参加できます。")}</p>
