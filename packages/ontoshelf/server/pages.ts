@@ -1,7 +1,7 @@
 import { markdown, plainText } from "./markdown.ts";
 import type { EventRecord, Group } from "../../../shared/server/records.ts";
 import { formatName, inLang, languageName, levelName } from "../../../shared/lang.ts";
-import { assistant, clock, data, day, escape, langLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
+import { assistant, clock, data, day, escape, langLink, manualLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
 import { toneOf } from "../../../shared/tone.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { Subjects } from "../../../shared/vocab.ts";
@@ -27,7 +27,7 @@ function factRows(facts: EventFacts, subjects: Subjects, lang: Lang, over: boole
   return rows.filter(([, value]) => value);
 }
 
-const groupBar = (group: Group, lang: Lang) => `<header class="bar"><a class="brand" href="/">${escape(group.name)}</a><nav><a href="/manage" id="manage-link" hidden>${pick(lang)("Manage", "管理")}</a>${langLink(lang)}<span id="account"></span></nav></header>`;
+const groupBar = (group: Group, lang: Lang) => `<header class="bar"><a class="brand" href="/">${escape(group.name)}</a><nav><a href="/manage" id="manage-link" hidden>${pick(lang)("Manage", "管理")}</a>${manualLink(lang, "/manual")}${langLink(lang)}<span id="account"></span></nav></header>`;
 const prose = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`).join("");
 
 function eventRow(facts: EventFacts, { subjects, lang, group }: GroupView, over = false) {

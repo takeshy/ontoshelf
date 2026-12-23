@@ -5,6 +5,7 @@ import { FEED_PATH } from "../../../shared/feed.ts";
 import { toneOf } from "../../../shared/tone.ts";
 import { Auth, same, userId, localPath } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readBytes, readJson, redirect, send } from "../../../shared/server/http.ts";
+import { manualPage } from "../../../shared/server/manual.ts";
 import { newId } from "../../../shared/server/ids.ts";
 import { data, simplePage, type Lang, escape } from "../../../shared/server/pages.ts";
 import type { Group, Removed, SubjectRequest, User } from "../../../shared/server/records.ts";
@@ -69,7 +70,7 @@ export class App extends WebServer {
 
   /** What every site here answers. */
   private async common(context: Context, group?: Group): Promise<boolean> {
-    const { req, res, path: at, method, origin, user } = context, { service } = this;
+    const { req, res, path: at, method, origin, user, lang } = context, { service } = this;
     if (at === "/api/me" && method === "GET") {
       const mine = user && group ? (await service.store.list("application", "user", user.id)).filter((a) => a.group === group.id) : [];
       if (!user) { json(res, { user: null, ...(group ? { recorded: this.meetings.recorded(group), mail: !!service.config.mail } : {}) }); return true; }
@@ -83,6 +84,8 @@ export class App extends WebServer {
       } : { groups: (await service.groupsOf(user)).map((g) => ({ name: g.name, url: `${service.originOf(g)}/manage` })) }) });
       return true;
     }
+    const manual = method === "GET" ? manualPage(lang, at, group && { brand: group.name, tone: toneOf(group.id) }) : undefined;
+    if (manual) { this.html(res, manual); return true; }
     if (at === "/api/subjects" && method === "GET") { json(res, service.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
     if (at === "/robots.txt" && method === "GET") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }
     if (at === "/auth/logout" && method === "POST") {
@@ -100,7 +103,7 @@ export class App extends WebServer {
     if (method === "GET" && at === "/") { redirect(res, "/new"); return true; }
     if (method === "GET" && at === "/new") {
       if (!user) redirect(res, "/auth/login?next=/new");
-      else this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Run a study group", script: "manage", page: { lang, view: "new", base: new URL(origin).host, board: this.service.config.board }, body: `<div id="app"></div>` }));
+      else this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Run a study group", script: "manage", manual: "/manual/host", page: { lang, view: "new", base: new URL(origin).host, board: this.service.config.board }, body: `<div id="app"></div>` }));
       return true;
     }
     return method === "POST" && this.start(context);
@@ -147,7 +150,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     if (method === "GET" && at === "/new") {
       if (!user) { redirect(res, "/auth/login?next=/new"); return true; }
       if (!this.service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
-      this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Set up your study group", script: "manage", page: { lang, view: "new", board: this.service.config.board }, body: `<div id="app"></div>` }));
+      this.html(res, simplePage({ lang, title: ja ? "勉強会を開く" : "Set up your study group", script: "manage", manual: "/manual/host", page: { lang, view: "new", board: this.service.config.board }, body: `<div id="app"></div>` }));
       return true;
     }
     return method === "POST" && this.start(context);
@@ -247,7 +250,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       const meet = /^\/meet\/([a-z0-9-]+)$/.exec(at);
       if (meet) {
         const event = await events.get(group, meet[1]);
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: event.title, script: "meet", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }), { meeting: true });
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: event.title, script: "meet", manual: "/manual#meeting", page: { lang, recorded, event: { id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at } }, body: `<p><a href="/events/${event.id}">${lang === "ja" ? "回のページへ" : "Back to the session"}</a></p><div id="app"></div>` }), { meeting: true });
         return true;
       }
       const minutes = /^\/api\/events\/([a-z0-9-]+)\/minutes$/.exec(at);
@@ -270,7 +273,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       if (at === "/manage") {
         if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
         if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.", "このページは主催専用です。");
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", page: { lang, view: "group", invites: !!service.config.mail && !group.byVisitor, recorded, board: service.config.board }, body: `<div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", manual: "/manual/host", page: { lang, view: "group", invites: !!service.config.mail && !group.byVisitor, recorded, board: service.config.board }, body: `<div id="app"></div>` }));
         return true;
       }
     }

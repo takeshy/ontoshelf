@@ -2,6 +2,8 @@ import { compareFiles, topFiles } from "../board/server/agentic.ts";
 import { hostPage, joinPage } from "../board/server/lp.ts";
 import { comparePage, runPage, topPage } from "../board/server/pages.ts";
 import { factsKey } from "../shared/server/agentic.ts";
+import { manualPage } from "../shared/server/manual.ts";
+import { toneOf } from "../shared/tone.ts";
 import { messagePage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
 import { BOARD, circle, coming, facts, night, now, origin, rust, today, vocabulary } from "./data.ts";
 import { page, Refusal, type Page } from "./frame.ts";
@@ -21,6 +23,8 @@ export const Compare = page((lang) => ({
 }));
 
 export const ForPeopleWhoJoin = page((lang) => ({ html: joinPage(lang) }));
+export const Manual = page((lang) => ({ html: manualPage(lang, "/manual", { brand: circle.name, tone: toneOf(circle.id) })! }));
+export const ManualForOrganizers = page((lang) => ({ html: manualPage(lang, "/manual/host")! }));
 export const ForPeopleWhoRunAGroup = page((lang) => ({ html: hostPage(lang, "https://groups.example.com") }));
 
 const run = (lang: Lang) => runPage(lang, BOARD, "https://groups.example.com");

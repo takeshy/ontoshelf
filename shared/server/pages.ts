@@ -50,9 +50,12 @@ export function assistant(lang: Lang, heading: string, intro: string) {
 export const clock = (iso: string, end: string) => `<time class="clock" datetime="${escape(iso)}" data-end="${escape(end)}">${escape(iso.slice(11, 16))} – ${escape(end.slice(11, 16))}</time>`;
 export const day = (iso: string, lang: Lang, zone: string) => { const [number, month, weekday] = dayParts(iso, lang, zone); return `<time class="day" datetime="${escape(iso)}"><span>${month}</span><b>${number}</b><span>${weekday}</span></time>`; };
 
+/** `away` keeps the page someone is working on, and opens the manual beside it. */
+export const manualLink = (lang: Lang, path: string, away = false) => `<a href="${path}"${away ? ` target="_blank"` : ""}>${pick(lang)("Manual", "マニュアル")}</a>`;
+
 /** `fixed` leaves out the language switch, for a page whose address cannot be opened again. */
-export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean }) {
-  return shell({ kind: "service", ...options, body: `<header class="bar">${options.brand ? `<a class="brand" href="/">${escape(options.brand)}</a>` : BRAND}<nav>${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
+export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean; manual?: string }) {
+  return shell({ kind: "service", ...options, body: `<header class="bar">${options.brand ? `<a class="brand" href="/">${escape(options.brand)}</a>` : BRAND}<nav>${options.manual ? manualLink(options.lang, options.manual, true) : ""}${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
 }
 export const messagePage = (lang: Lang, title: string, text: string) =>
   simplePage({ lang, title, script: "plain", body: `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a href="/">${pick(lang)("Go to the start page", "最初のページへ")}</a></p>` });

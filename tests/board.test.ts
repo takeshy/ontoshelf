@@ -98,14 +98,23 @@ test("the server's own network cannot be read through the board", async () => {
   } finally { server.close(); server.closeAllConnections(); }
 });
 
-test("the two pages about the service show every picture they name, in both languages", async () => {
-  for (const [path, to] of [["/join", `href="/"`], ["/host", `/new`]]) for (const lang of ["en", "ja"]) {
-    const page = await run.call(path, { cookie: `lang=${lang}` }), html = page.text, shots = [...html.matchAll(/src="\/assets\/(lp\/[\w-]+\.webp)" width="(\d+)" height="(\d+)" alt="[^"]+"/g)];
-    assert.equal(page.status, 200); assert.ok(html.includes(to)); assert.ok(shots.length >= 5);
+test("the pages about the service and the manual show every picture they name, in both languages", async () => {
+  for (const [path, to] of [["/join", `href="/"`], ["/host", `/new`], ["/manual", `href="/manual/host"`], ["/manual/host", `href="/manual#buttons"`]]) for (const lang of ["en", "ja"]) {
+    const page = await run.call(path, { cookie: `lang=${lang}` }), html = page.text, shots = [...html.matchAll(/src="\/assets\/((?:lp|screens)\/[\w-]+\.webp)" width="(\d+)" height="(\d+)" alt="[^"]+"/g)];
+    assert.equal(page.status, 200); assert.ok(html.includes(to)); assert.ok(shots.length >= 4);
+    for (const [, id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`), id);
     for (const [, file, width, height] of shots) {
       // A lossy WebP keeps its size at byte 26.
-      const picture = await readFile(new URL(`../board/web/static/${file}`, import.meta.url)), ratio = (picture.readUInt16LE(26) & 0x3fff) / (picture.readUInt16LE(28) & 0x3fff);
+      const picture = await readFile(new URL(`../${file.startsWith("lp/") ? "board" : "shared"}/web/static/${file}`, import.meta.url)), ratio = (picture.readUInt16LE(26) & 0x3fff) / (picture.readUInt16LE(28) & 0x3fff);
       assert.ok(file.endsWith(`-${lang}.webp`)); assert.ok(Math.abs(ratio - Number(width) / Number(height)) < .02, file);
     }
   }
+});
+
+test("a group's own site has the manual, and its menu leads there", async () => {
+  const site = run.site("ts-circle"), home = await run.call(`${site}/`), manual = await run.call(`${site}/manual`), { cookie } = await run.signIn("ts-circle", "olivia@example.com");
+  assert.ok(home.text.includes(`href="/manual"`));
+  assert.equal(manual.status, 200); assert.ok(manual.text.includes(`<a class="brand" href="/">TypeScript Circle</a>`));
+  assert.ok((await run.call(`${site}/manage`, { cookie })).text.includes(`href="/manual/host" target="_blank"`));
+  assert.equal((await run.call(`${site}/manual/other`)).status, 404);
 });
