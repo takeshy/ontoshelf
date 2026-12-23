@@ -141,7 +141,11 @@ export class Meetings {
   async enter(group: Group, id: string, user: User | undefined) {
     if (!user) throw new HttpError(401, "Sign in to join the meeting.", "会議に入るには、ログインしてください。", "sign_in");
     const event = await this.events.get(group, id), now = this.service.now();
-    if (!this.service.isOrganizer(group, user) && !(await this.service.applied(id, user))) throw new HttpError(403, "Only people who applied to this session can join.", "この回に申し込んだ人だけが入れます。", "not_applied");
+    if (!this.service.isOrganizer(group, user)) {
+      const application = await this.service.application(id, user);
+      if (!application) throw new HttpError(403, "Only people who applied to this session can join.", "この回に申し込んだ人だけが入れます。", "not_applied");
+      if (application.waiting) throw new HttpError(403, "You are on the waiting list, and no seat is free yet.", "キャンセル待ちです。まだ席が空いていません。", "waiting");
+    }
     if (now < event.starts_ms) throw new HttpError(403, "The meeting has not started yet. You can join from the start time.", "会議はまだ始まっていません。開始時刻から入れます。", "too_early");
     if (now >= event.ends_ms) throw new HttpError(403, "This meeting is over.", "この会議は終わりました。", "over");
     if (this.rooms.demo && group.meetingUrl) return { state: "elsewhere" as const, url: group.meetingUrl };

@@ -71,7 +71,7 @@ export function span(time: Time, now = new Date()): { from: string; to: string }
 export function toSearch({ time, ...rest }: Wish, now?: Date) { return { ...rest, ...(time ? span(time, now) : {}) }; }
 
 /** The answer in fixed words. Whether a session fits is the ontology's result, never the model's. */
-export function answer(result: SearchResult, wish: Wish, subjects: Subjects, words: { lang: Lang; when: (iso?: string) => string; link: (site: string) => string }): string {
+export function answer(result: SearchResult, wish: Wish, subjects: Subjects, words: { lang: Lang; when: (iso?: string) => string; link: (group: string) => string }): string {
   const { lang } = words, say = pick(lang), choices = result.choices?.slice(0, 6).map((c) => plain(c.name)).join(say(", ", "、"));
   if (result.status === "choose_subject") return say(`I could not tell which subject you mean. Try one of these: ${choices}.`, `どの分野か決められませんでした。次の中に近いものはありますか？ ${choices}`);
   if (!result.groups.length) return say("No group matches these conditions. Change or remove one below and search again.", "この条件に合う勉強会はありません。下の条件を変えるか外して、探し直してください。");
@@ -86,7 +86,7 @@ export function answer(result: SearchResult, wish: Wish, subjects: Subjects, wor
     if (open.length) return say(`not decided yet, because this is not registered: ${open.join(", ")}`, `まだ決められません（未登録: ${open.join("、")}）`);
     return items.length ? say(`fits if you have: ${items.join(", ")}`, `「${items.join("」「")}」があれば合います`) : say("not decided yet, because the organizer has not registered everything", "主催が登録していない項目があり、まだ決められません");
   };
-  const lines = result.groups.map((g) => `- [${plain(g.name)}](${words.link(g.site)}): ${[g.event.title && plain(g.event.title), words.when(g.event.starts_at)].filter(Boolean).join(say(", ", "、"))} — ${fits(g.event)}`);
+  const lines = result.groups.map((g) => `- [${plain(g.name)}](${words.link(g.group)}): ${[g.event.title && plain(g.event.title), words.when(g.event.starts_at)].filter(Boolean).join(say(", ", "、"))} — ${fits(g.event)}`);
   const n = result.groups.length, head = result.status === "widened" && result.subject && result.widenedFrom
     ? say(`Nothing for ${plain(result.widenedFrom.name)} itself, so I looked in ${plain(result.subject.name)}:`, `「${plain(result.widenedFrom.name)}」そのものはなかったので、広げて「${plain(result.subject.name)}」で探しました。`)
     : say(n === 1 ? "I found one group:" : `I found ${n} groups:`, `${n}件見つかりました。`);

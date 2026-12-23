@@ -24,7 +24,7 @@ const draw: { [K in keyof Parts]: (args: Parts[K]) => void } = {
   },
   card({ group, facts, request, notCovered = false }) {
     const card = el("article", {}), has: string[] = [], lacks: string[] = [];
-    const show = () => fillCard(card, group, facts && { facts, ...(request ? { judgement: judgeMatch(facts, { ...request, has, lacks }, subjects.data, { lang }) } : {}) }, {
+    const show = () => fillCard(card, { id: new URL(group.origin).host.split(".")[0], ...group }, facts && { facts, ...(request ? { judgement: judgeMatch(facts, { ...request, has, lacks }, subjects.data, { lang }) } : {}) }, {
       notCovered, label: (id) => subjects.label(id, lang), answer: (item, yes) => { (yes ? has : lacks).push(item); show(); },
     });
     show();

@@ -84,7 +84,7 @@ p.panel { max-width: none; } .panel ul:has(button) { list-style: none; padding: 
 details { margin: 0 0 14px; } details[open] > summary { margin-bottom: 12px; } summary { cursor: pointer; font-weight: 600; } summary:hover { text-decoration: underline; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; background: var(--ground); padding: 12px 14px; border-radius: 8px; }
 pre, code { font-family: ui-monospace, Consolas, monospace; } code { font-size: .9em; background: var(--ground); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
-.summary { white-space: pre-wrap; }
+.summary { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Buttons and fields */
 button, .button { font: 600 17px/1.3 var(--text); background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 10px 20px; cursor: pointer; display: inline-block; text-decoration: none; }
@@ -216,3 +216,18 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
   form.panel { padding: 18px 16px; } .panel, .card { padding: 18px 16px; } .compared .card > h3 { margin: -18px -16px 14px; padding: 12px 16px; } dialog { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* A group's site inside the board: a thin bar above, and the rest is the group's. */
+.visiting { overflow: hidden; } .visiting > :not(.visit) { visibility: hidden; }
+.visit { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--paper, #fff); }
+.visit-bar { display: flex; align-items: center; gap: 16px; padding: 7px 16px; font-size: 15px; line-height: 1.4; background: #15171c; color: #fff; }
+.visit-bar a { color: #fff; white-space: nowrap; } .visit-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.visit iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.visit-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: #ffe14a; color: var(--ink); } .visit-ask[hidden] { display: none; } .visit-ask p { margin: 0; color: var(--ink); flex: 1 1 420px; font-size: 15px; } .visit-ask button { font-size: 15px; }
+.framed footer, .framed .assistant :is(.ns-settings, .ns-header, .ns-in-use) { display: none; }
+.roles label { display: block; margin: 0 0 6px; } dialog.review .field { margin-top: 14px; } dialog.review :is(textarea, input[type="text"]) { width: 100%; }
+.people { list-style: none; padding: 0; } .people li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-start; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .people li > div { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; } .people p { margin: 4px 0 0; } .people li button { padding: 4px 12px; font-size: 15px; } .people li > span { flex-basis: 100%; }
+.text > :first-child { margin-top: 0; } .text { overflow-wrap: anywhere; } .text img { max-width: 100%; height: auto; border-radius: 8px; } .text pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: #f1f2f6; font-size: 15px; } .text blockquote { margin: 0 0 16px; padding-left: 14px; border-left: 3px solid var(--line); } .text .table { overflow-x: auto; margin: 0 0 16px; } .text :is(th, td) { padding: 6px 12px; border: 1px solid var(--line); text-align: left; } .text table { border-collapse: collapse; }
+.markdown, .attach { display: block; } .attach { margin-top: 8px; } .attach small { display: inline !important; }
+.wysimark [contenteditable]:focus-visible { outline: none; }
+.field[hidden] { display: none; }

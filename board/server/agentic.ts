@@ -39,12 +39,12 @@ export function compareFiles(peers: Peer[]): Files {
   const receptors = peers.map((p, i) => receptor(p, i + 1));
   return build({
     brand: "OntoShelf comparison", name: "ontoshelf_compare", color: "#15171c",
-    description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts.`,
-    samples: ["Compare these groups for me.", "Which one can a beginner join in English?"],
-    module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates"], peers,
+    description: `Compare ${peers.length === 1 ? "this study group" : `these ${peers.length} study groups`} with what you are looking for. Each group's own assistant hands over the facts and takes your application.`,
+    samples: ["Compare these groups for me.", "Which one can a beginner join in English?", "Apply to the first one for me."],
+    module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates", "prepare_application"], peers,
     agents: [{
       name: "comparer",
-      description: "Asks each chosen study group for its facts and compares them with the visitor's conditions.",
+      description: "Asks each chosen study group for its facts, compares them with the visitor's conditions, and passes on an application.",
       instructions: `
 You compare study groups on OntoShelf. The groups were already chosen. You ask each group's assistant for facts and let the page judge them.
 ${RULES}
@@ -55,9 +55,10 @@ How to work:
 - Facts stay on the page after they arrive. When only a condition changes, call website_judge_candidates alone.
 - Statuses: "entailed" fits, "refuted" does not fit, "unknown" is undecided until the listed facts are known, "no_facts" the group handed nothing over.
 - Answer in two to four sentences: which group fits, which does not and the reason, and what is still open. When the page asks about things to bring, say the visitor can answer there. Never present an undecided group as a fit.
-- You cannot take applications. The visitor applies on the group's own site, linked in the table.
+- When the visitor asks to apply, call website_prepare_application with the group's place, and the session if they named one. Then call the agent it names, once, with its request word for word. If ok is false and it still gives a request, send that to its agent, then call website_prepare_application again. If it lists not_met, tell the visitor what does not fit and ask before you go on.
+- The group opens its own window, where the visitor signs in and confirms. So do not ask for a confirmation or for any details in chat. Say they applied only if the answer is "Applied.". "On the waiting list." means the session is full and they have no seat yet: when one becomes free, the first in line gets it at once. Their place in line is on the session's page. Otherwise give the reason. Never apply without being asked, and only to one session at a time.
 ${STYLE}`,
-      tools: ["website_get_comparison", "website_judge_candidates", ...receptors.map((r) => r.name)],
+      tools: ["website_get_comparison", "website_judge_candidates", "website_prepare_application", ...receptors.map((r) => r.name)],
     }, ...receptors],
   });
 }

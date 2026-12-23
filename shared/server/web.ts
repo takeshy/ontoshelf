@@ -96,13 +96,13 @@ export abstract class WebServer {
     this.limiter.check(`${name}:${forwarded || req.socket.remoteAddress}`, max, Date.now());
   }
 
-  protected html(res: ServerResponse, body: string, { status = 200, frames = [], forms = "'self'", meeting = false }: { status?: number; frames?: string[]; forms?: string; meeting?: boolean } = {}) {
+  protected html(res: ServerResponse, body: string, { status = 200, frames = [], forms = "'self'", meeting = false, framedBy }: { status?: number; frames?: string[]; forms?: string; meeting?: boolean; framedBy?: string } = {}) {
     send(res, status, TYPES[".html"], body, {
       "Cache-Control": "no-store", "Referrer-Policy": "strict-origin-when-cross-origin",
       // The visitor chooses the AI provider, so the browser may connect to any address.
       "Content-Security-Policy": [
         "default-src 'self'", `script-src 'self'${meeting ? " 'wasm-unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https:${meeting ? " blob:" : ""}`, "connect-src *", "worker-src 'self' blob:", "media-src 'self' blob:",
-        `frame-src ${["'self'", ...frames].join(" ")}`, "object-src 'none'", "base-uri 'none'", ...(forms ? [`form-action ${forms}`] : []), "frame-ancestors 'none'",
+        `frame-src ${["'self'", ...frames].join(" ")}`, "object-src 'none'", "base-uri 'none'", ...(forms ? [`form-action ${forms}`] : []), `frame-ancestors ${framedBy || "'none'"}`,
       ].join("; "),
     });
   }

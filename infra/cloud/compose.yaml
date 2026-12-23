@@ -45,6 +45,9 @@ services:
       RECORDING_BUCKET: ${RECORDING_BUCKET-}
       OPENAI_API_KEY: ${OPENAI_API_KEY-}
       OPENAI_MODEL: ${OPENAI_MODEL-}
+      RESEND_API_KEY: ${RESEND_API_KEY-}
+      MAIL_FROM: ${MAIL_FROM-}
+      MAIL_PER_DAY: ${MAIL_PER_DAY-}
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped

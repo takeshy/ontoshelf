@@ -1,3 +1,4 @@
+import { markdown, plainText } from "../packages/ontoshelf/server/markdown.ts";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MemoryStore } from "../shared/server/store.ts";
@@ -54,7 +55,8 @@ test("applying: sign-in, reasons and the other site's requests", async () => {
   const again = await post("/api/events/ts-circle-3/apply", cookie);
   assert.equal(again.status, 409);
   assert.match(again.json.reason, /already applied/);
-  assert.match((await post("/api/events/ts-circle-4/apply", cookie)).json.reason, /No seats/);
+  const full = await post("/api/events/ts-circle-4/apply", cookie);
+  assert.match(full.json.reason, /No seats.*waiting list/); assert.equal(full.json.code, "full", "nobody waits without having been asked");
   assert.equal((await post("/api/events/type-night-3/apply", cookie)).status, 404, "another group's session");
   const jazz = await run.signIn("jazz-kenban", "nina@example.com");
   const open = await run.call(`${run.site("jazz-kenban")}/api/events/jazz-kenban-2/apply`, { method: "POST", body: {}, cookie: jazz.cookie });
@@ -104,6 +106,102 @@ test("the organizer decides what a session shares", async () => {
   const [facts] = (await run.call(`${TS}/api/facts?event_id=ts-circle-2`)).json.sessions;
   for (const key of ["capacity", "registered", "covered_topics"]) assert.equal(key in facts, false, key);
   assert.equal((await run.service.tellBoard(), await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
+});
+
+test("cancelling frees the seat, until the session starts", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const group = (await own.service.group("ts-circle"))!, now = own.clock.now, at = (ms: number) => new Date(now + ms).toISOString();
+  const { id } = await own.app.events.create(group, { title: "One seat", starts_at: at(3600_000), ends_at: at(7200_000), capacity: 1, deadline: at(1800_000) });
+  const nina = (await own.signIn("ts-circle", "nina@example.com")).cookie, max = (await own.signIn("ts-circle", "max@example.com")).cookie;
+  const send = (what: string, cookie?: string, extra = {}) => own.call(`${TS}/api/events/${id}/${what}`, { method: "POST", body: {}, ...(cookie ? { cookie } : {}), ...extra });
+  const seats = async () => (await own.service.store.get("event", id))!.registered;
+  assert.equal((await send("cancel")).status, 401);
+  assert.equal((await send("cancel", nina)).json.code, "not_applied");
+  assert.equal((await send("apply", nina)).status, 200); assert.equal((await send("apply", max)).status, 409);
+  assert.equal((await send("cancel", nina, { origin: "http://evil.test" })).status, 403);
+  assert.equal((await send("cancel", max)).json.code, "not_applied", "nobody cancels for someone else");
+  assert.deepEqual((await Promise.all([send("cancel", nina), send("cancel", nina)])).map((r) => r.status).sort(), [200, 409], "pressed twice, it frees one seat");
+  assert.equal(await seats(), 0);
+  const me = (await own.call(`${TS}/api/me`, { cookie: nina })).json;
+  assert.ok(!me.applied.includes(id)); assert.equal(me.member, false);
+  assert.equal((await send("apply", max)).status, 200);
+  own.clock.now = now + 2000_000;
+  assert.equal((await send("cancel", max)).status, 200, "also after the deadline"); assert.equal((await send("apply", max)).status, 409);
+  own.clock.now = now; assert.equal((await send("apply", nina)).status, 200);
+  own.clock.now = now + 3600_000; assert.equal((await send("cancel", nina)).json.code, "started"); assert.equal(await seats(), 1);
+});
+
+test("a full session has a waiting list, and a cancellation moves it up in order", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const group = (await own.service.group("ts-circle"))!, now = own.clock.now, at = (ms: number) => new Date(now + ms).toISOString();
+  const input = { title: "One seat", starts_at: at(3600_000), ends_at: at(7200_000), capacity: 1, deadline: at(1800_000) }, { id } = await own.app.events.create(group, input);
+  const person = async (name: string) => ({ id: userId(`${name}@example.com`), email: `${name}@example.com`, name }), stored = async () => (await own.service.store.get("event", id))!;
+  const [a, b, c, d] = await Promise.all(["a", "b", "c", "d"].map(person)), apply = (user: typeof a, wait = true) => own.app.events.apply(group, id, user, { wait }), waits = async (user: typeof a) => !!(await own.service.application(id, user))?.waiting;
+  assert.equal("place" in await apply(a), false, "a free seat is given at once");
+  assert.deepEqual([(await apply(b) as any).place, (await apply(c) as any).place, (await apply(d) as any).place], [1, 2, 3]);
+  assert.equal((await apply(b)).ok, false, "nobody waits twice");
+  assert.equal((await stored()).registered, 1); assert.equal(await own.service.isMember(group, b), false, "waiting makes nobody a member");
+  await assert.rejects(own.app.meetings.enter(group, id, b), { code: "waiting" });
+  await own.app.events.cancel(group, id, b);
+  assert.equal((await stored()).registered, 1, "leaving the line frees no seat");
+  await own.app.events.update(group, id, { ...input, title: "Renamed" });
+  assert.equal((await stored()).waiting!.length, 2, "a change keeps the line");
+  own.clock.now = now + 2000_000;
+  await Promise.all([own.app.events.cancel(group, id, a), own.app.events.cancel(group, id, a).catch(() => {})]);
+  assert.deepEqual([await waits(c), await waits(d), (await stored()).registered], [false, true, 1], "the first in line moves up, also after the deadline");
+  assert.equal(await own.service.isMember(group, c), true);
+  await own.app.events.update(group, id, { ...input, capacity: 3 });
+  assert.deepEqual([await waits(d), (await stored()).registered, (await stored()).waiting], [false, 2, undefined], "more seats move the line up too");
+  // What the pages use.
+  const nina = (await own.signIn("ts-circle", "nina@example.com")).cookie, send = (what: string, body: object) => own.call(`${TS}/api/events/ts-circle-4/${what}`, { method: "POST", body, cookie: nina }), me = async () => (await own.call(`${TS}/api/me`, { cookie: nina })).json;
+  own.clock.now = now;
+  assert.deepEqual((await send("apply", { wait: true })).json, { ok: true, waiting: 1 });
+  assert.deepEqual([(await me()).waiting, (await me()).applied], [{ "ts-circle-4": 1 }, ["ts-circle-4"]]);
+  const olivia = (await own.signIn("ts-circle", "olivia@example.com")).cookie, seen = (await own.call(`${TS}/api/manage`, { cookie: olivia })).json;
+  assert.equal(seen.events.find((e: any) => e.id === "ts-circle-4").waiting, 1); assert.equal(seen.applications.find((x: any) => x.event === "ts-circle-4").waiting, true);
+  assert.equal((await send("cancel", {})).status, 200); assert.deepEqual((await me()).waiting, {});
+});
+
+test("presenters have places of their own, comments stay with the organizer unless the list is public", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const now = own.clock.now, at = (ms: number) => new Date(now + ms).toISOString(), cookies: Record<string, string> = {};
+  for (const name of ["olivia", "nina", "max"]) cookies[name] = (await own.signIn("ts-circle", `${name}@example.com`)).cookie;
+  const call = async (who: string | undefined, path: string, body?: object) => own.call(TS + path, { ...(body ? { method: "POST", body } : {}), ...(who ? { cookie: cookies[who] } : {}) });
+  const input = { title: "Talks", starts_at: at(3600_000), ends_at: at(7200_000), capacity: 1, deadline: at(1800_000), presenters: 2, invited: [" Max@Example.com "] };
+  assert.equal((await call("olivia", "/api/manage/events", { ...input, presenters: 0 })).status, 400, "more names than places");
+  assert.equal((await call("olivia", "/api/manage/events", { ...input, invited: ["nobody"] })).status, 400);
+  const { id } = (await call("olivia", "/api/manage/events", input)).json, path = `/api/events/${id}`, stored = async () => (await own.service.store.get("event", id))!;
+  const people = async (who?: string) => (await call(who, `${path}/people`)).json, key = (name: string) => own.service.applicationId(id, userId(`${name}@example.com`));
+  assert.deepEqual([(await people()).open_places, (await people("max")).mine.invited, (await people("nina")).mine.invited], [1, true, false]);
+  for (const page of [`${path}/people`, `/events/${id}`, "/ontoshelf.json", `/api/facts?event_id=${id}`]) assert.ok(!/max@example/i.test((await call("nina", page)).text), `${page} shows no address`);
+
+  // Someone who has a seat changes over to a presenter's place, and the seat is free again.
+  assert.equal((await call("nina", `${path}/apply`, { comment: "Hello\nall" })).status, 200);
+  assert.equal((await call("nina", `${path}/apply`, { presenter: true, talk: "  " })).status, 400, "what they talk about is needed");
+  assert.equal((await call("nina", `${path}/apply`, { presenter: true, talk: "Variance", comment: "Hello\nall" })).status, 200);
+  assert.deepEqual([(await stored()).registered, (await stored()).speakers, (await people()).open_places], [0, [key("nina")], 0]);
+  assert.deepEqual((await people()).talks, [{ talk: "Variance" }], "no name while the list is closed"); assert.deepEqual((await people()).members, []);
+  assert.equal((await call("olivia", `/api/manage/events/${id}`, { ...input, presenters: 1 })).status, 409, "places in use stay");
+  // The invited person can say yes after the deadline. Others cannot take that place.
+  own.clock.now = now + 2000_000;
+  assert.equal((await call("max", `${path}/apply`, { presenter: true, talk: "Inference" })).status, 200);
+  own.clock.now = now;
+  const seen = (await call("olivia", "/api/manage")).json.applications.filter((a: any) => a.event === id);
+  assert.deepEqual(seen.map((a: any) => [a.talk, a.comment, a.email]).sort(), [["Inference", undefined, "max@example.com"], ["Variance", "Hello all", undefined]]);
+
+  // The organizer cancels. The place opens to everyone, and the page tells the person.
+  assert.equal((await call("nina", `/api/manage/events/${id}/dismiss`, { application: key("max") })).status, 403);
+  assert.equal((await call("olivia", `/api/manage/events/${id}/dismiss`, { application: "ts-circle-1_x" })).status, 404);
+  assert.equal((await call("olivia", `/api/manage/events/${id}/dismiss`, { application: key("max") })).status, 200);
+  assert.deepEqual([(await people("max")).mine, (await people()).open_places, (await stored()).invited], [{ invited: false, removed: true }, 1, undefined]);
+
+  // Public: only those who applied knowing it are named.
+  assert.equal((await call("olivia", `/api/manage/events/${id}`, { ...input, invited: [], openMembers: true })).status, 200);
+  assert.equal((await call("max", `${path}/apply`, { comment: "Hi", shown: true })).status, 200);
+  assert.deepEqual([(await people()).members, (await people()).talks, (await people("max")).mine.removed], [[{ name: "Max Member", comment: "Hi" }], [{ talk: "Variance" }], false]);
+  assert.equal((await call("olivia", `/api/manage/events/${id}`, { ...input, invited: [] })).status, 200);
+  assert.deepEqual((await people()).members, [], "closed again, nobody is named");
+  assert.equal((await call("olivia", `/api/manage/events/${id}/dismiss`, { application: key("max") })).status, 200); assert.equal((await stored()).registered, 0);
 });
 
 test("the organizer's page is for the organizer", async () => {
@@ -214,7 +312,8 @@ test("a group's public files let only the board call", async () => {
   const bridge = await run.call(`${TS}/bridge/bridge-actions.js`);
   assert.ok(bridge.text.includes(JSON.stringify([BOARD])));
   assert.ok(!String((await run.call(`${TS}/bridge/action-bridge.html`)).headers["content-security-policy"]).includes("frame-ancestors"));
-  assert.match(String((await run.call(`${TS}/`)).headers["content-security-policy"]), /frame-ancestors 'none'/);
+  assert.match(String((await run.call(`${TS}/`)).headers["content-security-policy"]), new RegExp(`frame-ancestors ${BOARD}(;|$)`), "only the board shows the site in a frame");
+  assert.match(String((await run.call(`${TS}/manage`, { accept: "text/html" })).headers["content-security-policy"] || "frame-ancestors 'none'"), /frame-ancestors 'none'/);
   assert.equal((await run.call("http://nobody.groups.test/")).status, 404);
   assert.equal((await run.call("/runtime/..%2f..%2f..%2fpackage.json")).status, 404);
 });
@@ -311,12 +410,19 @@ test("the demo link signs in a visitor of its own, who can use every group", asy
   };
   const a = await enter(), b = await enter(), who = async (cookie: string) => (await run.call(`${TS}/api/me`, { cookie })).json;
   assert.match(page.text, /30 days/);
+  const name = (await who(a.site)).user.name as string, again = await run.call(link, { cookie: a.home }), sessions = (await run.service.store.list("session")).length;
+  assert.match(again.text, new RegExp(`Continue as ${name}<`));
+  const pressed = await run.call(link, { method: "POST", cookie: a.home });
+  assert.equal(cookies(pressed), "", "someone who comes back stays the same visitor");
+  assert.equal(pressed.headers.location, `${TS}/auth/login?next=/`); assert.equal((await run.service.store.list("session")).length, sessions);
   assert.match((await who(a.site)).user.name, /^Demo Visitor [0-9A-F]{4}$/); assert.equal((await who(a.site)).organizer, false);
   const group = (await run.service.group("ts-circle"))!, now = run.clock.now;
   const { id } = await run.app.events.create(group, { title: "Open", starts_at: new Date(now + 60_000).toISOString(), ends_at: new Date(now + 3600_000).toISOString(), capacity: 1, deadline: new Date(now + 50_000).toISOString() });
   for (const { site } of [a, b]) assert.equal((await post(`/api/events/${id}/apply`, site)).status, 200);
   assert.equal((await run.service.store.get("event", id))!.registered, 0, "no seat is taken");
   assert.deepEqual((await who(a.site)).applied, [id]);
+  assert.equal((await post(`/api/events/${id}/cancel`, a.site)).status, 200); assert.deepEqual((await who(a.site)).applied, []);
+  assert.equal((await run.service.store.get("event", id))!.registered, 0);
   // Any group is open to them, and they can start one.
   const made = await run.call(`${HOME}/api/groups`, { method: "POST", cookie: a.home, body: { id: "by-demo", name: "By a visitor", languages: ["en"], subjects: ["css"] } });
   assert.equal(made.status, 200); assert.equal((await run.service.group("by-demo"))!.demo, true);
@@ -397,4 +503,44 @@ test("an organizer deletes one session, and a demo session stays away after the 
   assert.ok(![...run.board.all()].some((e) => e.facts.event_id === id)); assert.ok([...run.board.all()].some((e) => e.facts.event_id === "jazz-kenban-5"));
   await seed(run.app);
   assert.equal((await run.app.events.of((await run.service.group("jazz-kenban"))!)).length, all.length - 1);
+});
+
+test("one person can run three groups, and the demo's own do not count", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const create = async (cookie: string, id: string) => (await own.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { id, name: "One of many", languages: ["en"], subjects: ["css"] } })).status;
+  const olivia = await own.signInAt(HOME, "olivia@example.com"), made: number[] = [];
+  assert.ok([...(await own.service.groupsOf({ id: (await own.service.group("ts-circle"))!.owner } as never))].length > 3, "she has the demo's groups already");
+  for (let n = 1; n <= 4; n++) made.push(await create(olivia, `one-of-many-${n}`));
+  assert.deepEqual(made, [200, 200, 200, 403]);
+});
+
+test("a description is Markdown, and nothing in it can run", async () => {
+  const html = markdown("# Title\n\nline one\nline two **bold** <script>alert(1)</script>\n\n[x](javascript:alert(1)) [ok](https://a.example/?a=1&b=\"2) ![p](/files/f-1/a.png)\n\n| a | b |\n| - | - |\n| 1 | <img src=x onerror=alert(1)> |\n\n- [x] done");
+  assert.match(html, /<h3>Title<\/h3>/); assert.match(html, /line one<br \/>\nline two <strong>bold<\/strong>/);
+  assert.ok(!/<script|javascript:|<img src=x|<img[^>]*onerror/i.test(html), html);
+  assert.match(html, /<img loading="lazy" src="\/files\/f-1\/a.png"/); assert.match(html, /rel="nofollow ugc noopener noreferrer" href="https:/); assert.match(html, /<div class="table"><table>/);
+  assert.equal(plainText("## A & B\n\n**x** <y>"), "A & B x <y>");
+});
+
+test("files in a description: the organizer adds them, images show, the rest is only saved", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const olivia = (await own.signIn("ts-circle", "olivia@example.com")).cookie, nina = (await own.signIn("ts-circle", "nina@example.com")).cookie;
+  const group = (await own.service.group("ts-circle"))!, png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(1_200_000, 7)]);
+  const image = await own.app.files.add(group, "a (1)/絵.png", png), page = await own.app.files.add(group, "x.html", Buffer.from("<script>alert(1)</script>"));
+  assert.equal(image.image, true); assert.equal(page.image, false);
+  const id = image.url.split("/")[2], back = await own.app.files.read(group, id);
+  assert.ok(back.body.equals(png), "the parts come back whole"); assert.ok(back.file.parts > 1);
+  const got = await own.call(`${TS}${image.url}`), html = await own.call(`${TS}${page.url}`);
+  assert.equal(got.headers["content-type"], "image/png"); assert.equal(got.headers["content-disposition"], undefined);
+  assert.equal(html.headers["content-type"], "application/octet-stream"); assert.match(String(html.headers["content-disposition"]), /^attachment/); assert.match(String(html.headers["content-security-policy"]), /sandbox/);
+  assert.equal((await own.call(`${own.site("type-night")}${image.url}`)).status, 404, "not on another group's site");
+  assert.equal((await own.call(`${TS}/api/manage/files?name=a`, { method: "POST", body: {}, cookie: nina })).status, 403);
+  assert.match((await own.call(`${TS}/api/manage/files?name=a.txt`, { method: "POST", body: { a: 1 }, cookie: olivia })).json.url, /^\/files\/f-?[\w-]+\/a\.txt$/);
+  await assert.rejects(own.app.files.add({ ...group, byVisitor: true }, "big", Buffer.alloc(10 * 1024 * 1024)), { status: 409 });
+  // What no description uses goes after a day.
+  await own.service.saveGroup({ ...group, description: `![x](${image.url})` });
+  await own.app.files.tidy(group); assert.equal((await own.service.store.list("file")).length, 3);
+  own.clock.now += 25 * 3600_000;
+  await own.app.files.tidy(group); assert.deepEqual((await own.service.store.list("file")).map((f) => f.id), [id]);
+  await own.service.removeGroup(group); assert.equal((await own.service.store.list("filePart")).length, 0);
 });

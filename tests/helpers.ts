@@ -18,7 +18,7 @@ export interface Answer { status: number; headers: Record<string, string | strin
 interface CallOptions { method?: string; body?: unknown; cookie?: string; origin?: string | null; accept?: string; headers?: Record<string, string> }
 
 /** A board, a server with many groups and, on request, a server for one group. They talk to each other as in use. */
-export async function start({ rooms, writer, demo = true, store = new MemoryStore(), alone }: { rooms?: Rooms; writer?: Writer; demo?: boolean; store?: Store; alone?: Record<string, string> } = {}) {
+export async function start({ rooms, writer, demo = true, store = new MemoryStore(), alone, env = {} }: { env?: Record<string, string>;  rooms?: Rooms; writer?: Writer; demo?: boolean; store?: Store; alone?: Record<string, string> } = {}) {
   const clock = { now: Date.UTC(2027, 0, 5, 12) }, servers: Server[] = [], ports = new Map<string, number>(), now = () => clock.now;
   /** Sites that do not answer, by host. */
   const down = new Set<string>();
@@ -59,7 +59,7 @@ export async function start({ rooms, writer, demo = true, store = new MemoryStor
   await listen("board.test", boardApp.server());
 
   const common = { DEV_LOGIN: "true", NODE_ENV: "test", BOARD };
-  const service = new Service(loadConfig({ ...common, ORIGIN: HOME, MANY_GROUPS: "true", DEMO_LOGIN_KEY: DEMO_KEY }), store, now, reach);
+  const service = new Service(loadConfig({ ...common, ORIGIN: HOME, MANY_GROUPS: "true", DEMO_LOGIN_KEY: DEMO_KEY, ...env }), store, now, reach);
   await service.start();
   const app = new App(service, rooms, writer);
   if (demo) await seed(app);

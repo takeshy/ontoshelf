@@ -1,3 +1,4 @@
+import { Files } from "./files.ts";
 import { isId, isLanguage, plainLine } from "../../../shared/facts.ts";
 import { type Feed, FEED_SESSIONS } from "../../../shared/feed.ts";
 import type { Words } from "../../../shared/lang.ts";
@@ -110,14 +111,17 @@ export class Service {
     this.changed(group);
   }
   /** Deletes a group with its sessions, applications and minutes. The site is gone first, so nothing new comes in. */
-  async removeGroup(group: Group) {
+  /** `last` runs once the group is closed to new applications, and before the ones it has are deleted. */
+  async removeGroup(group: Group, last?: () => Promise<unknown>) {
     await this.store.transaction(async (tx) => { tx.put("removed", group.id, { id: group.id, owner: group.owner, at: new Date(this.now()).toISOString() }); tx.delete("group", group.id); });
     await this.loadGroups();
     if (group.listed) this.changed(group);
+    await last?.();
     await this.clear(group.id);
   }
   private async clear(group: string) {
     const { store } = this;
+    await new Files(this).clear(group);
     // The sessions first: without them nobody can apply, and no minutes are saved.
     for (const event of await store.list("event", "group", group)) await store.delete("event", event.id);
     const [applications, minutes, notices, requests] = await Promise.all([store.list("application", "group", group), store.list("minutes", "group", group), store.list("notice", "group", group), store.list("subjectRequest", "group", group)]);
@@ -177,12 +181,12 @@ export class Service {
   /** Who may set up the site of a server for one group. */
   maySetUp(user: User | undefined) { return !!user && (this.config.organizer ? user.email === this.config.organizer : this.config.devLogin); }
   applicationId(event: string, user: string) { return `${event}_${user}`; }
-  async applied(event: string, user: User | undefined) { return !!user && !!(await this.store.get("application", this.applicationId(event, user.id))); }
-  /** Members are the organizer and everyone who applied to one of the group's sessions. */
+  async application(event: string, user: User) { return this.store.get("application", this.applicationId(event, user.id)); }
+  /** Members are the organizer and everyone who has a seat in one of the group's sessions. */
   async isMember(group: Group, user: User | undefined) {
     if (!user) return false;
     if (this.isOrganizer(group, user)) return true;
-    return (await this.store.list("application", "user", user.id)).some((a) => a.group === group.id);
+    return (await this.store.list("application", "user", user.id)).some((a) => a.group === group.id && !a.waiting);
   }
 
   subjectsOf(group: Group, event: Pick<EventRecord, "subjects">) {

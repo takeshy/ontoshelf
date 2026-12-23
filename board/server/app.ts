@@ -1,14 +1,15 @@
+import { toneOf } from "../../shared/tone.ts";
 import { fileURLToPath } from "node:url";
 import { isId, isLanguage, plainLine } from "../../shared/facts.ts";
 import { siteOrigin } from "../../shared/feed.ts";
-import { factsKey, type Peer } from "../../shared/server/agentic.ts";
+import { factsKey, type Peer, MODEL, ROUTER } from "../../shared/server/agentic.ts";
 import { Auth } from "../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send, wordsOf } from "../../shared/server/http.ts";
 import { simplePage, type Person } from "../../shared/server/pages.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../shared/server/web.ts";
 import { compareFiles, topFiles } from "./agentic.ts";
 import type { Board } from "./board.ts";
-import { comparePage, runPage, topPage } from "./pages.ts";
+import { comparePage, visitPage, runPage, topPage } from "./pages.ts";
 import { browse, languagesHeld, readQuery, search } from "./search.ts";
 
 export const MAX_COMPARED = 3;
@@ -58,9 +59,16 @@ export class App extends WebServer {
     if (at === "/") {
       const { example } = board.config, words = (url.searchParams.get("q") || "").trim().slice(0, 80), held = languagesHeld(board), language = held.find((l) => l === url.searchParams.get("in"));
       if (words) this.limit(context, "search", 60);
-      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined));
+      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined), { frames: this.siteFrames });
       return true;
     }
+    const visit = /^\/visit\/([a-z0-9-]+)(\/?)$/.exec(at);
+    if (visit) {
+      if (!visit[2]) { redirect(res, `${at}/`); return true; }
+      this.html(res, visitPage(lang, this.visited(visit[1])), { frames: this.siteFrames });
+      return true;
+    }
+    if (at === "/api/visit") { json(res, this.visited(url.searchParams.get("id") || "")); return true; }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
     if (at === "/llms.txt") { send(res, 200, TYPES[".txt"], board.catalog.llms(), PUBLIC); return true; }
     if (at === "/robots.txt") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }
@@ -95,6 +103,14 @@ export class App extends WebServer {
     return false;
   }
 
+  /** A listed group's site opens inside these pages, so they may show any site. Each site decides who shows it. */
+  private get siteFrames() { return [this.web.secure ? "https:" : "http:"]; }
+  private visited(id: string) {
+    const site = isId(id) ? this.board.site(id) : undefined;
+    if (!site) throw new HttpError(404, "There is no such study group.", "この勉強会はありません。");
+    return { id: site.id, name: site.name, origin: site.origin, tone: toneOf(site.id), router: ROUTER, model: MODEL };
+  }
+
   /** A comparison is made on the spot for the groups in its address. Only listed ones work. */
   private async compare(context: Context, list: string, rest: string | undefined): Promise<boolean> {
     const { res, origin, lang } = context, ids = list.split(",");
@@ -104,7 +120,7 @@ export class App extends WebServer {
     if (rest === undefined) { redirect(res, `/compare/${list}/`); return true; }
     const peers = sites.map((s): Peer => ({ name: s.name, origin: s.origin }));
     if (rest !== "/") return this.publish(context, rest.slice(1), compareFiles(peers));
-    this.html(res, comparePage(lang, `${origin}/compare/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, key: factsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: peers.map((p) => p.origin) });
+    this.html(res, comparePage(lang, `${origin}/compare/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, key: factsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: this.siteFrames });
     return true;
   }
 

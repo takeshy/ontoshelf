@@ -1,3 +1,4 @@
+import { markdown, plainText } from "./markdown.ts";
 import type { EventRecord, Group } from "../../../shared/server/records.ts";
 import { formatName, inLang, languageName, levelName } from "../../../shared/lang.ts";
 import { assistant, clock, data, day, escape, langLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
@@ -44,11 +45,11 @@ function footer({ board, lang }: GroupView) {
 export function groupPage(view: GroupView, coming: EventFacts[], past: EventFacts[]) {
   const { group, lang, origin } = view, say = pick(lang);
   return shell({
-    lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: group.description, canonical: `${origin}/`, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded },
+    lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: plainText(group.description), canonical: `${origin}/`, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board },
     body: `${groupBar(group, lang)}
 <main class="wide"><div class="hero"><h1>${escape(group.name)}</h1>${group.demo ? `<p>${say("A fictional group for this demo.", "デモ用の架空の勉強会です。")}</p>` : ""}</div>
 <div class="split"><div>
-${group.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2>${prose(group.description)}</section>` : ""}
+${group.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(group.description)}</div></section>` : ""}
 <section><h2>${say("Coming sessions", "これからの回")}</h2>${coming.length ? `<p>${say("Choose a session to see it and apply.", "回を選ぶと、内容を見て申し込めます。")}</p><ul class="sessions">${coming.map((e) => eventRow(e, view)).join("")}</ul>` : `<p>${say("No session is planned yet.", "予定されている回はありません。")}</p>`}</section>
 ${past.length ? `<section><h2>${say("Past sessions", "これまでの回")}</h2><ul class="sessions past">${past.map((e) => eventRow(e, view, true)).join("")}</ul></section>` : ""}</div>
 ${assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), say("Dates, seats, what each session covered, and applying.", "日時、残席、各回で扱った話題、申し込みについて答えます。"))}
@@ -69,15 +70,17 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
     isAccessibleForFree: true,
   };
   return shell({
-    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: event.description, canonical: url,
-    page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, event: facts, over: event.ends_ms <= now },
+    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url,
+    page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board, event: facts, over: event.ends_ms <= now },
     head: `<script type="application/ld+json">${data(ld)}</script>`,
     body: `${groupBar(group, lang)}
 <main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a></p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1></div>
 <div class="split one"><div>
 <div id="apply"></div>
-${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2>${prose(event.description)}</section>` : ""}
+${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(event.description)}</div></section>` : ""}
 <section id="minutes"${summary ? "" : " hidden"}><h2>${say("Minutes", "議事録")}</h2><div>${summary ? prose(summary) : ""}</div></section>
+<section id="talks" hidden><h2>${say("Presentations", "発表")}</h2><div></div></section>
+<section id="members" hidden><h2>${say("Who takes part", "参加者")}</h2><div></div></section>
 <section><h2>${say("Details", "詳細")}</h2><dl class="facts">${factRows(facts, subjects, lang, event.ends_ms <= now).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section></div>
 </div></main>${footer(view)}`,
   });

@@ -1,4 +1,6 @@
-import { el, lang, say } from "./common.ts";
+import { inLang } from "../lang.ts";
+import { el, framed, lang, say } from "./common.ts";
+import { boardsAi, tellBoard } from "./relay.ts";
 import { arrangeSettings } from "./ai-settings.ts";
 import { chosen, filler, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
@@ -8,7 +10,7 @@ import { sendOnce } from "./once.ts";
 export interface ActionContext { requestId: string; signal?: AbortSignal; callerOrigin?: string; slyData: Record<string, unknown> }
 export interface ActionDefinition {
   name: string; description: string; effect: "read" | "write" | "irreversible"; availability: "local-only" | "bridge";
-  callerOrigins?: string[]; confirmsInWindow?: boolean; slyData?: { reads?: string[]; writes?: string[] };
+  callerOrigins?: string[]; confirmsInWindow?: boolean; timeoutMs?: number; slyData?: { reads?: string[]; writes?: string[] };
   inputSchema: object; execute: (args: any, context: ActionContext) => unknown;
 }
 export interface Actions { register(definition: ActionDefinition): unknown }
@@ -38,7 +40,7 @@ const withAdvice = (chat: Chat): Chat => async (request) => {
   return { ...rest, content };
 };
 /** What the dialog says before an irreversible action. A refusal opens no dialog. */
-export interface Review { title: string; sentence: string; confirm: string; details: [string, string][] }
+export interface Review { title: string; sentence: string; confirm: string; decline?: string; details: [string, string][]; fields?: HTMLElement }
 
 let engine: Engine | undefined;
 const afterTurn: (() => void)[] = [];
@@ -64,10 +66,10 @@ function dialog(review: Review): Promise<boolean> {
   return new Promise((resolve) => {
     const box = el("dialog", { className: "review", "aria-labelledby": "review-title" },
       el("h2", { id: "review-title", tabIndex: -1, autofocus: true }, review.title), el("p", {}, review.sentence),
-      el("dl", { className: "facts" }, ...review.details.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
+      el("dl", { className: "facts" }, ...review.details.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])), review.fields || "",
       el("div", { className: "actions" },
-        el("button", { type: "button", onclick: () => box.close("confirm") }, review.confirm),
-        el("button", { type: "button", className: "secondary", onclick: () => box.close("decline") }, say("Don't apply", "申し込まない"))));
+        el("button", { type: "button", onclick: () => { if ([...box.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].every((f) => f.reportValidity())) box.close("confirm"); } }, review.confirm),
+        el("button", { type: "button", className: "secondary", onclick: () => box.close("decline") }, review.decline || say("Don't apply", "申し込まない"))));
     box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "confirm"); });
     document.body.append(box);
     box.showModal();
@@ -79,13 +81,16 @@ export async function mount(options: { base: string; greeting: string; review?: 
   const status = document.getElementById("assistant-status")!;
   try {
     const [{ boot }, { providerForApiKey }, model] = await Promise.all([import("/runtime/index.js" as string), import("/runtime/ui.js" as string), options.onDevice ? state() : undefined]);
-    const computer = model && { state: model, inUse: model === "available" && chosen() };
+    // Inside the board, the AI connected there answers. The key stays there.
+    const board = framed ? await boardsAi() : undefined, onBoard = board?.kind === "model";
+    const computer = board?.kind === "on-device" && options.onDevice ? { state: "available" as const, inUse: true } : board && board.kind !== "none" ? undefined : model && { state: model, inUse: model === "available" && chosen() };
     const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href,
       // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
       // The model below answers in its place.
-      ...(computer?.inUse ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
+      ...(computer?.inUse || onBoard ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
+    if (onBoard) booted.engine.top.llm.chat = board.chat;
     if (computer?.inUse) {
-      const { engine } = booted, chat = withAdvice(options.onDevice!.chat(filler())), compile = engine._compile.bind(engine);
+      const { engine } = booted, chat = withAdvice(options.onDevice!.chat(board?.kind === "on-device" ? board.fill : filler())), compile = engine._compile.bind(engine);
       engine.top.llm.chat = chat;
       // The groups this page asks run here too, with the same AI.
       engine._compile = async (...args: unknown[]) => { const made = await compile(...args); made.llm.chat = chat; return made; };
@@ -106,11 +111,14 @@ export async function mount(options: { base: string; greeting: string; review?: 
         if (!turns) for (const run of afterTurn.splice(0)) setTimeout(run, 0);
       }
     };
+    const assistant = document.getElementById("assistant")!;
     if (hasKey()) {
-      status.textContent = computer?.inUse ? `${say("The assistant is ready. This computer's AI answers.", "アシスタントを使えます。このパソコンのAIが答えます。")}${lang === "ja" ? "" : " "}${options.onDevice!.can}` : say("The assistant is ready.", "アシスタントを使えます。");
+      assistant.classList.toggle("on-board", onBoard || board?.kind === "on-device");
+      status.textContent = onBoard ? say("The assistant is ready. It uses the AI you connected on OntoShelf.", "アシスタントを使えます。OntoShelfでつないだAIを使います。") : computer?.inUse ? `${say("The assistant is ready. This computer's AI answers.", "アシスタントを使えます。このパソコンのAIが答えます。")}${lang === "ja" ? "" : " "}${options.onDevice!.can}` : say("The assistant is ready.", "アシスタントを使えます。");
       document.getElementById("assistant")!.classList.toggle("on-device", !!computer?.inUse);
       const note = document.querySelector("#assistant > .note");
       if (computer?.inUse && note) note.textContent = say("Your messages are read by the AI on this computer. Only what it looks up, such as a subject or a session, goes to our server.", "あなたの発言は、このパソコンのAIが読みます。当サービスのサーバーへ送るのは、分野や回など、調べるための条件だけです。");
+      if (onBoard && note) note.textContent = say("Your messages go to the AI provider you chose on OntoShelf. This site never gets your key.", "あなたの発言は、OntoShelfで選んだAIの提供元へ送られます。このサイトにキーは渡りません。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
     } else {
@@ -121,13 +129,17 @@ export async function mount(options: { base: string; greeting: string; review?: 
       if (repeated) repeated.textContent = "";
       const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings");
       if (form) form.open = false;
-      status.replaceChildren(model && model !== "unavailable" ? say("To talk to it, connect an AI first. This computer has one you can use for free, with no account.", "相談するには、先にAIをつなぎます。このパソコンのAIなら、無料で、アカウントなしで使えます。")
+      status.replaceChildren(framed ? say("To talk to it, connect an AI on OntoShelf first. Then it works in every group's site you open from there.", "相談するには、先にOntoShelfでAIをつなぎます。一度つなげば、そこから開くどの勉強会でも使えます。") : model && model !== "unavailable" ? say("To talk to it, connect an AI first. This computer has one you can use for free, with no account.", "相談するには、先にAIをつなぎます。このパソコンのAIなら、無料で、アカウントなしで使えます。")
         : say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
-        el("button", { type: "button", className: "secondary", onclick: () => { if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect an AI", "AIをつなぐ")));
+        el("button", { type: "button", className: "secondary", onclick: () => { if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, framed ? say("Connect an AI on OntoShelf", "OntoShelfでAIをつなぐ") : say("Connect an AI", "AIをつなぐ")));
     }
     arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer && { ...computer, can: options.onDevice!.can });
     if (computer?.inUse) document.querySelector("#agent-app .assistant-panels")!.after(el("p", { className: "another-ai" }, say("Does an answer look wrong?", "回答がおかしいと思ったら"), " ",
-      el("button", { type: "button", className: "secondary", onclick: () => { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect another AI", "別のAIをつなぐ"))));
+      el("button", { type: "button", className: "secondary", onclick: () => { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect another AI", "別のAIをつなぐ"))));
+    if (location.hash === "#ai") { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (form) { form.open = true; form.scrollIntoView({ block: "start" }); } }
+    // A group's window opens on its own site, which does not know the language chosen here.
+    const open = window.open.bind(window);
+    window.open = (url, ...rest) => open(url && String(url).endsWith("/bridge/action-bridge.html") ? inLang(String(url), lang) : url, ...rest);
     sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
     return booted;

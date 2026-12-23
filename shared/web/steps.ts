@@ -1,6 +1,7 @@
 // What the pages share when this computer's small AI stands in for a chat model: it fills in one
 // form, the page's own actions do the work in a fixed order, and the answer comes in fixed words.
 import type { Lang } from "../lang.ts";
+import type { EventFacts } from "../types.ts";
 import type { Subjects } from "../vocab.ts";
 import type { ChatReply, ChatRequest } from "./assistant.ts";
 import type { Fill } from "./on-device.ts";
@@ -43,4 +44,11 @@ export function turn({ messages, tools }: ChatRequest) {
     /** What an action of the page returned. */
     result: (name: string): any => { try { return JSON.parse(text(name)).result; } catch { return undefined; } },
   };
+}
+
+/** The session a number names: by its title or address, or else by its place in time. */
+export function numbered(sessions: EventFacts[], number: number): EventFacts | undefined {
+  const inTitle = (f: EventFacts) => Number(/第\s*(\d+)\s*[回章夜]|^\D{0,20}?(\d+)(?!\d)/.exec(f.title || "")?.slice(1).find(Boolean));
+  const inOrder = [...sessions].sort((a, b) => (a.starts_at || "").localeCompare(b.starts_at || ""));
+  return inOrder.find((f) => inTitle(f) === number) || inOrder.find((f) => f.event_id.endsWith(`-${number}`)) || (inOrder.some((f) => inTitle(f)) ? undefined : inOrder[number - 1]);
 }

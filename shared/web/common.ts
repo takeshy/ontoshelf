@@ -61,14 +61,24 @@ let vocabulary: Promise<SubjectData[]> | undefined;
 /** `fresh` skips what the browser kept, after the vocabulary was changed on this page. */
 export const loadSubjects = (fresh = false) => (fresh ? (vocabulary = fetch("/api/subjects", { cache: "reload" }).then((r) => r.json())) : (vocabulary ||= api<SubjectData[]>("/api/subjects")));
 
-export interface Me { user: { name: string } | null; admin?: boolean; recorded?: boolean; organizer?: boolean; member?: boolean; applied?: string[]; groups?: { name: string; url: string }[] }
+export interface Me { user: { name: string } | null; admin?: boolean; recorded?: boolean; organizer?: boolean; member?: boolean; applied?: string[]; waiting?: Record<string, number>; mail?: boolean; mailed?: string[]; groups?: { name: string; url: string }[] }
 export const me = () => api<Me>("/api/me");
 export const signInUrl = (next = location.pathname) => `/auth/login?next=${encodeURIComponent(next)}`;
+/** Whether this page is a group's site shown inside its board. No other page may show it. */
+export const framed = typeof window !== "undefined" && window.parent !== window && typeof page.board === "string";
+/** Google's sign-in works in no frame, so the whole page goes there and comes back to this place. */
+export const signInFramed = (at = location.pathname) => window.parent.postMessage({ ontoshelf: "sign-in", at }, page.board);
+export function signInLink(text: string, className = "") {
+  if (!framed) return el("a", { className, href: signInUrl() }, text);
+  // Back from the sign-in and still nobody: this browser keeps the session of another domain out of frames.
+  if (location.hash === "#signed-in") return el("a", { className, href: location.pathname, target: "_blank" }, say("Continue on this group's site", "この勉強会のサイトで続ける"));
+  return el("a", { className, href: signInUrl(), onclick: (event: Event) => { event.preventDefault(); signInFramed(); } }, text);
+}
 export async function showAccount(): Promise<Me> {
   const account = document.getElementById("account"), who = await me();
   account?.replaceChildren(who.user
-    ? el("span", {}, who.user.name, " ", el("button", { type: "button", className: "link", onclick: async () => { location.assign((await api<{ next?: string }>("/auth/logout", {})).next || location.href); } }, say("Sign out", "ログアウト")))
-    : el("a", { href: signInUrl() }, say("Sign in", "ログイン")));
+    ? el("span", {}, who.user.name, " ", framed ? null : el("button", { type: "button", className: "link", onclick: async () => { location.assign((await api<{ next?: string }>("/auth/logout", {})).next || location.href); } }, say("Sign out", "ログアウト")))
+    : signInLink(say("Sign in", "ログイン")));
   const manage = document.getElementById("manage-link");
   if (manage) manage.hidden = !who.organizer;
   return who;

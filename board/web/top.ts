@@ -1,8 +1,8 @@
-import { inLang } from "../../shared/lang.ts";
 import { FORMATS, LEVELS, type Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "../server/search.ts";
 import { ask, mount, whenAnswered, type Actions } from "../../shared/web/assistant.ts";
 import { api, el, lang, localTimes, say, when } from "../../shared/web/common.ts";
+import { open, visitLinks, visitPath } from "./visit.ts";
 import { HANDOVER } from "./handover.ts";
 import { onDeviceGuide } from "./on-device-guide.ts";
 
@@ -42,11 +42,11 @@ function openGroups({ groups }: { groups: string[] }) {
   const ids = [...new Set(groups)];
   if (!last || !ids.every((id) => last!.sites.has(id))) return { ok: false, reason: "Use ids from the last website_search_groups result." };
   const one = ids.length === 1 ? last.sites.get(ids[0])! : undefined;
-  const url = one ? inLang(one.site, lang) : handOver(ids);
+  const url = one ? visitPath(ids[0]) : handOver(ids);
   whenAnswered(() => {
     const note = el("p", { className: "next", role: "status" }, one ? say(`Next: ${one.name}'s site. `, `次は${one.name}のサイトです。`) : say("Next: the comparison page. ", "次は比較ページです。"), el("a", { href: url }, say("Go now", "今すぐ移る")));
     document.getElementById("assistant")!.append(note);
-    setTimeout(() => location.assign(url), 3500);
+    setTimeout(() => { note.remove(); if (one) void open(url); else location.assign(url); }, 3500);
   });
   return { ok: true, opens: one ? "the group's own site" : "the comparison page", note: "It opens after your answer." };
 }
@@ -78,7 +78,7 @@ export function registerActions(actions: Actions) {
 }
 
 if (typeof document !== "undefined") {
-  localTimes();
+  localTimes(); visitLinks();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
   void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for study groups.", "できるのは勉強会を探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown, (ids) => location.assign(handOver(ids))) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

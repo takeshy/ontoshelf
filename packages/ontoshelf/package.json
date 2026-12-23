@@ -12,6 +12,8 @@
   "dependencies": {
     "google-auth-library": "^10.9.1",
     "livekit-server-sdk": "^2.21.0",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0",
     "onto-ts-core": "^1.1.0"
   },
   "peerDependencies": { "@google-cloud/firestore": "^9.4.1" },

@@ -1,4 +1,4 @@
-import { formatName, inLang, languageName, levelName } from "../../shared/lang.ts";
+import { formatName, languageName, levelName } from "../../shared/lang.ts";
 import { FORMATS, LEVELS } from "../../shared/types.ts";
 import { Subjects } from "../../shared/vocab.ts";
 import { ANOTHER_AI, ask, type ChatRequest } from "../../shared/web/assistant.ts";
@@ -6,6 +6,7 @@ import { el, lang, loadSubjects, say, when } from "../../shared/web/common.ts";
 import type { Fill } from "../../shared/web/on-device.ts";
 import type { SearchResult } from "../server/search.ts";
 import { answered, call, SPOKEN } from "../../shared/web/steps.ts";
+import { visitPath } from "./visit.ts";
 import { answer, read, TIMES, toSearch, type Time, type Wish } from "./reading.ts";
 
 const TIME: Record<Time, string> = {
@@ -51,7 +52,7 @@ export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined,
     if (last?.role === "tool") {
       show(subjects);
       const result = found();
-      return answered(result ? answer(result, wish!, subjects, { lang, when, link: (site) => inLang(site, lang) }) : say("The search did not work. Please try again.", "検索できませんでした。もう一度試してください。"));
+      return answered(result ? answer(result, wish!, subjects, { lang, when, link: (id) => location.origin + visitPath(id) }) : say("The search did not work. Please try again.", "検索できませんでした。もう一度試してください。"));
     }
     const message = String(messages.findLast((m) => m.role === "user")?.content || "");
     if (corrected?.text === message) wish = corrected.wish;

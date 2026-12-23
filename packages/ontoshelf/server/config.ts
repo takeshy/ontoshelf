@@ -1,5 +1,6 @@
 import { siteOrigin } from "../../../shared/feed.ts";
 import { dataConfig, type DataConfig } from "../../../shared/server/store.ts";
+import type { MailConfig } from "./mail.ts";
 import { listOf, webConfig } from "../../../shared/server/web.ts";
 
 /** Settings from the environment. Nothing here is sent to a browser. */
@@ -25,6 +26,8 @@ export interface Config {
   data: DataConfig;
   livekit?: { url: string; apiKey: string; apiSecret: string; recordings: Recordings };
   openai?: { apiKey: string; model: string };
+  /** Sends letters about applications. Without it none are sent, and the pages say so. */
+  mail?: MailConfig;
 }
 /** Where the recorder saves: a folder both can reach, or a Cloud Storage bucket. */
 export type Recordings = { folder: string; days: number } | { bucket: string };
@@ -39,6 +42,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (env.LIVEKIT_URL && !env.RECORDING_BUCKET && !env.RECORDINGS_DIR) throw new Error("RECORDINGS_DIR or RECORDING_BUCKET is required with LIVEKIT_URL.");
   const demoKey = env.DEMO_LOGIN_KEY?.trim();
   if (demoKey && !/^[\w-]{24,}$/.test(demoKey)) throw new Error("DEMO_LOGIN_KEY must be 24 or more letters, digits, - and _.");
+  const perDay = Number(env.MAIL_PER_DAY || 100);
+  if (env.RESEND_API_KEY && !env.MAIL_FROM) throw new Error("MAIL_FROM is required with RESEND_API_KEY.");
+  if (!(Number.isSafeInteger(perDay) && perDay > 0)) throw new Error("MAIL_PER_DAY must be a whole number from 1.");
   const days = Number(env.RECORDING_DAYS || 30);
   if (!(days > 0)) throw new Error("RECORDING_DAYS must be a number of days.");
   return {
@@ -53,5 +59,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       recordings: env.RECORDING_BUCKET ? { bucket: env.RECORDING_BUCKET } : { folder: env.RECORDINGS_DIR!, days },
     } } : {}),
     ...(env.OPENAI_API_KEY ? { openai: { apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL! } } : {}),
+    ...(env.RESEND_API_KEY ? { mail: { key: env.RESEND_API_KEY.trim(), from: env.MAIL_FROM!, perDay } } : {}),
   };
 }

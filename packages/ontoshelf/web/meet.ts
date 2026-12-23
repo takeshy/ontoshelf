@@ -53,7 +53,7 @@ async function join() {
     } else await room(answer.url, answer.token);
   } catch (error) {
     const known = error instanceof ApiError ? {
-      sign_in: say("Sign in first.", "先にログインしてください。"), not_applied: say("Only people who applied to this session can join.", "この回に申し込んだ人だけが入れます。"),
+      sign_in: say("Sign in first.", "先にログインしてください。"), not_applied: say("Only people who applied to this session can join.", "この回に申し込んだ人だけが入れます。"), waiting: say("You are on the waiting list, and no seat is free yet.", "キャンセル待ちです。まだ席が空いていません。"),
       too_early: say(`You can join from ${when(event.starts_at)}.`, `${when(event.starts_at)}から入れます。`), over: say("This meeting is over.", "この会議は終わりました。"), no_meeting: say("The organizer has not said where this meeting is held.", "会議の場所を、主催がまだ登録していません。"),
     }[error.code || ""] : undefined;
     status.textContent = known || (error as Error).message;

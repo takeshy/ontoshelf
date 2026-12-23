@@ -177,6 +177,10 @@ export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: r
   return report(world.reason(), EVENT, "MatchesRequest", matching, items, lang);
 }
 
+/** Whether a full session is all that stands in the way, so the visitor can join its waiting list. */
+export const onlyFull = ({ conditions }: Judgement) => conditions.some((c) => c.key === "seats" && c.status === "refuted")
+  && conditions.every((c) => c.key === "seats" || (c.key === "deadline" ? c.status === "entailed" : c.status !== "refuted"));
+
 /** Why a session does not accept an application, in words for people. Empty when nothing stands in the way. */
 export function refusal(judgement: Judgement, lang: "en" | "ja"): string {
   const say = (en: string, ja: string) => (lang === "ja" ? ja : en);

@@ -77,8 +77,11 @@ export class Auth {
     const ticket = await this.store.take("ticket", digest(url.searchParams.get("ticket") || ""));
     const nonce = cookie(req, this.names.nonce);
     setCookie(res, this.names.nonce, "", 0, this.secure(origin));
-    if (!ticket || ticket.host !== new URL(origin).host || ticket.expires < this.now() || !nonce || !same(digest(nonce), ticket.nonce))
+    if (!ticket || ticket.host !== new URL(origin).host || ticket.expires < this.now() || !nonce || !same(digest(nonce), ticket.nonce)) {
+      // The browser's Back button can lead here again after the sign-in. Then there is nothing left to do.
+      if (await this.user(req)) return redirect(res, localPath(url.searchParams.get("next")));
       throw new HttpError(400, "This sign-in link has expired. Please sign in again.", "ログイン用リンクの期限が切れました。もう一度ログインしてください。");
+    }
     await this.signIn(res, ticket.user, origin);
     redirect(res, localPath(url.searchParams.get("next")));
   }

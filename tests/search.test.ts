@@ -145,10 +145,20 @@ test("comparisons take listed groups only, three at most", async () => {
   assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
 });
 
+test("a listed group's site opens inside the board, and comes back there after a sign-in", async () => {
+  const page = await run.call("/visit/ts-circle/", { accept: "text/html" }), origin = run.site("ts-circle");
+  assert.equal(page.status, 200); assert.match(String(page.headers["content-security-policy"]), /frame-ancestors 'none'/);
+  assert.equal((await run.call("/api/visit?id=ts-circle")).json.origin, origin);
+  for (const bad of ["/visit/nobody/", "/api/visit?id=nobody", "/api/visit"]) assert.equal((await run.call(bad)).status, 404, bad);
+  const back = async (at: string) => String((await run.call(`${origin}/auth/board?${new URLSearchParams({ id: "ts-circle", at })}`)).headers.location);
+  assert.equal(await back("/events/ts-circle-3"), `${BOARD}/visit/ts-circle/?at=%2Fevents%2Fts-circle-3&back=1`);
+  assert.equal(await back("//evil.example"), `${BOARD}/visit/ts-circle/?at=%2F&back=1`);
+});
+
 test("the start page finds sessions without an AI: by subject, by name, and with a hint when nothing fits", async () => {
   const page = async (query: string) => (await run.call(`/?${query}`, { accept: "text/html" })).text;
   const all = await page("");
-  assert.match(all, /class="search"/); assert.match(all, /\/events\//);
+  assert.match(all, /class="search"/); assert.match(all, /\/visit\/ts-circle\/\?at=%2Fevents%2Fts-circle-/);
   assert.match(await page("q=TypeScript"), /TypeScript Circle/);
   const named = await page("q=type+night"); assert.match(named, /Type Night/); assert.ok(!named.includes("<p>TypeScript Circle</p>"));
   assert.match(await page("q=zzzzzz"), /Nothing found/);

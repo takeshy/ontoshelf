@@ -1,4 +1,4 @@
-import type { Words } from "../lang.ts";
+import type { Lang, Words } from "../lang.ts";
 import type { Format, Level } from "../types.ts";
 import type { SubjectData } from "../vocab.ts";
 
@@ -23,6 +23,8 @@ export interface Group {
   /** Where people meet when this server runs no meetings of its own. */
   meetingUrl?: string;
   demo?: boolean;
+  /** Started by a demo visitor. There, demo visitors take seats like everyone else. */
+  byVisitor?: true;
   /** Sessions of a demo group that its organizer deleted. The next start must not add them again. */
   removedSessions?: string[];
 }
@@ -41,6 +43,18 @@ export interface EventRecord {
   ends_at: string;
   capacity?: number;
   registered: number;
+  /** Applications waiting for a seat, the first in line first. */
+  waiting?: string[];
+  /** Everyone can see who takes part. */
+  openMembers?: true;
+  /** Places for presenters, on top of the capacity. */
+  presenters?: number;
+  /** Addresses of presenters the organizer named. Each holds a place. Only the organizer ever sees them. */
+  invited?: string[];
+  /** Applications of presenters who said what they will talk about. */
+  speakers?: string[];
+  /** Applications the organizer cancelled, so that the page can tell the person. */
+  removed?: string[];
   deadline?: string;
   level?: Level[];
   requires?: string[];
@@ -58,7 +72,17 @@ export interface EventRecord {
   ends_ms: number;
 }
 
-export interface Application { id: string; event: string; group: string; user: string; name: string; at: string }
+export interface Application { id: string; event: string; group: string; user: string; name: string; at: string; waiting?: true; demo?: true;
+  /** A few words to the others. */
+  comment?: string;
+  /** What a presenter will talk about. Only presenters have it. */
+  talk?: string;
+  /** Applied knowing that the list of people is public. Only then is the name on it. */
+  shown?: true;
+  /** Where the letters about this session go, and in which language. Nobody is shown the address. */
+  email?: string;
+  lang?: Lang;
+}
 
 export interface TopicCandidate {
   /** The words the draft used, and the subject they name, if any. */
@@ -85,6 +109,12 @@ export interface SubjectRequest { id: string; group: string; name: string; lang:
 /** A study group's site on a board. */
 export interface Site { id: string; origin: string; name: string; hidden: boolean; added_at: string }
 
+/** A letter that waits to be sent. It is deleted once it is out, or no longer of use after `until`. */
+export interface Mail { id: string; to: string; subject: string; text: string; group: string; at: number; next: number; tries: number; until: number; invite?: true }
+
+/** An image or a file in a description. Its bytes are in the parts, as base64. */
+export interface StoredFile { id: string; group: string; name: string; type: string; size: number; parts: number; at: string }
+
 export interface Kinds {
   // Sign-in, on both kinds of server.
   session: Session;
@@ -96,6 +126,10 @@ export interface Kinds {
   event: EventRecord;
   application: Application;
   minutes: Minutes;
+  mail: Mail;
+  mailDay: { id: string; total: number; by: Record<string, number> };
+  file: StoredFile;
+  filePart: { id: string; file: string; data: string };
   subjectRequest: SubjectRequest;
   /** One notice per id for organizers, such as a meeting server that does not answer. */
   notice: { id: string; group: string; event: string; text: Words; at: string };

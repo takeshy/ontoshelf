@@ -31,7 +31,7 @@ export function redirect(res: ServerResponse, to: string) {
   res.end();
 }
 
-export async function readBody(req: IncomingMessage, limit = 256 * 1024): Promise<string> {
+export async function readBytes(req: IncomingMessage, limit: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
@@ -39,8 +39,9 @@ export async function readBody(req: IncomingMessage, limit = 256 * 1024): Promis
     if (size > limit) throw new HttpError(413, "The request is too large.", "送られた内容が大きすぎます。");
     chunks.push(chunk as Buffer);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
 }
+export const readBody = async (req: IncomingMessage, limit = 256 * 1024) => (await readBytes(req, limit)).toString("utf8");
 export async function readJson(req: IncomingMessage, limit?: number): Promise<Record<string, unknown>> {
   if (!String(req.headers["content-type"] || "").startsWith("application/json")) throw new HttpError(415, "Send JSON.", "JSONで送ってください。");
   let value: unknown;

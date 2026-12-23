@@ -1,11 +1,22 @@
 import { CAPACITY_MAX, isId, isLanguage, isMoment, ITEM_MAX, plainLine, TITLE_MAX } from "../../../shared/facts.ts";
-import { judgeApplication, refusal, type Judgement } from "../../../shared/judge.ts";
+import { judgeApplication, onlyFull, refusal, type Judgement } from "../../../shared/judge.ts";
 import { FORMATS, LEVELS, type Format, type Level } from "../../../shared/types.ts";
 import { HttpError } from "../../../shared/server/http.ts";
-import type { EventRecord, Group, Minutes, User } from "../../../shared/server/records.ts";
+import type { Application, EventRecord, Group, Mail, Minutes, User } from "../../../shared/server/records.ts";
+import { userId } from "../../../shared/server/auth.ts";
 import { newId } from "../../../shared/server/ids.ts";
+import { letter, type Occasion } from "./mail.ts";
 import { placeTopics } from "./openai.ts";
 import type { Service } from "./service.ts";
+import type { Tx } from "../../../shared/server/store.ts";
+
+const PRESENTERS_MAX = 20;
+/** Places for presenters that nobody holds, neither by name nor by an application. */
+export const openPlaces = (event: EventRecord) => Math.max(0, (event.presenters || 0) - holders(event).size);
+const holders = (event: EventRecord) => new Set([...(event.speakers || []), ...(event.invited || []).map((email) => `${event.id}_${userId(email)}`)]);
+export const isInvited = (event: EventRecord, user: User) => !!event.invited?.some((email) => userId(email) === user.id);
+
+export interface Joining { lang?: "en" | "ja"; wait?: boolean; comment?: unknown; presenter?: boolean; talk?: unknown; shown?: boolean }
 
 /** A session can have started up to this long ago and still be running. */
 export const LONGEST_EVENT_MS = 24 * 3600_000;
@@ -28,7 +39,7 @@ export function languageCodes(value: unknown): string[] {
   return [...new Set(value)].slice(0, 5);
 }
 
-type EventInput = Omit<EventRecord, "id" | "group" | "registered" | "recordings" | "starts_ms" | "ends_ms" | "covered_topics">;
+type EventInput = Omit<EventRecord, "id" | "group" | "registered" | "waiting" | "speakers" | "removed" | "recordings" | "starts_ms" | "ends_ms" | "covered_topics">;
 function readEvent(service: Service, input: Record<string, unknown>): EventInput {
   const title = plainLine(input.title, TITLE_MAX);
   if (!title) throw new HttpError(400, "Give the session a title.", "回の題名を入力してください。");
@@ -41,9 +52,15 @@ function readEvent(service: Service, input: Record<string, unknown>): EventInput
   if (given(input.deadline) && !isMoment(input.deadline)) throw new HttpError(400, "The deadline needs a date, a time and a time zone.", "締め切りは、日付と時刻を入力してください。");
   const level = Array.isArray(input.level) ? LEVELS.filter((l) => (input.level as unknown[]).includes(l)) as Level[] : [];
   const requires = Array.isArray(input.requires) ? [...new Set(input.requires.map((r) => plainLine(r, ITEM_MAX)).filter((r) => r !== undefined))].slice(0, 20) : undefined;
+  const presenters = given(input.presenters) ? input.presenters as number : 0;
+  if (!Number.isSafeInteger(presenters) || presenters < 0 || presenters > PRESENTERS_MAX) throw new HttpError(400, `The number of presenters must be between 0 and ${PRESENTERS_MAX}.`, `発表者の人数は、0〜${PRESENTERS_MAX}で入力してください。`);
+  const invited = Array.isArray(input.invited) ? [...new Set(input.invited.map((e) => String(e).trim().toLowerCase()).filter(Boolean))] : [];
+  const wrong = invited.find((e) => e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  if (wrong) throw new HttpError(400, `This is not an email address: ${wrong.slice(0, 80)}`, `メールアドレスではありません：${wrong.slice(0, 80)}`);
+  if (invited.length > presenters) throw new HttpError(400, "There are more presenters than places for them.", "発表者のメールアドレスが、発表者の人数より多くなっています。");
   const share = (input.share && typeof input.share === "object" ? input.share : {}) as Record<string, unknown>;
   return {
-    title, description: prose(input.description, 4000), starts_at: input.starts_at, ends_at: input.ends_at,
+    title, description: prose(input.description, 10_000), starts_at: input.starts_at, ends_at: input.ends_at,
     ...(given(input.capacity) ? { capacity: input.capacity as number } : {}),
     ...(given(input.deadline) ? { deadline: input.deadline as string } : {}),
     ...(level.length ? { level } : {}),
@@ -51,6 +68,7 @@ function readEvent(service: Service, input: Record<string, unknown>): EventInput
     ...(requires ? { requires } : {}),
     subjects: subjectIds(service, input.subjects), languages: languageCodes(input.languages),
     ...(FORMATS.includes(input.format as Format) ? { format: input.format as Format } : {}),
+    ...(input.openMembers === true ? { openMembers: true } : {}), ...(presenters ? { presenters } : {}), ...(invited.length ? { invited } : {}),
     share: { seats: share.seats !== false, topics: share.topics !== false },
   };
 }
@@ -59,14 +77,48 @@ export class Events {
   private readonly service: Service;
   constructor(service: Service) { this.service = service; }
 
+  /** The letter for one person, or none: this server sends no mail, or the person left no address. */
+  private letters(occasion: Occasion, group: Group, event: EventRecord, to: { email?: string; lang?: "en" | "ja" }[]): Mail[] {
+    return this.service.config.mail ? to.flatMap(({ email, lang }) => (email ? [letter(this.service, occasion, group, event, { email, ...(lang ? { lang } : {}) })] : [])) : [];
+  }
+  private async post(letters: Mail[]) { for (const mail of letters) await this.service.store.put("mail", mail.id, mail); }
+  /** Writes to presenters the organizer has just named. A demo visitor's group writes to nobody: its organizer is unknown. */
+  private invite(group: Group, event: EventRecord, before: string[], lang: "en" | "ja") {
+    return this.post(group.byVisitor || event.starts_ms <= this.service.now() ? [] : this.letters("invited", group, event, (event.invited || []).filter((email) => !before.includes(email)).map((email) => ({ email, lang }))));
+  }
+  /** Writes to everyone who applied to a session that is not over yet. */
+  async tellAll(group: Group, event: EventRecord, occasion: Occasion) {
+    if (this.service.config.mail && event.ends_ms > this.service.now()) await this.post(this.letters(occasion, group, event, await this.service.store.list("application", "event", event.id)));
+  }
+
   private timed(event: EventRecord): EventRecord { return { ...event, starts_ms: Date.parse(event.starts_at), ends_ms: Date.parse(event.ends_at) }; }
 
-  async create(group: Group, input: Record<string, unknown>, id = newId("s")): Promise<EventRecord> {
+  async create(group: Group, input: Record<string, unknown>, id = newId("s"), lang: "en" | "ja" = "en"): Promise<EventRecord> {
     const event = this.timed({ ...readEvent(this.service, input), id, group: group.id, registered: 0, recordings: [], starts_ms: 0, ends_ms: 0 });
     if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the group or the session at least one subject and one language.", "勉強会か回に、分野と言語を1つ以上入れてください。");
     await this.service.store.put("event", id, event);
+    await this.invite(group, event, [], lang);
     this.service.changed(group);
     return event;
+  }
+
+  /** Stores a session, after giving its free seats to those who wait, in their order. Everything else must be read before. */
+  private async seat(tx: Tx, group: Group, event: EventRecord, writes: () => void = () => {}): Promise<EventRecord> {
+    const { waiting: line = [], ...rest } = event, seated: Application[] = [];
+    let { registered } = event;
+    if (this.service.now() < event.ends_ms) while (line.length && event.capacity !== undefined && registered < event.capacity) {
+      const first = await tx.get("application", line[0]);
+      line.shift();
+      if (!first) continue;
+      seated.push(first);
+      if (!first.demo) registered += 1;
+    }
+    const next: EventRecord = { ...rest, registered, ...(line.length ? { waiting: line } : {}) };
+    writes();
+    tx.put("event", event.id, next);
+    for (const { waiting: _, ...application } of seated) tx.put("application", application.id, application);
+    for (const mail of this.letters("moved_up", group, next, seated)) tx.put("mail", mail.id, mail);
+    return next;
   }
 
   /** Changes a session while applications may be coming in, so it never writes back an old count. */
@@ -74,21 +126,26 @@ export class Events {
     const event = await this.service.store.transaction(async (tx) => {
       const current = await tx.get("event", id);
       if (!current || current.group !== group.id) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
-      const next = this.timed(edit(current));
-      tx.put("event", id, next);
-      return next;
+      return this.seat(tx, group, this.timed(edit(current)));
     });
     this.service.changed(group);
     return event;
   }
 
-  update(group: Group, id: string, input: Record<string, unknown>) {
+  async update(group: Group, id: string, input: Record<string, unknown>, lang: "en" | "ja" = "en"): Promise<EventRecord> {
     const read = readEvent(this.service, input);
-    return this.change(group, id, (current) => {
+    let before: EventRecord | undefined;
+    const event = await this.change(group, id, (current) => {
+      before = current;
       if (read.capacity !== undefined && read.capacity < current.registered) throw new HttpError(409, `${current.registered} people have already applied, so the capacity cannot be lower.`, `すでに${current.registered}人が申し込んでいるので、定員をそれより少なくできません。`);
-      const { id: _, group: owner, registered, recordings, covered_topics, minutesError } = current;
-      return { ...read, id, group: owner, registered, recordings, ...(covered_topics ? { covered_topics } : {}), ...(minutesError ? { minutesError } : {}), starts_ms: 0, ends_ms: 0 };
+      const { id: _, group: owner, registered, waiting, speakers, removed, recordings, covered_topics, minutesError } = current;
+      const places = holders({ ...current, invited: read.invited }).size;
+      if (places > (read.presenters || 0)) throw new HttpError(409, `${places} presenters are already named or have applied, so there cannot be fewer places.`, `発表者がすでに${places}人いるので、発表者の人数をそれより少なくできません。`);
+      return { ...read, ...(speakers ? { speakers } : {}), ...(removed ? { removed } : {}), id, group: owner, registered, ...(waiting ? { waiting } : {}), recordings, ...(covered_topics ? { covered_topics } : {}), ...(minutesError ? { minutesError } : {}), starts_ms: 0, ends_ms: 0 };
     });
+    if (before!.starts_ms !== event.starts_ms || before!.ends_ms !== event.ends_ms) await this.tellAll(group, event, "changed");
+    await this.invite(group, event, before!.invited || [], lang);
+    return event;
   }
 
   async get(group: Group, id: string): Promise<EventRecord> {
@@ -103,24 +160,98 @@ export class Events {
   /**
    * Applies for one person. The count, the capacity and the earlier application are read and
    * written in one transaction, so two people cannot take the last seat. The rule is the one
-   * the page shows: only a session that is certainly open accepts an application.
+   * the page shows: only a session that is certainly open accepts an application. When it is full
+   * and nothing else stands in the way, `wait` puts the visitor at the end of the waiting list.
    */
-  async apply(group: Group, id: string, user: User, lang: "en" | "ja" = "en"): Promise<{ ok: true; application: string } | { ok: false; reason: string; judgement: Judgement }> {
+  async apply(group: Group, id: string, user: User, { lang = "en", wait = false, comment, presenter = false, talk, shown = false }: Joining = {}): Promise<{ ok: true; application: string; place?: number } | { ok: false; reason: string; full: boolean; judgement: Judgement }> {
     await this.get(group, id);
-    const key = this.service.applicationId(id, user.id);
+    const key = this.service.applicationId(id, user.id), words = prose(comment, 140).replace(/\s+/g, " "), about = presenter ? prose(talk, 1000) : "";
+    if (presenter && !about) throw new HttpError(400, "Write what you will talk about.", "発表の内容を書いてください。");
+    // Demo visitors take no place of the demo groups, or a few test runs would fill them for everyone after.
+    const guest = !!user.demo && !group.byVisitor;
     const result = await this.service.store.transaction(async (tx) => {
-      const event = await tx.get("event", id), earlier = await tx.get("application", key);
-      if (!event) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
+      const found = await tx.get("event", id), earlier = await tx.get("application", key);
+      if (!found) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
+      const { removed, ...rest } = found, left = removed?.filter((a) => a !== key), event: EventRecord = { ...rest, ...(left?.length ? { removed: left } : {}) };
       const now = this.service.now();
       const judgement = judgeApplication(this.service.facts(group, event, false), !!earlier, { now, lang });
-      if (judgement.status !== "entailed") return { ok: false as const, reason: refusal(judgement, lang), judgement };
-      tx.put("application", key, { id: key, event: id, group: group.id, user: user.id, name: user.name, at: new Date(now).toISOString() });
-      // Demo visitors take no seat, or a few test runs would fill the demo sessions for everyone after them.
-      if (!user.demo) tx.put("event", id, { ...event, registered: event.registered + 1 });
+      const full = onlyFull(judgement), application: Application = { id: key, event: id, group: group.id, user: user.id, name: user.name, at: new Date(now).toISOString(), ...(guest ? { demo: true } : {}), ...(words ? { comment: words } : {}), ...(event.openMembers && shown ? { shown: true } : {}), ...(this.service.config.mail && !user.demo ? { email: user.email, lang } : {}) };
+      if (presenter) return this.present(tx, group, event, { ...application, talk: about }, earlier, isInvited(event, user), judgement);
+      if (full && wait) {
+        const waiting = [...(event.waiting || []), key];
+        tx.put("application", key, { ...application, waiting: true });
+        tx.put("event", id, { ...event, waiting });
+        return { ok: true as const, application: key, place: waiting.length };
+      }
+      if (judgement.status !== "entailed") return { ok: false as const, full, reason: refusal(judgement, lang) + (full ? (lang === "ja" ? "キャンセル待ちに申し込めます。" : " You can join the waiting list.") : ""), judgement };
+      tx.put("application", key, application);
+      for (const mail of this.letters("applied", group, event, [application])) tx.put("mail", mail.id, mail);
+      tx.put("event", id, { ...event, registered: event.registered + (guest ? 0 : 1) });
       return { ok: true as const, application: key };
     });
     if (result.ok) this.service.changed(group);
     return result;
+  }
+
+  /** Gives a presenter's place. Someone who applied before changes over, and their seat becomes free. */
+  private async present(tx: Tx, group: Group, event: EventRecord, application: Application, earlier: Application | undefined, invited: boolean, judgement: Judgement) {
+    if (earlier?.talk) throw new HttpError(409, "You are a presenter of this session already.", "すでに発表者として申し込み済みです。");
+    if (this.service.now() >= event.starts_ms) throw new HttpError(409, "This session has started.", "この回は始まっています。", "started");
+    if (!invited && !openPlaces(event)) throw new HttpError(409, "No place for a presenter is left.", "発表者の枠は埋まっています。", "no_place");
+    // Someone the organizer named can say yes until the start.
+    if (!invited && judgement.conditions.some((c) => c.key === "deadline" && c.status !== "entailed")) throw new HttpError(409, "Applications are closed.", "申し込みは締め切られています。");
+    const waiting = event.waiting?.filter((a) => a !== application.id), registered = Math.max(0, event.registered - (earlier && !earlier.waiting && !earlier.demo ? 1 : 0));
+    await this.seat(tx, group, { ...event, registered, ...(waiting ? { waiting } : {}), ...(application.demo ? {} : { speakers: [...(event.speakers || []), application.id] }) }, () => {
+      tx.put("application", application.id, application);
+      for (const mail of this.letters("presenting", group, event, [application])) tx.put("mail", mail.id, mail);
+    });
+    return { ok: true as const, application: application.id };
+  }
+
+  /** Takes one person's application back. The seat goes to the first in line, or becomes free. It is open until the start, also after the deadline. */
+  async cancel(group: Group, id: string, user: User): Promise<void> {
+    await this.leave(group, id, this.service.applicationId(id, user.id));
+  }
+
+  /** The organizer cancels someone's application, or takes back the place of a presenter who has not answered yet. */
+  async dismiss(group: Group, id: string, application: unknown): Promise<void> {
+    if (typeof application !== "string" || !/^[\w-]{1,120}$/.test(application)) throw new HttpError(400, "Say whose application it is.", "だれの申し込みかを指定してください。");
+    await this.leave(group, id, application, true);
+  }
+
+  private async leave(group: Group, id: string, key: string, byOrganizer = false): Promise<void> {
+    await this.get(group, id);
+    await this.service.store.transaction(async (tx) => {
+      const event = await tx.get("event", id), application = await tx.get("application", key);
+      if (!event) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
+      if (byOrganizer ? application?.event !== id : !application) throw byOrganizer ? new HttpError(404, "There is no such application.", "この申し込みは見つかりません。") : new HttpError(409, "You have not applied to this session.", "この回には申し込んでいません。", "not_applied");
+      if (this.service.now() >= (byOrganizer ? event.ends_ms : event.starts_ms)) throw new HttpError(409, byOrganizer ? "This session is over." : "This session has started, so the application cannot be cancelled.", byOrganizer ? "この回は終わりました。" : "この回は始まっているので、申し込みを取り消せません。", "started");
+      const { invited, speakers, removed, waiting, ...rest } = event, others = <T>(list: T[] | undefined, keep: (item: T) => boolean) => { const kept = list?.filter(keep); return kept?.length ? kept : undefined; };
+      const now = JSON.parse(JSON.stringify({
+        // A presenter's place becomes open to anyone, also when the organizer had named the person.
+        invited: application?.talk ? others(invited, (email) => `${id}_${userId(email)}` !== key) : invited, speakers: others(speakers, (a) => a !== key),
+        waiting: others(waiting, (a) => a !== key), removed: byOrganizer ? [...(removed || []).filter((a) => a !== key), key].slice(-200) : removed,
+      })) as Partial<EventRecord>;
+      // Only people with a seat of the capacity free one.
+      const registered = Math.max(0, event.registered - (application!.demo || application!.waiting || application!.talk ? 0 : 1));
+      await this.seat(tx, group, { ...rest, ...now, registered }, () => {
+        tx.delete("application", key);
+        if (byOrganizer) for (const mail of this.letters("cancelled", group, event, [application!])) tx.put("mail", mail.id, mail);
+      });
+    });
+    this.service.changed(group);
+  }
+
+  /** What a session's page shows about people. Names and comments are there only if the organizer opened the list and the person knew. */
+  async people(group: Group, id: string, user: User | undefined) {
+    const event = await this.get(group, id), all = (await this.service.store.list("application", "event", id)).filter((a) => !a.waiting).sort((a, b) => a.at.localeCompare(b.at));
+    const mine = user && (await this.service.application(id, user)), seen = all.filter((a) => !a.demo || a.id === mine?.id), named = (a: Application) => !!event.openMembers && !!a.shown;
+    return {
+      open_members: !!event.openMembers, presenters: event.presenters || 0, open_places: openPlaces(event),
+      talks: seen.filter((a) => a.talk).map((a) => ({ talk: a.talk, ...(named(a) ? { name: a.name, ...(a.comment ? { comment: a.comment } : {}) } : {}) })),
+      members: seen.filter((a) => !a.talk && named(a)).map((a) => ({ name: a.name, ...(a.comment ? { comment: a.comment } : {}) })),
+      ...(user ? { mine: { ...(mine?.talk ? { talk: mine.talk } : {}), ...(mine?.comment ? { comment: mine.comment } : {}), invited: isInvited(event, user), removed: !mine && !!event.removed?.includes(this.service.applicationId(id, user.id)) } } : {}),
+    };
   }
 
   /** Deletes a session with its applications and minutes. The session goes first, so nobody can apply meanwhile. */
@@ -128,6 +259,7 @@ export class Events {
     const event = await this.get(group, id), { store } = this.service;
     if (group.demo) await this.service.saveGroup({ ...group, removedSessions: [...new Set([...(group.removedSessions || []), id])] });
     await store.delete("event", id);
+    await this.tellAll(group, event, "deleted");
     for (const a of await store.list("application", "event", id)) await store.delete("application", a.id);
     for (const n of await store.list("notice", "event", id)) await store.delete("notice", n.id);
     await store.delete("minutes", id);

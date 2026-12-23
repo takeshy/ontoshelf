@@ -26,12 +26,12 @@ export const ComparedNoFacts = page(part("card", { group: night }));
 export const SubjectPicker = page(part("picker", { chosen: ["typescript", "type-guards"] }));
 
 export const Confirmation = page(part("confirmation", (lang) => ({
-  title: pick(lang)("Apply to this session?", "この回に申し込みますか？"), sentence: pick(lang)("You cannot cancel it on this site.", "このサイトでは取り消せません。"), confirm: pick(lang)("Apply", "申し込む"),
+  title: pick(lang)("Apply to this session?", "この回に申し込みますか？"), sentence: pick(lang)("You can cancel it here until the session starts.", "開始までは、ここで取り消せます。"), confirm: pick(lang)("Apply", "申し込む"),
   details: [[pick(lang)("Session", "回"), `${event.title} (${event.event_id})`], [pick(lang)("Applying as", "申し込む人"), max.name]],
 }), {}, "group"));
 
 /** The small window that opens when another site's assistant asks to apply. */
-const application = (me: object, asked = event) => part("application", { event: asked.event_id, from: BOARD }, { "/api/me": me, "/api/facts": { ok: true, today, total: 1, sessions: [asked] } }, "group");
+const application = (me: object, asked = event) => part("application", { event: asked.event_id, from: BOARD }, { "/api/me": me, [`/api/events/${asked.event_id}/people`]: { open_members: false }, "/api/facts": { ok: true, today, total: 1, sessions: [asked] } }, "group");
 export const ApplicationWindow = page(application({ user: max, applied: [], recorded: true }));
 export const ApplicationWindowNotSignedIn = page(application({ user: null, recorded: true }));
 export const ApplicationWindowFull = page(application({ user: max, applied: [] }, facts(coming[1])));

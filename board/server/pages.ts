@@ -13,7 +13,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
     const left = event.capacity === undefined ? undefined : Math.max(0, event.capacity - (event.registered || 0));
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(inLang(event.source!, lang))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
   };
   const heading = !words ? say("Sessions you can join", "参加できる勉強会") : say(`Results for “${words}”`, `「${words}」の検索結果`);
   const note = status === "widened" ? say(`Nothing on ${result.widenedFrom!.name} right now. These are on ${result.subject!.name}, which is close.`, `「${result.widenedFrom!.name}」の回は今ありません。近い分野の「${result.subject!.name}」を表示しています。`)
@@ -44,6 +44,13 @@ ${example ? `<p><a href="${escape(example)}">${say("See an example comparison", 
   });
 }
 
+const visitPath = (id: string, event?: string) => `/visit/${id}/${event ? `?at=${encodeURIComponent(`/events/${event}`)}` : ""}`;
+/** A group's own site under a thin bar. The script draws both. */
+export const visitPage = (lang: Lang, site: { name: string }) => shell({
+  lang, kind: "service", script: "visit", title: `${site.name} · OntoShelf`, page: { lang, visit: site },
+  body: `<noscript>${pick(lang)("This page needs JavaScript.", "このページにはJavaScriptが必要です。")}</noscript>`,
+});
+
 export interface CompareGroup { id: string; name: string; origin: string; key: string; ask: string }
 export function comparePage(lang: Lang, base: string, groups: CompareGroup[]) {
   const say = pick(lang), names = groups.map((g) => g.name).join(say(" and ", "と"));
@@ -55,7 +62,7 @@ export function comparePage(lang: Lang, base: string, groups: CompareGroup[]) {
 <section class="panel"><h2>${say("Your conditions", "あなたの条件")}</h2><div id="conditions"></div>
 <button type="button" id="compare">${say("Compare", "比べる")}</button>
 <p class="note">${say("The AI asks each group for you. It asks your permission first.", "AIが、それぞれの勉強会にあなたの代わりに問い合わせます。その前に、許可を確かめます。")}</p></section>
-<section id="results" aria-live="polite"><h2>${say("Results", "結果")}</h2><div class="cards compared">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Not asked yet", "まだ聞いていません")}</p><p><a href="${escape(inLang(`${g.origin}/`, lang))}">${say("Open this group's site", "この勉強会のサイトを開く")}</a></p></article>`).join("")}</div></section></div>
+<section id="results" aria-live="polite"><h2>${say("Results", "結果")}</h2><div class="cards compared">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Not asked yet", "まだ聞いていません")}</p><p><a href="${escape(visitPath(g.id))}">${say("Open this group's site", "この勉強会のサイトを開く")}</a></p></article>`).join("")}</div></section></div>
 ${assistant(lang, say("Ask about these groups", "この勉強会について聞く"), say("It asks only the groups on this page.", "このページの勉強会だけに聞きます。"))}
 </div></main>`,
   });

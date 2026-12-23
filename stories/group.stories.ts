@@ -10,14 +10,19 @@ export default { title: "Study group/Pages" };
 export const Home = page((lang) => ({ html: groupPage(view(lang), coming.map(facts), past.map(facts)), ...site(), key: true }));
 export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
 
+const nobody = { open_members: false, presenters: 0, open_places: 0, talks: [], members: [] };
 const session = (event: EventRecord, me?: object, api: (lang: Lang) => object = () => ({})) => (lang: Lang): Page => {
   const { api: common, files } = site(me);
-  return { html: eventPage(view(lang), event, facts(event), now), files, key: true, api: { ...common, "/api/facts": { ok: true, today, total: 1, sessions: [facts(event)] }, ...api(lang) } };
+  return { html: eventPage(view(lang), event, facts(event), now), files, key: true, api: { ...common, [`/api/events/${event.id}/people`]: nobody, "/api/facts": { ok: true, today, total: 1, sessions: [facts(event)] }, ...api(lang) } };
 };
 export const Session = page(session(coming[0]));
 export const SessionSignedIn = page(session(coming[0], { user: max, applied: [] }));
 export const SessionConfirming = page(session(coming[0], { user: max, applied: [] }), "#apply button");
 export const SessionApplied = page(session(coming[0], { user: max, applied: [coming[0].id], member: true }));
+const talks = (lang: Lang) => ({ [`/api/events/${coming[0].id}/people`]: { ...nobody, open_members: true, presenters: 2, open_places: 1, talks: [{ name: "Nina Newcomer", talk: lang === "ja" ? "型推論の小さな例を3つ" : "Three small examples of inference" }], members: [{ name: max.name, comment: lang === "ja" ? "楽しみにしています" : "Looking forward to it" }], mine: { invited: false, removed: false } } });
+export const SessionWithPresenters = page(session(coming[0], { user: max, applied: [] }, talks));
+export const SessionChoosingRole = page(session(coming[0], { user: max, applied: [] }, talks), "#apply button");
+export const SessionWaiting = page(session(coming[1], { user: max, applied: [coming[1].id], waiting: { [coming[1].id]: 2 } }));
 export const SessionFull = page(session(coming[1], { user: max, applied: [] }));
 export const SessionRunning = page(session(running, { user: max, applied: [running.id], member: true }));
 const { deadline: _, capacity: __, level: ___, requires: ____, ...bare } = coming[0];
