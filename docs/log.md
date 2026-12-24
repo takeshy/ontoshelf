@@ -6,6 +6,7 @@
 * **Addition**: 1つのコミュニティだけに質問できるリンクを、主催の管理画面とコミュニティのトップに追加。
 * **Addition**: コミュニティのサイトのチャットを、主催が外せるようにした（`noChat`）。デモのJazz Keysはチャットなし。チャットのないページは、応募の適合チェックの `page.runs` を満たさない。
 * **Update**: [質問](flows/ask.md)は、候補の1つに、または×で絞った4つまでにまとめて聞く形に変更。
+* **Update**: `/run` に、GitHub Pagesで載せる手順とサイトの登録欄を並べた。
 * **Addition**: 静的ファイルだけのコミュニティ（`ontogather static`）。申し込み先は `apply_url`。
 * **Addition**: 回ごとに、キャンセル待ちを受け付けるかを選べるようにした（`noWaiting`）。
 * **Update**: 残席（`capacity`、`registered`、`full`）を掲示板に渡すのをやめた。知っているのはコミュニティだけ。

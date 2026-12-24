@@ -1,8 +1,11 @@
 {
   "name": "ontogather",
   "version": "0.1.0",
-  "private": true,
   "description": "A site for your online gathering, such as a study group or a seminar series: sessions, applications, meetings, minutes, and an assistant that runs in the visitor's browser.",
+  "keywords": ["study-group", "seminar", "community", "events", "agentic-web", "ai-agent", "byok", "github-pages", "livekit"],
+  "homepage": "https://ontoshelf.com",
+  "repository": { "type": "git", "url": "git+https://github.com/takeshy/ontoshelf.git", "directory": "packages/ontogather" },
+  "bugs": "https://github.com/takeshy/ontoshelf/issues",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24.0.0" },

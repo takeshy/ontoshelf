@@ -23,7 +23,6 @@ You need a domain name, a web server that adds https, and a Google OAuth client 
 
 All data is in `ontogather.db`. Copy it while the server is stopped, together with `ontogather.db-wal` if that file is there.
 
-
 ## Without a server: GitHub Pages
 
 For organizers who take applications with a form and meet on Meet or Zoom.

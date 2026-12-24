@@ -79,14 +79,21 @@ export function runPage(lang: Lang, origin: string, hosted: string | undefined) 
     body: `<h1>${say("Run a gathering", "コミュニティを開く")}</h1>
 <p>${say("You get a site for your gathering. It takes applications, holds the online meeting, and keeps the minutes.", "コミュニティごとに専用のサイトができます。申し込みの受付、オンライン会議、議事録まで、そのサイトでできます。")}</p>
 ${hosted ? `<section class="panel"><h2>${say("Start in a few minutes", "数分で始める")}</h2><ol><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Give the gathering a name and a subject.", "コミュニティの名前と分野を決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol><p><a class="button" href="${escape(inLang(`${hosted}/new`, lang))}">${say("Start a gathering", "コミュニティを作る")}</a></p></section>` : ""}
+<section class="panel" id="pages"><h2>${say("Keep your own form and meetings", "受付と会議は、いまのままで")}</h2>
+<p>${say("You already use a form, and meet on Meet or Zoom? Put plain files on GitHub Pages. You need no server and no AI contract, and visitors can still ask about your sessions with their own AI.", "受付はGoogleフォーム、開催はMeetやZoom、という場合は、静的ファイルをGitHub Pagesに置くだけで載せられます。サーバーもAIの契約も要りません。それでも訪問者は、自分のAIであなたのコミュニティに質問できます。")}</p>
+<ol><li>${say("With Node.js 24 or later, run this. It writes an example,", "Node.js 24以降で次を実行すると、見本の")} <code>gathering.json</code>${say(".", "ができます。")}<pre><code>npx ontogather static</code></pre></li>
+<li>${say("Write your sessions and the link to your form in it, and run the same command again. It writes the folder", "回と、申し込みフォームのURLを書いて、同じコマンドをもう一度実行します。サイト一式が入った")} <code>site</code>${say(".", "フォルダーができます。")}</li>
+<li>${say("Put what is in the folder in a GitHub repository named", "フォルダーの中身を、GitHubの")} <code>&lt;${say("your-name", "名前")}&gt;.github.io</code> ${say("and turn on GitHub Pages.", "というリポジトリに置いて、GitHub Pagesを有効にします。")}</li>
+<li>${say(`<a href="#add">Add the address below.</a>`, `<a href="#add">下の欄で、アドレスを登録します。</a>`)}</li></ol>
+<p><a href="https://ontoshelf-demo.github.io/">${say("See an example", "見本のサイト")}</a> · <a href="https://github.com/ontoshelf-demo/ontoshelf-demo.github.io">${say("Its files", "見本のファイル")}</a></p></section>
+<section class="panel"><h2>${say("Add your site", "サイトを登録する")}</h2>
+<p>${say("For a site of plain files, or one on your own server that is missing here. We read the site and list it only if its organizer chose this board.", "静的ファイルのサイトや、自分のサーバーで動いているのに載っていないサイトを登録します。サイトを読み、主催がこの掲示板を選んでいる場合だけ載せます。")}</p>
+<form id="add"><label class="field"><span>${say("The site's address", "サイトのアドレス")}</span><input type="url" name="site" required placeholder="https://"></label><button>${say("Add this site", "このサイトを登録する")}</button><p id="added" role="status"></p></form></section>
 <details><summary>${say("For engineers: use your own server", "エンジニア向け: 自分のサーバーで動かす")}</summary>
 <section class="panel"><h2>${say("Host it yourself", "自分のサーバーに置く")}</h2>
 <ol><li>${say("Install Node.js 24 or later, and make a folder for the site.", "Node.js 24以降を入れて、サイト用のフォルダーを作ります。")}</li>
 <li><code>npx ontogather init</code></li>
 <li>${say("In .env, set your address and", ".envに、サイトのアドレスと次の行を書きます：")} <code>BOARD=${escape(origin)}</code></li>
-<li><code>npx ontogather</code></li></ol></section>
-<section class="panel"><h2>${say("Add a site that is already running", "動いているサイトを載せる")}</h2>
-<p>${say("Sites normally add themselves. Use this when one is missing. We read the site and list it only if its organizer chose this board.", "ふつうはサイトが自分で登録します。載っていないときに使ってください。サイトを読み、主催がこの掲示板を選んでいる場合だけ載せます。")}</p>
-<form id="add"><label class="field"><span>${say("The site's address", "サイトのアドレス")}</span><input type="url" name="site" required placeholder="https://"></label><button>${say("Read this site", "このサイトを読む")}</button><p id="added" role="status"></p></form></section></details>`,
+<li><code>npx ontogather</code> ${say("The site adds itself to the board.", "掲示板には、サイトが自分で登録します。")}</li></ol></section></details>`,
   });
 }
