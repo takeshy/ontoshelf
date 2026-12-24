@@ -34,6 +34,8 @@ export interface Group {
   removedSessions?: string[];
   /** Which edition of the demo texts this demo group has. A newer one replaces them once. */
   demoText?: number;
+  /** The same for whether this demo site has a chat. */
+  demoChat?: number;
 }
 
 /** What stays of a group its organizer deleted. The site can then tell boards to drop it, and nobody else can take its address. */

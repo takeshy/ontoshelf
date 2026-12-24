@@ -15,6 +15,8 @@ export const DEV_PEOPLE = [
 interface Past { open?: true; id: string; title: string; daysAgo: number; topics: string[]; summary: string; quotes?: Record<string, string>; transcript?: [string, string, string][] }
 /** Without `inDays`, a session comes a week after the one before it. */
 interface Next { id: string; title: string; inDays?: number; hours?: number; capacity?: number; registered?: number; deadline?: false; level?: string[] | null; requires?: string[] | null; subjects?: string[]; format?: string; presenters?: number; openMembers?: true }
+/** Raise it when another demo site is to have no chat. */
+const CHAT_EDITION = 1;
 /** `edition` is that of the texts, 1 unless given. With a higher number, a demo group that is there gets the new ones, over what it has. */
 interface Demo { edition?: number; group: Omit<Group, "owner" | "demo" | "listed" | "description">; hour: number; past: Past[]; next: Next[] }
 
@@ -67,7 +69,7 @@ const DEMOS: Demo[] = [
   },
   {
     edition: 2,
-    group: { id: "rust-evenings", noChat: true, name: "Rust Evenings", timeZone: "Europe/Berlin", languages: ["en", "de"], subjects: ["rust"] },
+    group: { id: "rust-evenings", name: "Rust Evenings", timeZone: "Europe/Berlin", languages: ["en", "de"], subjects: ["rust"] },
     hour: 18, past: [],
     next: [
       { id: "rust-evenings-7", title: "Chapter 7: Modules", inDays: 8, capacity: 15, registered: 6, format: "reading", level: null },
@@ -108,7 +110,7 @@ const DEMOS: Demo[] = [
   },
   {
     edition: 3,
-    group: { id: "nihongo-n2", noChat: true, name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
+    group: { id: "nihongo-n2", name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
     hour: 21, past: [],
     next: [
       { id: "nihongo-n2-1", title: "Grammar: wake and hazu", inDays: 7, capacity: 25, registered: 9, level: ["intermediate"], requires: [] },
@@ -137,9 +139,9 @@ export async function seed(app: App) {
     const found = await service.group(base.id);
     // Someone's own group may have taken the name, or the organizer deleted this one.
     if ((found && !found.demo) || service.wasRemoved(base.id)) continue;
-    const renew = !!found && (found.demoText || 0) < edition, group: Group = found || { ...base, description: text(base.id), owner, listed: true, demo: true, demoText: edition };
-    // A demo from before the choice existed gets it once. After that it is the organizer's.
-    if (found && base.noChat && found.noChat === undefined) { found.noChat = true; await service.saveGroup(found); }
+    const renew = !!found && (found.demoText || 0) < edition, group: Group = found || { ...base, description: text(base.id), owner, listed: true, demo: true, demoText: edition, demoChat: CHAT_EDITION };
+    // Which demo sites have no chat is set once for each edition. After that it is the organizer's choice.
+    if (found && (found.demoChat || 0) < CHAT_EDITION) { found.noChat = !!base.noChat; found.demoChat = CHAT_EDITION; await service.saveGroup(found); }
     if (!found) await service.saveGroup(group);
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);
     const common = { level: ["beginner"], requires: ["Laptop", "Node.js 24"], format: "hands-on" };

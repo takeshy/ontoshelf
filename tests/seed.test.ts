@@ -63,13 +63,14 @@ test("while the judges look, a meeting is open at every hour, and every demo pag
   assert.ok(left.includes(id)); assert.ok(!left.includes("open-room-2027-01-20"));
 });
 
-test("some demo sites have no chat, also ones made before, and the organizer's choice stays", async () => {
-  const store = new MemoryStore(), now = Date.UTC(2026, 11, 23, 2), without = async () => (await store.list("group")).filter((g) => g.noChat).map((g) => g.id).sort(), three = ["jazz-kenban", "nihongo-n2", "rust-evenings"];
-  await run(store, now); assert.deepEqual(await without(), three);
-  for (const { noChat: _, ...g } of await store.list("group")) await store.put("group", g.id, g);
-  await run(store, now); assert.deepEqual(await without(), three);
-  await store.put("group", "rust-evenings", { ...(await store.get("group", "rust-evenings"))!, noChat: false });
-  await run(store, now); assert.deepEqual(await without(), three.slice(0, 2));
+test("one demo site has no chat, also when it was made before, and the organizer's choice stays", async () => {
+  const store = new MemoryStore(), now = Date.UTC(2026, 11, 23, 2), without = async () => (await store.list("group")).filter((g) => g.noChat).map((g) => g.id).sort();
+  await run(store, now); assert.deepEqual(await without(), ["jazz-kenban"]);
+  // An earlier version had set others.
+  for (const { noChat: _, demoChat: __, ...g } of await store.list("group")) await store.put("group", g.id, g.id === "rust-evenings" ? { ...g, noChat: true } : g);
+  await run(store, now); assert.deepEqual(await without(), ["jazz-kenban"]);
+  for (const [id, noChat] of [["jazz-kenban", false], ["python-asa", true]] as const) await store.put("group", id, { ...(await store.get("group", id))!, noChat });
+  await run(store, now); assert.deepEqual(await without(), ["python-asa"]);
 });
 
 test("a demo that is already in use gets the new texts once, and keeps what real people changed", async () => {
