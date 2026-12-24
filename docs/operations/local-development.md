@@ -20,8 +20,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/.storybook/main.ts"
     title: ".storybook/main.ts"
   - id: seed
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts"
-    title: "packages/ontoshelf/server/seed.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts"
+    title: "packages/ontogather/server/seed.ts"
   - id: boardapp
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts"
     title: "board/server/app.ts"
@@ -79,6 +79,6 @@ npm run dev
 [^dev]: [scripts/dev.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/dev.mjs)
 [^devmodel]: [scripts/dev-model.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/dev-model.mjs)
 [^storybook]: [.storybook/main.ts](https://github.com/takeshy/ontoshelf/blob/main/.storybook/main.ts)
-[^seed]: [packages/ontoshelf/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts)
+[^seed]: [packages/ontogather/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts)
 [^boardapp]: [board/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts)
 [^package]: [package.json](https://github.com/takeshy/ontoshelf/blob/main/package.json)

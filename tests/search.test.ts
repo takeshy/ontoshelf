@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { plainText } from "../packages/ontoshelf/server/markdown.ts";
+import { plainText } from "../packages/ontogather/server/markdown.ts";
 import { BOARD, start, type Running } from "./helpers.ts";
 
 let run: Running;

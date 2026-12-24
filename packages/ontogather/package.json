@@ -1,14 +1,14 @@
 {
-  "name": "ontoshelf",
+  "name": "ontogather",
   "version": "0.1.0",
   "private": true,
   "description": "A site for your online gathering, such as a study group or a seminar series: sessions, applications, meetings, minutes, and an assistant that runs in the visitor's browser.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24.0.0" },
-  "bin": { "ontoshelf": "dist/cli.js" },
+  "bin": { "ontogather": "dist/cli.js" },
   "files": ["dist", "livekit", "!livekit/.env", "!livekit/keys", "!livekit/recordings", "env.example"],
-  "scripts": { "prepack": "cd ../.. && node scripts/build.mjs ontoshelf" },
+  "scripts": { "prepack": "cd ../.. && node scripts/build.mjs ontogather" },
   "dependencies": {
     "google-auth-library": "^10.9.1",
     "livekit-server-sdk": "^2.21.0",

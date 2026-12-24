@@ -11,17 +11,17 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
     title: "board/web/compare.ts"
   - id: group
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts"
-    title: "packages/ontoshelf/web/group.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts"
+    title: "packages/ontogather/web/group.ts"
   - id: bridge
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
-    title: "packages/ontoshelf/web/bridge.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
+    title: "packages/ontogather/web/bridge.ts"
   - id: boardagents
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts"
     title: "board/server/agentic.ts"
   - id: groupagents
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts"
-    title: "packages/ontoshelf/server/agentic.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts"
+    title: "packages/ontogather/server/agentic.ts"
   - id: runtime
     resource: "https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/runtime/README.md"
     title: "vendor/agentic/runtime/README.md"
@@ -78,9 +78,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 [^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
-[^group]: [packages/ontoshelf/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts)
-[^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
+[^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
+[^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^boardagents]: [board/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts)
-[^groupagents]: [packages/ontoshelf/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts)
+[^groupagents]: [packages/ontogather/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts)
 [^runtime]: [vendor/agentic/runtime/README.md](https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/runtime/README.md)
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)

@@ -3,12 +3,12 @@ import type { AddressInfo } from "node:net";
 import { App as BoardApp } from "../board/server/app.ts";
 import { Board } from "../board/server/board.ts";
 import { loadConfig as boardConfig } from "../board/server/config.ts";
-import { App } from "../packages/ontoshelf/server/app.ts";
-import { loadConfig } from "../packages/ontoshelf/server/config.ts";
-import type { Writer } from "../packages/ontoshelf/server/openai.ts";
-import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
-import { seed } from "../packages/ontoshelf/server/seed.ts";
-import { Service } from "../packages/ontoshelf/server/service.ts";
+import { App } from "../packages/ontogather/server/app.ts";
+import { loadConfig } from "../packages/ontogather/server/config.ts";
+import type { Writer } from "../packages/ontogather/server/openai.ts";
+import type { Rooms } from "../packages/ontogather/server/meeting.ts";
+import { seed } from "../packages/ontogather/server/seed.ts";
+import { Service } from "../packages/ontogather/server/service.ts";
 import type { Remote } from "../shared/server/remote.ts";
 import { MemoryStore, type Store } from "../shared/server/store.ts";
 

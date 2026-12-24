@@ -1,4 +1,4 @@
-import { eventPage, groupPage } from "../packages/ontoshelf/server/pages.ts";
+import { eventPage, groupPage } from "../packages/ontogather/server/pages.ts";
 import { toneOf } from "../shared/tone.ts";
 import { devLoginPage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
 import type { EventRecord } from "../shared/server/records.ts";

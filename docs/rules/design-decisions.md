@@ -14,14 +14,14 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts"
     title: "board/server/board.ts"
   - id: seed
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts"
-    title: "packages/ontoshelf/server/seed.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts"
+    title: "packages/ontogather/server/seed.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: vendor
     resource: "https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/README.md"
     title: "vendor/agentic/README.md"
@@ -56,8 +56,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:05Z" }
 [^readme]: [README.ja.md](https://github.com/takeshy/ontoshelf/blob/main/README.ja.md)
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
 [^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
-[^seed]: [packages/ontoshelf/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
+[^seed]: [packages/ontogather/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
 [^vendor]: [vendor/agentic/README.md](https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/README.md)
 [^build]: [scripts/build.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs)

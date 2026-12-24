@@ -9,8 +9,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
     title: "README.ja.md"
   - id: group-start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: board-index
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts"
     title: "board/server/index.ts"
@@ -34,7 +34,7 @@ OntoShelfは、集まりごとに独立したサイトとエージェントを�
 
 | | [集まりサーバー](components/group-server.md) | [掲示板](components/board.md) |
 | --- | --- | --- |
-| 場所 | `packages/ontoshelf`（npmパッケージ） | `board` |
+| 場所 | `packages/ontogather`（npmパッケージ） | `board` |
 | 動かす人 | 主催が自分で、または運営が複数の集まりをまとめて | 運営 |
 | 正本として持つもの | 集まり、回、申し込み、議事録、ログイン | 載せているサイトの一覧、分野の語彙への追加分 |
 | 写しとして持つもの | 掲示板の語彙 | 各サイトの、これからの回の事実（メモリの中だけ） |
@@ -98,7 +98,7 @@ flowchart LR
 公開環境 https://ontoshelf.com は、1台のVMで掲示板、集まり、Caddyの3つのコンテナを動かしている。[^compose] 手順は[配備](operations/deploy.md)。
 
 [^readme]: [README.ja.md](https://github.com/takeshy/ontoshelf/blob/main/README.ja.md)
-[^group-start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
+[^group-start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
 [^board-index]: [board/server/index.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts)
 [^feed]: [shared/feed.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts)
 [^agentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)

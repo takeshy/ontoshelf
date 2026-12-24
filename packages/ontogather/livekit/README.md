@@ -4,7 +4,7 @@
 
 ## Set up
 
-1. Point a domain name at your home's public address, and put it in `.env` as `LIVEKIT_DOMAIN`. `npx ontoshelf livekit` already wrote a new key there.
+1. Point a domain name at your home's public address, and put it in `.env` as `LIVEKIT_DOMAIN`. `npx ontogather livekit` already wrote a new key there.
 2. On the router, forward these ports to the computer, and allow them in its firewall.
 
    | Port | Used for |

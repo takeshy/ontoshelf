@@ -14,8 +14,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts"
     title: "shared/feed.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
 generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
@@ -71,4 +71,4 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 [^types]: [shared/types.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/types.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^feed]: [shared/feed.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)

@@ -1,39 +1,39 @@
 ---
 type: "Service"
 title: "集まりサーバー"
-description: "集まりのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontoshelf）。1つの集まりでも、多数でも動く。"
+description: "集まりのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontogather）。1つの集まりでも、多数でも動く。"
 tags: [group, server, npm]
 sources:
   - id: cli
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/cli.ts"
-    title: "packages/ontoshelf/server/cli.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/cli.ts"
+    title: "packages/ontogather/server/cli.ts"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: seed
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts"
-    title: "packages/ontoshelf/server/seed.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts"
+    title: "packages/ontogather/server/seed.ts"
   - id: files
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts"
-    title: "packages/ontoshelf/server/files.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts"
+    title: "packages/ontogather/server/files.ts"
   - id: markdown
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/markdown.ts"
-    title: "packages/ontoshelf/server/markdown.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts"
+    title: "packages/ontogather/server/markdown.ts"
   - id: package
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/package.json"
-    title: "packages/ontoshelf/package.json"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/package.json"
+    title: "packages/ontogather/package.json"
 generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ---
 
 # 集まりサーバー
 
-集まりの正本を持つサーバー。npmパッケージ `ontoshelf` として配る前提の作りで、`npx ontoshelf` で単独でも動く。`package.json` は今 `private: true`。[^package]
+集まりの正本を持つサーバー。npmパッケージ `ontogather` として配る前提の作りで、`npx ontogather` で単独でも動く。`package.json` は今 `private: true`。[^package]
 
 ## 2つの動かし方
 
@@ -47,10 +47,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 命令
 
-- `ontoshelf demo`: 架空の集まりで試す。何も残らない
-- `ontoshelf init`: `.env` のひな形を書く
-- `ontoshelf`: `.env` の設定で動かす
-- `ontoshelf livekit`: [会議サーバー](meeting-server.md)のフォルダーを、新しいキーつきで書き出す
+- `ontogather demo`: 架空の集まりで試す。何も残らない
+- `ontogather init`: `.env` のひな形を書く
+- `ontogather`: `.env` の設定で動かす
+- `ontogather livekit`: [会議サーバー](meeting-server.md)のフォルダーを、新しいキーつきで書き出す
 
 `init` と `livekit` は、既にあるファイルを上書きしない。[^cli]
 
@@ -82,11 +82,11 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 `DEMO_DATA=true` で6つの架空の集まりと、いつでも会議に入れる「Open Room」ができる（単独のサーバーでは最初の1つだけ）。1時間ごとに足りない回を足す。主催が消した回は戻さない。[^seed]
 
-[^cli]: [packages/ontoshelf/server/cli.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/cli.ts)
-[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
-[^seed]: [packages/ontoshelf/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/seed.ts)
-[^files]: [packages/ontoshelf/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts)
-[^markdown]: [packages/ontoshelf/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/markdown.ts)
-[^package]: [packages/ontoshelf/package.json](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/package.json)
+[^cli]: [packages/ontogather/server/cli.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/cli.ts)
+[^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
+[^seed]: [packages/ontogather/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts)
+[^files]: [packages/ontogather/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts)
+[^markdown]: [packages/ontogather/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts)
+[^package]: [packages/ontogather/package.json](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/package.json)

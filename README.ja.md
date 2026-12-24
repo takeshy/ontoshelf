@@ -56,7 +56,7 @@ OntoShelfは役割の異なる **2つのサーバー** で構成されていま�
 | サーバー | 役割 | 動かす人 |
 | --- | --- | --- |
 | **掲示板** `board/` | AI案内役、検索、比較、公開カタログ（`llms.txt`）、分野の語彙 | 運営 |
-| **集まり** [`packages/ontoshelf/`](packages/ontoshelf/README.md) | 集まりのサイト、エージェント、ログイン、申し込み、会議と録音（LiveKit）、議事録（npmパッケージ） | 主催が自分で、または運営が複数の集まりをまとめて |
+| **集まり** [`packages/ontogather/`](packages/ontogather/README.md) | 集まりのサイト、エージェント、ログイン、申し込み、会議と録音（LiveKit）、議事録（npmパッケージ） | 主催が自分で、または運営が複数の集まりをまとめて |
 
 ```mermaid
 flowchart LR
@@ -67,7 +67,7 @@ flowchart LR
   end
 
   BoardServer["掲示板サーバー (board/)"]
-  GroupServer["集まりサーバー (packages/ontoshelf/)"]
+  GroupServer["集まりサーバー (packages/ontogather/)"]
   LLM["AIプロバイダー / Chrome内蔵 Gemini Nano"]
 
   GroupServer -->|"/ontoshelf.json\n（回の事実のみ公開・変更通知）"| BoardServer
@@ -104,7 +104,7 @@ node scripts/dev-model.mjs
 ```
 
 ### 集まりのサイト単体を試す
-集まりサーバーのみをnpmパッケージとして試す手順やセルフホスト方法は [`packages/ontoshelf/README.md`](packages/ontoshelf/README.md) を参照してください（`npx ontoshelf demo` で即座に起動できます）。
+集まりサーバーのみをnpmパッケージとして試す手順やセルフホスト方法は [`packages/ontogather/README.md`](packages/ontogather/README.md) を参照してください（`npx ontogather demo` で即座に起動できます）。
 
 ---
 
@@ -119,7 +119,7 @@ npm run storybook
 http://localhost:6007 で、掲示板と集まりの全ページ・部品を状態別（満席、未ログイン、会議の準備中など）に確認できます。言語はツールバーから切り替えられます（初期表示は英語）。
 
 - 表示しているのは本物のページとスクリプトで、サーバーの応答のみ `stories/` の架空データに差し替えています（外部通信なし・保存済みAIキーも読みません）。
-- `shared/`、`board/web/`、`packages/ontoshelf/web/` を編集すると自動で再ビルド・再読み込みされます。
+- `shared/`、`board/web/`、`packages/ontogather/web/` を編集すると自動で再ビルド・再読み込みされます。
 - LiveKitに接続した会議室内部（参加者の並び、チャット、小窓）とAIとの会話はストーリーに含まれません。
 - `npm run build:storybook` で `storybook-static/` に書き出せます（配信サーバーは `.mjs` をJavaScriptとして返す必要があります）。
 
@@ -139,7 +139,7 @@ npm run build && npm run check:site -- <agentic-webの複製先> [Chromeのパ�
 | パス | 内容 |
 | --- | --- |
 | `board/` | 掲示板サーバー・フロントエンド |
-| `packages/ontoshelf/` | 集まりサーバーのnpmパッケージ。`livekit/` に会議サーバー一式（[手順](packages/ontoshelf/livekit/README.md)） |
+| `packages/ontogather/` | 集まりサーバーのnpmパッケージ。`livekit/` に会議サーバー一式（[手順](packages/ontogather/livekit/README.md)） |
 | `shared/` | 両サーバー共通の部品（事実の型と検証、判定規則、[語彙](shared/vocab/README.md)、保存、ログイン、画面の土台） |
 | `stories/` / `.storybook/` | 画面と部品の一覧（Storybook） |
 | `vendor/agentic/` | Open Agentic Web 参照実装のランタイム（変更しない） |
@@ -184,7 +184,7 @@ npm run build && npm run check:site -- <agentic-webの複製先> [Chromeのパ�
 コードや設定を変更したときは、コミットして手順3を再実行します（VM再起動のため数分停止します）。Terraformの状態ファイル `infra/cloud/terraform.tfstate` はGit管理外のため、バックアップを保管してください。
 
 - **会議サーバーを自宅に置く場合:** `RECORDING_BUCKET` に出力の `recording_bucket` を設定し、`recorder_account` の鍵を `livekit/keys/recorder.json` に配置します（この鍵に付与されるのは録音の追加権限のみです）。
-- **デモデータ:** デモの回は初回起動日を基準に6〜8週間分作成されます。いつでも会議に入れる「Open Room」は毎日1回分が自動生成されます。`packages/ontoshelf/server/seed.ts` に追加した回は、次回の配備で最後の回のあとに1週間おきに追加され、既存の回は変わりません。
+- **デモデータ:** デモの回は初回起動日を基準に6〜8週間分作成されます。いつでも会議に入れる「Open Room」は毎日1回分が自動生成されます。`packages/ontogather/server/seed.ts` に追加した回は、次回の配備で最後の回のあとに1週間おきに追加され、既存の回は変わりません。
 
 ## ライセンス
 

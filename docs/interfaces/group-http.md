@@ -5,17 +5,17 @@ description: "集まりサーバーの経路の一覧。公開ファイル、参
 tags: [http, api, group]
 sources:
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: web
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts"
     title: "shared/server/web.ts"
   - id: agentic
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts"
-    title: "packages/ontoshelf/server/agentic.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts"
+    title: "packages/ontogather/server/agentic.ts"
   - id: files
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts"
-    title: "packages/ontoshelf/server/files.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts"
+    title: "packages/ontogather/server/files.ts"
 generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:26Z" }
 ---
 
@@ -71,7 +71,7 @@ POSTの3つは、合わせて1分に30回まで。会議の画面は `/meet/<回
 
 `/healthz` は動いているか、`/tls-check?domain=` はそのホストの集まりがあるかを答える。後者は、Caddyが証明書を取ってよいかを決めるのに使う。[^web]
 
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
-[^agentic]: [packages/ontoshelf/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts)
-[^files]: [packages/ontoshelf/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts)
+[^agentic]: [packages/ontogather/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts)
+[^files]: [packages/ontogather/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts)

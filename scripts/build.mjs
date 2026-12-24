@@ -1,5 +1,5 @@
 // Builds the browser files of the board and of the gathering package, and the package's server.
-//   node scripts/build.mjs [board] [ontoshelf] [stories]     without names: the board and the package
+//   node scripts/build.mjs [board] [ontogather] [stories]     without names: the board and the package
 import { cp, readFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 
@@ -25,8 +25,8 @@ const shared = "shared/web/plain.ts";
 if (pick("board")) await site("board", [shared, ...["top", "compare", "visit", "run", "admin"].map((n) => `board/web/${n}.ts`)]);
 if (pick("board")) await cp("board/web/static", "board/dist/assets", { recursive: true });
 if (wanted.includes("stories")) await site("stories", ["stories/parts.ts"]);
-if (pick("ontoshelf")) {
-  const root = "packages/ontoshelf";
+if (pick("ontogather")) {
+  const root = "packages/ontogather";
   await site(root, [shared, ...["group", "bridge", "manage", "meet"].map((n) => `${root}/web/${n}.ts`)]);
   // What changes a camera's background: Google's MediaPipe, served from here so that no visitor has to ask another company for it.
   const { version } = JSON.parse(await readFile("node_modules/@mediapipe/tasks-vision/package.json", "utf8")), vision = `${root}/dist/assets/vision/${version}`;

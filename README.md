@@ -56,7 +56,7 @@ OntoShelf is split into **two servers**:
 | Server | What it does | Who runs it |
 | --- | --- | --- |
 | **Board** `board/` | AI guide, search, comparison, public catalog (`llms.txt`), subject vocabulary | An operator |
-| **Gathering** [`packages/ontoshelf/`](packages/ontoshelf/README.md) | Gathering site, agent, sign-in, applications, meetings with audio recording (LiveKit), minutes (npm package) | An organizer, or an operator hosting many gatherings |
+| **Gathering** [`packages/ontogather/`](packages/ontogather/README.md) | Gathering site, agent, sign-in, applications, meetings with audio recording (LiveKit), minutes (npm package) | An organizer, or an operator hosting many gatherings |
 
 ```mermaid
 flowchart LR
@@ -67,7 +67,7 @@ flowchart LR
   end
 
   BoardServer["Board Server (board/)"]
-  GroupServer["Gathering Server (packages/ontoshelf/)"]
+  GroupServer["Gathering Server (packages/ontogather/)"]
   LLM["AI Provider / Chrome Built-in Gemini Nano"]
 
   GroupServer -->|"/ontoshelf.json\n(session facts only + change ping)"| BoardServer
@@ -104,7 +104,7 @@ node scripts/dev-model.mjs
 ```
 
 ### Try a Standalone Gathering Server
-See [`packages/ontoshelf/README.md`](packages/ontoshelf/README.md) to run a single gathering site via `npx ontoshelf demo` or self-host it on your own domain.
+See [`packages/ontogather/README.md`](packages/ontogather/README.md) to run a single gathering site via `npx ontogather demo` or self-host it on your own domain.
 
 ---
 
@@ -119,7 +119,7 @@ npm run storybook
 http://localhost:6007 shows every page and component of the board and gathering site across states (full, signed out, waiting for the meeting server, etc.). Switch the language from the toolbar (English by default).
 
 - Uses the real pages and scripts; only server responses are mocked with fictional data in `stories/` (no external network requests, no reading saved AI keys).
-- Rebuilds and reloads automatically when editing `shared/`, `board/web/`, or `packages/ontoshelf/web/`.
+- Rebuilds and reloads automatically when editing `shared/`, `board/web/`, or `packages/ontogather/web/`.
 - LiveKit meeting interiors (participant grid, chat, picture-in-picture) and live AI conversations do not have stories.
 - `npm run build:storybook` outputs to `storybook-static/` (your static host must serve `.mjs` files as JavaScript).
 
@@ -128,7 +128,7 @@ http://localhost:6007 shows every page and component of the board and gathering 
 ```sh
 npm run check                                                             # Type check
 npm test                                                                  # Unit & integration tests
-npm run check:package                                                     # Pack & test ontoshelf in an empty folder (no publish)
+npm run check:package                                                     # Pack & test ontogather in an empty folder (no publish)
 npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Contest verification (uses stub model, no cost)
 ```
 
@@ -139,7 +139,7 @@ npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Con
 | Path | Description |
 | --- | --- |
 | `board/` | The board server and frontend |
-| `packages/ontoshelf/` | The gathering npm package; `livekit/` contains the meeting server setup ([steps](packages/ontoshelf/livekit/README.md)) |
+| `packages/ontogather/` | The gathering npm package; `livekit/` contains the meeting server setup ([steps](packages/ontogather/livekit/README.md)) |
 | `shared/` | Shared code built into both servers: fact types & validation, rules, [vocabulary](shared/vocab/README.md), storage, sign-in, page shell |
 | `stories/` & `.storybook/` | Screens and components catalog (Storybook) |
 | `vendor/agentic/` | Unmodified reference runtime from Open Agentic Web |
@@ -184,7 +184,7 @@ npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Con
 To deploy updates, commit your changes and re-run step 3 (the VM restarts with a few minutes of downtime). Keep a backup of `infra/cloud/terraform.tfstate`, as it is git-ignored.
 
 - **Self-hosted meeting server:** Set `RECORDING_BUCKET` to the `recording_bucket` output and place a key for `recorder_account` at `livekit/keys/recorder.json` (this key can only upload recordings).
-- **Demo seed data:** Demo sessions are dated from the first start and span 6–8 weeks. **Open Room** creates a new always-open session every day. Sessions added to `packages/ontoshelf/server/seed.ts` are appended one week apart on the next deployment without altering existing sessions.
+- **Demo seed data:** Demo sessions are dated from the first start and span 6–8 weeks. **Open Room** creates a new always-open session every day. Sessions added to `packages/ontogather/server/seed.ts` are appended one week apart on the next deployment without altering existing sessions.
 
 ## License
 

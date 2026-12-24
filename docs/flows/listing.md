@@ -8,11 +8,11 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts"
     title: "board/server/board.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: feed
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts"
     title: "shared/feed.ts"
@@ -76,8 +76,8 @@ sequenceDiagram
 主なものにはテストがある。[^tests]
 
 [^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
-[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
+[^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
 [^feed]: [shared/feed.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/feed.ts)
 [^remote]: [shared/server/remote.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/remote.ts)
 [^app]: [board/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts)

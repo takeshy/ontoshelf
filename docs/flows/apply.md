@@ -5,14 +5,14 @@ description: "申し込みの入口、サーバーでの判定と席の確保、
 tags: [flow, application, waiting-list, presenter]
 sources:
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: group
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts"
-    title: "packages/ontoshelf/web/group.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts"
+    title: "packages/ontogather/web/group.ts"
   - id: bridge
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
-    title: "packages/ontoshelf/web/bridge.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
+    title: "packages/ontogather/web/bridge.ts"
   - id: window
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts"
     title: "board/web/apply-window.ts"
@@ -20,8 +20,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
     title: "board/web/compare.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts"
     title: "tests/site.test.ts"
@@ -84,10 +84,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 最後の1席、繰り上がりの順、発表者の枠にはテストがある。[^tests]
 
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^group]: [packages/ontoshelf/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts)
-[^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
+[^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^window]: [board/web/apply-window.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/site.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts)

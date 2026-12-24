@@ -7,12 +7,12 @@ import { loadConfig } from "./config.ts";
 import { start } from "./start.ts";
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
-const HELP = `ontoshelf: a site for your gathering, with its own assistant
+const HELP = `ontogather: a site for your gathering, with its own assistant
 
-  npx ontoshelf demo      try it on this computer with a made-up gathering; keeps nothing
-  npx ontoshelf init      write the settings file .env in this folder
-  npx ontoshelf           run the site with the settings in .env
-  npx ontoshelf livekit   write the folder livekit/, to run your own meeting server
+  npx ontogather demo      try it on this computer with a made-up gathering; keeps nothing
+  npx ontogather init      write the settings file .env in this folder
+  npx ontogather           run the site with the settings in .env
+  npx ontogather livekit   write the folder livekit/, to run your own meeting server
 `;
 
 const command = process.argv[2] ?? "start";
@@ -22,7 +22,7 @@ try {
   else if (command === "init") {
     if (existsSync(".env")) throw new Error(".env is already here. It was not changed.");
     await writeFile(".env", await readFile(path.join(PACKAGE, "env.example")), { mode: 0o600 });
-    console.log("Wrote .env. Fill it in, then run: npx ontoshelf");
+    console.log("Wrote .env. Fill it in, then run: npx ontogather");
   } else if (command === "livekit") {
     if (existsSync("livekit")) throw new Error("The folder livekit is already here. It was not changed.");
     await cp(path.join(PACKAGE, "livekit"), "livekit", { recursive: true });

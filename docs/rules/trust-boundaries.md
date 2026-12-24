@@ -26,23 +26,23 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
     title: "board/web/compare.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: markdown
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/markdown.ts"
-    title: "packages/ontoshelf/server/markdown.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts"
+    title: "packages/ontogather/server/markdown.ts"
   - id: files
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts"
-    title: "packages/ontoshelf/server/files.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts"
+    title: "packages/ontogather/server/files.ts"
   - id: auth
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/auth.ts"
     title: "shared/server/auth.ts"
   - id: openai
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/openai.ts"
-    title: "packages/ontoshelf/server/openai.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/openai.ts"
+    title: "packages/ontogather/server/openai.ts"
   - id: mail
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts"
-    title: "packages/ontoshelf/server/mail.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
+    title: "packages/ontogather/server/mail.ts"
 generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ---
 
@@ -89,9 +89,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 [^agentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^aiforsites]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
-[^markdown]: [packages/ontoshelf/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/markdown.ts)
-[^files]: [packages/ontoshelf/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
+[^markdown]: [packages/ontogather/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts)
+[^files]: [packages/ontogather/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts)
 [^auth]: [shared/server/auth.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/auth.ts)
-[^openai]: [packages/ontoshelf/server/openai.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/openai.ts)
-[^mail]: [packages/ontoshelf/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts)
+[^openai]: [packages/ontogather/server/openai.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/openai.ts)
+[^mail]: [packages/ontogather/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts)

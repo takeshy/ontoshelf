@@ -11,8 +11,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts"
     title: "tests/store.test.ts"
   - id: groupcfg
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts"
-    title: "packages/ontoshelf/server/config.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts"
+    title: "packages/ontogather/server/config.ts"
   - id: boardcfg
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/config.ts"
     title: "board/server/config.ts"
@@ -29,7 +29,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `MemoryStore` | `DATA_FILE=:memory:` | 止めると消える。手元の作業とテスト用 |
 | `FileStore` | 上のどちらでもない | SQLiteの1ファイル。全体をメモリにも持つ |
 
-ファイルの既定の名前は、掲示板が `board.db`、集まりが `ontoshelf.db`。[^boardcfg] [^groupcfg] Firestoreのコレクション名は `board_` と `om_` で始まる。
+ファイルの既定の名前は、掲示板が `board.db`、集まりが `ontogather.db`。[^boardcfg] [^groupcfg] Firestoreのコレクション名は `board_` と `om_` で始まる。
 
 ## 取引の約束
 
@@ -48,5 +48,5 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
 [^tests]: [tests/store.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts)
-[^groupcfg]: [packages/ontoshelf/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts)
+[^groupcfg]: [packages/ontogather/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts)
 [^boardcfg]: [board/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/config.ts)

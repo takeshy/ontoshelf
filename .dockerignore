@@ -9,7 +9,7 @@ tests
 stories
 storybook-static
 tmp
-packages/ontoshelf/livekit/keys
-packages/ontoshelf/livekit/recordings
+packages/ontogather/livekit/keys
+packages/ontogather/livekit/recordings
 **/*.tfvars
 **/*.tfstate*

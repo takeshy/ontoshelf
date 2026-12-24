@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { loadConfig } from "../packages/ontoshelf/server/config.ts";
-import { Mailer } from "../packages/ontoshelf/server/mail.ts";
+import { loadConfig } from "../packages/ontogather/server/config.ts";
+import { Mailer } from "../packages/ontogather/server/mail.ts";
 import type { User } from "../shared/server/records.ts";
 import { userId } from "../shared/server/auth.ts";
 import { DEMO_KEY, start } from "./helpers.ts";

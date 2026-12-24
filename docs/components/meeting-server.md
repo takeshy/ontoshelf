@@ -5,20 +5,20 @@ description: "会議と音声録音を受け持つLiveKit一式。自宅のパ�
 tags: [livekit, meeting, recording]
 sources:
   - id: readme
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/README.md"
-    title: "packages/ontoshelf/livekit/README.md"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/README.md"
+    title: "packages/ontogather/livekit/README.md"
   - id: compose
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/compose.yaml"
-    title: "packages/ontoshelf/livekit/compose.yaml"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/compose.yaml"
+    title: "packages/ontogather/livekit/compose.yaml"
   - id: config
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/livekit.yaml"
-    title: "packages/ontoshelf/livekit/livekit.yaml"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/livekit.yaml"
+    title: "packages/ontogather/livekit/livekit.yaml"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/start.sh"
-    title: "packages/ontoshelf/livekit/start.sh"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/start.sh"
+    title: "packages/ontogather/livekit/start.sh"
   - id: meeting
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts"
-    title: "packages/ontoshelf/server/meeting.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts"
+    title: "packages/ontogather/server/meeting.ts"
   - id: tf
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/main.tf"
     title: "infra/cloud/main.tf"
@@ -58,9 +58,9 @@ LiveKit本体はパソコンの上で直接動かし、録音（egress）、Redi
 
 TCP 443しか通さないネットワークの人は入れない。TURNサーバーが要るが、この構成には入っていない。[^readme]
 
-[^readme]: [packages/ontoshelf/livekit/README.md](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/README.md)
-[^compose]: [packages/ontoshelf/livekit/compose.yaml](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/compose.yaml)
-[^config]: [packages/ontoshelf/livekit/livekit.yaml](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/livekit.yaml)
-[^start]: [packages/ontoshelf/livekit/start.sh](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/livekit/start.sh)
-[^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
+[^readme]: [packages/ontogather/livekit/README.md](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/README.md)
+[^compose]: [packages/ontogather/livekit/compose.yaml](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/compose.yaml)
+[^config]: [packages/ontogather/livekit/livekit.yaml](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/livekit.yaml)
+[^start]: [packages/ontogather/livekit/start.sh](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/livekit/start.sh)
+[^meeting]: [packages/ontogather/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts)
 [^tf]: [infra/cloud/main.tf](https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/main.tf)

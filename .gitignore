@@ -12,6 +12,6 @@ tmp/
 .terraform/
 *.tfstate*
 *.tfvars
-packages/ontoshelf/livekit/keys/
-packages/ontoshelf/livekit/recordings/
+packages/ontogather/livekit/keys/
+packages/ontogather/livekit/recordings/
 infra/cloud/app.env

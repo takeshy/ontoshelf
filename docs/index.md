@@ -22,7 +22,7 @@ OntoShelfの仕組みを、1ページ1対象でまとめたOKFバンドル。正
 
 ## 構成要素
 
-* [集まりサーバー](components/group-server.md) - 集まりのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontoshelf）。1つの集まりでも、多数でも動く。
+* [集まりサーバー](components/group-server.md) - 集まりのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontogather）。1つの集まりでも、多数でも動く。
 * [掲示板サーバー](components/board.md) - 集まりのサイトを読んで載せ、検索、比較、公開カタログ、語彙を提供するサーバー（board/）。
 * [共通部品（shared/）](components/shared.md) - 掲示板と集まりの両方に組み込む部品。事実の型、判定、語彙、保存、ログイン、HTTPの土台、画面の土台。
 * [アシスタント（ブラウザ内のエージェント）](components/assistant.md) - 参照実装のランタイムを変えずに組み込み、訪問者のキーかChrome内蔵のモデルで動かす仕組み。

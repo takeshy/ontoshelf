@@ -1,12 +1,12 @@
-import { markdown, plainText } from "../packages/ontoshelf/server/markdown.ts";
+import { markdown, plainText } from "../packages/ontogather/server/markdown.ts";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MemoryStore } from "../shared/server/store.ts";
-import { Allowance } from "../packages/ontoshelf/server/allowance.ts";
-import { demoRooms, Meetings, type Rooms } from "../packages/ontoshelf/server/meeting.ts";
-import type { Writer } from "../packages/ontoshelf/server/openai.ts";
+import { Allowance } from "../packages/ontogather/server/allowance.ts";
+import { demoRooms, Meetings, type Rooms } from "../packages/ontogather/server/meeting.ts";
+import type { Writer } from "../packages/ontogather/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
-import { seed } from "../packages/ontoshelf/server/seed.ts";
+import { seed } from "../packages/ontogather/server/seed.ts";
 import { judgeApplication, onlyFull } from "../shared/judge.ts";
 import { ALONE, BOARD, DEMO_KEY, HOME, start, type Running } from "./helpers.ts";
 

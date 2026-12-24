@@ -5,23 +5,23 @@ description: "会議に入れる人と時間、部屋の開け閉め、会議サ
 tags: [flow, meeting, livekit]
 sources:
   - id: meeting
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts"
-    title: "packages/ontoshelf/server/meeting.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts"
+    title: "packages/ontogather/server/meeting.ts"
   - id: meet
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/meet.ts"
-    title: "packages/ontoshelf/web/meet.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/meet.ts"
+    title: "packages/ontogather/web/meet.ts"
   - id: chat
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/chat.ts"
-    title: "packages/ontoshelf/web/chat.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/chat.ts"
+    title: "packages/ontogather/web/chat.ts"
   - id: arrange
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/arrange.ts"
-    title: "packages/ontoshelf/web/arrange.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/arrange.ts"
+    title: "packages/ontogather/web/arrange.ts"
   - id: float
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/float.ts"
-    title: "packages/ontoshelf/web/float.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/float.ts"
+    title: "packages/ontogather/web/float.ts"
   - id: devices
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/devices.ts"
-    title: "packages/ontoshelf/web/devices.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/devices.ts"
+    title: "packages/ontogather/web/devices.ts"
 generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ---
 
@@ -67,9 +67,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 マイクとカメラは、最初は切れている。録音する会議では、入る前にそのことを示して同意を取る。[^meet]
 
-[^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
-[^meet]: [packages/ontoshelf/web/meet.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/meet.ts)
-[^chat]: [packages/ontoshelf/web/chat.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/chat.ts)
-[^arrange]: [packages/ontoshelf/web/arrange.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/arrange.ts)
-[^float]: [packages/ontoshelf/web/float.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/float.ts)
-[^devices]: [packages/ontoshelf/web/devices.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/devices.ts)
+[^meeting]: [packages/ontogather/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts)
+[^meet]: [packages/ontogather/web/meet.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/meet.ts)
+[^chat]: [packages/ontogather/web/chat.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/chat.ts)
+[^arrange]: [packages/ontogather/web/arrange.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/arrange.ts)
+[^float]: [packages/ontogather/web/float.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/float.ts)
+[^devices]: [packages/ontogather/web/devices.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/devices.ts)

@@ -14,11 +14,11 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/config.ts"
     title: "board/server/config.ts"
   - id: group
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts"
-    title: "packages/ontoshelf/server/config.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts"
+    title: "packages/ontogather/server/config.ts"
   - id: groupenv
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/env.example"
-    title: "packages/ontoshelf/env.example"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/env.example"
+    title: "packages/ontogather/env.example"
   - id: cloudenv
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/app.env.example"
     title: "infra/cloud/app.env.example"
@@ -30,7 +30,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:05Z" }
 
 # 設定（環境変数）
 
-設定は起動時に環境変数から読み、決まりに合わなければ起動しない。ブラウザへは送らない。ひな形は、単独の集まりが `packages/ontoshelf/env.example`、公開環境が `infra/cloud/app.env.example`。[^groupenv] [^cloudenv]
+設定は起動時に環境変数から読み、決まりに合わなければ起動しない。ブラウザへは送らない。ひな形は、単独の集まりが `packages/ontogather/env.example`、公開環境が `infra/cloud/app.env.example`。[^groupenv] [^cloudenv]
 
 ## 両方のサーバー
 
@@ -86,7 +86,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:05Z" }
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
 [^board]: [board/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/config.ts)
-[^group]: [packages/ontoshelf/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts)
-[^groupenv]: [packages/ontoshelf/env.example](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/env.example)
+[^group]: [packages/ontogather/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts)
+[^groupenv]: [packages/ontogather/env.example](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/env.example)
 [^cloudenv]: [infra/cloud/app.env.example](https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/app.env.example)
 [^compose]: [infra/cloud/compose.yaml](https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml)

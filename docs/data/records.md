@@ -8,11 +8,11 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts"
     title: "shared/server/records.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: auth
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/auth.ts"
     title: "shared/server/auth.ts"
@@ -64,6 +64,6 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 主催と、その集まりのどれかの回に申し込んだ人。発表者も含み、キャンセル待ちだけの人は含まない。[^service] 会員が読めるものは[議事録](../flows/minutes.md)。
 
 [^records]: [shared/server/records.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
 [^auth]: [shared/server/auth.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/auth.ts)

@@ -17,8 +17,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts"
     title: "board/server/board.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: app
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts"
     title: "board/server/app.ts"
@@ -62,5 +62,5 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:05Z" }
 [^readme]: [shared/vocab/README.md](https://github.com/takeshy/ontoshelf/blob/main/shared/vocab/README.md)
 [^import]: [scripts/import-wikidata.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/import-wikidata.mjs)
 [^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
 [^app]: [board/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts)

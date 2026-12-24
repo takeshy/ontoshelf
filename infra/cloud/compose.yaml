@@ -25,7 +25,7 @@ services:
       FIRESTORE_DATABASE_ID: ${FIRESTORE_DATABASE_ID:-ontoshelf}
   groups:
     <<: *server
-    command: node packages/ontoshelf/dist/cli.js
+    command: node packages/ontogather/dist/cli.js
     environment:
       ORIGIN: ${GROUPS_ORIGIN:?}
       BOARD: ${BOARD_ORIGIN:?}

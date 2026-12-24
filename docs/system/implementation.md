@@ -5,17 +5,17 @@ description: "型検査だけでは気づけない、コードを変えるとき
 tags: [implementation, pitfalls]
 sources:
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: meeting
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts"
-    title: "packages/ontoshelf/server/meeting.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts"
+    title: "packages/ontogather/server/meeting.ts"
   - id: mail
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts"
-    title: "packages/ontoshelf/server/mail.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
+    title: "packages/ontogather/server/mail.ts"
   - id: web
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts"
     title: "shared/server/web.ts"
@@ -50,8 +50,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
     title: "board/web/compare.ts"
   - id: bridge
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
-    title: "packages/ontoshelf/web/bridge.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
+    title: "packages/ontogather/web/bridge.ts"
   - id: common
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts"
     title: "shared/web/common.ts"
@@ -141,10 +141,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 
 `/catalog/` は、`covered_topics` を除いた事実をそのまま書き出す。[^catalog] `EventFacts` に足した項目は、何もしなくても公開される。
 
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
-[^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
-[^mail]: [packages/ontoshelf/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
+[^meeting]: [packages/ontogather/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts)
+[^mail]: [packages/ontogather/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts)
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
@@ -156,7 +156,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)
 [^sagentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
-[^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
+[^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^common]: [shared/web/common.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts)
 [^spages]: [shared/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/pages.ts)
 [^chattest]: [tests/chat.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/chat.test.ts)

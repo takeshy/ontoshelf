@@ -17,8 +17,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts"
     title: "shared/server/agentic.ts"
   - id: bridge
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
-    title: "packages/ontoshelf/web/bridge.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
+    title: "packages/ontogather/web/bridge.ts"
   - id: runtime
     resource: "https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/runtime/README.md"
     title: "vendor/agentic/runtime/README.md"
@@ -72,6 +72,6 @@ sequenceDiagram
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
 [^agentic]: [board/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts)
 [^receptor]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
-[^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
+[^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^runtime]: [vendor/agentic/runtime/README.md](https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/runtime/README.md)
 [^ondevice]: [board/web/on-device-compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/on-device-compare.ts)

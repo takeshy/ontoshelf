@@ -17,8 +17,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts"
     title: "shared/web/common.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/relay.test.ts"
     title: "tests/relay.test.ts"
@@ -57,5 +57,5 @@ Googleのログイン画面は枠の中で動かない。そのため、ペー�
 [^serve]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)
 [^relay]: [shared/web/relay.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/relay.ts)
 [^common]: [shared/web/common.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/relay.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/relay.test.ts)

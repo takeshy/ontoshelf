@@ -48,7 +48,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const days = Number(env.RECORDING_DAYS || 30);
   if (!(days > 0)) throw new Error("RECORDING_DAYS must be a number of days.");
   return {
-    ...web, many, demo: env.DEMO_DATA === "true", data: dataConfig(env, "ontoshelf.db"),
+    ...web, many, demo: env.DEMO_DATA === "true", data: dataConfig(env, "ontogather.db"),
     groupOrigins: new Map(listOf(env.GROUP_ORIGINS).map((pair) => {
       const at = pair.indexOf("=");
       return [pair.slice(0, at), new URL(pair.slice(at + 1)).origin];

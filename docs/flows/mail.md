@@ -5,17 +5,17 @@ description: "申し込みや回の変更を知らせるメール。送るきっ
 tags: [flow, mail, resend]
 sources:
   - id: mail
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts"
-    title: "packages/ontoshelf/server/mail.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
+    title: "packages/ontogather/server/mail.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/mail.test.ts"
     title: "tests/mail.test.ts"
@@ -56,8 +56,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 デモ参加者のアドレスは記録しない。デモ参加者が作った集まりは、発表者の指定メールを送らない。[^events] [^app]
 
-[^mail]: [packages/ontoshelf/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
+[^mail]: [packages/ontogather/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/mail.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/mail.test.ts)

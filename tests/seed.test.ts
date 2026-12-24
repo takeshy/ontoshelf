@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { App } from "../packages/ontoshelf/server/app.ts";
-import { loadConfig } from "../packages/ontoshelf/server/config.ts";
-import { seed } from "../packages/ontoshelf/server/seed.ts";
-import { Service } from "../packages/ontoshelf/server/service.ts";
+import { App } from "../packages/ontogather/server/app.ts";
+import { loadConfig } from "../packages/ontogather/server/config.ts";
+import { seed } from "../packages/ontogather/server/seed.ts";
+import { Service } from "../packages/ontogather/server/service.ts";
 import { MemoryStore, type Store } from "../shared/server/store.ts";
 
 const DEMOS = ["ts-circle", "type-night", "rust-evenings", "python-asa", "jazz-kenban", "nihongo-n2"], DAY = 86400_000;

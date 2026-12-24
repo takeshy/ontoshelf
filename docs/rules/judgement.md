@@ -14,8 +14,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts"
     title: "tests/judge.test.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: words
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts"
     title: "shared/web/judgement.ts"
@@ -72,5 +72,5 @@ onto-tsは、書かれていないことを「偽」とせず「不明」とみ�
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^tests]: [tests/judge.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
 [^words]: [shared/web/judgement.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts)

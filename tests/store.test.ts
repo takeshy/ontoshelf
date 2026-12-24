@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { cleanRecordings, openRecordings, recordingFile } from "../packages/ontoshelf/server/meeting.ts";
+import { cleanRecordings, openRecordings, recordingFile } from "../packages/ontogather/server/meeting.ts";
 import { FileStore } from "../shared/server/store.ts";
 
 const login = (next: string) => ({ next, verifier: "", expires: 0 });

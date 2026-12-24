@@ -5,20 +5,20 @@ description: "録音から下書きを作り、主催が確定し、扱った話
 tags: [flow, minutes, openai, recording]
 sources:
   - id: meeting
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts"
-    title: "packages/ontoshelf/server/meeting.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts"
+    title: "packages/ontogather/server/meeting.ts"
   - id: openai
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/openai.ts"
-    title: "packages/ontoshelf/server/openai.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/openai.ts"
+    title: "packages/ontogather/server/openai.ts"
   - id: ogg
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/ogg.ts"
-    title: "packages/ontoshelf/server/ogg.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/ogg.ts"
+    title: "packages/ontogather/server/ogg.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: app
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts"
-    title: "packages/ontoshelf/server/app.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
+    title: "packages/ontogather/server/app.ts"
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts"
     title: "tests/site.test.ts"
@@ -67,9 +67,9 @@ AIが作るのは下書きまで。主催が確定したものだけが読まれ
 
 下書き、確定、公開の各段階にはテストがある。[^tests]
 
-[^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
-[^openai]: [packages/ontoshelf/server/openai.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/openai.ts)
-[^ogg]: [packages/ontoshelf/server/ogg.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/ogg.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^app]: [packages/ontoshelf/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/app.ts)
+[^meeting]: [packages/ontogather/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts)
+[^openai]: [packages/ontogather/server/openai.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/openai.ts)
+[^ogg]: [packages/ontogather/server/ogg.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/ogg.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/site.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts)

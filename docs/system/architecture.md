@@ -8,20 +8,20 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts"
     title: "shared/server/web.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: meeting
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts"
-    title: "packages/ontoshelf/server/meeting.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts"
+    title: "packages/ontogather/server/meeting.ts"
   - id: mail
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts"
-    title: "packages/ontoshelf/server/mail.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
+    title: "packages/ontogather/server/mail.ts"
   - id: start
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts"
-    title: "packages/ontoshelf/server/start.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts"
+    title: "packages/ontogather/server/start.ts"
   - id: board
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts"
     title: "board/server/board.ts"
@@ -52,7 +52,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 ## 層
 
-| 層 | 集まり（`packages/ontoshelf`） | 掲示板（`board`） | 共通（`shared`） |
+| 層 | 集まり（`packages/ontogather`） | 掲示板（`board`） | 共通（`shared`） |
 | --- | --- | --- | --- |
 | 起動と定期処理 | `server/cli.ts`、`start.ts` | `server/index.ts` | |
 | HTTPの入口 | `server/app.ts` | `server/app.ts` | `server/web.ts`、`auth.ts` |
@@ -66,7 +66,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 ```mermaid
 flowchart TB
-  group["packages/ontoshelf"] --> sserver["shared/server"]
+  group["packages/ontogather"] --> sserver["shared/server"]
   board["board"] --> sserver
   group --> sweb["shared/web"]
   board --> sweb
@@ -76,7 +76,7 @@ flowchart TB
   sweb -. "実行時に読み込む" .-> runtime["vendor/agentic/runtime"]
 ```
 
-- `board` と `packages/ontoshelf` は互いを読み込まない。`shared` はどちらも読み込まない。
+- `board` と `packages/ontogather` は互いを読み込まない。`shared` はどちらも読み込まない。
 - `shared/*.ts` はブラウザでもサーバーでも動くので、Node.jsのAPIもDOMも使わない。
 - ブラウザのコードがサーバーのコードから取り込むのは、型だけ（`import type`）。
 
@@ -143,11 +143,11 @@ flowchart TB
 サーバーを2台に増やせないのは、この表の状態が台ごとに分かれるため。たとえば掲示板は、載せるサイトの一覧を起動時にしか保存先から読まない。[^board] `FirestoreStore` を使っても、この制約は変わらない。[^store]
 
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^meeting]: [packages/ontoshelf/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/meeting.ts)
-[^mail]: [packages/ontoshelf/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/mail.ts)
-[^start]: [packages/ontoshelf/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/start.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^meeting]: [packages/ontogather/server/meeting.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/meeting.ts)
+[^mail]: [packages/ontogather/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts)
+[^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
 [^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
 [^boardindex]: [board/server/index.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts)
 [^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)

@@ -84,9 +84,9 @@ ${hosted ? `<section class="panel"><h2>${say("Start in a few minutes", "数分�
 <details><summary>${say("For engineers: use your own server", "エンジニア向け: 自分のサーバーで動かす")}</summary>
 <section class="panel"><h2>${say("Host it yourself", "自分のサーバーに置く")}</h2>
 <ol><li>${say("Install Node.js 24 or later, and make a folder for the site.", "Node.js 24以降を入れて、サイト用のフォルダーを作ります。")}</li>
-<li><code>npx ontoshelf init</code></li>
+<li><code>npx ontogather init</code></li>
 <li>${say("In .env, set your address and", ".envに、サイトのアドレスと次の行を書きます：")} <code>BOARD=${escape(origin)}</code></li>
-<li><code>npx ontoshelf</code></li></ol></section>
+<li><code>npx ontogather</code></li></ol></section>
 <section class="panel"><h2>${say("Add a site that is already running", "動いているサイトを載せる")}</h2>
 <p>${say("Sites normally add themselves. Use this when one is missing. We read the site and list it only if its organizer chose this board.", "ふつうはサイトが自分で登録します。載っていないときに使ってください。サイトを読み、主催がこの掲示板を選んでいる場合だけ載せます。")}</p>
 <form id="add"><label class="field"><span>${say("The site's address", "サイトのアドレス")}</span><input type="url" name="site" required placeholder="https://"></label><button>${say("Read this site", "このサイトを読む")}</button><p id="added" role="status"></p></form></section></details>`,

@@ -14,17 +14,17 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts"
     title: "shared/server/records.ts"
   - id: events
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts"
-    title: "packages/ontoshelf/server/events.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts"
+    title: "packages/ontogather/server/events.ts"
   - id: service
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
-    title: "packages/ontoshelf/server/service.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
+    title: "packages/ontogather/server/service.ts"
   - id: gpages
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/pages.ts"
-    title: "packages/ontoshelf/server/pages.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/pages.ts"
+    title: "packages/ontogather/server/pages.ts"
   - id: manage
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/manage.ts"
-    title: "packages/ontoshelf/web/manage.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/manage.ts"
+    title: "packages/ontogather/web/manage.ts"
   - id: judge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
     title: "shared/judge.ts"
@@ -38,20 +38,20 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts"
     title: "board/web/top.ts"
   - id: gagentic
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts"
-    title: "packages/ontoshelf/server/agentic.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts"
+    title: "packages/ontogather/server/agentic.ts"
   - id: bagentic
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts"
     title: "board/server/agentic.ts"
   - id: group
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts"
-    title: "packages/ontoshelf/web/group.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts"
+    title: "packages/ontogather/web/group.ts"
   - id: bridge
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts"
-    title: "packages/ontoshelf/web/bridge.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
+    title: "packages/ontogather/web/bridge.ts"
   - id: ondevice
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/on-device-group.ts"
-    title: "packages/ontoshelf/web/on-device-group.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/on-device-group.ts"
+    title: "packages/ontogather/web/on-device-group.ts"
   - id: build
     resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs"
     title: "scripts/build.mjs"
@@ -59,8 +59,8 @@ sources:
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts"
     title: "shared/server/web.ts"
   - id: gconfig
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts"
-    title: "packages/ontoshelf/server/config.ts"
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts"
+    title: "packages/ontogather/server/config.ts"
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
@@ -120,20 +120,20 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 [^types]: [shared/types.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/types.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^records]: [shared/server/records.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts)
-[^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)
-[^service]: [packages/ontoshelf/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts)
-[^gpages]: [packages/ontoshelf/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/pages.ts)
-[^manage]: [packages/ontoshelf/web/manage.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/manage.ts)
+[^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
+[^gpages]: [packages/ontogather/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/pages.ts)
+[^manage]: [packages/ontogather/web/manage.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/manage.ts)
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^judgement]: [shared/web/judgement.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts)
 [^search]: [board/server/search.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/search.ts)
 [^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)
-[^gagentic]: [packages/ontoshelf/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/agentic.ts)
+[^gagentic]: [packages/ontogather/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts)
 [^bagentic]: [board/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts)
-[^group]: [packages/ontoshelf/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/group.ts)
-[^bridge]: [packages/ontoshelf/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/bridge.ts)
-[^ondevice]: [packages/ontoshelf/web/on-device-group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/web/on-device-group.ts)
+[^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
+[^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
+[^ondevice]: [packages/ontogather/web/on-device-group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/on-device-group.ts)
 [^build]: [scripts/build.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs)
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
-[^gconfig]: [packages/ontoshelf/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/config.ts)
+[^gconfig]: [packages/ontogather/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts)
 [^compose]: [infra/cloud/compose.yaml](https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml)

@@ -7,7 +7,7 @@ import type { ChatReply, ChatRequest } from "../shared/web/assistant.ts";
 // The pages read their data from the document when they load.
 (globalThis as any).document = { getElementById: () => null };
 const { numbered } = await import("../shared/web/steps.ts");
-const { FORM, onDeviceGroup } = await import("../packages/ontoshelf/web/on-device-group.ts");
+const { FORM, onDeviceGroup } = await import("../packages/ontogather/web/on-device-group.ts");
 const { factsFor, onDeviceCompare } = await import("../board/web/on-device-compare.ts");
 const { ANOTHER_AI } = await import("../shared/web/assistant.ts");
 

@@ -60,7 +60,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ## 変えた場所ごとの目安
 
 - `vendor/agentic/` を入れ替えた: `npm test` と `npm run check:site`[^vendor]
-- `packages/ontoshelf/` の配布物や `scripts/build.mjs`: `npm run check:package`
+- `packages/ontogather/` の配布物や `scripts/build.mjs`: `npm run check:package`
 - MediaPipeの版: `web/devices.ts` の番号とそろっていないとビルドが止まる。`check-package.mjs` にも同じ番号がある[^checkpackage]
 
 [^package]: [package.json](https://github.com/takeshy/ontoshelf/blob/main/package.json)

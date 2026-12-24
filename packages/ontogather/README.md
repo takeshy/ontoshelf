@@ -1,4 +1,4 @@
-# ontoshelf
+# ontogather
 
 A site for your online gathering, such as a study group or a seminar series, on your own server. It has your sessions, applications, meetings and minutes, and an assistant that answers visitors and hands facts to other gatherings' assistants. The assistant runs in the visitor's browser on the visitor's own AI key. **The key never reaches your server.**
 
@@ -7,7 +7,7 @@ A site for your online gathering, such as a study group or a seminar series, on 
 Node.js 24 or later.
 
 ```sh
-npx ontoshelf demo
+npx ontogather demo
 ```
 
 Open http://localhost:3000. The gathering and the people are made up, and nothing is kept.
@@ -16,12 +16,12 @@ Open http://localhost:3000. The gathering and the people are made up, and nothin
 
 You need a domain name, a web server that adds https, and a Google OAuth client for sign-in.
 
-1. In a new folder, run `npx ontoshelf init` and fill in `.env`. Each line is explained there.
+1. In a new folder, run `npx ontogather init` and fill in `.env`. Each line is explained there.
 2. Pass the domain to the server. With [Caddy](https://caddyserver.com): `caddy reverse-proxy --from study.example.com --to 127.0.0.1:3000`
-3. Run `npx ontoshelf`, and keep it running with systemd, launchd or a similar tool.
+3. Run `npx ontogather`, and keep it running with systemd, launchd or a similar tool.
 4. Open the site and sign in with the address in `ORGANIZER_EMAIL`. Only this person can set up the gathering.
 
-All data is in `ontoshelf.db`. Copy it while the server is stopped, together with `ontoshelf.db-wal` if that file is there.
+All data is in `ontogather.db`. Copy it while the server is stopped, together with `ontogather.db-wal` if that file is there.
 
 ## Be found
 
@@ -34,7 +34,7 @@ Choose one:
 - **Another service.** Give its link when you create the site. Without a meeting server of your own, the site asks for it. People who applied see it during the session. You write the minutes on the manage page.
 - **Mail.** With `RESEND_API_KEY` and `MAIL_FROM`, people who applied hear by mail when they are confirmed, move up from the waiting list or are cancelled, and when a session moves or is called off. Presenters you name get the link. The text is fixed, and nobody is shown an address.
 - **AI for the organizer.** With `OPENAI_API_KEY` and `OPENAI_MODEL`, a few words become a draft of the whole form, and a subject the board does not have yet gets the other names people search for. You pay OpenAI for this. Without a key you type everything yourself.
-- **Your own meeting server.** `npx ontoshelf livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. You can edit the text and the summary, and save them for later. Others see them only after you confirm: members read everything, and you can open the summary alone to everyone.
+- **Your own meeting server.** `npx ontogather livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. You can edit the text and the summary, and save them for later. Others see them only after you confirm: members read everything, and you can open the summary alone to everyone.
 
 ## Many gatherings on one server
 
