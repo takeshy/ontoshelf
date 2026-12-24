@@ -6,8 +6,8 @@ An open-source platform where every study group gets its own site and AI agent, 
 
 Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) and live at https://ontoshelf.com (the demo groups and people are fictional).
 
-> **Key idea — Zero AI cost for organizers, your choice of AI (or free built-in Nano) for visitors**
-> - **For organizers:** Every study group gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**.
+> **Key idea — No AI cost for organizers to answer visitors, your choice of AI (or free built-in Nano) for visitors**
+> - **For organizers:** Every study group gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**. (Drafting minutes from a recording is optional. It uses an OpenAI key on the server, and whoever runs the server pays for it.)
 > - **For visitors:** Bring your own preferred AI (API key / OpenRouter, etc.) to search, compare, and ask questions across groups—or **pay nothing by using Gemini Nano**, the model built right into desktop Chrome (no key required).
 > - **Keys stay in your browser:** All agents run client-side in the visitor's browser, so API keys never reach any server.
 
@@ -76,7 +76,7 @@ flowchart LR
   Browser -->|"Direct request"| LLM
 ```
 
-- **Zero organizer AI cost & user's choice of AI:** Agents run in the visitor's browser using either their own preferred AI key or—at zero cost—the built-in desktop Chrome model (Gemini Nano, no key needed). Organizers never pay for visitor chat/assistant usage, and API keys never reach any server. The built-in model only converts a sentence into structured fields; the page then runs the same actions and rules and replies in fixed text. (The study group server's optional OpenAI key is used solely for generating minutes and suggesting subjects to organizers.)
+- **No organizer AI cost for visitor chat & user's choice of AI:** Agents run in the visitor's browser using either their own preferred AI key or—at zero cost—the built-in desktop Chrome model (Gemini Nano, no key needed). Organizers never pay for visitor chat/assistant usage, and API keys never reach any server. The built-in model only converts a sentence into structured fields; the page then runs the same actions and rules and replies in fixed text. (The study group server's optional OpenAI key is used solely for generating minutes and suggesting subjects to organizers, and is billed to whoever runs that server.)
 - **Keys stay on the board when visiting a group:** Opening a group from the board displays its site under a thin bar. Its assistant uses the AI connected on the board without ever seeing the key—the group site hands its request to the board, which asks the visitor once and forwards it to the provider (re-confirming after 40 requests in 30 minutes). A group site can only be framed by the board it is listed on.
 - **Only typed session facts are shared:** A group's site publishes session facts at `/ontoshelf.json` and notifies the board on changes. The board lists only sites whose organizer chose it, and re-reads them every 10 minutes. Members, minutes, and organizer-written descriptions are never passed to the board or other agents.
 
