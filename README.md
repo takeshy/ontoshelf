@@ -2,114 +2,189 @@
 
 English | [日本語](README.ja.md)
 
-Every study group gets its own site and its own agent. A board helps people find groups and compare them, and the path goes on from there: applying, meeting online, and keeping the minutes. An entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), live at https://ontoshelf.com. The demo groups and people are fictional.
+An open-source platform where every study group gets its own site and AI agent, connected by a central board to **find, compare, apply, meet online, and keep minutes** in one seamless flow.
 
-There are two servers.
+Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) and live at https://ontoshelf.com (the demo groups and people are fictional).
 
-| | What it does | Who runs it |
+> **Key idea — Zero AI cost for organizers, your choice of AI (or free built-in Nano) for visitors**
+> - **For organizers:** Every study group gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**.
+> - **For visitors:** Bring your own preferred AI (API key / OpenRouter, etc.) to search, compare, and ask questions across groups—or **pay nothing by using Gemini Nano**, the model built right into desktop Chrome (no key required).
+> - **Keys stay in your browser:** All agents run client-side in the visitor's browser, so API keys never reach any server.
+
+## What It Does
+
+### 1. Find a Study Group
+Search and browsing on the start page require no AI key and no sign-in. Ask the AI guide in your own words and it picks up to three upcoming sessions. Subjects share a single ID across languages and spellings, and search traverses broader and narrower subjects.
+
+<img src="board/web/static/lp/find-en.webp" width="520" alt="The AI guide suggesting three upcoming study groups with Details and Apply buttons">
+
+### 2. Compare With Clear Reasons
+With the visitor's permission, the comparison page's agent asks each group's agent directly. Only typed facts pass between them inside the browser, and rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) evaluate each session as **fits**, **does not fit**, or **undecided** with explicit reasons. Unspecified requirements stay "unknown", and the page asks you directly when only you can answer.
+
+<img src="board/web/static/lp/compare-en.webp" width="560" alt="Two study groups compared side by side with pass/fail reasons">
+
+### 3. Apply Safely in Person
+Every candidate on the board—whether on a card or under a chat answer—has **Details** and **Apply** buttons. Clicking **Apply** (or asking the comparison agent to apply) opens a small window of the group's own site so you sign in with Google and confirm yourself. The AI never applies on your behalf.
+
+- Add a few words when applying (the attendee list is public only if the organizer opts in, and shows only people who were informed when they applied)
+- Optional presenter slots on top of regular capacity—organizers can invite presenters by Google email (hidden from others) or leave slots open for volunteers
+- Full sessions accept waiting-list applications; cancellations before the start automatically promote the next person in line
+- Servers configured with a Resend key send email notifications for confirmations, waiting-list promotions, cancellations, reschedules, and called-off sessions
+
+<img src="board/web/static/lp/apply-en.webp" width="520" alt="Small confirmation window on the group's own site to review and confirm an application">
+
+### 4. Meet in the Browser and Keep Minutes
+Only people who applied can enter the meeting, and only during the session window—no app install needed. Up to 30 participants appear at once, with screen sharing, background blur/replacement, ephemeral chat with file sharing (stored nowhere), and a picture-in-picture window over other tabs and apps.
+
+<img src="shared/web/static/screens/meet-en.webp" width="600" alt="In-browser online meeting with shared slide and participants">
+
+Only audio is recorded (announced before entry and automatically deleted after 30 days) to generate a draft of the minutes. The organizer reviews and edits the transcript and summary, chooses whether the summary is members-only or public (the full transcript is always members-only), and confirms topics covered so they become searchable.
+
+<img src="shared/web/static/screens/draft-en.webp" width="520" alt="Draft minutes editor showing full transcript, summary, visibility, and topics covered">
+
+### 5. Run Your Own Study Group Site
+Organizers write group and session descriptions in Markdown using [wysimark-lite](https://www.npmjs.com/package/wysimark-lite), switching freely between WYSIWYG and raw text (attachments up to 5 MB each are stored in the server's database; raw HTML never runs). Each site includes its own AI assistant that answers questions about dates, seats, and past topics.
+
+<img src="board/web/static/lp/site-en.webp" width="600" alt="A study group's own site with organizer description and built-in AI assistant">
+
+---
+
+## Architecture & Privacy
+
+OntoShelf is split into **two servers**:
+
+| Server | What it does | Who runs it |
 | --- | --- | --- |
-| **Study group** [`packages/ontoshelf`](packages/ontoshelf/README.md) | The group's site and agent, sign-in, applications, meetings with sound recording (LiveKit), minutes. An npm package | The organizer, or an operator for many groups at once |
-| **Board** `board` | The guide, search, comparison, the public catalog (`llms.txt`), the vocabulary of subjects | An operator |
+| **Board** `board/` | AI guide, search, comparison, public catalog (`llms.txt`), subject vocabulary | An operator |
+| **Study group** [`packages/ontoshelf/`](packages/ontoshelf/README.md) | Group site, agent, sign-in, applications, meetings with audio recording (LiveKit), minutes (npm package) | An organizer, or an operator hosting many groups |
 
-- **Listing:** A group's site publishes the facts of its sessions at `/ontoshelf.json` and tells the board when they change. The board reads them, and lists only sites whose organizer chose this board. It also reads them again every 10 minutes. Members, minutes and the organizer's own descriptions are never passed on.
-- **Finding:** The search and the list on the start page need no AI key and no sign-in. The AI guide picks up to three of the listed sessions. A subject has one ID in every language and spelling, and the search follows broader and narrower subjects.
-- **Comparing:** With the visitor's permission, the agent on the comparison page asks each group's agent. Only typed facts pass between them, inside the browser. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) then decide "fits", "does not fit" or "undecided", and give the reasons.
-- **Visiting:** A group opened from the board appears as its own site under a thin bar. Its assistant uses the AI connected on the board. The key stays there: the site hands its request to the board, which asks the visitor once and sends it to the provider (40 requests in 30 minutes, then it asks again). A group's site can be shown in a frame only by the board it is listed on.
-- **Describing:** Organizers write the descriptions of the group and its sessions in Markdown, in [wysimark-lite](https://www.npmjs.com/package/wysimark-lite), as they will look or as plain text. Images and files (5 MB each) are kept in the server's own database. Raw HTML never runs.
-- **Taking part:** People can add a few words when they apply. The organizer sees everyone and can cancel an application. The list is public only if the organizer opens it, and then names only those who were told so when they applied. A session can have places for presenters, on top of its capacity: the organizer names some by their Google address, which nobody else sees, and anyone can apply for the rest by saying what they will talk about.
-- **Applying:** The visitor signs in on the group's site and confirms in person. On the board, every candidate, on a card or under an answer in the chat, has two buttons: Details opens the group's own page inside the board, and Apply opens a small window of the group's own site to sign in and confirm. The agent on the comparison page can pass on an application too: it asks the group's agent, and the same window opens. So one AI connection, made on the board, is enough to search, compare and apply. Applicants can cancel until the session starts, on its page or through the assistant, and the seat goes to the first person on the waiting list. A full session keeps taking applications for that list. A server with a Resend key tells people by mail when they are confirmed, move up or are cancelled, and when a session moves or is called off.
-- **Meeting and minutes:** Only people who applied can enter, and only during the session. The meeting shows up to 30 people at once. It has screen sharing, blurred or replaced backgrounds, chat with files (kept nowhere), and a little window that stays over other tabs and apps. Only the sound is recorded, and it becomes a draft of the minutes. Only topics the organizer confirms appear in the search as covered.
+```mermaid
+flowchart LR
+  subgraph Browser["Visitor's Browser (AI key never leaves here)"]
+    BoardAgent["Board Agent\n(Guide & Compare)"]
+    GroupAgent["Group Agent\n(Q&A & Apply)"]
+    BoardAgent <-->|"Typed facts only\n(with permission)"| GroupAgent
+  end
 
-The agents run in the visitor's browser, on the visitor's own AI key or on the model built into desktop Chrome (Gemini Nano), which needs no key. **The key never reaches any server.** The built-in model only turns a sentence into a form. The page then runs the same actions and rules, and answers in fixed words. The study group server has an OpenAI key of its own, used only for the minutes and for suggesting subjects to organizers.
+  BoardServer["Board Server (board/)"]
+  GroupServer["Study Group Server (packages/ontoshelf/)"]
+  LLM["AI Provider / Chrome Built-in Gemini Nano"]
 
-## Language
+  GroupServer -->|"/ontoshelf.json\n(session facts only + change ping)"| BoardServer
+  Browser <--> BoardServer
+  Browser <--> GroupServer
+  Browser -->|"Direct request"| LLM
+```
 
-Pages open in English for everyone. "日本語" in the header switches to Japanese, and a cookie of that site remembers it. Links between the board and the groups keep the chosen language. Adding `?lang=ja` to an address also works.
+- **Zero organizer AI cost & user's choice of AI:** Agents run in the visitor's browser using either their own preferred AI key or—at zero cost—the built-in desktop Chrome model (Gemini Nano, no key needed). Organizers never pay for visitor chat/assistant usage, and API keys never reach any server. The built-in model only converts a sentence into structured fields; the page then runs the same actions and rules and replies in fixed text. (The study group server's optional OpenAI key is used solely for generating minutes and suggesting subjects to organizers.)
+- **Keys stay on the board when visiting a group:** Opening a group from the board displays its site under a thin bar. Its assistant uses the AI connected on the board without ever seeing the key—the group site hands its request to the board, which asks the visitor once and forwards it to the provider (re-confirming after 40 requests in 30 minutes). A group site can only be framed by the board it is listed on.
+- **Only typed session facts are shared:** A group's site publishes session facts at `/ontoshelf.json` and notifies the board on changes. The board lists only sites whose organizer chose it, and re-reads them every 10 minutes. Members, minutes, and organizer-written descriptions are never passed to the board or other agents.
 
-- Every text is written in English and Japanese together (`say`, `HttpError`, `Words`). If one is missing, the type check fails.
-- The organizer's own words are not translated.
-- The chat belongs to the reference runtime, which is in English only. `shared/web/chat-ja.ts` puts it into Japanese from the outside. After changing the runtime, `tests/chat.test.ts` finds translations whose English text is no longer there. New texts stay in English until you add them.
+---
 
-## Look
+## Quick Start
 
-Black on white, with a single highlighter colour. The board's is yellow, and each group has its own. The colour comes from the group's ID (`shared/tone.ts`), so it is the same on the group's site and on the comparison page.
-
-- There is one style sheet, `shared/web/static/styles.css`. The chat is styled with CSS only, and its code stays as it is.
-- Headings use Gabarito and text uses Hanken Grotesk (both SIL OFL 1.1). The build copies them to `dist/assets/fonts/`, and nothing is loaded from elsewhere. Japanese text uses the device's own font.
-
-## Run it on your machine
-
-Node.js 24 or later.
+**Requirements:** Node.js 24 or later.
 
 ```sh
 npm install
 npm run dev
 ```
 
-The board is at http://localhost:3000, and the page for starting a group is at http://localhost:3010. The data is in memory and is gone when you stop. To sign in, you choose one of the fictional people. A stand-in takes the place of the meeting room, but the check of who may enter, and when, is the real one. To try real meetings and minutes, copy `.env.example` to `.env` and fill it in.
+- Board: http://localhost:3000
+- Start a group: http://localhost:3010
 
-To try the agents without a key, run `node scripts/dev-model.mjs` in another terminal and enter `http://localhost:3999/v1` as the router in the AI model settings. This is a stand-in that calls the tools in a fixed order, not a language model.
+Data is stored in memory and cleared on stop. Sign-in lets you pick from fictional users, and a stand-in replaces the meeting room (entry eligibility and timing checks are the real ones). To try real meetings and minutes, copy `.env.example` to `.env` and fill it in.
 
-## See each screen
+### Try Agents Without an AI Key
+Run the stub model in another terminal, then enter `http://localhost:3999/v1` as the router in **AI model settings** (it calls tools in a fixed order rather than running a real LLM):
+
+```sh
+node scripts/dev-model.mjs
+```
+
+### Try a Standalone Study Group Server
+See [`packages/ontoshelf/README.md`](packages/ontoshelf/README.md) to run a single group site via `npx ontoshelf demo` or self-host it on your own domain.
+
+---
+
+## Development
+
+### Screen Catalog (Storybook)
 
 ```sh
 npm run storybook
 ```
 
-http://localhost:6007 shows every page and part of the board and the group site in each state, such as full, not signed in, or waiting for the meeting server. The toolbar switches the language (English at first).
+http://localhost:6007 shows every page and component of the board and group site across states (full, signed out, waiting for the meeting server, etc.). Switch the language from the toolbar (English by default).
 
-- The pages and scripts are the real ones. Only the server's answers are replaced, by the fictional data in `stories/`. Nothing goes to other servers, and saved AI keys are not read.
-- After a change in `shared/`, `board/web/` or `packages/ontoshelf/web/`, it builds and loads again.
-- The inside of a LiveKit meeting (the people, the chat, the little window) and conversations with an AI have no story.
-- `npm run build:storybook` writes it to `storybook-static/`. The server that hosts it must send `.mjs` files as JavaScript.
+- Uses the real pages and scripts; only server responses are mocked with fictional data in `stories/` (no external network requests, no reading saved AI keys).
+- Rebuilds and reloads automatically when editing `shared/`, `board/web/`, or `packages/ontoshelf/web/`.
+- LiveKit meeting interiors (participant grid, chat, picture-in-picture) and live AI conversations do not have stories.
+- `npm run build:storybook` outputs to `storybook-static/` (your static host must serve `.mjs` files as JavaScript).
 
-## Checks
+### Checks & Tests
 
 ```sh
-npm run check
-npm test
-npm run check:package
-npm run build && npm run check:site -- <your copy of agentic-web> [path to Chrome]
+npm run check                                                             # Type check
+npm test                                                                  # Unit & integration tests
+npm run check:package                                                     # Pack & test ontoshelf in an empty folder (no publish)
+npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Contest verification (uses stub model, no cost)
 ```
 
-- `check:package` packs the study group package, installs it in an empty folder and runs it. It publishes nothing.
-- `check:site` runs the contest's own check on the start page, the comparison page and two group sites at once. A stand-in answers for the model, so it costs nothing.
+`check:site` runs the contest's verification against the start page, comparison page, and two group sites at once.
 
-## Layout
+### Repository Layout
 
-| Place | What is there |
+| Path | Description |
 | --- | --- |
-| `shared/` | Parts built into both servers: the types of the facts and their checks, the rules, the [vocabulary](shared/vocab/README.md), storage, sign-in, the base of every page |
-| `packages/ontoshelf/` | The study group. `livekit/` has the whole meeting server ([steps](packages/ontoshelf/livekit/README.md)) |
-| `board/` | The board |
-| `stories/`, `.storybook/` | The screens and parts (Storybook) |
-| `vendor/agentic/` | The reference runtime, unchanged |
-| `infra/cloud/` | Hosting for the board and a server for many groups (Google Cloud) |
+| `board/` | The board server and frontend |
+| `packages/ontoshelf/` | The study group npm package; `livekit/` contains the meeting server setup ([steps](packages/ontoshelf/livekit/README.md)) |
+| `shared/` | Shared code built into both servers: fact types & validation, rules, [vocabulary](shared/vocab/README.md), storage, sign-in, page shell |
+| `stories/` & `.storybook/` | Screens and components catalog (Storybook) |
+| `vendor/agentic/` | Unmodified reference runtime from Open Agentic Web |
+| `infra/cloud/` | Google Cloud deployment for the board and multi-group host |
+| [`docs/`](docs/index.md) | System wiki (Japanese) covering architecture, data models, flows, and APIs |
 
-Decisions:
+<details>
+<summary>Language, Visual Design, and Design Decisions</summary>
 
-- The members of a group are its organizer and everyone who applied to one of its sessions.
-- A session without a capacity or a closing time takes no applications.
-- The seats shown on the board are from its last reading. Comparing and applying ask the group's site.
-- A site that has not answered for a day leaves the search until it answers. A site the operator took down stays away until the operator brings it back.
-- The board and the study group server each run on one machine.
-- An organizer can delete a session, or a group with everything in it. Of a group, only its address and owner's ID are kept, so the board drops it and nobody else can take the address. Recordings go after 30 days, like all others.
-- The organizer's own text is only shown on the page. It is never given to agents or other sites.
+#### Language
+- Pages open in English by default. Clicking "日本語" in the header switches to Japanese and remembers the choice in a cookie; links between the board and groups preserve it. `?lang=ja` also works.
+- Every UI string is written in English and Japanese together (`say`, `HttpError`, `Words`); missing either fails type checking. Organizer-written text is never translated.
+- The chat widget comes from the English-only reference runtime; `shared/web/chat-ja.ts` translates it from the outside, and `tests/chat.test.ts` catches stale translations when the runtime changes.
 
-## Put it online
+#### Visual Design
+- Black on white with a single highlighter colour: yellow for the board, and a deterministic per-group colour derived from its ID (`shared/tone.ts`) shared across the group's site and the comparison page.
+- Single stylesheet (`shared/web/static/styles.css`); the chat widget is styled purely via CSS without modifying its code.
+- Headings use Gabarito and body text uses Hanken Grotesk (both SIL OFL 1.1), copied to `dist/assets/fonts/` during build with no external font requests. Japanese text uses system fonts.
 
-`infra/cloud/` is what runs https://ontoshelf.com. It costs money, and the database is protected against deletion. One VM runs both servers.
+#### Design Decisions
+- A group's members are its organizer and everyone who has applied to any of its sessions.
+- A session without a capacity or closing time accepts no applications.
+- Seat counts on the board reflect its last fetch; comparing and applying always check the group's site directly.
+- A site that does not respond for a day drops out of search until it responds again. A site taken down by the operator stays unlisted until restored.
+- The board and study group servers each run on a single machine.
+- Organizers can delete individual sessions or an entire group. When a group is deleted, only its address and owner ID are retained so the board drops it and no one else can claim the address. Recordings are deleted after 30 days like all others.
+- Organizer-written text is displayed on the page only and never passed to agents or other sites.
 
-1. Create an OAuth client at Google, and register `<address>/auth/google` of the board and of the group server as redirect addresses.
-2. Copy `infra/cloud/app.env.example` to `app.env` and fill it in. Git ignores this file. It is stored as the secret `ontoshelf-env`.
-3. Run `bash infra/cloud/deploy.sh <project id>`. It creates the registry, the image, the settings and the VM in this order. Terraform asks before it changes anything. Recordings are deleted after 30 days (`recording_days`). Minutes stay.
-4. Point the board's host, the group server's host and its wildcard (`board.example.com`, `groups.example.com`, `*.groups.example.com`) to the IP address it prints.
+</details>
 
-After changing the code or the settings, commit and do step 3 again. The VM restarts, and the sites are down for a few minutes. Terraform keeps its state in `infra/cloud/terraform.tfstate`. Git ignores this file, so keep a copy.
+---
 
-For a meeting server at home, set `RECORDING_BUCKET` to the output `recording_bucket`, and put a key of `recorder_account` in `livekit/keys/recorder.json`. This key can only add recordings.
+## Deployment (Google Cloud)
 
-The demo sessions are dated from the first start and go on for six to eight weeks. One more group, Open Room, has a meeting that is open at any hour: a new session each day. Sessions added to `packages/ontoshelf/server/seed.ts` reach a running site at its next deployment, a week apart after the last one, and change nothing that is there.
+`infra/cloud/` powers https://ontoshelf.com (incurs cloud costs; the database has deletion protection). A single VM runs both servers.
+
+1. Create a Google OAuth client and register `<origin>/auth/google` for both the board and the group server as redirect URIs.
+2. Copy `infra/cloud/app.env.example` to `infra/cloud/app.env` and fill it in (git-ignored; stored as the `ontoshelf-env` secret).
+3. Run `bash infra/cloud/deploy.sh <project id>`. It provisions the registry, image, config, and VM in order, prompting via Terraform before applying changes. Recordings expire after 30 days (`recording_days`); minutes stay.
+4. Point the board host, group server host, and its wildcard (`board.example.com`, `groups.example.com`, `*.groups.example.com`) to the printed IP address.
+
+To deploy updates, commit your changes and re-run step 3 (the VM restarts with a few minutes of downtime). Keep a backup of `infra/cloud/terraform.tfstate`, as it is git-ignored.
+
+- **Self-hosted meeting server:** Set `RECORDING_BUCKET` to the `recording_bucket` output and place a key for `recorder_account` at `livekit/keys/recorder.json` (this key can only upload recordings).
+- **Demo seed data:** Demo sessions are dated from the first start and span 6–8 weeks. **Open Room** creates a new always-open session every day. Sessions added to `packages/ontoshelf/server/seed.ts` are appended one week apart on the next deployment without altering existing sessions.
 
 ## License
 
