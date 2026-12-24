@@ -34,7 +34,7 @@ const prose = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${escape(p).
 function eventRow(facts: EventFacts, { subjects, lang, group }: GroupView, over = false) {
   const say = pick(lang), left = over || facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const more = facts.covered_topics ? `${say("Covered", "扱った話題")}: ${facts.covered_topics.map((t) => escape(subjects.label(t, lang))).join(say(", ", "、"))}` : over ? "" : facts.level?.map((l) => levelName(l, lang)).join(say(", ", "、"));
-  return `<li>${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && (over || !isFull(facts)) ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+  return `<li>${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && (over || !isFull(facts)) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
 }
 
 export interface GroupView { group: Group; board?: string; recorded: boolean; origin: string; subjects: Subjects; lang: Lang }
@@ -46,7 +46,7 @@ function footer({ board, lang }: GroupView) {
 export function groupPage(view: GroupView, coming: EventFacts[], past: EventFacts[]) {
   const { group, lang, origin } = view, say = pick(lang);
   return shell({
-    lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: plainText(group.description), canonical: `${origin}/`, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board },
+    lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: plainText(group.description), canonical: `${origin}/`, origin, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board },
     body: `${groupBar(group, lang)}
 <main class="wide"><div class="hero"><h1>${escape(group.name)}</h1>${group.demo ? `<p>${say("A fictional group for this demo.", "デモ用の架空の勉強会です。")}</p>` : ""}</div>
 <div class="split"><div>
@@ -71,7 +71,7 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
     isAccessibleForFree: true,
   };
   return shell({
-    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url,
+    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url, origin,
     page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board, event: facts, over: event.ends_ms <= now },
     head: `<script type="application/ld+json">${data(ld)}</script>`,
     body: `${groupBar(group, lang)}

@@ -84,7 +84,7 @@ export class App extends WebServer {
       } : { groups: (await service.groupsOf(user)).map((g) => ({ name: g.name, url: `${service.originOf(g)}/manage` })) }) });
       return true;
     }
-    const manual = method === "GET" ? manualPage(lang, at, group && { brand: group.name, tone: toneOf(group.id) }) : undefined;
+    const manual = method === "GET" ? manualPage(lang, at, group && { brand: group.name, tone: toneOf(group.id), origin }) : undefined;
     if (manual) { this.html(res, manual); return true; }
     if (at === "/api/subjects" && method === "GET") { json(res, service.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
     if (at === "/robots.txt" && method === "GET") { send(res, 200, TYPES[".txt"], "User-agent: *\nAllow: /\n"); return true; }

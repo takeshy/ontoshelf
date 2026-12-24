@@ -89,8 +89,8 @@ const DEMOS: Demo[] = [
     ],
   },
   {
-    edition: 2,
-    group: { id: "jazz-kenban", name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en"], subjects: ["jazz-piano"] },
+    edition: 3,
+    group: { id: "jazz-kenban", name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["jazz-piano"] },
     hour: 20,
     past: [{ id: "jazz-kenban-1", title: "Session 1: Two-five-one", daysAgo: 12, topics: ["jazz-harmony"], summary: "We played the chords of a two-five-one in three keys." }],
     next: [

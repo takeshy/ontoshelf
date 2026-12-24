@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { plainText } from "../packages/ontoshelf/server/markdown.ts";
 import { BOARD, start, type Running } from "./helpers.ts";
 
 let run: Running;
@@ -24,6 +25,11 @@ test("level, format, time and a missing level", async () => {
   assert.ok(ids(await find({ subject: "rust", level: "beginner" })).includes("rust-evenings"), "no level registered stays in, undecided");
   assert.equal((await find({ subject: "typescript", from: "2028-01-01T00:00:00Z" })).status, "none");
   assert.equal((await run.call("/api/search?language=english")).status, 400);
+});
+
+test("the start page's questions about a language have an answer", async () => {
+  assert.deepEqual(ids(await find({ subject: "jazz-piano", language: "ja" })), ["jazz-kenban"]);
+  assert.ok(ids(await find({ subject: "programming", language: "en" })).length);
 });
 
 test("a session that has started is not offered", async () => {
@@ -163,4 +169,16 @@ test("the start page finds sessions without an AI: by subject, by name, and with
   const named = await page("q=type+night"); assert.match(named, /Type Night/); assert.ok(!named.includes("<p>TypeScript Circle</p>"));
   assert.match(await page("q=zzzzzz"), /Nothing found/);
   assert.ok(!(await page(`q=${encodeURIComponent('"><script>x')}`)).includes("<script>x"), "the visitor's words are text");
+});
+
+test("a shared link has a card: a title, a text and a picture", async () => {
+  const site = run.site("ts-circle"), [session] = (await run.call("/api/sessions?id=ts-circle")).json.sessions;
+  for (const [url, title, kind] of [["/", /find a study group/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/compare/ts-circle,type-night/", /Compare/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
+    const { text } = await run.call(url, { accept: "text/html" }), of = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)">`).exec(text)?.[1] || "";
+    assert.match(of("title"), title, url); assert.ok(of("description").length > 20, url);
+    assert.equal(of("image"), `${new URL(url, BOARD).origin}/assets/card-${kind}.jpg`, url);
+  }
+  assert.equal(plainText("From the **start**, one [idea](https://a.example).\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n~~~ts\nlet x;\n~~~\n\n- Bring `node` & <b>"), "From the start, one idea. Bring node & <b>");
+  // A page that only its owner opens has none.
+  assert.ok(!(await run.call(`${site}/manage`, { accept: "text/html" })).text.includes("og:image"));
 });

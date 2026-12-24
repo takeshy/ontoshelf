@@ -15,5 +15,5 @@ export function markdown(text: string): string {
     .replace(/<table>/g, '<div class="table"><table>').replace(/<\/table>/g, "</table></div>");
 }
 const SIGNS: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&amp;": "&" };
-/** Its words alone, for the line under a search result. */
-export const plainText = (text: string) => markdown(text).replace(/<[^>]*>/g, " ").replace(/&(?:lt|gt|quot|amp);/g, (s) => SIGNS[s]).replace(/\s+/g, " ").trim();
+/** Its sentences alone, for the line under a search result or a shared link. Tables and code say nothing there. */
+export const plainText = (text: string) => markdown(text).replace(/<(table|pre)>[\s\S]*?<\/\1>/g, " ").replace(/<\/?(?:a|strong|em|code|del)\b[^>]*>/g, "").replace(/<[^>]*>/g, " ").replace(/&(?:lt|gt|quot|amp);/g, (s) => SIGNS[s]).replace(/\s+/g, " ").trim();

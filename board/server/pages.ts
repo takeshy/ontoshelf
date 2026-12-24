@@ -14,7 +14,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
     const left = event.capacity === undefined ? undefined : Math.max(0, event.capacity - (event.registered || 0));
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && !isFull(event) ? "" : left ? `<span class="seats">${say(`${left} seats left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+    return `<li style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && !isFull(event) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
   };
   const heading = !words ? say("Sessions you can join", "参加できる勉強会") : say(`Results for “${words}”`, `「${words}」の検索結果`);
   const note = status === "widened" ? say(`Nothing on ${result.widenedFrom!.name} right now. These are on ${result.subject!.name}, which is close.`, `「${result.widenedFrom!.name}」の回は今ありません。近い分野の「${result.subject!.name}」を表示しています。`)
@@ -26,11 +26,11 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
 ${groups.length ? `<ul class="sessions">${groups.map(row).join("")}</ul>` : ""}${words || language ? `<p><a href="/">${say("Show all", "すべて表示")}</a></p>` : ""}</section>`;
 }
 
-export function topPage(lang: Lang, found: Finder, example?: string) {
+export function topPage(lang: Lang, found: Finder, example?: string, origin?: string) {
   const say = pick(lang), samples = SAMPLES[lang];
   return shell({
     lang, kind: "service", script: "top", title: say("OntoShelf: find a study group", "OntoShelf：勉強会を探す"),
-    description: "Study groups on every subject. Find one, apply, and join online. Each group has its own site and assistant.",
+    description: say("Study groups on every subject. Find one, apply, and join online. Each group has its own site and assistant.", "いろいろな分野の勉強会を探して、申し込み、オンラインで参加できます。勉強会ごとに、専用のサイトとアシスタントがあります。"), origin,
     page: { lang },
     body: `<header class="bar">${BRAND}<nav><a href="/join">${say("How it works", "使い方")}</a><a href="/host">${say("Run a group", "勉強会を開く")}</a>${langLink(lang)}</nav></header>
 <main class="wide top"><div class="split"><div>
@@ -47,8 +47,9 @@ ${example ? `<p><a href="${escape(example)}">${say("See an example comparison", 
 
 const visitPath = (id: string, event?: string) => `/visit/${id}/${event ? `?at=${encodeURIComponent(`/events/${event}`)}` : ""}`;
 /** A group's own site under a thin bar. The script draws both. */
-export const visitPage = (lang: Lang, site: { name: string }) => shell({
-  lang, kind: "service", script: "visit", title: `${site.name} · OntoShelf`, page: { lang, visit: site },
+export const visitPage = (lang: Lang, site: { name: string }, origin?: string) => shell({
+  lang, kind: "service", script: "visit", title: `${site.name} · OntoShelf`, origin,
+  description: pick(lang)(`See the sessions of ${site.name}, ask its assistant, and apply.`, `${site.name}の回を見て、アシスタントに質問したり、申し込んだりできます。`), page: { lang, visit: site },
   body: `<noscript>${pick(lang)("This page needs JavaScript.", "このページにはJavaScriptが必要です。")}</noscript>`,
 });
 
@@ -56,7 +57,8 @@ export interface CompareGroup { id: string; name: string; origin: string; key: s
 export function comparePage(lang: Lang, base: string, groups: CompareGroup[]) {
   const say = pick(lang), names = groups.map((g) => g.name).join(say(" and ", "と"));
   return shell({
-    lang, kind: "service", script: "compare", title: say(`Compare ${names}`, `${names}を比べる`), page: { lang, base, groups },
+    lang, kind: "service", script: "compare", title: say(`Compare ${names}`, `${names}を比べる`), origin: new URL(base).origin,
+    description: say("See side by side which study group suits you, and apply.", "どの勉強会が自分に合うかを並べて比べ、申し込めます。"), page: { lang, base, groups },
     body: `<header class="bar">${BRAND}<nav><a href="/">${say("New search", "探し直す")}</a>${langLink(lang)}</nav></header>
 <main class="wide"><div class="split"><div>
 <h1>${say("Compare study groups", "勉強会を比べる")}</h1>
@@ -73,7 +75,8 @@ ${assistant(lang, say("Ask about these groups", "この勉強会について聞�
 export function runPage(lang: Lang, origin: string, hosted: string | undefined) {
   const say = pick(lang);
   return simplePage({
-    lang, title: say("Run a study group", "勉強会を開く"), script: "run", page: { lang },
+    lang, title: say("Run a study group", "勉強会を開く"), script: "run", page: { lang }, origin,
+    description: say("You get a site for your group. It takes applications, holds the online meeting, and keeps the minutes.", "勉強会ごとに専用のサイトができます。申し込みの受付、オンライン会議、議事録まで、そのサイトでできます。"),
     body: `<h1>${say("Run a study group", "勉強会を開く")}</h1>
 <p>${say("You get a site for your group. It takes applications, holds the online meeting, and keeps the minutes.", "勉強会ごとに専用のサイトができます。申し込みの受付、オンライン会議、議事録まで、そのサイトでできます。")}</p>
 ${hosted ? `<section class="panel"><h2>${say("Start in a few minutes", "数分で始める")}</h2><ol><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Give the group a name and a subject.", "勉強会の名前と分野を決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol><p><a class="button" href="${escape(inLang(`${hosted}/new`, lang))}">${say("Start a group", "勉強会を作る")}</a></p></section>` : ""}

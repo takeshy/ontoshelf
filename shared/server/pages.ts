@@ -9,8 +9,15 @@ export const BRAND = `<a class="brand" href="/">Onto<mark>Shelf</mark></a>`;
 export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
-interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; tone?: string; head?: string; canonical?: string }
-export function shell({ lang, title, description, script, page, body, kind, tone, head, canonical }: Shell): string {
+interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; tone?: string; head?: string; canonical?: string; origin?: string }
+/** What other services show when someone shares the link. Without `origin` the page has no card, since the picture needs a full address. */
+function card({ lang, title, description, kind, canonical, origin }: Shell) {
+  if (!origin) return "";
+  const say = pick(lang), meta = (name: string, text: string | undefined) => (text ? `<meta property="og:${name}" content="${escape(text)}">\n` : "");
+  return `${meta("type", "website")}${meta("title", title)}${meta("description", description?.slice(0, 200))}${meta("url", canonical)}${kind === "service" ? meta("site_name", "OntoShelf") : ""}${meta("image", `${origin}/assets/card-${kind}.jpg`)}${meta("image:width", "1200")}${meta("image:height", "630")}${meta("image:alt", say("Find an online study group, apply, and join from your browser.", "オンラインの勉強会を探して、申し込み、ブラウザから参加できます。"))}<meta name="twitter:card" content="summary_large_image">`;
+}
+export function shell(options: Shell): string {
+  const { lang, title, description, script, page, body, kind, tone, head, canonical } = options;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -19,6 +26,7 @@ export function shell({ lang, title, description, script, page, body, kind, tone
 <title>${escape(title)}</title>
 ${description ? `<meta name="description" content="${escape(description.slice(0, 200))}">` : ""}
 ${canonical ? `<link rel="canonical" href="${escape(canonical)}">` : ""}
+${card(options)}
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/styles.css">
 <script type="application/json" id="page-data">${data(page ?? {})}</script>
@@ -54,7 +62,7 @@ export const day = (iso: string, lang: Lang, zone: string) => { const [number, m
 export const manualLink = (lang: Lang, path: string, away = false) => `<a href="${path}"${away ? ` target="_blank"` : ""}>${pick(lang)("Manual", "マニュアル")}</a>`;
 
 /** `fixed` leaves out the language switch, for a page whose address cannot be opened again. */
-export function simplePage(options: { lang: Lang; title: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean; manual?: string }) {
+export function simplePage(options: { lang: Lang; title: string; description?: string; origin?: string; script: string; page?: unknown; body: string; kind?: "service" | "group"; brand?: string; tone?: string; fixed?: boolean; manual?: string }) {
   return shell({ kind: "service", ...options, body: `<header class="bar">${options.brand ? `<a class="brand" href="/">${escape(options.brand)}</a>` : BRAND}<nav>${options.manual ? manualLink(options.lang, options.manual, true) : ""}${options.fixed ? "" : langLink(options.lang)}<span id="account"></span></nav></header><main>${options.body}</main>` });
 }
 export const messagePage = (lang: Lang, title: string, text: string) =>

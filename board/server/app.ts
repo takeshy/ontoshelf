@@ -61,13 +61,13 @@ export class App extends WebServer {
     if (at === "/") {
       const { example } = board.config, words = (url.searchParams.get("q") || "").trim().slice(0, 80), held = languagesHeld(board), language = held.find((l) => l === url.searchParams.get("in"));
       if (words) this.limit(context, "search", 60);
-      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined), { frames: this.siteFrames });
+      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined, origin), { frames: this.siteFrames });
       return true;
     }
     const visit = /^\/visit\/([a-z0-9-]+)(\/?)$/.exec(at);
     if (visit) {
       if (!visit[2]) { redirect(res, `${at}/`); return true; }
-      this.html(res, visitPage(lang, this.visited(visit[1])), { frames: this.siteFrames });
+      this.html(res, visitPage(lang, this.visited(visit[1]), origin), { frames: this.siteFrames });
       return true;
     }
     if (at === "/api/visit") { json(res, this.visited(url.searchParams.get("id") || "")); return true; }
@@ -76,9 +76,9 @@ export class App extends WebServer {
       json(res, { sessions: board.coming(id) });
       return true;
     }
-    if (at === "/join") { this.html(res, joinPage(lang)); return true; }
-    if (at === "/host") { this.html(res, hostPage(lang, board.config.hosted)); return true; }
-    const manual = manualPage(lang, at);
+    if (at === "/join") { this.html(res, joinPage(lang, origin)); return true; }
+    if (at === "/host") { this.html(res, hostPage(lang, board.config.hosted, origin)); return true; }
+    const manual = manualPage(lang, at, { origin });
     if (manual) { this.html(res, manual); return true; }
     if (at === "/run") { this.html(res, runPage(lang, origin, board.config.hosted)); return true; }
     if (at === "/llms.txt") { send(res, 200, TYPES[".txt"], board.catalog.llms(), PUBLIC); return true; }

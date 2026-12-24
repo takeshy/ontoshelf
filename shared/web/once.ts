@@ -12,6 +12,8 @@ const LONGEST_MS = 20_000;
 export function sendOnce(root: HTMLElement) {
   const input = root.querySelector<HTMLInputElement>("#ns-input"), send = root.querySelector<HTMLButtonElement>("#ns-send"), messages = root.querySelector("#ns-msgs"), hint = root.querySelector("#ns-profile-hint"), bar = root.querySelector<HTMLElement>(".ns-inputbar");
   if (!input || !send || !messages || !bar) return;
+  // The runtime gives the box a placeholder only, which is not a name for a screen reader.
+  input.setAttribute("aria-label", say("Message to the assistant", "アシスタントへのメッセージ"));
   let waiting: { text: string; draft: string; shown: HTMLElement[]; timer: ReturnType<typeof setTimeout> } | undefined;
   const over = (sent: boolean) => {
     if (!waiting) return;

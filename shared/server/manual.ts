@@ -105,15 +105,15 @@ function forOrganizers(lang: Lang): Part[] {
   ];
 }
 
-export interface ManualSite { brand?: string; tone?: string }
+export interface ManualSite { brand?: string; tone?: string; origin?: string }
 /** How to use a site once you are signed in. Every site has it, so nobody has to leave the one they are on. */
-export function manualPage(lang: Lang, path: string, { brand, tone }: ManualSite = {}): string | undefined {
+export function manualPage(lang: Lang, path: string, { brand, tone, origin }: ManualSite = {}): string | undefined {
   const host = path === "/manual/host";
   if (!host && path !== "/manual") return undefined;
   const say = pick(lang), parts = host ? forOrganizers(lang) : forPeople(lang), title = host ? say("Manual for organizers", "開く人のマニュアル") : say("Manual for people who join", "参加する人のマニュアル");
   const to = (href: string, text: string, here: boolean) => `<a href="${href}"${here ? ` aria-current="page"` : ""}>${text}</a>`;
   return shell({
-    lang, kind: tone ? "group" : "service", ...(tone ? { tone } : {}), script: "plain", title: `${title} · ${brand || "OntoShelf"}`,
+    lang, kind: tone ? "group" : "service", ...(tone ? { tone } : {}), script: "plain", title: `${title} · ${brand || "OntoShelf"}`, origin,
     body: `<header class="bar">${brand ? `<a class="brand" href="/">${escape(brand)}</a>` : BRAND}<nav>${to("/manual", say("For people who join", "参加する人"), !host)}${to("/manual/host", say("For organizers", "開く人"), host)}${langLink(lang)}</nav></header>
 <main class="wide manual"><nav class="manual-list" aria-label="${say("On this page", "このページの内容")}"><ol>${parts.map((p) => `<li><a href="#${p.id}">${p.title}</a></li>`).join("")}</ol></nav>
 <div><h1>${title}</h1>

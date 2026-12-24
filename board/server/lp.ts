@@ -19,10 +19,10 @@ const OWN: Sizes = {
 const figure = (lang: Lang, { file, alt }: Shot, first = false) => file in OWN ? picture(lang, `lp/${file}`, OWN[file][lang], alt, first) : picture(lang, `screens/${file}`, SCREENS[file][lang], alt, first);
 
 /** Two pages with the same frame: one for people who look for a group, one for people who run one. */
-function landing(lang: Lang, side: Side, page: { title: string; description: string; heading: string; lead: string; shot: Shot; start: string; more: string; parts: Part[]; rest: string; end: string }) {
+function landing(lang: Lang, side: Side, origin: string | undefined, page: { title: string; description: string; heading: string; lead: string; shot: Shot; start: string; more: string; parts: Part[]; rest: string; end: string }) {
   const say = pick(lang), to = (s: Side, text: string) => `<a href="/${s}"${s === side ? ` aria-current="page"` : ""}>${text}</a>`;
   return shell({
-    lang, kind: "service", script: "plain", title: `${page.title} · OntoShelf`, description: page.description,
+    lang, kind: "service", script: "plain", title: `${page.title} · OntoShelf`, description: page.description, origin,
     body: `<header class="bar">${BRAND}<nav>${to("join", say("Join a group", "参加する人へ"))}${to("host", say("Run a group", "開く人へ"))}${langLink(lang)}</nav></header>
 <main class="wide lp">
 <section class="lp-top"><div><h1>${page.heading}</h1><p class="lead">${page.lead}</p><p class="actions">${page.start}<a class="button secondary" href="#${page.parts[0].id}">${page.more}</a></p></div>${figure(lang, page.shot, true)}</section>
@@ -34,9 +34,9 @@ ${page.rest}
   });
 }
 
-export function joinPage(lang: Lang) {
+export function joinPage(lang: Lang, origin?: string) {
   const say = pick(lang), find = `<a class="button" href="/">${say("Find a group", "勉強会を探す")}</a>`;
-  return landing(lang, "join", {
+  return landing(lang, "join", origin, {
     title: say("Join an online study group", "オンライン勉強会に参加する"),
     description: say("Find an online study group, compare the candidates with your conditions, apply, and join from your browser.", "オンラインの勉強会を探し、条件に合うかを比べて、申し込み、ブラウザから参加できます。"),
     heading: say("Find a study group that <mark>fits you</mark>", "自分に<mark>合う</mark>勉強会が見つかる"),
@@ -69,9 +69,9 @@ export function joinPage(lang: Lang) {
   });
 }
 
-export function hostPage(lang: Lang, hosted: string | undefined) {
+export function hostPage(lang: Lang, hosted: string | undefined, origin?: string) {
   const say = pick(lang), make = `<a class="button" href="${escape(hosted ? inLang(`${hosted}/new`, lang) : "/run")}">${say("Start a group", "勉強会を作る")}</a>`;
-  return landing(lang, "host", {
+  return landing(lang, "host", origin, {
     title: say("Run an online study group", "オンライン勉強会を開く"),
     description: say("A site for your study group that takes applications, holds the online meeting and keeps the minutes.", "勉強会ごとに専用のサイトができ、申し込みの受付、オンライン会議、議事録までまとめてできます。"),
     heading: say("Your study group gets <mark>its own site</mark>", "勉強会に、<mark>専用のサイト</mark>を"),
