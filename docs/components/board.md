@@ -1,7 +1,7 @@
 ---
 type: "Service"
 title: "掲示板サーバー"
-description: "勉強会のサイトを読んで載せ、検索、比較、公開カタログ、語彙を提供するサーバー（board/）。"
+description: "集まりのサイトを読んで載せ、検索、比較、公開カタログ、語彙を提供するサーバー（board/）。"
 tags: [board, server]
 sources:
   - id: index
@@ -21,7 +21,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 # 掲示板サーバー
 
-掲示板は、勉強会のサイトが公開した事実の「読み手」。申し込みは受けず、会員も議事録も持たない。[^app]
+掲示板は、集まりのサイトが公開した事実の「読み手」。申し込みは受けず、会員も議事録も持たない。[^app]
 
 ## 状態
 
@@ -42,7 +42,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `server/pages.ts`、`lp.ts` | HTML。`lp.ts` は参加する人と開く人への説明ページ |
 | `web/top.ts`、`compare.ts`、`visit.ts` | トップ、[比較](../flows/compare.md)、[訪問](../flows/visit.md)の画面 |
 | `web/on-device-*.ts`、`reading.ts` | 内蔵のモデルで答えるときの代わり |
-| `web/ai-for-sites.ts` | 開いた勉強会にAIを使わせる側 |
+| `web/ai-for-sites.ts` | 開いた集まりにAIを使わせる側 |
 
 ## カタログ
 

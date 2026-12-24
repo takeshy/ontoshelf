@@ -1,7 +1,7 @@
 import { isId, plainLine, readFacts } from "./facts.ts";
 import type { EventFacts } from "./types.ts";
 
-/** Every study group's site publishes this file. A board reads it. */
+/** Every gathering's site publishes this file. A board reads it. */
 export const FEED_PATH = "/ontoshelf.json";
 export const FEED_SESSIONS = 500;
 

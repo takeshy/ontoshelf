@@ -28,7 +28,7 @@ test("a site is listed only if its organizer chose this board", async () => {
   assert.deepEqual(await names("subject=rust"), ["rust-evenings"]);
 });
 
-test("addresses that are not a study group's site", async () => {
+test("addresses that are not a gathering's site", async () => {
   for (const bad of ["", "nonsense nonsense", "file:///etc/passwd", 7, BOARD, "http://u:p@rust-evenings.groups.test"]) assert.equal((await add(bad)).status, 400, String(bad));
   assert.equal((await add("http://groups.test")).status, 422);
 });

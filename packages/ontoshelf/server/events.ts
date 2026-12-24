@@ -95,7 +95,7 @@ export class Events {
 
   async create(group: Group, input: Record<string, unknown>, id = newId("s"), lang: "en" | "ja" = "en"): Promise<EventRecord> {
     const event = this.timed({ ...readEvent(this.service, input), id, group: group.id, registered: 0, recordings: [], starts_ms: 0, ends_ms: 0 });
-    if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the group or the session at least one subject and one language.", "勉強会か回に、分野と言語を1つ以上入れてください。");
+    if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the gathering or the session at least one subject and one language.", "集まりか回に、分野と言語を1つ以上入れてください。");
     await this.service.store.put("event", id, event);
     await this.invite(group, event, [], lang);
     this.service.changed(group);

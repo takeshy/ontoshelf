@@ -120,7 +120,7 @@ export class FileStore extends MemoryStore {
   close() { this.db.close(); }
 }
 
-/** For a server on Google Cloud. A board and a study group server can share one database. */
+/** For a server on Google Cloud. A board and a gathering server can share one database. */
 export class FirestoreStore implements Store {
   private readonly db: Firestore;
   private readonly prefix: string;

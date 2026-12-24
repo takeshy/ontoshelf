@@ -77,7 +77,7 @@ export class Catalog {
     const { subjects } = this.board;
     return `# OntoShelf
 
-> Study groups on any subject, each with its own site and assistant. This file and the files it links to are public: no key, no sign-in.
+> Online gatherings on any subject, such as study groups and seminars, each with its own site and assistant. This file and the files it links to are public: no key, no sign-in.
 
 How to find a session to join:
 
@@ -88,7 +88,7 @@ How to find a session to join:
 What to know:
 
 - Times are ISO 8601 with an offset. Languages are BCP 47 codes. A missing field means the organizer has not registered it.
-- Each group runs its own site. Seat counts are from read_at, when that site was read. The session's own page has the current ones.
+- Each gathering runs its own site. Seat counts are from read_at, when that site was read. The session's own page has the current ones.
 - Nobody can apply through these files. The person opens the session's page, signs in and confirms there.
 
 ## Subjects

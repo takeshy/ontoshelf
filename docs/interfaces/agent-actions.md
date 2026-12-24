@@ -46,7 +46,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 比較役の下に、相手ごとの `ask_1`〜`ask_3` がいる。[^boardagents]
 
-## 勉強会
+## 集まり
 
 | 操作 | 種類 | 内容 |
 | --- | --- | --- |
@@ -66,14 +66,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | 操作 | 動く場所 | 返すもの |
 | --- | --- | --- |
 | `get_event_facts` | 隠れた枠 | 「渡した」という文だけ。事実は会話の外で渡る |
-| `apply_to_event` | 勉強会側の小窓 | 申し込めたか、キャンセル待ちか、断った理由 |
+| `apply_to_event` | 集まり側の小窓 | 申し込めたか、キャンセル待ちか、断った理由 |
 
 ## 操作を足すとき
 
 1. `web/` の `registerActions` に足す。
 2. `server/agentic.ts` の `actions` と、使うエージェントの `tools` に名前を足す。
 3. 指示文に、いつ使うかを書く。
-4. `irreversible` なら、確認画面（`review`）に対応を足す。勉強会のページでは、対応のない操作はエラーになる。[^group] [^assistant]
+4. `irreversible` なら、確認画面（`review`）に対応を足す。集まりのページでは、対応のない操作はエラーになる。[^group] [^assistant]
 5. 内蔵のモデルでも使うなら、`on-device-*.ts` に足す。
 
 [^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)

@@ -6,7 +6,7 @@ import { zoned } from "../../../shared/time.ts";
 
 // Every group and person here is fictional.
 export const DEV_PEOPLE = [
-  { email: "olivia@example.com", name: "Olivia Organizer", role: { en: "runs the demo groups", ja: "デモの勉強会の主催" } },
+  { email: "olivia@example.com", name: "Olivia Organizer", role: { en: "runs the demo gatherings", ja: "デモの集まりの主催" } },
   { email: "max@example.com", name: "Max Member", role: { en: "has applied before", ja: "申し込んだことがある人" } },
   { email: "nina@example.com", name: "Nina Newcomer", role: { en: "has not applied yet", ja: "まだ申し込んでいない人" } },
 ];

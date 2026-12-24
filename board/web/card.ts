@@ -10,11 +10,11 @@ interface Options { notCovered: boolean; note?: string; label: (subject: string)
 
 /** One group's card on the comparison page. Returns the things to bring that it asks the visitor about. */
 export function fillCard(card: HTMLElement, group: { id: string; name: string }, verdict: Verdict | undefined, { notCovered, note, label, answer, choices = [] }: Options): string[] {
-  const site = el("p", {}, el("a", { href: visitPath(group.id) }, say("Open this group's site", "この勉強会のサイトを開く")));
+  const site = el("p", {}, el("a", { href: visitPath(group.id) }, say("Open this gathering's site", "この集まりのサイトを開く")));
   card.className = "card";
   card.replaceChildren(el("h3", {}, group.name));
   if (!verdict) {
-    card.append(el("p", { className: "verdict" }, notCovered ? say("No past session covered it.", "扱った回はありません。") : say("This group handed over no facts.", "事実を受け取れませんでした。")), site);
+    card.append(el("p", { className: "verdict" }, notCovered ? say("No past session covered it.", "扱った回はありません。") : say("This gathering handed over no facts.", "事実を受け取れませんでした。")), site);
     return [];
   }
   const { facts, judgement } = verdict;

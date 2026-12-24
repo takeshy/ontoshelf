@@ -28,7 +28,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 | 経路 | 内容 |
 | --- | --- |
 | `/llms.txt` | 外部のエージェントの入口 |
-| `/vocab.json` | 語彙の全体。勉強会サーバーも読む |
+| `/vocab.json` | 語彙の全体。集まりサーバーも読む |
 | `/vocab/<分野>.json` | 1つの分野と、上位、下位、カタログへのリンク |
 | `/catalog/<言語>/<分野>[/<ページ>].json` | 終わっていない回 |
 | `/agent-manifest.json`、`/ontoshelf_guide.network.json` | 案内役の定義 |
@@ -45,7 +45,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 | `/visit/<id>/?at=` | [訪問](../flows/visit.md) |
 | `/join`、`/host` | 参加する人、開く人への紹介 |
 | `/manual`、`/manual/host` | 参加する人、開く人のマニュアル |
-| `/run` | 勉強会を開く方法。サイトを読ませるフォーム |
+| `/run` | 集まりを開く方法。サイトを読ませるフォーム |
 | `/admin` | 運営専用 |
 
 ## API
@@ -53,7 +53,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 | 経路 | 内容 | 1分あたり |
 | --- | --- | --- |
 | `GET /api/search` | `subject`、`language`、`level`、`format`、`from`、`to`、`covered`、`lang`[^search] | 60 |
-| `GET /api/sessions?id=` | 掲示板が持つ、その勉強会のこれからの回 | |
+| `GET /api/sessions?id=` | 掲示板が持つ、その集まりのこれからの回 | |
 | `GET /api/visit?id=` | 枠で開くための情報 | |
 | `GET /api/subjects` | 画面用の語彙 | |
 | `GET /api/me` | ログイン中の人 | |

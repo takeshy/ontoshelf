@@ -12,11 +12,11 @@ import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 export function register(actions: Actions, callerOrigins: string[]) {
   actions.register({
     name: "get_event_facts", effect: "read", availability: "bridge", callerOrigins, inputSchema: FACTS_INPUT, slyData: { writes: ["event_facts"] },
-    description: "Hand the registered facts of this group's sessions to the site that asks. They go privately, not in this result. Changes nothing.",
+    description: "Hand the registered facts of this gathering's sessions to the site that asks. They go privately, not in this result. Changes nothing.",
     execute: async (input: FactsInput) => {
       const answer = await getFacts(input);
       if (!answer.ok) return { ok: false, reason: answer.reason };
-      if (!answer.sessions?.length) return { ok: false, reason: "This group has no such session." };
+      if (!answer.sessions?.length) return { ok: false, reason: "This gathering has no such session." };
       return { ok: true, note: "Facts handed over privately.", sly_data: { event_facts: answer.sessions } };
     },
   });

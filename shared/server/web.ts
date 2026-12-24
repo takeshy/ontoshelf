@@ -34,7 +34,7 @@ export interface WebConfig {
 /** A site this server answers for. */
 export interface Place { origin: string; answer: (context: Context) => Promise<boolean> }
 
-/** What a board and a study group server have in common. */
+/** What a board and a gathering server have in common. */
 export abstract class WebServer {
   abstract readonly auth: Auth;
   protected readonly web: WebConfig;

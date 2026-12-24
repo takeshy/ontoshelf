@@ -1,4 +1,4 @@
-// Packs the study group package, installs it in an empty folder as a user would, and tries it there.
+// Packs the gathering package, installs it in an empty folder as a user would, and tries it there.
 import { spawn, execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -23,7 +23,7 @@ try {
   must(!existsSync(path.join(folder, "node_modules/@google-cloud/firestore")), "installs without the Firestore library");
   await serve(["demo"], { ORIGIN: origin });
   const page = await (await fetch(`${origin}/`)).text(), feed = await (await fetch(`${origin}/ontoshelf.json`)).json();
-  must(page.includes("TypeScript Circle") && feed.sessions.length > 4, "npx ontoshelf demo shows the made-up group");
+  must(page.includes("TypeScript Circle") && feed.sessions.length > 4, "npx ontoshelf demo shows the made-up gathering");
   for (const file of ["/assets/group.js", "/assets/styles.css", "/runtime/action-bridge.js", "/agent-manifest.json", "/bridge/bridge-actions.js", "/assets/vision/0.10.14/vision_wasm_internal.wasm", "/assets/vision/0.10.14/selfie_segmenter.tflite", "/assets/backgrounds/shelf.jpg"]) must((await fetch(origin + file)).ok, file);
   await stop();
   run("npx --no-install ontoshelf init"); run("npx --no-install ontoshelf livekit");
@@ -38,6 +38,6 @@ try {
   const made = await fetch(`${origin}/api/groups`, { method: "POST", headers: { Origin: origin, Cookie: jar, "Content-Type": "application/json" }, body: JSON.stringify({ name: "Kept", description: "", languages: ["en"], subjects: ["css"] }) });
   must(made.ok, "the organizer sets up the site");
   await stop(); await serve([]);
-  must((await (await fetch(`${origin}/ontoshelf.json`)).json()).name === "Kept", "the group is still there after a restart");
+  must((await (await fetch(`${origin}/ontoshelf.json`)).json()).name === "Kept", "the gathering is still there after a restart");
   await stop();
 } finally { server?.kill(); await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }

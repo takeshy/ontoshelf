@@ -42,7 +42,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 | ファイル | 対象 |
 | --- | --- |
-| `site.test.ts` | 勉強会サーバー全体。[申し込み](../flows/apply.md)、[ログイン](../flows/sign-in.md)、[議事録](../flows/minutes.md)、権限、削除、デモ |
+| `site.test.ts` | 集まりサーバー全体。[申し込み](../flows/apply.md)、[ログイン](../flows/sign-in.md)、[議事録](../flows/minutes.md)、権限、削除、デモ |
 | `board.test.ts` | [掲載](../flows/listing.md)、取り下げ、相手のファイルの検証、内部ネットワークへの接続の拒否 |
 | `search.test.ts` | [検索](../flows/search.md)、カタログ、比較と訪問のページ |
 | `judge.test.ts` | [判定の規則](../rules/judgement.md) |
@@ -55,7 +55,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `steady.test.ts` | AIへのつなぎ直し |
 | `chat.test.ts` | チャット枠の訳が、今のランタイムの文と合うか |
 | `meeting-view.test.ts` | 会議の画面の並びと、チャットの表示 |
-| `seed.test.ts` | デモの勉強会 |
+| `seed.test.ts` | デモの集まり |
 
 ## 変えた場所ごとの目安
 

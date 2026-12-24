@@ -1,6 +1,6 @@
 # ontoshelf
 
-A site for your study group, on your own server. It has your sessions, applications, meetings and minutes, and an assistant that answers visitors and hands facts to other groups' assistants. The assistant runs in the visitor's browser on the visitor's own AI key. **The key never reaches your server.**
+A site for your online gathering, such as a study group or a seminar series, on your own server. It has your sessions, applications, meetings and minutes, and an assistant that answers visitors and hands facts to other gatherings' assistants. The assistant runs in the visitor's browser on the visitor's own AI key. **The key never reaches your server.**
 
 ## Try it
 
@@ -10,7 +10,7 @@ Node.js 24 or later.
 npx ontoshelf demo
 ```
 
-Open http://localhost:3000. The group and the people are made up, and nothing is kept.
+Open http://localhost:3000. The gathering and the people are made up, and nothing is kept.
 
 ## Run it
 
@@ -19,13 +19,13 @@ You need a domain name, a web server that adds https, and a Google OAuth client 
 1. In a new folder, run `npx ontoshelf init` and fill in `.env`. Each line is explained there.
 2. Pass the domain to the server. With [Caddy](https://caddyserver.com): `caddy reverse-proxy --from study.example.com --to 127.0.0.1:3000`
 3. Run `npx ontoshelf`, and keep it running with systemd, launchd or a similar tool.
-4. Open the site and sign in with the address in `ORGANIZER_EMAIL`. Only this person can set up the group.
+4. Open the site and sign in with the address in `ORGANIZER_EMAIL`. Only this person can set up the gathering.
 
 All data is in `ontoshelf.db`. Copy it while the server is stopped, together with `ontoshelf.db-wal` if that file is there.
 
 ## Be found
 
-Set `BOARD` to a board's address. The board then lists your group, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the facts of your sessions. It holds no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
+Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the facts of your sessions. It holds no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
 
 ## Meetings and minutes
 
@@ -35,9 +35,9 @@ Choose one:
 - **Mail.** With `RESEND_API_KEY` and `MAIL_FROM`, people who applied hear by mail when they are confirmed, move up from the waiting list or are cancelled, and when a session moves or is called off. Presenters you name get the link. The text is fixed, and nobody is shown an address.
 - **Your own meeting server.** `npx ontoshelf livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. You can edit the text and the summary, and save them for later. Others see them only after you confirm: members read everything, and you can open the summary alone to everyone.
 
-## Many groups on one server
+## Many gatherings on one server
 
-With `MANY_GROUPS=true`, anyone who signs in at `ORIGIN` can start a group, and each group gets a subdomain. This needs a wildcard domain and a certificate for each group. `/tls-check?domain=` says whether a group exists, for Caddy's `on_demand_tls`.
+With `MANY_GROUPS=true`, anyone who signs in at `ORIGIN` can start a gathering, and each gathering gets a subdomain. This needs a wildcard domain and a certificate for each gathering. `/tls-check?domain=` says whether a gathering exists, for Caddy's `on_demand_tls`.
 
 ## Language
 

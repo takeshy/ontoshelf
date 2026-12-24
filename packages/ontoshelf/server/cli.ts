@@ -7,9 +7,9 @@ import { loadConfig } from "./config.ts";
 import { start } from "./start.ts";
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
-const HELP = `ontoshelf: a site for your study group, with its own assistant
+const HELP = `ontoshelf: a site for your gathering, with its own assistant
 
-  npx ontoshelf demo      try it on this computer with a made-up group; keeps nothing
+  npx ontoshelf demo      try it on this computer with a made-up gathering; keeps nothing
   npx ontoshelf init      write the settings file .env in this folder
   npx ontoshelf           run the site with the settings in .env
   npx ontoshelf livekit   write the folder livekit/, to run your own meeting server

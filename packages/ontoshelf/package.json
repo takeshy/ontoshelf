@@ -2,7 +2,7 @@
   "name": "ontoshelf",
   "version": "0.1.0",
   "private": true,
-  "description": "A site for your study group: sessions, applications, meetings, minutes, and an assistant that runs in the visitor's browser.",
+  "description": "A site for your online gathering, such as a study group or a seminar series: sessions, applications, meetings, minutes, and an assistant that runs in the visitor's browser.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24.0.0" },

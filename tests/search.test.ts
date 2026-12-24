@@ -173,7 +173,7 @@ test("the start page finds sessions without an AI: by subject, by name, and with
 
 test("a shared link has a card: a title, a text and a picture", async () => {
   const site = run.site("ts-circle"), [session] = (await run.call("/api/sessions?id=ts-circle")).json.sessions;
-  for (const [url, title, kind] of [["/", /find a study group/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/compare/ts-circle,type-night/", /Compare/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
+  for (const [url, title, kind] of [["/", /find a gathering/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/compare/ts-circle,type-night/", /Compare/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
     const { text } = await run.call(url, { accept: "text/html" }), of = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)">`).exec(text)?.[1] || "";
     assert.match(of("title"), title, url); assert.ok(of("description").length > 20, url);
     assert.equal(of("image"), `${new URL(url, BOARD).origin}/assets/card-${kind}.jpg`, url);

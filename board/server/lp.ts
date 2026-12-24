@@ -8,11 +8,11 @@ interface Part { id: string; title: string; text: string[]; points?: string[]; s
 
 /** The pictures only these pages have. The others come from the manual. */
 const OWN: Sizes = {
-  find: { en: [616, 545], ja: [616, 695] },
-  compare: { en: [696, 493], ja: [696, 644] },
+  find: { en: [616, 695], ja: [616, 695] },
+  compare: { en: [696, 493], ja: [696, 543] },
   apply: { en: [700, 560], ja: [700, 560] },
   now: { en: [800, 596], ja: [800, 596] },
-  minutes: { en: [800, 689], ja: [800, 689] },
+  minutes: { en: [800, 688], ja: [800, 688] },
   site: { en: [800, 610], ja: [800, 610] },
 };
 
@@ -23,37 +23,37 @@ function landing(lang: Lang, side: Side, origin: string | undefined, page: { tit
   const say = pick(lang), to = (s: Side, text: string) => `<a href="/${s}"${s === side ? ` aria-current="page"` : ""}>${text}</a>`;
   return shell({
     lang, kind: "service", script: "plain", title: `${page.title} · OntoShelf`, description: page.description, origin,
-    body: `<header class="bar">${BRAND}<nav>${to("join", say("Join a group", "参加する人へ"))}${to("host", say("Run a group", "開く人へ"))}${langLink(lang)}</nav></header>
+    body: `<header class="bar">${BRAND}<nav>${to("join", say("Join a gathering", "参加する人へ"))}${to("host", say("Run a gathering", "開く人へ"))}${langLink(lang)}</nav></header>
 <main class="wide lp">
 <section class="lp-top"><div><h1>${page.heading}</h1><p class="lead">${page.lead}</p><p class="actions">${page.start}<a class="button secondary" href="#${page.parts[0].id}">${page.more}</a></p></div>${figure(lang, page.shot, true)}</section>
 ${page.parts.map((p) => `<section class="lp-part" id="${p.id}"><div><h2>${p.title}</h2>${p.text.map((t) => `<p>${t}</p>`).join("")}${p.points ? `<ul>${p.points.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}</div>${figure(lang, p.shot)}</section>`).join("\n")}
 ${page.rest}
 <section class="lp-end">${page.end}</section>
 </main>
-<footer><p>${say("The groups and the people in the pictures are fictional.", "画面に出てくる勉強会と人物は架空です。")}</p><p><a href="/manual${side === "host" ? "/host" : ""}">${say("Manual: what to do once you are signed in", "マニュアル：ログインしたあとの使い方")}</a></p></footer>`,
+<footer><p>${say("The gatherings and the people in the pictures are fictional.", "画面に出てくる集まりと人物は架空です。")}</p><p><a href="/manual${side === "host" ? "/host" : ""}">${say("Manual: what to do once you are signed in", "マニュアル：ログインしたあとの使い方")}</a></p></footer>`,
   });
 }
 
 export function joinPage(lang: Lang, origin?: string) {
-  const say = pick(lang), find = `<a class="button" href="/">${say("Find a group", "勉強会を探す")}</a>`;
+  const say = pick(lang), find = `<a class="button" href="/">${say("Find a gathering", "集まりを探す")}</a>`;
   return landing(lang, "join", origin, {
-    title: say("Join an online study group", "オンライン勉強会に参加する"),
-    description: say("Find an online study group, compare the candidates with your conditions, apply, and join from your browser.", "オンラインの勉強会を探し、条件に合うかを比べて、申し込み、ブラウザから参加できます。"),
-    heading: say("Find a study group that <mark>fits you</mark>", "自分に<mark>合う</mark>勉強会が見つかる"),
+    title: say("Join an online gathering", "オンラインの集まりに参加する"),
+    description: say("Find an online gathering, compare the candidates with your conditions, apply, and join from your browser.", "オンラインの集まりを探し、条件に合うかを比べて、申し込み、ブラウザから参加できます。"),
+    heading: say("Find a gathering that <mark>fits you</mark>", "自分に<mark>合う</mark>集まりが見つかる"),
     lead: say("Search, compare, apply and meet, all in your browser. There is nothing to install.", "探す、比べる、申し込む、参加する。すべてブラウザでできます。アプリは要りません。"),
     shot: { file: "meet", alt: say("A meeting. A shared slide is large, and four people are beside it.", "会議の画面。共有したスライドが大きく、横に4人が並ぶ。") },
     start: find, more: say("See how it works", "流れを見る"),
     parts: [
       { id: "find", title: say("Say what you want to learn", "学びたいことを伝える"),
-        text: [say("Type a subject into the search box, or tell the AI guide in your own words. It picks up to three groups with a session coming up.", "検索欄に分野を入れるか、AIの案内役にふつうの言葉で相談します。これから回がある勉強会を、3つまで選びます。"),
+        text: [say("Type a subject into the search box, or tell the AI guide in your own words. It picks up to three gatherings with a session coming up.", "検索欄に分野を入れるか、AIの案内役にふつうの言葉で相談します。これから回がある集まりを、3つまで選びます。"),
           say("The search works without an AI and without an account.", "検索だけなら、AIもアカウントも要りません。")],
-        shot: { file: "find", alt: say("The AI guide answers with three groups. Each has a Details and an Apply button.", "AIの案内役が3つの勉強会を挙げた画面。それぞれに「詳しく」と「申し込む」がある。") } },
+        shot: { file: "find", alt: say("The AI guide answers with three gatherings. Each has a Details and an Apply button.", "AIの案内役が3つの集まりを挙げた画面。それぞれに「詳しく」と「申し込む」がある。") } },
       { id: "compare", title: say("See why it fits, or why not", "合う理由も、合わない理由も分かる"),
         text: [say("Seats, deadline, language, level and things to bring are checked one by one. The answer comes with its reasons.", "残席、締め切り、言語、レベル、持ち物を1つずつ確かめ、理由と一緒に示します。"),
-          say("What a group has not written stays “unknown”. The page asks you when only you can tell.", "勉強会が書いていないことは「分からない」のまま示します。あなたにしか分からないことは、その場でたずねます。")],
-        shot: { file: "compare", alt: say("Two groups side by side. One fits. The other does not, and the line that fails is marked.", "2つの勉強会を並べた画面。片方は「合う」、もう片方は「合わない」で、満たさない条件に印が付いている。") } },
+          say("What a gathering has not written stays “unknown”. The page asks you when only you can tell.", "集まりが書いていないことは「分からない」のまま示します。あなたにしか分からないことは、その場でたずねます。")],
+        shot: { file: "compare", alt: say("Two gatherings side by side. One fits. The other does not, and the line that fails is marked.", "2つの集まりを並べた画面。片方は「合う」、もう片方は「合わない」で、満たさない条件に印が付いている。") } },
       { id: "applying", title: say("Apply in a small window", "申し込みは小さな窓で"),
-        text: [say("The group's own site opens in a small window. You read what you are applying to and press the button yourself. The AI cannot do it for you.", "勉強会のサイトが小さな窓で開きます。内容を確かめて、最後のボタンはあなたが押します。AIが勝手に申し込むことはありません。"),
+        text: [say("The gathering's own site opens in a small window. You read what you are applying to and press the button yourself. The AI cannot do it for you.", "集まりのサイトが小さな窓で開きます。内容を確かめて、最後のボタンはあなたが押します。AIが勝手に申し込むことはありません。"),
           say("You sign in with Google. If the session is full, you can join the waiting list, and you can cancel until it starts.", "ログインはGoogleアカウントです。満席ならキャンセル待ちに入れます。開始までは取り消せます。")],
         shot: { file: "apply", alt: say("The window asks whether to apply to the session, with the date and two buttons.", "回の日時と、申し込むボタン、やめるボタンが出ている小さな窓。") } },
       { id: "meet", title: say("Join from the same page", "時間になったら、同じページから入る"),
@@ -61,22 +61,22 @@ export function joinPage(lang: Lang, origin?: string) {
         points: [say("Shared screens are shown large", "共有画面は大きく表示"), say("Chat, with files", "チャットとファイルのやりとり"), say("Blur your background or put a picture there", "背景をぼかす、画像にする"), say("If the sound is recorded, the page tells you before you enter", "録音する会議は、入る前に知らせます")],
         shot: { file: "now", alt: say("A session's page while the meeting is open. A button joins it.", "会議が開いている回のページ。入室のボタンがある。") } },
       { id: "minutes", title: say("Read what you missed", "休んだ回は、議事録で追いつく"),
-        text: [say("After a session, the organizer can publish a summary and the topics it covered. You can also look for groups by a topic they have really covered.", "回が終わると、主催が要約と扱った話題を載せられます。実際に扱った話題から、勉強会を探すこともできます。")],
+        text: [say("After a session, the organizer can publish a summary and the topics it covered. You can also look for gatherings by a topic they have really covered.", "回が終わると、主催が要約と扱った話題を載せられます。実際に扱った話題から、集まりを探すこともできます。")],
         shot: { file: "minutes", alt: say("The page of a past session, with its minutes.", "終わった回のページ。議事録が載っている。") } },
     ],
     rest: `<section class="lp-note"><h2>${say("Your AI key stays with you", "AIのキーは、あなたの手元だけに")}</h2><p>${say("To talk to the guide, you connect an AI service of your choice. The key is kept in your browser, and what you write goes straight to that service. Our server never receives the key.", "案内役と話すときは、好きなAIサービスをつなぎます。キーはブラウザの中に置かれ、あなたの発言はそのAIサービスへ直接送られます。キーが当サービスのサーバーに届くことはありません。")}</p></section>`,
-    end: `<h2>${say("What do you want to learn?", "何を学びたいですか？")}</h2><p class="actions">${find}<a class="button secondary" href="/host">${say("Run a group yourself", "自分で勉強会を開く")}</a></p>`,
+    end: `<h2>${say("What do you want to learn?", "何を学びたいですか？")}</h2><p class="actions">${find}<a class="button secondary" href="/host">${say("Run a gathering yourself", "自分で集まりを開く")}</a></p>`,
   });
 }
 
 export function hostPage(lang: Lang, hosted: string | undefined, origin?: string) {
-  const say = pick(lang), make = `<a class="button" href="${escape(hosted ? inLang(`${hosted}/new`, lang) : "/run")}">${say("Start a group", "勉強会を作る")}</a>`;
+  const say = pick(lang), make = `<a class="button" href="${escape(hosted ? inLang(`${hosted}/new`, lang) : "/run")}">${say("Start a gathering", "集まりを作る")}</a>`;
   return landing(lang, "host", origin, {
-    title: say("Run an online study group", "オンライン勉強会を開く"),
-    description: say("A site for your study group that takes applications, holds the online meeting and keeps the minutes.", "勉強会ごとに専用のサイトができ、申し込みの受付、オンライン会議、議事録までまとめてできます。"),
-    heading: say("Your study group gets <mark>its own site</mark>", "勉強会に、<mark>専用のサイト</mark>を"),
+    title: say("Run an online gathering", "オンラインの集まりを開く"),
+    description: say("A site for your gathering that takes applications, holds the online meeting and keeps the minutes.", "集まりごとに専用のサイトができ、申し込みの受付、オンライン会議、議事録までまとめてできます。"),
+    heading: say("Your gathering gets <mark>its own site</mark>", "集まりに、<mark>専用のサイト</mark>を"),
     lead: say("Announcements, applications, the online meeting and the minutes, in one place. A name and a subject are enough to start.", "お知らせ、申し込み、オンライン会議、議事録を1か所で。名前と分野を決めれば始められます。"),
-    shot: { file: "site", alt: say("A study group's site: its name, the organizer's text and an assistant that answers questions.", "勉強会のサイト。名前、主催の説明、質問に答えるアシスタントがある。") },
+    shot: { file: "site", alt: say("A gathering's site: its name, the organizer's text and an assistant that answers questions.", "集まりのサイト。名前、主催の説明、質問に答えるアシスタントがある。") },
     start: make, more: say("See what it does", "できることを見る"),
     parts: [
       { id: "announce", title: say("Write a session, send the link", "回を書いて、リンクを送る"),
@@ -100,7 +100,7 @@ export function hostPage(lang: Lang, hosted: string | undefined, origin?: string
 <li class="card"><h3>${say("On the board", "掲示板に載る")}</h3><p>${say("OntoShelf lists your coming sessions by subject, language and level. You can stay off the list.", "これからの回が、分野、言語、レベルでOntoShelfの検索に出ます。載せないこともできます。")}</p></li>
 <li class="card"><h3>${say("Your own assistant", "専用のAIアシスタント")}</h3><p>${say("It answers visitors about dates, seats and past topics, using what your site says. Visitors connect their own AI, so it costs you nothing.", "日時、残席、過去の話題について、サイトの情報をもとに答えます。AIは訪問者が自分でつなぐので、主催の費用はかかりません。")}</p></li>
 <li class="card"><h3>${say("On your own server", "自分のサーバーでも")}</h3><p>${say("The software is open source. You can run it at your own address and still be on the board.", "ソフトは公開しています。自分のアドレスで動かしても、掲示板に載せられます。")} <a href="/run">${say("For engineers", "エンジニア向けの説明")}</a></p></li></ul></section>
-<section class="lp-more"><h2>${say("Start in a few minutes", "数分で始められます")}</h2><ol class="lp-steps"><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Give the group a name and a subject.", "勉強会の名前と分野を決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol></section>`,
-    end: `<h2>${say("What will you study together?", "みんなで、何を学びますか？")}</h2><p class="actions">${make}<a class="button secondary" href="/">${say("Look at other groups", "ほかの勉強会を見る")}</a></p>`,
+<section class="lp-more"><h2>${say("Start in a few minutes", "数分で始められます")}</h2><ol class="lp-steps"><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Give the gathering a name and a subject.", "集まりの名前と分野を決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol></section>`,
+    end: `<h2>${say("What will you study together?", "みんなで、何を学びますか？")}</h2><p class="actions">${make}<a class="button secondary" href="/">${say("Look at other gatherings", "ほかの集まりを見る")}</a></p>`,
   });
 }

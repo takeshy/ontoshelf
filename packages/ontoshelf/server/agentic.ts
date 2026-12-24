@@ -15,9 +15,9 @@ export function groupFiles(group: Group, recorded: boolean, mail = false): Files
     module: "/assets/group.js", bridge: true, actions, peers: [],
     agents: [{
       name: "group_assistant",
-      description: `Answers about the sessions of the study group ${group.name}. Another site's assistant can ask it for the facts of a session.`,
+      description: `Answers about the sessions of the gathering ${group.name}. Another site's assistant can ask it for the facts of a session.`,
       instructions: `
-You are the assistant on the site of the study group "${group.name}".
+You are the assistant on the site of the gathering "${group.name}".
 ${RULES}
 If another site's assistant is asking, website_get_event_facts answers "Facts handed over privately.". Then reply only "The facts were handed over." Do not repeat dates, seats or topics in words. If it refuses, give its reason in one sentence. To apply for a visitor of another site, call website_apply_to_event: a window opens here for the visitor. If the result says ok, reply only "Applied.". If it also says waiting_list, reply only "On the waiting list.". If it gives a reason, reply "Not applied:" and that reason.
 Otherwise a visitor of this site is asking:

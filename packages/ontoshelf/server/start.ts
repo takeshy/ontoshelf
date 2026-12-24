@@ -28,7 +28,7 @@ export async function start(config: Config) {
   // On one machine, a group with an address of its own needs a port of its own.
   for (const origin of new Set(config.groupOrigins.values())) {
     const url = new URL(origin);
-    if (!config.secure && url.port && Number(url.port) !== config.port) listen(Number(url.port), url.hostname.replace(/^\[|\]$/g, ""), `Study group: ${origin}`);
+    if (!config.secure && url.port && Number(url.port) !== config.port) listen(Number(url.port), url.hostname.replace(/^\[|\]$/g, ""), `Gathering: ${origin}`);
   }
   const failed = (error: unknown) => console.error(error);
   void Promise.all([service.refresh(true), service.tellBoard()]).catch(failed);

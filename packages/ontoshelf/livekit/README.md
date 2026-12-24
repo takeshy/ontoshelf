@@ -17,7 +17,7 @@
 
 3. Install Docker and LiveKit (`brew install livekit` on a Mac, or a [release](https://github.com/livekit/livekit/releases) on Linux).
 4. Run `bash start.sh`. `https://<your domain>/` answers `OK`. Some routers cannot reach their own public address from inside, so try it from a phone network too.
-5. In the `.env` of your study group's site, set `LIVEKIT_URL=wss://<your domain>` and the same `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
+5. In the `.env` of your gathering's site, set `LIVEKIT_URL=wss://<your domain>` and the same `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 
 ## Where recordings go
 

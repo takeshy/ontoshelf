@@ -19,7 +19,7 @@ export class Files {
   async add(group: Group, given: string, body: Buffer): Promise<{ url: string; name: string; image: boolean }> {
     if (!body.length) throw new HttpError(400, "The file is empty.", "ファイルが空です。");
     const { store } = this.service, all = await store.list("file", "group", group.id), most = group.byVisitor ? 10 : 50;
-    if (all.length >= MOST_FILES || all.reduce((sum, f) => sum + f.size, body.length) > most * 1024 * 1024) throw new HttpError(409, `A group can keep ${MOST_FILES} files and ${most} MB at most. Files no description uses any more are deleted after a day.`, `1つの勉強会で置けるファイルは、${MOST_FILES}個、合計${most}MBまでです。どの説明でも使わなくなったファイルは、1日たつと消えます。`);
+    if (all.length >= MOST_FILES || all.reduce((sum, f) => sum + f.size, body.length) > most * 1024 * 1024) throw new HttpError(409, `A gathering can keep ${MOST_FILES} files and ${most} MB at most. Files no description uses any more are deleted after a day.`, `1つの集まりで置けるファイルは、${MOST_FILES}個、合計${most}MBまでです。どの説明でも使わなくなったファイルは、1日たつと消えます。`);
     const name = given.normalize("NFC").replace(/[\p{Cc}\p{Cf}/\\?#%()[\]<>"'`*|]/gu, "").replace(/\s+/g, "-").replace(/^[.-]+/, "").slice(-80) || "file";
     const type = IMAGES.find(([, is]) => is(body))?.[0] || "application/octet-stream", id = newId("f"), text = body.toString("base64"), parts = Math.ceil(text.length / PART);
     // The parts first: a file that is listed is whole.

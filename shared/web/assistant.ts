@@ -137,7 +137,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
       if (repeated) repeated.textContent = "";
       const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings");
       if (form) form.open = false;
-      status.replaceChildren(framed ? say("To talk to it, connect an AI on OntoShelf first. Then it works in every group's site you open from there.", "相談するには、先にOntoShelfでAIをつなぎます。一度つなげば、そこから開くどの勉強会でも使えます。") : model && model !== "unavailable" ? say("To talk to it, connect an AI first. This computer has one you can use for free, with no account.", "相談するには、先にAIをつなぎます。このパソコンのAIなら、無料で、アカウントなしで使えます。")
+      status.replaceChildren(framed ? say("To talk to it, connect an AI on OntoShelf first. Then it works in every gathering's site you open from there.", "相談するには、先にOntoShelfでAIをつなぎます。一度つなげば、そこから開くどの集まりでも使えます。") : model && model !== "unavailable" ? say("To talk to it, connect an AI first. This computer has one you can use for free, with no account.", "相談するには、先にAIをつなぎます。このパソコンのAIなら、無料で、アカウントなしで使えます。")
         : say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
         el("button", { type: "button", className: "secondary", onclick: () => { if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, framed ? say("Connect an AI on OntoShelf", "OntoShelfでAIをつなぐ") : say("Connect an AI", "AIをつなぐ")));
     }

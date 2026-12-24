@@ -26,16 +26,16 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | 種類 | 持つサーバー | 内容 |
 | --- | --- | --- |
 | `session`、`ticket`、`login` | 両方 | [ログイン](../flows/sign-in.md)の状態 |
-| `group` | 勉強会 | 勉強会。主催、分野、言語、タイムゾーン、掲載の希望 |
-| `removed` | 勉強会 | 消した勉強会の跡 |
-| `event` | 勉強会 | 回 |
-| `application` | 勉強会 | 申し込み。IDは `<回>_<人>` |
-| `minutes` | 勉強会 | 議事録。IDは回と同じ |
-| `mail`、`mailDay` | 勉強会 | 送信待ちのメールと、1日の通数 |
-| `file`、`filePart` | 勉強会 | 説明文の画像とファイル。中身はbase64で分けて持つ |
-| `subjectRequest` | 勉強会 | 分野の追加の申請 |
-| `notice` | 勉強会 | 主催へのお知らせ |
-| `vocabulary` | 勉強会 | 掲示板から読んだ語彙 |
+| `group` | 集まり | 集まり。主催、分野、言語、タイムゾーン、掲載の希望 |
+| `removed` | 集まり | 消した集まりの跡 |
+| `event` | 集まり | 回 |
+| `application` | 集まり | 申し込み。IDは `<回>_<人>` |
+| `minutes` | 集まり | 議事録。IDは回と同じ |
+| `mail`、`mailDay` | 集まり | 送信待ちのメールと、1日の通数 |
+| `file`、`filePart` | 集まり | 説明文の画像とファイル。中身はbase64で分けて持つ |
+| `subjectRequest` | 集まり | 分野の追加の申請 |
+| `notice` | 集まり | 主催へのお知らせ |
+| `vocabulary` | 集まり | 掲示板から読んだ語彙 |
 | `site` | 掲示板 | 載せているサイト |
 | `subject` | 掲示板 | 運営が足した、または変えた分野 |
 | `declined` | 掲示板 | 見送った申請 |
@@ -61,7 +61,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 会員
 
-主催と、その勉強会のどれかの回に申し込んだ人。発表者も含み、キャンセル待ちだけの人は含まない。[^service] 会員が読めるものは[議事録](../flows/minutes.md)。
+主催と、その集まりのどれかの回に申し込んだ人。発表者も含み、キャンセル待ちだけの人は含まない。[^service] 会員が読めるものは[議事録](../flows/minutes.md)。
 
 [^records]: [shared/server/records.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts)
 [^events]: [packages/ontoshelf/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/events.ts)

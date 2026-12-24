@@ -80,7 +80,7 @@ async function reviewCancelling(id: string): Promise<Review> {
     title: say("Cancel this application?", "この申し込みを取り消しますか？"),
     sentence: [say("Your seat goes to the next person.", "あなたの席は、ほかの人のものになります。"),
       closed ? say("The deadline has passed, so you cannot apply again.", "締め切りを過ぎているので、申し込み直せません。") : again ? say("You may not get a seat again.", "申し込み直しても、席が取れないことがあります。") : "",
-      m.applied?.length === 1 && !m.organizer ? say("It is your only application here, so you can no longer read minutes that are for members.", "この勉強会で申し込んだ回はこれだけなので、会員だけの議事録も読めなくなります。") : ""].filter(Boolean).join(lang === "ja" ? "" : " "),
+      m.applied?.length === 1 && !m.organizer ? say("It is your only application here, so you can no longer read minutes that are for members.", "この集まりで申し込んだ回はこれだけなので、会員だけの議事録も読めなくなります。") : ""].filter(Boolean).join(lang === "ja" ? "" : " "),
     confirm: m.user ? say("Cancel the application", "申し込みを取り消す") : say("Sign in to cancel", "ログインして取り消す"), decline: say("Keep it", "取り消さない"),
     details: [[say("Session", "回"), facts.title || id], [say("When", "日時"), when(facts.starts_at, facts.ends_at)], ...(m.user ? [[say("Applied as", "申し込んだ人"), m.user.name] as [string, string]] : [])],
   };
@@ -138,7 +138,7 @@ export function registerActions(actions: Actions) {
   const id = { type: "string", maxLength: 64, description: "The session's id from website_get_event_facts." };
   actions.register({
     name: "get_event_facts", effect: "read", availability: "local-only", inputSchema: FACTS_INPUT,
-    description: "Read the registered facts of this group's sessions: id, title, time, seats (or only whether it is full), deadline, level, things to bring, subjects, language, format, covered topics and source link. A missing field was not registered. Changes nothing.",
+    description: "Read the registered facts of this gathering's sessions: id, title, time, seats (or only whether it is full), deadline, level, things to bring, subjects, language, format, covered topics and source link. A missing field was not registered. Changes nothing.",
     execute: async (input: FactsInput) => {
       const [answer, subjects] = await Promise.all([read(input), vocabulary]);
       return { ...answer, sessions: answer.sessions?.map((f) => forModel(f, subjects)) };
@@ -249,7 +249,7 @@ async function showApply() {
   }
   if (applied || m.organizer) {
     const open = now >= start && now < end;
-    box.replaceChildren(el("p", { className: "verdict" }, people.mine?.talk ? say("You take part as a presenter", "発表者として申し込み済みです") : applied ? say("You have applied", "申し込み済みです") : say("You run this group", "あなたが主催の勉強会です")),
+    box.replaceChildren(el("p", { className: "verdict" }, people.mine?.talk ? say("You take part as a presenter", "発表者として申し込み済みです") : applied ? say("You have applied", "申し込み済みです") : say("You run this gathering", "あなたが主催の集まりです")),
       el("p", {}, open ? say("The meeting is open.", "会議が開いています。") : say(`Open this page again at ${when(facts.starts_at)}. The button to join appears here.`, `${when(facts.starts_at)}になったら、このページを開いてください。ここに「会議に入る」ボタンが出ます。`), !open && applied ? (m.mailed?.includes(facts.event_id) ? say(" We tell you by mail if the time changes. We send no reminder, so please note the time.", "日時が変わったときは、メールでお知らせします。開始前のお知らせは送らないので、日時を控えておいてください。") : say(" We send no reminder, so please note the time.", "お知らせのメールは送らないので、日時を控えておいてください。")) : ""), open ? join : "", applied ? present : "", applied && now < start ? cancelButton(facts) : "");
     // Someone who waits on this page sees the button when it is time.
     if (now < start && start - now < 12 * 3600_000) setTimeout(() => void showApply(), start - now + 1000);

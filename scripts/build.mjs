@@ -1,4 +1,4 @@
-// Builds the browser files of the board and of the study group package, and the package's server.
+// Builds the browser files of the board and of the gathering package, and the package's server.
 //   node scripts/build.mjs [board] [ontoshelf] [stories]     without names: the board and the package
 import { cp, readFile, rm } from "node:fs/promises";
 import { build } from "esbuild";

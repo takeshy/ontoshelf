@@ -21,7 +21,7 @@ export const DEV_PEOPLE: Person[] = [
   { email: "max@example.com", name: "Max Member", role: { en: "a visitor", ja: "訪問者" } },
 ];
 
-/** The board: finds and compares the study groups whose sites it reads. */
+/** The board: finds and compares the gatherings whose sites it reads. */
 export class App extends WebServer {
   readonly board: Board;
   readonly auth: Auth;
@@ -47,10 +47,10 @@ export class App extends WebServer {
     if (method === "POST") {
       if (at === "/auth/logout") { await this.auth.signOut(req, res, origin); json(res, { ok: true }); return true; }
       if (at === "/open/sites") {
-        // Study group servers call this after a change, and visitors to add a site. The site decides.
+        // Gathering servers call this after a change, and visitors to add a site. The site decides.
         this.limit(context, "sites", 120);
         const wanted = siteOrigin((await readJson(req)).site, !board.config.secure);
-        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a study group's site.", "勉強会のサイトのアドレスを、https:// から入力してください。");
+        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a gathering's site.", "集まりのサイトのアドレスを、https:// から入力してください。");
         try { const site = await board.read(wanted); json(res, { ok: true, id: site.id, name: site.name, site: `${site.origin}/` }); }
         catch (error) { const { en, ja } = wordsOf(error); throw new HttpError(422, en, ja); }
         return true;
@@ -118,7 +118,7 @@ export class App extends WebServer {
   private get siteFrames() { return [this.web.secure ? "https:" : "http:"]; }
   private visited(id: string) {
     const site = isId(id) ? this.board.site(id) : undefined;
-    if (!site) throw new HttpError(404, "There is no such study group.", "この勉強会はありません。");
+    if (!site) throw new HttpError(404, "There is no such gathering.", "この集まりはありません。");
     return { id: site.id, name: site.name, origin: site.origin, tone: toneOf(site.id), router: ROUTER, model: MODEL };
   }
 

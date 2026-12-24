@@ -7,7 +7,7 @@ import { answered, call, one, or, plain, told, turn } from "../../shared/web/ste
 import { read } from "./reading.ts";
 
 interface Row { name: string; status: string; when?: string; link?: string; not_met?: string[]; not_known?: string[]; asked_on_page?: string }
-const OTHER = say("This computer's AI can only compare these groups and start an application. You can change the subject, the language or the level. For other questions, use another AI, such as Otari.", "このパソコンのAIにできるのは、この勉強会を比べることと、申し込みを始めることだけです。分野、言語、レベルの条件は変えられます。ほかの質問には、Otariなど別のAIをお使いください。");
+const OTHER = say("This computer's AI can only compare these gatherings and start an application. You can change the subject, the language or the level. For other questions, use another AI, such as Otari.", "このパソコンのAIにできるのは、この集まりを比べることと、申し込みを始めることだけです。分野、言語、レベルの条件は変えられます。ほかの質問には、Otariなど別のAIをお使いください。");
 
 export function inWords(row: Row): string {
   const names = (keys: string[] = []) => keys.map((k) => conditionName(k as never)).join(say(", ", "、"));
@@ -40,7 +40,7 @@ export function factsFor(request: string): { event_id?: string; topic?: string }
 export function onDeviceCompare(fill: Fill, vocabulary: Promise<Subjects>, compare: string, page: { names: string[]; complete(): boolean }) {
   const { names, complete } = page;
   const choose = async (text: string, signal?: AbortSignal) => {
-    const form = await fill({ system: SYSTEM, text: `Groups:\n${names.join("\n")}\n\nThe visitor said: ${text.slice(0, 600)}`, signal, schema: { type: "object", additionalProperties: false, required: ["wants", "group", "place", "number"], properties: { wants: { type: "string", enum: WANTS }, group: or("not_said", names), place: { type: "integer" }, number: { type: "integer" } } } }) as Record<string, unknown>;
+    const form = await fill({ system: SYSTEM, text: `Gatherings:\n${names.join("\n")}\n\nThe visitor said: ${text.slice(0, 600)}`, signal, schema: { type: "object", additionalProperties: false, required: ["wants", "group", "place", "number"], properties: { wants: { type: "string", enum: WANTS }, group: or("not_said", names), place: { type: "integer" }, number: { type: "integer" } } } }) as Record<string, unknown>;
     const whole = (v: unknown, most: number) => (Number.isInteger(v) && (v as number) > 0 && (v as number) <= most ? v as number : 0);
     return { wants: one(form.wants, WANTS), place: names.length === 1 ? 1 : names.indexOf(one(form.group, names) || "") + 1 || whole(form.place, names.length), number: whole(form.number, 999) };
   };
@@ -69,7 +69,7 @@ export function onDeviceCompare(fill: Fill, vocabulary: Promise<Subjects>, compa
       if (now.message !== compare) {
         const { wants, place, number } = await choose(now.message, request.signal);
         if (wants === "answer_was_wrong") return answered(ANOTHER_AI);
-        if (wants === "apply" && !place) return answered(say(`Which group? ${names.map(plain).join(", ")}`, `どの勉強会ですか？ ${names.map(plain).join("、")}`));
+        if (wants === "apply" && !place) return answered(say(`Which gathering? ${names.map(plain).join(", ")}`, `どの集まりですか？ ${names.map(plain).join("、")}`));
         if (wants === "apply") return call(["website_prepare_application", applying = { place, ...(number ? { session: String(number) } : {}) }]);
         const reading = await read(now.message, undefined, await vocabulary, fill, lang, request.signal);
         if (reading.kind === "wrong") return answered(ANOTHER_AI);

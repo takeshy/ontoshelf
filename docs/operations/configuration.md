@@ -30,7 +30,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 # 設定（環境変数）
 
-設定は起動時に環境変数から読み、決まりに合わなければ起動しない。ブラウザへは送らない。ひな形は、単独の勉強会が `packages/ontoshelf/env.example`、公開環境が `infra/cloud/app.env.example`。[^groupenv] [^cloudenv]
+設定は起動時に環境変数から読み、決まりに合わなければ起動しない。ブラウザへは送らない。ひな形は、単独の集まりが `packages/ontoshelf/env.example`、公開環境が `infra/cloud/app.env.example`。[^groupenv] [^cloudenv]
 
 ## 両方のサーバー
 
@@ -50,34 +50,34 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | 変数 | 内容 |
 | --- | --- |
 | `ADMIN_EMAILS` | 運営のメールアドレス。カンマ区切り |
-| `HOSTED` | 勉強会を作れるサーバーのアドレス。`/run` と `/host` から案内する |
+| `HOSTED` | 集まりを作れるサーバーのアドレス。`/run` と `/host` から案内する |
 | `EXAMPLE` | トップで紹介する比較の例。IDをカンマ区切りで |
 
 決まりは掲示板の `loadConfig` にある。[^board]
 
-## 勉強会
+## 集まり
 
 | 変数 | 内容 |
 | --- | --- |
 | `ORGANIZER_EMAIL` | サイトを作れる人。httpsで単独のとき必須 |
 | `BOARD` | 載せてもらう掲示板。なければどこにも載らない |
-| `MANY_GROUPS` | `true` で多数の勉強会 |
+| `MANY_GROUPS` | `true` で多数の集まり |
 | `GROUP_ORIGINS` | `id=アドレス` の一覧。手元用 |
 | `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET` | [会議サーバー](../components/meeting-server.md) |
 | `RECORDINGS_DIR` か `RECORDING_BUCKET` | `LIVEKIT_URL` があるとき、どちらか必須。両方あればバケット |
 | `RECORDING_DAYS` | フォルダーの録音を残す日数。既定30 |
 | `OPENAI_API_KEY`、`OPENAI_MODEL` | [議事録](../flows/minutes.md)。キーがあればモデルも必須 |
 | `RESEND_API_KEY`、`MAIL_FROM`、`MAIL_PER_DAY` | [メール](../flows/mail.md)。キーがあれば差出人も必須 |
-| `DEMO_DATA` | `true` でデモの勉強会を作る |
+| `DEMO_DATA` | `true` でデモの集まりを作る |
 | `DEMO_LOGIN_KEY` | デモ用リンクの鍵。24文字以上。`MANY_GROUPS` のときだけ効く |
 
-決まりは勉強会の `loadConfig` にある。[^group]
+決まりは集まりの `loadConfig` にある。[^group]
 
 ## 公開環境での対応
 
 `app.env` は両サーバー分を1つにまとめ、`compose.yaml` がそれぞれに必要な分だけ渡す。名前が変わるものは次のとおり。[^compose]
 
-| `app.env` | 掲示板 | 勉強会 |
+| `app.env` | 掲示板 | 集まり |
 | --- | --- | --- |
 | `BOARD_ORIGIN` | `ORIGIN` | `BOARD` |
 | `GROUPS_ORIGIN` | `HOSTED` | `ORIGIN` |

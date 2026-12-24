@@ -11,7 +11,7 @@ const WORDS: Record<Occasion, Record<Lang, [subject: string, text: string]>> = {
   presenting: { en: ["You are a presenter", "Your place as a presenter is confirmed. Open the page below when the session starts, and join the meeting from there."], ja: ["発表者として受け付けました", "発表者としての参加が確定しました。時間になったら、下のページから会議に入ってください。"] },
   moved_up: { en: ["You have a seat now", "A seat became free, so you moved up from the waiting list and your application is confirmed. If you cannot come, please cancel on the page below."], ja: ["席が空き、参加が確定しました", "席が空いたので、キャンセル待ちから繰り上がり、参加が確定しました。来られないときは、下のページで取り消してください。"] },
   cancelled: { en: ["Your application was cancelled", "The organizer cancelled your application."], ja: ["申し込みが取り消されました", "主催が、あなたの申し込みを取り消しました。"] },
-  invited: { en: ["You are named as a presenter", "The organizer would like you to present at this session. To accept, sign in on the page below with this address and write what you will talk about. If you do not know this group, ignore this mail."], ja: ["発表者に指定されました", "主催が、あなたをこの回の発表者に指定しました。引き受ける場合は、下のページでこのアドレスのGoogleアカウントでログインし、発表の内容を書いてください。心当たりがなければ、このメールは無視してください。"] },
+  invited: { en: ["You are named as a presenter", "The organizer would like you to present at this session. To accept, sign in on the page below with this address and write what you will talk about. If you do not know this gathering, ignore this mail."], ja: ["発表者に指定されました", "主催が、あなたをこの回の発表者に指定しました。引き受ける場合は、下のページでこのアドレスのGoogleアカウントでログインし、発表の内容を書いてください。心当たりがなければ、このメールは無視してください。"] },
   changed: { en: ["The time has changed", "The organizer changed the time of this session. The new time is below. If you cannot come, please cancel on the page."], ja: ["日時が変わりました", "主催が、この回の日時を変更しました。新しい日時は下のとおりです。来られないときは、ページで取り消してください。"] },
   deleted: { en: ["The session was called off", "The organizer deleted this session, so it does not take place."], ja: ["回が中止になりました", "主催がこの回を削除したので、開かれません。"] },
 };
@@ -54,7 +54,7 @@ export class Mailer {
       if (mail.until <= now) { await store.delete("mail", mail.id); continue; }
       if (count.total >= this.settings.perDay || sent >= AT_ONCE) return;
       // One person who applies again and again, or a group that names strangers, must not use up everyone's letters.
-      const keys = [userId(mail.to), ...(mail.invite ? [`group:${mail.group}`] : [])];
+      const keys = [userId(mail.to), ...(mail.invite ? [`gathering:${mail.group}`] : [])];
       if (keys.some((key) => (count.by[key] || 0) >= MOST_A_DAY)) continue;
       sent += 1;
       const failed = await this.post(mail);

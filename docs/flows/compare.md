@@ -1,7 +1,7 @@
 ---
 type: "Flow"
 title: "比較"
-description: "比較ページのエージェントが各勉強会のエージェントに事実を聞き、規則で判定して並べるまで。"
+description: "比較ページのエージェントが各集まりのエージェントに事実を聞き、規則で判定して並べるまで。"
 tags: [flow, compare, agent]
 sources:
   - id: app
@@ -30,14 +30,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 # 比較
 
-比較は `/compare/<id>,<id>/` を開いたときにその場で作る。載っている勉強会を3つまで。[^app] 相手の勉強会のエージェントも、訪問者のブラウザの中で、訪問者のAIを使って動く。[^runtime]
+比較は `/compare/<id>,<id>/` を開いたときにその場で作る。載っている集まりを3つまで。[^app] 相手の集まりのエージェントも、訪問者のブラウザの中で、訪問者のAIを使って動く。[^runtime]
 
 ```mermaid
 sequenceDiagram
   participant V as 訪問者
   participant C as 比較役
   participant A as ask_n
-  participant G as 勉強会のエージェント
+  participant G as 集まりのエージェント
   participant P as 比較ページ
   V->>C: 比べて
   C->>P: get_comparison
@@ -56,7 +56,7 @@ sequenceDiagram
 ## 事実の通り道
 
 - 事実は `sly_data` という、会話とは別の通路で渡る。相手のモデルも比較役のモデルも、中身を文章にしない。[^bridge]
-- `ask_n` は相手ごとに1つあり、受け取った事実を `facts_<n>` という名前に変える。ほかの勉強会の分は書き換えられない。[^receptor]
+- `ask_n` は相手ごとに1つあり、受け取った事実を `facts_<n>` という名前に変える。ほかの集まりの分は書き換えられない。[^receptor]
 - ページは `readFacts` で、相手のサイトの事実かどうかを確かめる。[^compare]
 - 判定は[判定の規則](../rules/judgement.md)。並び順は、合う → 未確定 → 合わない。[^compare]
 

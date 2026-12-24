@@ -13,7 +13,7 @@ async function show() {
   app.replaceChildren(el("h1", {}, say("Operator", "運営")), message,
     el("section", { className: "panel" }, el("h2", {}, say("Listed sites", "載っているサイト")), sites.length ? el("ul", {}, ...sites.map((s) => el("li", {}, el("a", { href: s.origin, rel: "noreferrer" }, s.name), ` ${s.origin} · ${s.hidden ? say("removed", "取り下げ済み") : s.read_at ? say(`${s.sessions} sessions, read ${when(s.read_at)}`, `${s.sessions}回、${when(s.read_at)}に読み取り`) : say("does not answer", "応答なし")} `,
       small(s.hidden ? say("List again", "また載せる") : say("Remove", "取り下げる"), run(async () => { await api("/api/admin/sites", { id: s.id, hidden: !s.hidden }); await show(); }))))) : el("p", {}, say("None", "ありません"))),
-    el("section", { className: "panel" }, el("h2", {}, say("Subjects that groups ask for", "勉強会からの分野の申請")), wanted.length ? el("ul", {}, ...wanted.map((w) => el("li", {}, `${w.name} (${w.site}) ${w.note} `, small(say("Fill the form", "フォームに入れる"), () => fill(w)), " ",
+    el("section", { className: "panel" }, el("h2", {}, say("Subjects that gatherings ask for", "集まりからの分野の申請")), wanted.length ? el("ul", {}, ...wanted.map((w) => el("li", {}, `${w.name} (${w.site}) ${w.note} `, small(say("Fill the form", "フォームに入れる"), () => fill(w)), " ",
       small(say("Decline", "見送る"), run(async () => { await api("/api/admin/decline", { key: w.key }); await show(); }))))) : el("p", {}, say("None", "ありません"))),
     el("form", { className: "panel", onsubmit: run(async () => {
       await api("/api/admin/subjects", { id: id.value, names: { en: en.value, ...(ja.value ? { ja: ja.value } : {}) }, alt: { [lang]: lines(alt.value) }, broader: broader.get(), related: related.get() });

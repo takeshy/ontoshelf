@@ -42,7 +42,7 @@ export function registerActions(actions: Actions) {
   const text = (description: string, maxLength = 80) => ({ type: "string", maxLength, description });
   actions.register({
     name: "search_groups", effect: "read", availability: "local-only",
-    description: "Search the study groups on this service. Returns the best matches only, three at most, with the soonest fitting session of each. Leave out any field the visitor did not name. Changes nothing.",
+    description: "Search the gatherings on this service. Returns the best matches only, three at most, with the soonest fitting session of each. Leave out any field the visitor did not name. Changes nothing.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -51,7 +51,7 @@ export function registerActions(actions: Actions) {
         from: text("Earliest start, ISO 8601 with an offset.", 32), to: text("Latest start, ISO 8601 with an offset.", 32),
         level: { type: "string", enum: [...LEVELS], description: "Who the session is for." },
         format: { type: "string", enum: [...FORMATS], description: "How the session is run." },
-        covered: { type: "boolean", description: "true to find groups that already covered the subject in a past session." },
+        covered: { type: "boolean", description: "true to find gatherings that already covered the subject in a past session." },
       },
     },
     execute: searchGroups,
@@ -61,5 +61,5 @@ export function registerActions(actions: Actions) {
 if (typeof document !== "undefined") {
   localTimes(); visitLinks();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
-  void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for study groups.", "できるのは勉強会を探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
+  void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for gatherings.", "できるのは集まりを探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

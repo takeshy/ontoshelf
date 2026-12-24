@@ -98,7 +98,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 ## 保存する記録を足す
 
 1. `records.ts` の `Kinds` に種類を足す。SQLiteもFirestoreも、ほかに準備は要らない。[^records]
-2. **消す処理に足す。** 勉強会ごとの記録は `Service.clear`、回ごとの記録は `Events.remove` にも書く。忘れると、消した勉強会のデータが残る。[^service] [^events]
+2. **消す処理に足す。** 集まりごとの記録は `Service.clear`、回ごとの記録は `Events.remove` にも書く。忘れると、消した集まりのデータが残る。[^service] [^events]
 
 絞り込みは `list` の1項目の一致と、`between` の数値の範囲だけ。組み合わせは読んだあとに行う。
 

@@ -24,12 +24,12 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 # ログイン
 
-Googleとのやりとりは、サーバーの `ORIGIN` でだけ行う。勉強会ごとのサブドメインには、一度だけ使えるチケットで結果を渡す。リダイレクト先の登録が1つで済む。[^auth]
+Googleとのやりとりは、サーバーの `ORIGIN` でだけ行う。集まりごとのサブドメインには、一度だけ使えるチケットで結果を渡す。リダイレクト先の登録が1つで済む。[^auth]
 
 ```mermaid
 sequenceDiagram
   participant V as ブラウザ
-  participant S as 勉強会のサイト
+  participant S as 集まりのサイト
   participant H as ORIGIN
   participant G as Google
   V->>S: /auth/login
@@ -51,8 +51,8 @@ sequenceDiagram
 - チケットは60秒、1回限り。頼んだホストの、頼んだブラウザでしか使えない。[^auth]
 - セッションは30日。Cookieの値そのものは保存せず、ハッシュで引く。[^auth]
 - ログイン後の行き先は、同じサイトの中のパスだけ。[^auth]
-- 勉強会のサイトでログアウトすると、`ORIGIN` 側もログアウトする。残すと、次に誰なのかを聞かずに入れてしまうため。[^web]
-- Cookieの名前は、掲示板が `ob_`、勉強会が `om_` で始まる。同じホストの別ポートでも混ざらない。[^boardapp] [^app]
+- 集まりのサイトでログアウトすると、`ORIGIN` 側もログアウトする。残すと、次に誰なのかを聞かずに入れてしまうため。[^web]
+- Cookieの名前は、掲示板が `ob_`、集まりが `om_` で始まる。同じホストの別ポートでも混ざらない。[^boardapp] [^app]
 
 有効期限と1回限りであることにはテストがある。[^tests]
 

@@ -40,7 +40,7 @@ function eventRow(facts: EventFacts, { subjects, lang, group }: GroupView, over 
 export interface GroupView { group: Group; board?: string; recorded: boolean; origin: string; subjects: Subjects; lang: Lang }
 function footer({ board, lang }: GroupView) {
   const say = pick(lang);
-  return `<footer>${board ? `<p><a href="${escape(inLang(`${board}/`, lang))}">${say("Find another study group", "ほかの勉強会を探す")}</a></p>` : ""}</footer>`;
+  return `<footer>${board ? `<p><a href="${escape(inLang(`${board}/`, lang))}">${say("Find another gathering", "ほかの集まりを探す")}</a></p>` : ""}</footer>`;
 }
 
 export function groupPage(view: GroupView, coming: EventFacts[], past: EventFacts[]) {
@@ -48,7 +48,7 @@ export function groupPage(view: GroupView, coming: EventFacts[], past: EventFact
   return shell({
     lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: plainText(group.description), canonical: `${origin}/`, origin, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board },
     body: `${groupBar(group, lang)}
-<main class="wide"><div class="hero"><h1>${escape(group.name)}</h1>${group.demo ? `<p>${say("A fictional group for this demo.", "デモ用の架空の勉強会です。")}</p>` : ""}</div>
+<main class="wide"><div class="hero"><h1>${escape(group.name)}</h1>${group.demo ? `<p>${say("A fictional gathering for this demo.", "デモ用の架空の集まりです。")}</p>` : ""}</div>
 <div class="split"><div>
 ${group.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(group.description)}</div></section>` : ""}
 <section><h2>${say("Coming sessions", "これからの回")}</h2>${coming.length ? `<p>${say("Choose a session to see it and apply.", "回を選ぶと、内容を見て申し込めます。")}</p><ul class="sessions">${coming.map((e) => eventRow(e, view)).join("")}</ul>` : `<p>${say("No session is planned yet.", "予定されている回はありません。")}</p>`}</section>

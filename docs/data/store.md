@@ -25,11 +25,11 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 | 保存先 | 選ばれる条件 | 特徴 |
 | --- | --- | --- |
-| `FirestoreStore` | `GOOGLE_CLOUD_PROJECT` がある | 掲示板と勉強会で1つのデータベースを共用できる |
+| `FirestoreStore` | `GOOGLE_CLOUD_PROJECT` がある | 掲示板と集まりで1つのデータベースを共用できる |
 | `MemoryStore` | `DATA_FILE=:memory:` | 止めると消える。手元の作業とテスト用 |
 | `FileStore` | 上のどちらでもない | SQLiteの1ファイル。全体をメモリにも持つ |
 
-ファイルの既定の名前は、掲示板が `board.db`、勉強会が `ontoshelf.db`。[^boardcfg] [^groupcfg] Firestoreのコレクション名は `board_` と `om_` で始まる。
+ファイルの既定の名前は、掲示板が `board.db`、集まりが `ontoshelf.db`。[^boardcfg] [^groupcfg] Firestoreのコレクション名は `board_` と `om_` で始まる。
 
 ## 取引の約束
 

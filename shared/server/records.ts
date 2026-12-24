@@ -108,7 +108,7 @@ export interface Minutes {
 
 export interface SubjectRequest { id: string; group: string; name: string; lang: string; note: string; at: string }
 
-/** A study group's site on a board. */
+/** A gathering's site on a board. */
 export interface Site { id: string; origin: string; name: string; hidden: boolean; added_at: string }
 
 /** A letter that waits to be sent. It is deleted once it is out, or no longer of use after `until`. */
@@ -122,7 +122,7 @@ export interface Kinds {
   session: Session;
   ticket: { user: User; host: string; nonce: string; expires: number };
   login: { returnHost?: string; nonce?: string; next: string; verifier: string; expires: number };
-  // A study group server.
+  // A gathering server.
   group: Group;
   removed: Removed;
   event: EventRecord;

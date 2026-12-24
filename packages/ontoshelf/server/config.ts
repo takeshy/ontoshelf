@@ -5,7 +5,7 @@ import { listOf, webConfig } from "../../../shared/server/web.ts";
 
 /** Settings from the environment. Nothing here is sent to a browser. */
 export interface Config {
-  /** The study group's site. With many groups, the site where they are created and people sign in. */
+  /** The gathering's site. With many groups, the site where they are created and people sign in. */
   origin: string;
   secure: boolean;
   devLogin: boolean;

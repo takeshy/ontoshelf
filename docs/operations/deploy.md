@@ -34,7 +34,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 # 配備（Google Cloud）
 
-1台のVM（`e2-small`、東京）で、Caddy、掲示板、勉強会の3つのコンテナを動かす。掲示板と勉強会は同じイメージで、起動する命令だけが違う。[^tf] [^compose] [^docker] 費用が発生する。
+1台のVM（`e2-small`、東京）で、Caddy、掲示板、集まりの3つのコンテナを動かす。掲示板と集まりは同じイメージで、起動する命令だけが違う。[^tf] [^compose] [^docker] 費用が発生する。
 
 ## 構成要素
 
@@ -48,14 +48,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 すべて `main.tf` で定義している。[^tf]
 
-Caddyは、勉強会のホストごとに、最初に開かれたときに証明書を取る。そのホストがあるかは勉強会サーバーの `/tls-check` に聞く。[^caddy]
+Caddyは、集まりのホストごとに、最初に開かれたときに証明書を取る。そのホストがあるかは集まりサーバーの `/tls-check` に聞く。[^caddy]
 
 ## 最初の準備
 
-1. GoogleのOAuthクライアントを作り、掲示板と勉強会の `<アドレス>/auth/google` を登録する。
+1. GoogleのOAuthクライアントを作り、掲示板と集まりの `<アドレス>/auth/google` を登録する。
 2. `infra/cloud/app.env.example` を `app.env` に写して埋める。Gitの管理外。[^env]
 3. `bash infra/cloud/deploy.sh <プロジェクトID>`。Terraformが変更の前に確認を求める。
-4. 掲示板のホスト、勉強会のホスト、そのワイルドカードを、表示されたIPアドレスに向ける。[^readme]
+4. 掲示板のホスト、集まりのホスト、そのワイルドカードを、表示されたIPアドレスに向ける。[^readme]
 
 `gcloud`（ログイン済み）、`terraform`、`docker` が要る。[^deploy]
 

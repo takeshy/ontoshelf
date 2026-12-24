@@ -1,7 +1,7 @@
 ---
 type: "Library"
 title: "共通部品（shared/）"
-description: "掲示板と勉強会の両方に組み込む部品。事実の型、判定、語彙、保存、ログイン、HTTPの土台、画面の土台。"
+description: "掲示板と集まりの両方に組み込む部品。事実の型、判定、語彙、保存、ログイン、HTTPの土台、画面の土台。"
 tags: [shared, library]
 sources:
   - id: web
@@ -59,11 +59,11 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 ## 色
 
-勉強会の色はIDから計算し、7色のどれかになる。保存していないので、どのサイトでも同じ色が出る。[^tone]
+集まりの色はIDから計算し、7色のどれかになる。保存していないので、どのサイトでも同じ色が出る。[^tone]
 
 ## 画面
 
-使い方のマニュアル（`/manual`、`/manual/host`）は `manual.ts` に1つだけあり、掲示板とどの勉強会のサイトでも開ける。[^manual] フレームワークは使わない。サーバーがHTMLを作り、ブラウザは `el()` で要素を足す。文字列は常に文字として入り、HTMLにならない。[^common] esbuildがページごとに束ね、`vendor/agentic/runtime` はそのまま写す。[^build]
+使い方のマニュアル（`/manual`、`/manual/host`）は `manual.ts` に1つだけあり、掲示板とどの集まりのサイトでも開ける。[^manual] フレームワークは使わない。サーバーがHTMLを作り、ブラウザは `el()` で要素を足す。文字列は常に文字として入り、HTMLにならない。[^common] esbuildがページごとに束ね、`vendor/agentic/runtime` はそのまま写す。[^build]
 
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
 [^http]: [shared/server/http.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/http.ts)

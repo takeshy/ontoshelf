@@ -74,7 +74,7 @@ function showResults(): object[] {
     // Nobody asked yet, and the board knows nothing: the card stays as the page came.
     if (!shown && !handed && !compared) return { ...place, status: "no_facts" };
     const open = fillCard(card, group, shown, {
-      note: verdict ? undefined : compared ? say("The group itself handed over no facts. This is what the board lists.", "勉強会からは事実を受け取れませんでした。掲示板に載っている情報です。") : say("This is what the board lists. Compare asks the group itself.", "掲示板に載っている情報です。「比べる」を押すと、勉強会に直接確かめます。"),
+      note: verdict ? undefined : compared ? say("The gathering itself handed over no facts. This is what the board lists.", "集まりからは事実を受け取れませんでした。掲示板に載っている情報です。") : say("This is what the board lists. Compare asks the gathering itself.", "掲示板に載っている情報です。「比べる」を押すと、集まりに直接確かめます。"),
       notCovered, label: (id) => subjects.label(id, lang), choices: shown && choices({ group, facts: shown.facts }),
       answer: (item, yes) => { has.delete(item); lacks.delete(item); (yes ? has : lacks).add(item); showResults(); },
     });
@@ -119,7 +119,7 @@ async function readListed(group: Group): Promise<EventFacts[]> {
 async function prepareApplication({ place, session }: { place: number; session?: string }, context: ActionContext) {
   take(context);
   const group = groups[place - 1];
-  if (!group) return { ok: false, reason: "There is no group in that place." };
+  if (!group) return { ok: false, reason: "There is no gathering in that place." };
   const number = /^\d{1,3}$/.test(session || "") ? Number(session) : 0, best = (judge(group) || judge(group, listed.get(group.id)))?.facts;
   const pick = (list: EventFacts[]) => (number ? numbered(list, number) : session ? list.find((f) => f.event_id === session) : best && coming(best) ? best : list[0]);
   let list = (received.get(group.id) || []).filter(coming), facts = pick(list);
@@ -128,7 +128,7 @@ async function prepareApplication({ place, session }: { place: number; session?:
     if (known.length) list = known;
     facts = pick(list);
   }
-  if (!facts) return { ok: false, reason: list.length ? say("No such coming session is known here.", "これから開く回の中に、その回は見つかりません。") : say("This group has no coming session listed here.", "この勉強会には、これから開く回が載っていません。"), sessions: list.map((f) => ({ session: f.event_id, when: when(f.starts_at) })) };
+  if (!facts) return { ok: false, reason: list.length ? say("No such coming session is known here.", "これから開く回の中に、その回は見つかりません。") : say("This gathering has no coming session listed here.", "この集まりには、これから開く回が載っていません。"), sessions: list.map((f) => ({ session: f.event_id, when: when(f.starts_at) })) };
   showResults();
   const no = refused(facts);
   if (no) return { ok: false, reason: no };
@@ -163,7 +163,7 @@ export function registerActions(actions: Actions) {
   const keys = groups.map((g) => g.key);
   actions.register({
     name: "get_comparison", effect: "read", availability: "local-only",
-    description: "Read the groups to compare, the visitor's conditions, and for each group the agent to ask with the exact request. Call it first.",
+    description: "Read the gatherings to compare, the visitor's conditions, and for each gathering the agent to ask with the exact request. Call it first.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     execute: async () => {
       await ready;
@@ -172,7 +172,7 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "judge_candidates", effect: "read", availability: "local-only", slyData: { reads: keys },
-    description: "Check the facts the groups handed over against the visitor's conditions, and show the result in the page's table. Pass a field only when the visitor named or changed that condition in this chat.",
+    description: "Check the facts the gatherings handed over against the visitor's conditions, and show the result in the page's table. Pass a field only when the visitor named or changed that condition in this chat.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -188,13 +188,13 @@ export function registerActions(actions: Actions) {
     description: "Get the agent and the exact request that apply for the visitor to one session. Nothing is applied yet. It needs no comparison first. Without a session it takes the one in the table, or else the next one.",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["place"],
-      properties: { place: { type: "integer", minimum: 1, maximum: groups.length || 1, description: "The group's place, from 1." }, session: { type: "string", maxLength: 64, description: "Only when the visitor named a session: its id, or its number, such as 3. \"The first one\" is a group's place, not a session." } },
+      properties: { place: { type: "integer", minimum: 1, maximum: groups.length || 1, description: "The gathering's place, from 1." }, session: { type: "string", maxLength: 64, description: "Only when the visitor named a session: its id, or its number, such as 3. \"The first one\" is a gathering's place, not a session." } },
     },
     execute: async (input, context) => { await ready; return prepareApplication(input, context); },
   });
 }
 
-const COMPARE = say("Compare these groups with my conditions.", "この勉強会を、私の条件で比べてください。");
+const COMPARE = say("Compare these gatherings with my conditions.", "この集まりを、私の条件で比べてください。");
 async function start() {
   visitLinks();
   await ready;
@@ -205,7 +205,7 @@ async function start() {
   const button = document.getElementById("compare") as HTMLButtonElement;
   const compare = () => { button.disabled = ask(COMPARE); setTimeout(() => { button.disabled = false; }, 5000); };
   button.addEventListener("click", compare);
-  await mount({ base: page.base, onDevice: { can: say("It can compare these groups by subject, language and level, and start an application.", "できるのは、分野、言語、レベルで勉強会を比べることと、申し込みを始めることです。"), chat: (fill) => onDeviceCompare(fill, ready.then(() => subjects), COMPARE, { names: groups.map((g) => g.name), complete: () => groups.every((g) => received.has(g.id)) }) }, greeting: say("I can ask each group's own assistant for the facts and compare them, and pass on your application. You allow each one first.", "それぞれの勉強会のアシスタントに事実を聞いて比べ、申し込みも取り次ぎます。聞く前に、1つずつ許可をお願いします。") });
+  await mount({ base: page.base, onDevice: { can: say("It can compare these gatherings by subject, language and level, and start an application.", "できるのは、分野、言語、レベルで集まりを比べることと、申し込みを始めることです。"), chat: (fill) => onDeviceCompare(fill, ready.then(() => subjects), COMPARE, { names: groups.map((g) => g.name), complete: () => groups.every((g) => received.has(g.id)) }) }, greeting: say("I can ask each gathering's own assistant for the facts and compare them, and pass on your application. You allow each one first.", "それぞれの集まりのアシスタントに事実を聞いて比べ、申し込みも取り次ぎます。聞く前に、1つずつ許可をお願いします。") });
   // Someone who opened a shared link starts it with the button, so their key is not used unasked.
   if (fromSearch && hasKey()) compare();
 }
