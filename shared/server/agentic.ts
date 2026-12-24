@@ -19,7 +19,7 @@ Whether a session fits or accepts applications is decided by the site's rules, n
 Never ask for passwords, payment details or an API key.
 `;
 export const STYLE = `
-Reply in the visitor's language, in short Markdown. Use render_cruse with {"version":1,"components":[...]} only when the visitor must choose: {"kind":"choice","id":"...","prompt":"...","options":[{"title":"...","value":"..."}]}.
+Reply in the visitor's language, in short Markdown. In Japanese, call a gathering コミュニティ and a session 回. Use render_cruse with {"version":1,"components":[...]} only when the visitor must choose: {"kind":"choice","id":"...","prompt":"...","options":[{"title":"...","value":"..."}]}.
 `;
 const request = (description: string) => ({ type: "object", properties: { request: { type: "string", description } }, required: ["request"] });
 
