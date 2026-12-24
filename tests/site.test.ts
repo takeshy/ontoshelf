@@ -107,7 +107,6 @@ test("the organizer decides what a session shares", async () => {
   const [facts] = (await run.call(`${TS}/api/facts?event_id=ts-circle-2`)).json.sessions;
   for (const key of ["capacity", "registered", "covered_topics"]) assert.equal(key in facts, false, key);
   assert.equal(facts.full, false);
-  assert.equal((await run.service.tellBoard(), await run.call(`/api/search?subject=generics&covered=true`)).json.groups.some((g: any) => g.group === "ts-circle"), false);
 });
 
 test("a session that hides its seats still takes applications, and says when it is full", async (t) => {
@@ -369,7 +368,8 @@ test("a server for one group: only the organizer can set it up, and it signs peo
   assert.equal((await at("/api/me", nina)).json.user, null);
 
   await service.tellBoard();
-  assert.ok(!(await run.call("/api/search?subject=css")).json.groups.some((g: any) => g.group === "alone-test"), "a session that runs now is not offered");
+  const alone = (await run.call("/api/search?subject=css")).json.groups.find((g: any) => g.group === "alone-test");
+  assert.ok(alone); assert.equal(alone.event, undefined, "a session that runs now is not offered");
   assert.ok(run.board.site("alone-test"));
 });
 

@@ -5,24 +5,12 @@ import type { Board, Entry } from "./board.ts";
 
 /** Stands for "any" in a search key, so a question that names only one axis has a key too. */
 export const ANY = "*";
-/** Starts the keys of topics a session covered. */
-export const PAST = "past:";
 export const MAX_RESULTS = 3;
 
-const pairs = (languages: string[], subjects: string[]) =>
-  [...languages, ANY].flatMap((lang) => [...subjects, ANY].map((subject) => `${lang}|${subject}`));
-
-/**
- * The search keys of a session: each language with each subject and every broader subject.
- * Topics a past session covered get keys of their own, so "a group that covered type guards"
- * can be found after the session ended.
- */
-export function searchKeys(subjects: Subjects, facts: EventFacts): Set<string> {
-  const languages = (facts.languages || []).map((l) => l.toLowerCase()), covered = subjects.withAncestors(facts.covered_topics || []);
-  return new Set([
-    ...pairs(languages, subjects.withAncestors(facts.subjects || [])),
-    ...(covered.length ? pairs(languages, covered).filter((k) => !k.endsWith(`|${ANY}`)).map((k) => PAST + k) : []),
-  ]);
+/** The search keys of a session or a gathering: each language with each subject and every broader subject. */
+export function searchKeys(subjects: Subjects, facts: Pick<EventFacts, "languages" | "subjects">): Set<string> {
+  const languages = (facts.languages || []).map((l) => l.toLowerCase()), all = subjects.withAncestors(facts.subjects || []);
+  return new Set([...languages, ANY].flatMap((lang) => [...all, ANY].map((subject) => `${lang}|${subject}`)));
 }
 
 export interface SearchQuery {
@@ -33,15 +21,14 @@ export interface SearchQuery {
   format?: Format;
   from?: number;
   to?: number;
-  /** Look for groups that already covered the subject, not for sessions to join. */
-  covered?: boolean;
   lang?: string;
 }
 export interface Found {
   group: string;
   name: string;
   site: string;
-  event: EventFacts;
+  /** Nothing when the gathering fits but has no session planned. */
+  event?: EventFacts;
 }
 export interface SearchResult {
   status: "found" | "widened" | "none" | "choose_subject";
@@ -71,7 +58,6 @@ export function readQuery(params: URLSearchParams): SearchQuery | string {
     query[name] = at;
   }
   if (query.from !== undefined && query.to !== undefined && query.from > query.to) return "from must not be after to.";
-  if (get("covered") === "true") query.covered = true;
   const lang = get("lang");
   if (lang && isLanguage(lang)) query.lang = lang;
   return query;
@@ -87,16 +73,15 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
     if (!found.id) return { status: "choose_subject", groups: [], total: 0, choices: found.candidates };
     subject = found.id;
   }
-  if (query.covered && !subject) return { status: "choose_subject", groups: [], total: 0, choices: subjects.lookup("", lang).candidates };
 
-  const run = (id: string | undefined): Entry[] => {
-    const key = `${query.covered ? PAST : ""}${query.language || ANY}|${id || ANY}`;
+  const run = (id: string | undefined): Found[] => {
+    const key = `${query.language || ANY}|${id || ANY}`;
     const bySite = new Map<string, Entry[]>();
     for (const entry of board.all()) {
-      const { facts, starts, ends } = entry;
+      const { facts, starts } = entry;
       if (!entry.keys.has(key)) continue;
-      // Past sessions for a covered topic. Otherwise only those that have not started: nobody can plan to join one that has.
-      if (query.covered ? starts > now || ends < (query.from ?? 0) : starts <= Math.max(now, (query.from ?? now) - 1)) continue;
+      // Only those that have not started: nobody can plan to join one that has.
+      if (starts <= Math.max(now, (query.from ?? now) - 1)) continue;
       if (query.to !== undefined && starts > query.to) continue;
       // A session with no level registered may still fit, so it stays and is judged undecided.
       if (query.level && facts.level && !facts.level.includes(query.level)) continue;
@@ -106,17 +91,18 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
     const sure = ({ facts }: Entry) => (query.level && !facts.level ? 1 : 0);
     const full = ({ facts }: Entry) => (isFull(facts) ? 1 : 0);
     const closed = ({ facts }: Entry) => (facts.deadline && Date.parse(facts.deadline) < now ? 1 : 0);
-    // Sessions the visitor can still join come first, then the soonest. For covered topics, the latest.
-    const order = (a: Entry, b: Entry) => (query.covered ? b.starts - a.starts
-      : closed(a) - closed(b) || full(a) - full(b) || sure(a) - sure(b) || a.starts - b.starts) || a.id.localeCompare(b.id);
-    return [...bySite.values()].map((list) => list.sort(order)[0]).sort(order);
+    // Sessions the visitor can still join come first, then the soonest.
+    const order = (a: Entry, b: Entry) => closed(a) - closed(b) || full(a) - full(b) || sure(a) - sure(b) || a.starts - b.starts || a.id.localeCompare(b.id);
+    const as = (site: Entry["site"], event?: EventFacts): Found => ({ group: site.id, name: site.name, site: `${site.origin}/`, ...(event ? { event } : {}) });
+    // A gathering with nothing planned comes last, and only when no condition is about a session.
+    const resting = query.from ?? query.to ?? query.level ?? query.format ? [] : [...board.resting()].filter((r) => r.keys.has(key)).map((r) => as(r.site)).sort((a, b) => a.name.localeCompare(b.name));
+    return [...[...bySite.values()].map((list) => list.sort(order)[0]).sort(order).map((e) => as(e.site, e.facts)), ...resting];
   };
-  const pack = (found: Entry[]): Found[] => found.slice(0, most).map(({ site, facts }) => ({ group: site.id, name: site.name, site: `${site.origin}/`, event: facts }));
 
   const direct = run(subject);
   if (direct.length) {
     const narrower = subject && direct.length > MAX_RESULTS ? subjects.narrower(subject).map((id) => subjects.view(id, lang)) : [];
-    return { status: "found", ...(subject ? { subject: named(subject) } : {}), groups: pack(direct), total: direct.length, ...(narrower.length ? { choices: narrower.slice(0, 12) } : {}) };
+    return { status: "found", ...(subject ? { subject: named(subject) } : {}), groups: direct.slice(0, most), total: direct.length, ...(narrower.length ? { choices: narrower.slice(0, 12) } : {}) };
   }
   // Nothing there: go up one level at a time, and say so.
   let level = subject ? subjects.broader(subject) : [];
@@ -126,7 +112,7 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
       if (seen.has(wider)) continue;
       seen.add(wider);
       const events = run(wider);
-      if (events.length) return { status: "widened", subject: named(wider), widenedFrom: named(subject), groups: pack(events), total: events.length };
+      if (events.length) return { status: "widened", subject: named(wider), widenedFrom: named(subject), groups: events.slice(0, most), total: events.length };
     }
     level = level.flatMap((id) => subjects.broader(id));
   }
@@ -136,7 +122,9 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
 /** The list a person sees on the start page: by subject, or by a word in the name of a group or a session. */
 export function browse(board: Board, words: string, language: string | undefined, lang: string, most = 12): SearchResult {
   const base = { lang, ...(language ? { language } : {}) }, result = search(board, { ...base, ...(words ? { subject: words } : {}) }, most);
-  if (!words || result.status === "found") return result;
+  // Without words it is the list of what can be joined, so a gathering with nothing planned is left out.
+  if (!words) { const groups = result.groups.filter((g) => g.event); return { ...result, groups, total: groups.length }; }
+  if (result.status === "found") return result;
   const part = words.toLowerCase(), all = search(board, base, Infinity).groups;
   const named = new Set(all.filter((g) => g.name.toLowerCase().includes(part)).map((g) => g.group)), now = board.now();
   const titled = [...board.all()].filter((e) => e.starts > now && (!language || e.keys.has(`${language}|${ANY}`)) && !named.has(e.site.id) && e.facts.title?.toLowerCase().includes(part)).sort((a, b) => a.starts - b.starts);

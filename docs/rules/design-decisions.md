@@ -28,13 +28,14 @@ sources:
   - id: build
     resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs"
     title: "scripts/build.mjs"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 設計で決めていること
 
 | 決めたこと | 理由・結果 |
 | --- | --- |
+| 過去の回は掲示板に送らない | 開くたびに増え続けるため。これからの回はほぼ一定の数で済む。何を扱ったかは、集まりのエージェントに聞く[^readme] |
 | 掲示板は写しだけを持つ | 正本は集まりのサイト。掲示板の残席は最後に読んだ時点のもので、比較と申し込みのときは集まりのサイトで確かめる[^readme] |
 | 載せるかは相手のサイトが決める | 誰が登録を頼んでも、サイトの `boards` にこの掲示板がなければ載せない[^board] |
 | 1日答えないサイトは検索から外す | 答えれば自動で戻る。運営の取り下げは自動では戻らない[^board] |

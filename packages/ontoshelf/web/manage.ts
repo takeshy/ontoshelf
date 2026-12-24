@@ -143,7 +143,7 @@ function minutesBox(event: any, minutes: any, summarize: boolean, now: number, r
       field(say("Minutes, the full text", "議事録（全文）"), text, say("Only members can read it, once you confirm.", "確定すると、会員だけが読めます。")),
       summarize ? el("p", { className: "ai-summary" }, byAI, " ", undo, working) : null, field(say("Summary", "要約"), summary),
       field(say("Who can read the summary", "要約を読める人"), readers),
-      field(say("Topics covered (optional)", "扱った話題（任意）"), picker.box, say("You can leave it empty. With it, people who look for a gathering that covered the topic can find yours.", "空のままで確定できます。入れると、その話題を扱った集まりを探す人に見つかります。")), suggestions,
+      field(say("Topics covered (optional)", "扱った話題（任意）"), picker.box, say("You can leave it empty. With it, your assistant can tell visitors which session covered the topic.", "空のままで確定できます。入れると、どの回でその話題を扱ったかを、アシスタントが答えられます。")), suggestions,
       el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: save("minutes", say("Saved. Nobody else can see it yet.", "仮保存しました。まだ誰にも見えません。")) }, confirmed ? say("Hide it and save as a draft", "公開をやめて仮保存") : say("Save for now", "仮保存")), el("button", {}, confirmed ? say("Confirm the changes", "変更を確定する") : say("Confirm", "確定する")))));
 }
 

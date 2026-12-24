@@ -12,22 +12,22 @@ type Result = SearchResult & { today: string };
 let shown: Result | undefined;
 let last: Conditions | undefined;
 
-interface Search { subject?: string; language?: string; from?: string; to?: string; level?: Conditions["level"]; format?: Conditions["format"]; covered?: boolean }
+interface Search { subject?: string; language?: string; from?: string; to?: string; level?: Conditions["level"]; format?: Conditions["format"] }
 async function searchGroups(input: Search) {
   const params = new URLSearchParams({ lang });
-  for (const [key, value] of Object.entries(input)) if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
+  for (const [key, value] of Object.entries(input)) if (value !== undefined && value !== "") params.set(key, String(value));
   let result: Result;
   shown = undefined;
   try { result = await api(`/api/search?${params}`); } catch (error) { return { ok: false, reason: (error as Error).message }; }
   shown = result;
-  const { subject: _, covered, ...rest } = input;
-  last = { ...rest, ...(result.subject ? (covered ? { covered: result.subject.id } : { subject: result.subject.id }) : {}), ...(covered ? {} : { events: Object.fromEntries(result.groups.map((g) => [g.group, g.event.event_id])) }) };
+  const { subject: _, ...rest } = input;
+  last = { ...rest, ...(result.subject ? { subject: result.subject.id } : {}), events: Object.fromEntries(result.groups.flatMap((g) => (g.event ? [[g.group, g.event.event_id]] : []))) };
   const ids = result.groups.map((g) => g.group);
   offerInChat(result.groups.map((g) => ({ group: { id: g.group, name: g.name, origin: new URL(g.site).origin }, facts: g.event })), () => location.assign(handOver(ids)));
   // Only typed facts and short names reach the model. The organizer's prose never does.
   return {
     ok: true, today: result.today, status: result.status, subject: result.subject, widened_from: result.widenedFrom, groups_found: result.total,
-    groups: result.groups.map((g) => ({ id: g.group, name: g.name, session: { title: g.event.title, when: when(g.event.starts_at), languages: g.event.languages, level: g.event.level, format: g.event.format } })),
+    groups: result.groups.map((g) => ({ id: g.group, name: g.name, ...(g.event ? { session: { title: g.event.title, when: when(g.event.starts_at), languages: g.event.languages, level: g.event.level, format: g.event.format } } : {}) })),
     choices: result.choices?.map((c) => ({ id: c.id, name: c.name })),
   };
 }
@@ -42,7 +42,7 @@ export function registerActions(actions: Actions) {
   const text = (description: string, maxLength = 80) => ({ type: "string", maxLength, description });
   actions.register({
     name: "search_groups", effect: "read", availability: "local-only",
-    description: "Search the gatherings on this service. Returns the best matches only, three at most, with the soonest fitting session of each. Leave out any field the visitor did not name. Changes nothing.",
+    description: "Search the gatherings on this service. Returns the best matches only, three at most, with the soonest fitting session of each, if one is planned. Leave out any field the visitor did not name. Changes nothing.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -51,7 +51,6 @@ export function registerActions(actions: Actions) {
         from: text("Earliest start, ISO 8601 with an offset.", 32), to: text("Latest start, ISO 8601 with an offset.", 32),
         level: { type: "string", enum: [...LEVELS], description: "Who the session is for." },
         format: { type: "string", enum: [...FORMATS], description: "How the session is run." },
-        covered: { type: "boolean", description: "true to find gatherings that already covered the subject in a past session." },
       },
     },
     execute: searchGroups,

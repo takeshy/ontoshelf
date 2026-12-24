@@ -8,6 +8,8 @@ import { open, visitPath } from "./visit.ts";
 
 export interface Group { id: string; name: string; origin: string }
 export interface Candidate { group: Group; facts: EventFacts }
+/** What the chat offers: a gathering may fit and have no session planned. */
+export interface Offer { group: Group; facts?: EventFacts }
 
 export const coming = (f: EventFacts) => Date.parse(f.starts_at || "") > Date.now();
 /** Why nobody can apply. A full session has a waiting list, so it is no reason. */
@@ -44,14 +46,17 @@ export function choices(candidate: Candidate): HTMLElement[] {
 }
 
 /** Puts the candidates under the answer in the chat, whatever the AI wrote. Only the latest ones stay. */
-export function offerInChat(candidates: Candidate[], compare?: () => void) {
+export function offerInChat(candidates: Offer[], compare?: () => void) {
   whenAnswered(() => {
     const messages = document.querySelector("#ns-msgs");
     document.querySelector("#ns-msgs .candidates")?.remove();
     if (!messages || !candidates.length) return;
     const box = el("div", { className: "ns-msg bot candidates" });
     const draw = () => box.replaceChildren(
-      ...candidates.map((c) => el("section", {}, el("p", {}, el("strong", {}, c.facts.title || c.facts.event_id), el("br"), `${c.group.name} · ${when(c.facts.starts_at)}`), ...choices(c))),
+      ...candidates.map(({ group, facts }) => (facts
+        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`), ...choices({ group, facts }))
+        : el("section", {}, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
+          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")))))),
       ...(compare && candidates.length > 1 ? [el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: compare }, say(`Compare these ${candidates.length}`, `この${candidates.length}件を比べる`)))] : []));
     draw(); redraw.chat = draw;
     messages.append(box);

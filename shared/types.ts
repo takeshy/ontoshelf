@@ -47,8 +47,6 @@ export interface Conditions {
   format?: Format;
   from?: string;
   to?: string;
-  /** The visitor asked who already covered this subject, not what to join. */
-  covered?: string;
   /** The session found for each group, by group id. */
   events?: Record<string, string>;
 }

@@ -1,7 +1,7 @@
 ---
 type: "Flow"
 title: "議事録"
-description: "録音から下書きを作り、主催が確定し、扱った話題が検索に載るまで。読める人の範囲。"
+description: "録音から下書きを作り、主催が確定し、扱った話題が事実になるまで。読める人の範囲。"
 tags: [flow, minutes, openai, recording]
 sources:
   - id: meeting
@@ -22,7 +22,7 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts"
     title: "tests/site.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 議事録
@@ -49,7 +49,7 @@ AIが作るのは下書きまで。主催が確定したものだけが読まれ
 ## 確定
 
 - 下書きは主催だけに見える。
-- 確定すると、選んだ話題が回の `covered_topics` になり、[掲載](listing.md)を通って検索に載る。
+- 確定すると、選んだ話題が回の `covered_topics` になる。集まりのサイトとそのエージェントが答えるための事実で、掲示板には送らない。
 - 下書きに戻すと、話題も外れる。[^events]
 
 ## 読める人

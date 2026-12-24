@@ -37,7 +37,6 @@ function readHandover(): boolean {
 function showConditions() {
   const rows: [string, string][] = [];
   const add = (label: string, value: string | undefined) => { if (value) rows.push([label, value]); };
-  add(say("Already covered", "扱ったことがある話題"), conditions.covered && subjects.label(conditions.covered, lang));
   add(say("Subject", "分野"), conditions.subject && subjects.label(conditions.subject, lang));
   add(say("Language", "言語"), conditions.language && (new Intl.DisplayNames([lang], { type: "language" }).of(conditions.language) || conditions.language));
   add(say("Level", "対象レベル"), conditions.level && levelName(conditions.level, lang)); add(say("Format", "形式"), conditions.format && formatName(conditions.format, lang));
@@ -49,7 +48,6 @@ function showConditions() {
 
 /** Under 140 characters, because the card shows only that much. */
 function requestFor(group: Group): string {
-  if (conditions.covered) return `Which sessions covered ${subjects.label(conditions.covered)}? Facts, please.`;
   const event = conditions.events?.[group.id];
   return event ? `Facts of session ${event}, please.` : "Facts of the coming sessions, please.";
 }
@@ -57,10 +55,6 @@ function requestFor(group: Group): string {
 const wish = (): MatchRequest => ({ ...(conditions.subject ? { subject: conditions.subject } : {}), ...(conditions.language ? { language: conditions.language } : {}), ...(conditions.level ? { level: conditions.level } : {}), has: [...has], lacks: [...lacks] });
 function judge(group: Group, all = received.get(group.id)): Verdict | undefined {
   if (!all?.length) return undefined;
-  if (conditions.covered) {
-    const topic = conditions.covered, found = all.find((f) => f.covered_topics?.some((id) => subjects.covers(topic, id)));
-    return found && { facts: found };
-  }
   const next = all.filter(coming), list = next.length ? next : all;
   const order = { entailed: 0, unknown: 1, refuted: 2 };
   return list.map((facts) => ({ facts, judgement: judgeMatch(facts, wish(), subjects.data, { lang }) }))
@@ -69,26 +63,23 @@ function judge(group: Group, all = received.get(group.id)): Verdict | undefined 
 
 function showResults(): object[] {
   return groups.map((group, i) => {
-    const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, handed = received.has(group.id), verdict = judge(group), shown = verdict || (handed || conditions.covered ? undefined : judge(group, listed.get(group.id))), place = { place: i + 1, name: group.name };
-    const notCovered = !!conditions.covered && received.has(group.id);
+    const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, handed = received.has(group.id), verdict = judge(group), shown = verdict || (handed ? undefined : judge(group, listed.get(group.id))), place = { place: i + 1, name: group.name };
     // Nobody asked yet, and the board knows nothing: the card stays as the page came.
     if (!shown && !handed && !compared) return { ...place, status: "no_facts" };
     const open = fillCard(card, group, shown, {
       note: verdict ? undefined : compared ? say("The gathering itself handed over no facts. This is what the board lists.", "集まりからは事実を受け取れませんでした。掲示板に載っている情報です。") : say("This is what the board lists. Compare asks the gathering itself.", "掲示板に載っている情報です。「比べる」を押すと、集まりに直接確かめます。"),
-      notCovered, label: (id) => subjects.label(id, lang), choices: shown && choices({ group, facts: shown.facts }),
+      choices: shown && choices({ group, facts: shown.facts }),
       answer: (item, yes) => { has.delete(item); lacks.delete(item); (yes ? has : lacks).add(item); showResults(); },
     });
-    if (!verdict) return { ...place, status: notCovered ? "not_covered" : "no_facts" };
+    if (!verdict) return { ...place, status: "no_facts" };
     const { facts, judgement } = verdict;
     // The model gets the statuses, not what the group wrote.
     return {
       ...place, session: facts.event_id, when: when(facts.starts_at), link: location.origin + visitPath(group.id, facts.source),
-      ...(judgement ? {
-        status: judgement.status,
-        not_met: judgement.conditions.filter((c) => c.status === "refuted").map((c) => c.key),
-        not_known: judgement.conditions.filter((c) => c.status === "unknown").map((c) => c.key),
-        ...(open.length ? { asked_on_page: `${open.length} thing(s) to bring` } : {}),
-      } : { status: "covered" }),
+      status: judgement.status,
+      not_met: judgement.conditions.filter((c) => c.status === "refuted").map((c) => c.key),
+      not_known: judgement.conditions.filter((c) => c.status === "unknown").map((c) => c.key),
+      ...(open.length ? { asked_on_page: `${open.length} thing(s) to bring` } : {}),
     };
   });
 }
@@ -142,8 +133,7 @@ async function judgeCandidates(input: { subject?: string; language?: string; lev
   if (input.subject) {
     const id = subjects.current(input.subject) || subjects.lookup(input.subject, lang).id;
     if (!id) return { ok: false, reason: "That is not one subject.", choices: subjects.lookup(input.subject, lang).candidates.slice(0, 12).map((c) => ({ id: c.id, name: c.name })) };
-    const { covered: _, ...rest } = conditions;
-    conditions = { ...rest, subject: id };
+    conditions = { ...conditions, subject: id };
   }
   if (input.language) conditions = { ...conditions, language: input.language.toLowerCase() };
   if (input.level) conditions = { ...conditions, level: input.level };
@@ -151,7 +141,7 @@ async function judgeCandidates(input: { subject?: string; language?: string; lev
   const results = showResults();
   // Those that do not fit are in the table, with the reason. A full session still has a waiting list.
   offerInChat(groups.flatMap((group): Candidate[] => {
-    const verdict = judge(group), against = verdict?.judgement?.conditions.filter((c) => c.status === "refuted" && c.key !== "seats");
+    const verdict = judge(group), against = verdict?.judgement.conditions.filter((c) => c.status === "refuted" && c.key !== "seats");
     return verdict && !against?.length ? [{ group, facts: verdict.facts }] : [];
   }));
   return { ok: true, results, note: "The page shows this with reasons and links, and puts Details and Apply buttons for each candidate under your answer." };

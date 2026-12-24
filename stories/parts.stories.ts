@@ -1,6 +1,6 @@
 import { pick, shell, type Lang } from "../shared/server/pages.ts";
 import { toneOf } from "../shared/tone.ts";
-import { BOARD, circle, coming, facts, max, night, origin, past, today } from "./data.ts";
+import { BOARD, circle, coming, facts, max, night, origin, today } from "./data.ts";
 import { page, type Page } from "./frame.ts";
 import type { Parts } from "./parts.ts";
 
@@ -19,8 +19,6 @@ export const JudgementOfAnApplication = page(part("judgement", { facts: event, a
 export const ComparedFits = page(part("card", { group: { name: circle.name, origin }, facts: { ...event, requires: [] }, request: wish }));
 export const ComparedUndecided = page(part("card", { group: { name: circle.name, origin }, facts: event, request: wish }));
 export const ComparedDoesNotFit = page(part("card", { group: { name: circle.name, origin }, facts: facts(coming[1]), request: wish }));
-export const ComparedCovered = page(part("card", { group: { name: circle.name, origin }, facts: facts(past[1]) }));
-export const ComparedNotCovered = page(part("card", { group: night, notCovered: true }));
 export const ComparedNoFacts = page(part("card", { group: night }));
 
 export const SubjectPicker = page(part("picker", { chosen: ["typescript", "type-guards"] }));

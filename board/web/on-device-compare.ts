@@ -11,7 +11,7 @@ const OTHER = say("This computer's AI can only compare these gatherings and star
 
 export function inWords(row: Row): string {
   const names = (keys: string[] = []) => keys.map((k) => conditionName(k as never)).join(say(", ", "、"));
-  const status = row.status === "entailed" ? say("fits your conditions", "条件に合います") : row.status === "covered" ? say("has covered it", "扱ったことがあります") : row.status === "not_covered" ? say("has not covered it", "扱った回はありません")
+  const status = row.status === "entailed" ? say("fits your conditions", "条件に合います")
     : row.status === "refuted" ? say(`does not fit (${names(row.not_met)})`, `条件に合いません（${names(row.not_met)}）`)
     : row.status === "unknown" ? (row.asked_on_page && row.not_known?.every((k) => k === "requires") ? say("depends on the things to bring. Answer in the table.", "持ち物しだいです。表の中で答えてください。") : say(`not decided yet (${names(row.not_known)})`, `まだ決められません（${names(row.not_known)}）`))
     : say("gave no facts", "事実を受け取れませんでした");
@@ -31,9 +31,9 @@ const outcome = (text: string, link: string) => /\bApplied\./.test(text) ? say(`
   : /Unknown:/.test(text) ? say("I do not know whether it went through. Please check the session's page.", "申し込めたかどうか分かりません。回のページで確かめてください。") : NOT_APPLIED;
 
 /** The page's request to a group is one of a few fixed sentences (compare.ts), so the group's side needs no model to read it. */
-export function factsFor(request: string): { event_id?: string; topic?: string } {
-  const event = /\bsession ([a-z0-9-]+), please/.exec(request)?.[1], topic = /\bcovered (.+?)\? Facts/.exec(request)?.[1];
-  return event ? { event_id: event } : topic ? { topic } : {};
+export function factsFor(request: string): { event_id?: string } {
+  const event = /\bsession ([a-z0-9-]+), please/.exec(request)?.[1];
+  return event ? { event_id: event } : {};
 }
 
 /** Takes the model's place in the comparison: the comparer, the askers and the groups' own agents, which all run on this page. */

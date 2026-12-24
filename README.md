@@ -38,7 +38,7 @@ Only people who applied can enter the meeting, and only during the session windo
 
 <img src="shared/web/static/screens/meet-en.webp" width="600" alt="In-browser online meeting with shared slide and participants">
 
-Only audio is recorded (announced before entry and automatically deleted after 30 days) to generate a draft of the minutes. The organizer reviews and edits the transcript and summary, chooses whether the summary is members-only or public (the full transcript is always members-only), and confirms topics covered so they become searchable.
+Only audio is recorded (announced before entry and automatically deleted after 30 days) to generate a draft of the minutes. The organizer reviews and edits the transcript and summary, chooses whether the summary is members-only or public (the full transcript is always members-only), and confirms the topics covered, so the gathering's assistant can tell visitors which session covered what.
 
 <img src="shared/web/static/screens/draft-en.webp" width="520" alt="Draft minutes editor showing full transcript, summary, visibility, and topics covered">
 

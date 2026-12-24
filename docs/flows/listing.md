@@ -25,7 +25,7 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/board.test.ts"
     title: "tests/board.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 掲載（集まり → 掲示板）
@@ -63,7 +63,7 @@ sequenceDiagram
 
 ## 載らない回
 
-題名がない、終了が開始より後でない、IDが重複している回は飛ばす。[^board]
+終わった回と、題名がない、終了が開始より後でない、IDが重複している回は飛ばす。[^board]
 
 ## 外れるとき
 

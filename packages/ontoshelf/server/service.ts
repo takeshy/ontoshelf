@@ -163,17 +163,18 @@ export class Service {
   }
 
   /** What the site of a deleted group publishes, so that boards drop it. */
-  goneFeed({ id }: Removed): Feed { return { ontoshelf: 1, id, name: id, boards: [], wanted_subjects: [], sessions: [] }; }
+  goneFeed({ id }: Removed): Feed { return { ontoshelf: 1, id, name: id, boards: [], subjects: [], languages: [], wanted_subjects: [], sessions: [] }; }
 
   /** What this group's site publishes for boards. */
   async feed(group: Group): Promise<Feed> {
     const [events, wanted] = await Promise.all([this.store.list("event", "group", group.id), this.store.list("subjectRequest", "group", group.id)]), now = this.now();
-    // The coming sessions, soonest first, then the past ones, latest first.
-    events.sort((a, b) => Number(a.ends_ms <= now) - Number(b.ends_ms <= now) || (a.ends_ms > now ? a.starts_ms - b.starts_ms : b.starts_ms - a.starts_ms));
+    // Past sessions stay here, however many there are: whoever wants to know asks this site.
+    const coming = events.filter((e) => e.ends_ms > now).sort((a, b) => a.starts_ms - b.starts_ms);
     return {
       ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [],
+      subjects: this.subjectsOf(group, { subjects: [] }), languages: group.languages,
       wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note }) => ({ name, lang, note })),
-      sessions: events.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
+      sessions: coming.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
     };
   }
 

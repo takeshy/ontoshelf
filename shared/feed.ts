@@ -1,4 +1,4 @@
-import { isId, plainLine, readFacts } from "./facts.ts";
+import { isId, isLanguage, plainLine, readFacts } from "./facts.ts";
 import type { EventFacts } from "./types.ts";
 
 /** Every gathering's site publishes this file. A board reads it. */
@@ -13,7 +13,11 @@ export interface Feed {
   /** Boards that may list this group. A board lists nobody who does not name it here. */
   boards: string[];
   wanted_subjects: { name: string; lang: string; note: string }[];
-  /** Facts only: no people, no minutes and none of the organizer's prose. */
+  /** What the gathering is about, so it can be found while no session is planned. */
+  subjects: string[];
+  languages: string[];
+  /** The sessions to come. Facts only: no people, no minutes and none of the organizer's prose.
+   * What past sessions covered is for the gathering itself to answer. */
   sessions: EventFacts[];
 }
 
@@ -32,8 +36,9 @@ export function readFeed(value: unknown, origin: string, local = false): Feed | 
   const raw = value as Record<string, unknown>, name = plainLine(raw.name, 60);
   if (raw.ontoshelf !== 1 || !name || !isId(raw.id)) return undefined;
   const origins = (list: unknown) => (Array.isArray(list) ? [...new Set(list.slice(0, 20).map((o) => siteOrigin(o, local)).filter((o) => o !== undefined))] : []);
+  const some = (list: unknown, right: (v: unknown) => boolean) => (Array.isArray(list) ? [...new Set(list.slice(0, 40).filter(right) as string[])] : []);
   return {
-    ontoshelf: 1, id: raw.id, name, boards: origins(raw.boards),
+    ontoshelf: 1, id: raw.id, name, boards: origins(raw.boards), subjects: some(raw.subjects, isId), languages: some(raw.languages, isLanguage),
     wanted_subjects: (Array.isArray(raw.wanted_subjects) ? raw.wanted_subjects : []).slice(0, 20).flatMap((w) => {
       const wanted = plainLine(w?.name, 60);
       return wanted ? [{ name: wanted, lang: w.lang === "ja" ? "ja" : "en", note: plainLine(w.note, 200) || "" }] : [];

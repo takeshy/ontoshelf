@@ -93,7 +93,7 @@ test("the comparison asks every group with its fixed request, then lets the rule
   const answer = await chat(after(back, "website_judge_candidates", { ok: true, results: [{ name: "A", status: "entailed" }, { name: "B", status: "refuted", not_met: ["level"] }] }));
   assert.match(answer.content, /A — fits your conditions\n- B — does not fit \(Level\)/);
   assert.deepEqual(asked(await chat(user('{"request": "Facts of session a-3, please."}', "https://a.example/study_group"))), [["https://a.example/study_group", { request: "Facts of session a-3, please." }]]);
-  assert.deepEqual([factsFor("Facts of session a-3, please."), factsFor("Which sessions covered Type guards? Facts, please."), factsFor("Facts of the coming sessions, please.")], [{ event_id: "a-3" }, { topic: "Type guards" }, {}]);
+  assert.deepEqual([factsFor("Facts of session a-3, please."), factsFor("Facts of the coming sessions, please.")], [{ event_id: "a-3" }, {}]);
 });
 
 test("an application goes through the group's own agent, and only its answer counts", async () => {

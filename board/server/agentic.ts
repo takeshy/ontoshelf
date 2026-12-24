@@ -3,8 +3,8 @@ import { build, receptor, RULES, STYLE, type Files, type Peer } from "../../shar
 
 /** The questions the start page offers. */
 export const SAMPLES: Record<Lang, string[]> = {
-  en: ["Which programming gatherings are held in English?", "Is there a beginner TypeScript session next month?", "Which gathering has covered type guards?", "Where can I practise jazz piano in Japanese?"],
-  ja: ["英語でやっているプログラミングの集まりは？", "来月、初心者向けのTypeScriptの回はある？", "型ガードを扱ったことがある集まりは？", "日本語でジャズピアノを練習できる会は？"],
+  en: ["Which programming gatherings are held in English?", "Is there a beginner TypeScript session next month?", "Which gathering is about type guards?", "Where can I practise jazz piano in Japanese?"],
+  ja: ["英語でやっているプログラミングの集まりは？", "来月、初心者向けのTypeScriptの回はある？", "型ガードを学べる集まりは？", "日本語でジャズピアノを練習できる会は？"],
 };
 
 export function topFiles(origin: string): Files {
@@ -21,7 +21,8 @@ You are the guide of OntoShelf, a board that lists online gatherings on every su
 ${RULES}
 How to work:
 - For any question about finding a gathering, call website_search_groups at once. Put each condition the visitor named in its own field, and leave the others out. Give the subject in the visitor's own words. "from" and "to" are ISO 8601 with an offset: work them out from the "today" in a result or from the visitor's words.
-- When the visitor asks which gathering already covered a topic, set covered to true.
+- You know the gatherings and their coming sessions, not the past ones. When the visitor asks what was covered before, search for the subject, and say that each gathering's own assistant knows its past sessions: they open the gathering with Details and ask there.
+- A result without a "session" is a gathering that fits but has no session planned yet. Say so.
 - "choose_subject": pick the choice that means what the visitor said and search again with its id. If none does, ask the visitor. Never make up an id.
 - "widened": nothing matched the subject itself. Say that you looked in the wider subject and name it.
 - "none": say plainly that there is none. Offer to drop one condition.

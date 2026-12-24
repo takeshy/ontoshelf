@@ -61,7 +61,7 @@ export function joinPage(lang: Lang, origin?: string) {
         points: [say("Shared screens are shown large", "共有画面は大きく表示"), say("Chat, with files", "チャットとファイルのやりとり"), say("Blur your background or put a picture there", "背景をぼかす、画像にする"), say("If the sound is recorded, the page tells you before you enter", "録音する会議は、入る前に知らせます")],
         shot: { file: "now", alt: say("A session's page while the meeting is open. A button joins it.", "会議が開いている回のページ。入室のボタンがある。") } },
       { id: "minutes", title: say("Read what you missed", "休んだ回は、議事録で追いつく"),
-        text: [say("After a session, the organizer can publish a summary and the topics it covered. You can also look for gatherings by a topic they have really covered.", "回が終わると、主催が要約と扱った話題を載せられます。実際に扱った話題から、集まりを探すこともできます。")],
+        text: [say("After a session, the organizer can publish a summary and the topics it covered. You can also ask the gathering's assistant which session covered what.", "回が終わると、主催が要約と扱った話題を載せられます。「この話題を扱った回は？」と、集まりのアシスタントに聞くこともできます。")],
         shot: { file: "minutes", alt: say("The page of a past session, with its minutes.", "終わった回のページ。議事録が載っている。") } },
     ],
     rest: `<section class="lp-note"><h2>${say("Your AI key stays with you", "AIのキーは、あなたの手元だけに")}</h2><p>${say("To talk to the guide, you connect an AI service of your choice. The key is kept in your browser, and what you write goes straight to that service. Our server never receives the key.", "案内役と話すときは、好きなAIサービスをつなぎます。キーはブラウザの中に置かれ、あなたの発言はそのAIサービスへ直接送られます。キーが当サービスのサーバーに届くことはありません。")}</p></section>`,

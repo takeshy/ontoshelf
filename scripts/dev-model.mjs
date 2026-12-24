@@ -18,9 +18,9 @@ function next(messages, tools) {
   const subject = SUBJECTS.find((s) => said.toLowerCase().includes(s.toLowerCase()));
 
   if (has("website_search_groups")) {
-    if (!called.length) return [call("website_search_groups", { ...(subject ? { subject } : {}), ...(/covered|扱った/.test(said) ? { covered: true } : {}), ...(LANGUAGES.find(([, r]) => r.test(said)) ? { language: LANGUAGES.find(([, r]) => r.test(said))[0] } : {}), ...(/beginner|初級|初心者/.test(said) ? { level: "beginner" } : {}) })];
+    if (!called.length) return [call("website_search_groups", { ...(subject ? { subject } : {}), ...(LANGUAGES.find(([, r]) => r.test(said)) ? { language: LANGUAGES.find(([, r]) => r.test(said))[0] } : {}), ...(/beginner|初級|初心者/.test(said) ? { level: "beginner" } : {}) })];
     const found = result("website_search_groups");
-    return found?.groups?.length ? `${found.status}: ${found.groups.map((g) => `${g.name} (${g.session.when})`).join("; ")}` : `Nothing to open: ${found?.status || "no result"}.`;
+    return found?.groups?.length ? `${found.status}: ${found.groups.map((g) => `${g.name} (${g.session?.when || "nothing planned"})`).join("; ")}` : `Nothing to open: ${found?.status || "no result"}.`;
   }
   if (has("website_get_comparison")) {
     if (/apply|申し込/i.test(said)) {

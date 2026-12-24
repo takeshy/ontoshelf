@@ -65,9 +65,26 @@ test("words outside the vocabulary give choices, never a made-up id", async () =
   for (const c of result.choices) assert.ok(run.board.subjects.has(c.id));
 });
 
-test("a topic that was covered finds the group", async () => {
-  const result = await find({ subject: "型ガード", covered: "true" });
-  assert.deepEqual(result.groups.map((g: any) => g.event.event_id), ["ts-circle-1"]);
+test("the board keeps no past session, and the group itself answers what was covered", async () => {
+  assert.ok([...run.board.all()].every((e) => e.ends > run.clock.now && !e.facts.covered_topics));
+  const asked = await run.call(`${run.site("ts-circle")}/api/facts?topic=${encodeURIComponent("型ガード")}`);
+  assert.deepEqual(asked.json.sessions.map((s: any) => s.event_id), ["ts-circle-1"]);
+});
+
+test("a gathering with no session planned is found by its subject and language, last, and not by conditions about a session", async (t) => {
+  const run = await start(); t.after(run.stop);
+  const find = async (params: object) => (await run.call(`/api/search?${new URLSearchParams(params as Record<string, string>)}`)).json;
+  const last = Math.max(...[...run.board.all()].filter((e) => e.site.id === "type-night").map((e) => e.ends));
+  run.clock.now = last + 60_000;
+  await run.board.refresh(true);
+  const resting = (result: any) => result.groups.find((g: any) => g.group === "type-night");
+  const found = await find({ subject: "typescript", language: "en" });
+  assert.ok(resting(found)); assert.equal(resting(found).event, undefined);
+  assert.equal(ids(found).at(-1), "type-night");
+  for (const more of [{ level: "beginner" }, { format: "discussion" }, { from: "2027-01-01T00:00:00Z" }]) assert.equal(resting(await find({ subject: "typescript", ...more })), undefined);
+  assert.equal(resting(await find({ subject: "typescript", language: "ja" })), undefined);
+  assert.match((await run.call("/?q=TypeScript", { accept: "text/html" })).text, /not planned yet/);
+  assert.ok(!(await run.call("/", { accept: "text/html" })).text.includes("not planned yet"), "the first list is of sessions to join");
 });
 
 test("from the entry file to an English TypeScript session, by links only", async () => {

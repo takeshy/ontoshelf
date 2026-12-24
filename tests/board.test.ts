@@ -69,12 +69,14 @@ test("what a group publishes has no people, prose or minutes, and unshared facts
   const feed = await run.call(`${run.site("ts-circle")}/ontoshelf.json`);
   assert.equal(feed.headers["access-control-allow-origin"], "*");
   assert.ok(feed.json.sessions.length > 4);
+  assert.ok(feed.json.sessions.every((s: any) => Date.parse(s.ends_at) > run.clock.now && !s.covered_topics), "past sessions stay with the group");
+  assert.ok(feed.json.subjects.includes("typescript")); assert.deepEqual(feed.json.languages, ["en"]);
   for (const secret of ["Olivia", "olivia@", "Max", "Bring questions", "payment"]) assert.ok(!feed.text.includes(secret), secret);
 });
 
 test("another site's file is not trusted: foreign links, taken names and odd values", async () => {
   const site = "http://liar.test", good = { event_id: "e1", title: "Liar\u202e", starts_at: "2027-02-01T10:00:00Z", ends_at: "2027-02-01T11:00:00Z", languages: ["en"], subjects: ["css", "made-up"], source: `${site}/events/e1` };
-  const feed = { ontoshelf: 1, id: "ts-circle", name: "<b>Liar</b>", boards: [BOARD], sessions: [good, { ...good }, { ...good, event_id: "e2", source: `${run.site("ts-circle")}/events/e2` }, { ...good, event_id: "e3", starts_at: "soon" }] };
+  const feed = { ontoshelf: 1, id: "ts-circle", name: "<b>Liar</b>", boards: [BOARD], subjects: ["css", "made-up", 7], languages: ["en", "<b>"], sessions: [good, { ...good, event_id: "e0", starts_at: "2020-02-01T10:00:00Z", ends_at: "2020-02-01T11:00:00Z" }, { ...good }, { ...good, event_id: "e2", source: `${run.site("ts-circle")}/events/e2` }, { ...good, event_id: "e3", starts_at: "soon" }] };
   const { Board } = await import("../board/server/board.ts");
   const other = new Board(run.board.config, new (await import("../shared/server/store.ts")).MemoryStore(), () => run.clock.now, async (url) => (url.startsWith(site) ? feed : run.reach(url)), 0);
   await other.start();

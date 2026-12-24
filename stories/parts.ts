@@ -11,7 +11,7 @@ import { conditionList, statusText } from "../shared/web/judgement.ts";
 
 export interface Parts {
   judgement: { facts: EventFacts; request?: MatchRequest; applied?: boolean };
-  card: { group: { name: string; origin: string }; facts?: EventFacts; request?: MatchRequest; notCovered?: boolean };
+  card: { group: { name: string; origin: string }; facts?: EventFacts; request?: MatchRequest };
   picker: { chosen: string[] };
   confirmation: Review;
   application: { event: string; from: string };
@@ -22,10 +22,10 @@ const draw: { [K in keyof Parts]: (args: Parts[K]) => void } = {
     const result = request ? judgeMatch(facts, request, subjects.data, { lang }) : judgeApplication(facts, applied, { lang });
     app.replaceChildren(el("div", { className: `card ${result.status}` }, el("p", { className: "verdict" }, statusText(result.status)), conditionList(result)));
   },
-  card({ group, facts, request, notCovered = false }) {
+  card({ group, facts, request = {} }) {
     const card = el("article", {}), has: string[] = [], lacks: string[] = [];
-    const show = () => fillCard(card, { id: new URL(group.origin).host.split(".")[0], ...group }, facts && { facts, ...(request ? { judgement: judgeMatch(facts, { ...request, has, lacks }, subjects.data, { lang }) } : {}) }, {
-      notCovered, label: (id) => subjects.label(id, lang), answer: (item, yes) => { (yes ? has : lacks).push(item); show(); },
+    const show = () => fillCard(card, { id: new URL(group.origin).host.split(".")[0], ...group }, facts && { facts, judgement: judgeMatch(facts, { ...request, has, lacks }, subjects.data, { lang }) }, {
+      answer: (item, yes) => { (yes ? has : lacks).push(item); show(); },
     });
     show();
     app.replaceChildren(el("div", { className: "cards compared", style: `max-width:340px;--tone:${toneOf(new URL(group.origin).host.split(".")[0])}` }, card));

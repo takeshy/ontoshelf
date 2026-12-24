@@ -18,7 +18,7 @@ const STALE_MS = 24 * 3600_000;
 const GAP_MS = 3_000;
 const AT_ONCE = 8;
 
-/** A session of a listed site, as it was read last. */
+/** A coming session of a listed site, as it was read last. */
 export interface Entry { id: string; site: Site; facts: EventFacts; starts: number; ends: number; keys: Set<string>; readAt: number }
 export interface Wanted { key: string; site: string; name: string; lang: string; note: string }
 
@@ -34,6 +34,8 @@ export class Board {
   private readonly sites = new Map<string, Site>();
   private readonly feeds = new Map<string, { feed: Feed; at: number }>();
   private readonly entries = new Map<string, Entry[]>();
+  /** The search keys of each listed site itself, for when it has no session planned. */
+  private readonly keys = new Map<string, Set<string>>();
   private readonly tried = new Map<string, number>();
   private readonly reading = new Map<string, Promise<Site>>();
   private refreshed = -Infinity;
@@ -62,6 +64,10 @@ export class Board {
   site(id: string): Site | undefined { const site = this.sites.get(id); return site && !site.hidden ? site : undefined; }
   /** What a listed site last published about its coming sessions. */
   coming(id: string): EventFacts[] { return (this.entries.get(id) || []).filter((e) => e.starts > this.now()).map((e) => e.facts); }
+  /** Listed sites with no session to come. */
+  *resting(): Iterable<{ site: Site; keys: Set<string> }> {
+    for (const [id, keys] of this.keys) { const site = this.site(id); if (site && !this.coming(id).length) yield { site, keys }; }
+  }
   *all(): Iterable<Entry> { for (const list of this.entries.values()) yield* list; }
 
   /** Puts a site's sessions in the search and the catalog, or takes them out. */
@@ -69,11 +75,12 @@ export class Board {
     const site = this.site(id), read = this.feeds.get(id), seen = new Set<string>();
     const list = !site || !read ? [] : read.feed.sessions.flatMap((facts): Entry[] => {
       const starts = Date.parse(facts.starts_at || ""), ends = Date.parse(facts.ends_at || "");
-      if (!facts.title || !(ends > starts) || seen.has(facts.event_id)) return [];
+      if (!facts.title || !(ends > starts) || ends <= this.now() || seen.has(facts.event_id)) return [];
       seen.add(facts.event_id);
       return [{ id: `${id}/${facts.event_id}`, site, facts, starts, ends, keys: searchKeys(this.subjects, facts), readAt: read.at }];
     });
     if (list.length) this.entries.set(id, list); else this.entries.delete(id);
+    if (site && read) this.keys.set(id, searchKeys(this.subjects, read.feed)); else this.keys.delete(id);
     this.catalog.set(id, list);
   }
 

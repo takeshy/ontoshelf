@@ -16,7 +16,7 @@ sources:
   - id: catalog
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/catalog.ts"
     title: "board/server/catalog.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 掲示板サーバー
@@ -25,7 +25,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 状態
 
-保存するのは、載せているサイト（`site`）、運営が足した分野（`subject`）、見送った分野の申請（`declined`）と、ログイン関係だけ。各サイトから読んだ回はメモリにあり、起動のたびに全サイトを読み直して作る。[^board] [^index]
+保存するのは、載せているサイト（`site`）、運営が足した分野（`subject`）、見送った分野の申請（`declined`）と、ログイン関係だけ。各サイトから読んだ集まりの分野と言語、これからの回はメモリにあり、起動のたびに全サイトを読み直して作る。[^board] [^index]
 
 そのため、起動直後は検索結果が空になり、読み終えたサイトから順に現れる。
 
@@ -49,7 +49,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 AIのキーもログインもなしに、外部のエージェントがリンクをたどるだけで回にたどり着けるようにしたファイル群。`/llms.txt` → `/vocab/<分野>.json` → `/catalog/<言語>/<分野>.json` の順に進む。[^catalog]
 
 - 1つのファイルに50件まで。続きは `next` のリンク。終わっていない回が入る。
-- 扱った話題（`covered_topics`）は含めない。
+- 過去の回と、扱った話題（`covered_topics`）は含めない。
 - サイトを読んだときと回が終わったときに、関係する一覧だけを書き直す。
 
 ## 運営の操作

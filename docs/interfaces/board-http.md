@@ -16,7 +16,7 @@ sources:
   - id: catalog
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/catalog.ts"
     title: "board/server/catalog.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 掲示板のHTTP
@@ -52,7 +52,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 | 経路 | 内容 | 1分あたり |
 | --- | --- | --- |
-| `GET /api/search` | `subject`、`language`、`level`、`format`、`from`、`to`、`covered`、`lang`[^search] | 60 |
+| `GET /api/search` | `subject`、`language`、`level`、`format`、`from`、`to`、`lang`[^search] | 60 |
 | `GET /api/sessions?id=` | 掲示板が持つ、その集まりのこれからの回 | |
 | `GET /api/visit?id=` | 枠で開くための情報 | |
 | `GET /api/subjects` | 画面用の語彙 | |

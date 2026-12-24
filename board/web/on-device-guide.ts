@@ -30,15 +30,14 @@ export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined)
         select("language", say("Held in", "開催の言語"), SPOKEN, (v) => languageName(v, lang), now.language),
         select("level", say("Level", "対象レベル"), LEVELS, (v) => levelName(v as never, lang), now.level),
         select("format", say("Format", "形式"), FORMATS, (v) => formatName(v as never, lang), now.format),
-        select("time", say("When", "時期"), TIMES, (v) => TIME[v as Time], now.time),
-        el("label", { className: "check" }, el("input", { type: "checkbox", name: "covered", checked: !!now.covered }), say("Already covered it", "扱ったことがある"))),
+        select("time", say("When", "時期"), TIMES, (v) => TIME[v as Time], now.time)),
       el("datalist", { id: "reading-subjects" }, ...subjects.data.map((s) => el("option", { value: subjects.label(s.id, lang) }))),
       el("div", { className: "actions" }, el("button", { className: "secondary" }, say("Search again", "この条件で探し直す"))));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const data = new FormData(form), get = (name: string) => String(data.get(name) || "").trim() || undefined, words = get("subject");
-      const next = Object.fromEntries(Object.entries({ subject: words && (subjects.lookup(words, lang).id || words), language: get("language"), level: get("level"), format: get("format"), time: get("time"), covered: data.has("covered") || undefined }).filter(([, v]) => v)) as Wish;
-      const said = [words, next.language && languageName(next.language, lang), next.level && levelName(next.level, lang), next.format && formatName(next.format, lang), next.time && TIME[next.time], next.covered && say("already covered", "扱ったことがある")].filter(Boolean).join(say(", ", "、"));
+      const next = Object.fromEntries(Object.entries({ subject: words && (subjects.lookup(words, lang).id || words), language: get("language"), level: get("level"), format: get("format"), time: get("time") }).filter(([, v]) => v)) as Wish;
+      const said = [words, next.language && languageName(next.language, lang), next.level && levelName(next.level, lang), next.format && formatName(next.format, lang), next.time && TIME[next.time]].filter(Boolean).join(say(", ", "、"));
       corrected = { text: say(`Search again: ${said || "any subject"}`, `探し直す: ${said || "条件なし"}`), wish: next };
       ask(corrected.text);
     });

@@ -1,9 +1,9 @@
 import type { Board, Entry } from "./board.ts";
-import { ANY, PAST } from "./search.ts";
+import { ANY } from "./search.ts";
 
 export const PAGE = 50;
-/** The lists a session is in: by language and subject, not the keys only the search uses. */
-const listsOf = (entry: Entry) => [...entry.keys].filter((key) => !key.includes(ANY) && !key.startsWith(PAST));
+/** The lists a session is in: by language and subject, not the keys that stand for any. */
+const listsOf = (entry: Entry) => [...entry.keys].filter((key) => !key.includes(ANY));
 
 /**
  * The files any agent can read without a key or a sign-in: /llms.txt, one file per subject and

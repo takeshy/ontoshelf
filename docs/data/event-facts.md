@@ -16,7 +16,7 @@ sources:
   - id: service
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/service.ts"
     title: "packages/ontoshelf/server/service.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 ---
 
 # 回の事実（EventFacts）
@@ -62,8 +62,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 | `ontoshelf` | 形式の版。`1` |
 | `id`、`name` | 希望する短い名前と、集まりの名前 |
 | `boards` | 載せてよい掲示板。空ならどこにも載らない |
+| `subjects`、`languages` | 集まりそのものの分野と言語。次の回がないときも、これで探せる |
 | `wanted_subjects` | 語彙に足してほしい分野。20件まで |
-| `sessions` | 回の事実。500件まで。これからの回を近い順、続けて終わった回を新しい順 |
+| `sessions` | 回の事実。終わっていない回だけを近い順に、500件まで |
 
 使われ方は[掲載](../flows/listing.md)。
 
