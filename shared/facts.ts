@@ -35,6 +35,12 @@ function list<T>(value: unknown, max: number, pick: (item: unknown) => T | undef
 const only = <T>(test: (value: unknown) => value is T) => (value: unknown) => (test(value) ? value : undefined);
 const nonEmpty = <T>(value: T[] | undefined) => (value?.length ? value : undefined);
 
+const secureLink = (value: unknown) => {
+  if (typeof value !== "string" || value.length > 500 || !URL.canParse(value)) return undefined;
+  const url = new URL(value);
+  return url.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
+};
+
 /**
  * Reads facts another site handed over. Keeps only known fields of the right type, and only
  * from the site that was asked: `origin` is that site's origin, and a fact whose source is
@@ -68,6 +74,7 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   add("languages", nonEmpty(list(raw.languages, 10, only(isLanguage))));
   add("format", FORMATS.includes(raw.format as Format) ? (raw.format as Format) : undefined);
   add("covered_topics", nonEmpty(list(raw.covered_topics, 40, only(isId))));
+  add("apply_url", secureLink(raw.apply_url));
   add("source", source);
   return facts;
 }

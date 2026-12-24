@@ -16,7 +16,7 @@ const RESERVED = new Set(["www", "app", "api", "admin", "auth", "mail", "livekit
 const GROUPS_MS = 30_000, VOCABULARY_MS = 60 * 60_000;
 
 /** A vocabulary read from a board: only entries of the right form. */
-function readSubjects(value: unknown): SubjectData[] {
+export function readSubjects(value: unknown): SubjectData[] {
   const ids = (list: unknown) => (Array.isArray(list) ? list.filter(isId) : []);
   return (Array.isArray(value) ? value.slice(0, 20_000) : []).flatMap((raw): SubjectData[] => {
     const names = Object.fromEntries(Object.entries(raw?.names || {}).flatMap(([lang, name]) => { const text = plainLine(name, 60); return isLanguage(lang) && text ? [[lang, text]] : []; }));

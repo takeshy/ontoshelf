@@ -108,6 +108,8 @@ node scripts/dev-model.mjs
 ### Try a Standalone Gathering Server
 See [`packages/ontogather/README.md`](packages/ontogather/README.md) to run a single gathering site via `npx ontogather demo` or self-host it on your own domain.
 
+No server? `ontogather static` turns one JSON file into a site of plain files for GitHub Pages or any static host. People apply through your own link, such as a Google Form, you meet on Meet or Zoom, and visitors can still ask about your sessions with their own AI.
+
 ---
 
 ## Development

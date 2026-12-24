@@ -1,0 +1,26 @@
+{
+  "url": "https://my-gathering.example.com",
+  "board": "https://ontoshelf.com",
+  "id": "my-gathering",
+  "name": "My Gathering",
+  "description": "What it is about and who it is for. **Markdown** works here.",
+  "lang": "en",
+  "timeZone": "Europe/London",
+  "languages": ["en"],
+  "subjects": ["typescript"],
+  "sessions": [
+    {
+      "id": "session-1", "title": "Session 1: Union types",
+      "starts_at": "2026-12-10T19:00:00Z", "ends_at": "2026-12-10T20:30:00Z",
+      "covered_topics": ["union-types"],
+      "summary": "We modelled a loading state as a union. We stopped before generics."
+    },
+    {
+      "id": "session-2", "title": "Session 2: Generics",
+      "description": "We write a small generic function together. The Meet link comes with the confirmation.",
+      "starts_at": "2027-02-10T19:00:00Z", "ends_at": "2027-02-10T20:30:00Z", "deadline": "2027-02-09T19:00:00Z",
+      "level": ["beginner"], "requires": ["Laptop"], "format": "hands-on",
+      "apply_url": "https://forms.gle/your-form"
+    }
+  ]
+}

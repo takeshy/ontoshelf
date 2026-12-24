@@ -29,6 +29,8 @@ try {
   run("npx --no-install ontogather init"); run("npx --no-install ontogather livekit");
   const env = await readFile(path.join(folder, "livekit/.env"), "utf8");
   must(existsSync(path.join(folder, ".env")) && /^LIVEKIT_API_SECRET=\S{40,}$/m.test(env) && ["compose.yaml", "compose.certbot.yaml", "Caddyfile", "livekit.service", "start.sh"].every((f) => existsSync(path.join(folder, "livekit", f))), "init and livekit write their files");
+  run("npx --no-install ontogather static"); run("npx --no-install ontogather static");
+  must(["index.html", "ontoshelf.json", "agent-manifest.json", "bridge/action-bridge.html", "assets/static-bridge.js", "assets/static-page.js", "assets/styles.css", "runtime/action-bridge.js", "runtime/LICENSE", ".nojekyll"].every((f) => existsSync(path.join(folder, "site", f))), "ontogather static writes an example, then a site of plain files");
   let again = 0; for (const command of ["init", "livekit"]) try { run(`npx --no-install ontogather ${command}`); } catch { again += 1; }
   must(again === 2, "they never overwrite files");
   // The settings file is for https, which this check does not have.

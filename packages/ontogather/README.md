@@ -23,6 +23,18 @@ You need a domain name, a web server that adds https, and a Google OAuth client 
 
 All data is in `ontogather.db`. Copy it while the server is stopped, together with `ontogather.db-wal` if that file is there.
 
+
+## Without a server: GitHub Pages
+
+For organizers who take applications with a form and meet on Meet or Zoom.
+
+1. Run `npx ontogather static`. It writes an example `gathering.json`. Fill in your sessions, with `apply_url` for your form.
+2. Run it again. It writes the folder `site/`.
+3. Put the contents of `site/` in a repository named `<your-name>.github.io` and turn on GitHub Pages. The site has to be at the top of its host, so a folder such as `<your-name>.github.io/club/` does not work. A domain of your own does.
+4. Ask the board to read it once, with the command that is printed.
+
+Visitors can then find your sessions on the board and ask about past ones with their own AI. After a change, run step 2 again and push. Pages you wrote yourself are never replaced. Everything in `gathering.json` becomes public.
+
 ## Be found
 
 Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and ask it questions. The site publishes `/ontoshelf.json` for this: the subjects and languages of the gathering, and the facts of its coming sessions. It holds no past sessions, no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.

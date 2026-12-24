@@ -26,6 +26,8 @@ export interface EventFacts {
   format?: Format;
   /** Only topics the organizer confirmed. */
   covered_topics?: string[];
+  /** Where people apply when the site itself takes no applications, such as a form. */
+  apply_url?: string;
   source?: string;
 }
 

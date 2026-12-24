@@ -42,7 +42,8 @@ export function choices(candidate: Candidate, ask?: HTMLElement): HTMLElement[] 
   return [
     el("div", { className: "actions" },
       el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id, facts.source)) }, say("Details", "詳しく")),
-      can ? el("button", { type: "button", onclick: () => void apply(candidate) }, full ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")) : "", ask || ""),
+      can && facts.apply_url ? el("a", { className: "button", href: facts.apply_url, target: "_blank", rel: "noopener noreferrer", title: new URL(facts.apply_url).host }, say("Apply ↗", "申し込む ↗"))
+        : can ? el("button", { type: "button", onclick: () => void apply(candidate) }, full ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")) : "", ask || ""),
     ...(outcome ? [el("p", { role: "status", className: "outcome" }, outcomeText(outcome))] : []),
   ];
 }

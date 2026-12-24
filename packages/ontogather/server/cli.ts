@@ -4,6 +4,7 @@ import { cp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.ts";
+import { makeStatic } from "./static.ts";
 import { start } from "./start.ts";
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
@@ -12,6 +13,7 @@ const HELP = `ontogather: a site for your gathering, with its own assistant
   npx ontogather demo      try it on this computer with a made-up gathering; keeps nothing
   npx ontogather init      write the settings file .env in this folder
   npx ontogather           run the site with the settings in .env
+  npx ontogather static    write a site of plain files, for any static host, from gathering.json
   npx ontogather livekit   write the folder livekit/, to run your own meeting server
 `;
 
@@ -23,6 +25,12 @@ try {
     if (existsSync(".env")) throw new Error(".env is already here. It was not changed.");
     await writeFile(".env", await readFile(path.join(PACKAGE, "env.example")), { mode: 0o600 });
     console.log("Wrote .env. Fill it in, then run: npx ontogather");
+  } else if (command === "static") {
+    const [file = "gathering.json", folder = "site"] = process.argv.slice(3);
+    if (!existsSync(file)) {
+      await writeFile(file, await readFile(path.join(PACKAGE, "static.example.json")), { flag: "wx" });
+      console.log(`Wrote ${file} as an example. Fill it in, then run this again.`);
+    } else await makeStatic(file, folder, path.join(PACKAGE, "dist"));
   } else if (command === "livekit") {
     if (existsSync("livekit")) throw new Error("The folder livekit is already here. It was not changed.");
     await cp(path.join(PACKAGE, "livekit"), "livekit", { recursive: true });

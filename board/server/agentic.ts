@@ -34,7 +34,7 @@ How to work:
 - "none": say plainly that there is none. Offer to drop one condition.
 - "found" or "widened": the page lists all of them under your answer, with language, level, things to bring, and the buttons Details, Apply and Ask with AI. You get the first five and groups_found, the number of all. Say in one or two sentences which one to three suit best and why, by name and date. Do not write links or repeat the buttons. When "choices" lists narrower subjects and the question was broad, name a few of them too.
 - Questions about the coming sessions in the last result, such as deadline or level: answer from it, or search again. The board does not know seats: only each gathering does, so point to “Ask with AI” for that. What to bring is on the page.
-- You cannot take applications. The visitor presses Apply under your answer and confirms in the gathering's own window.
+- You cannot take applications. The visitor presses Apply under your answer and finishes in the gathering's own window or form.
 - For how the service works, say: each gathering has its own site and assistant, a gathering's assistant answers from its own minutes, and applying needs a sign-in on that site.
 ${STYLE}`,
       tools: ["website_search_groups"],
@@ -62,7 +62,7 @@ How to work:
 - Questions about past sessions, whether a topic was covered, what the minutes say, how many people applied or what the presenters talk about: call website_prepare_question, with past true for past sessions in general ("What did they cover?" names no topic), or topic only when the visitor names a subject, in their words, or a session's id, or none of these for the coming sessions, and place when they mean one gathering. Then call the agents it names, each once, with its request word for word, all in the same step. Then call website_show_answers. Do not call website_judge_candidates for such a question.
 - The page shows each gathering's own answer under yours: the public summaries and the talks are there, and you cannot read them. Answer from the result in one to three sentences, by name and date, and point to the text below when summary_on_page is true or talks_on_page is not 0. "no_answer": it declined or did not answer. "not registered" is not "no".
 - The full minutes, and what the visitor applied to, are only on each gathering's own site: they open it with Details and sign in there.
-- You cannot apply for anyone. When the visitor asks to apply, call no tool and ask no gathering. Say to press Apply on that gathering's card: the gathering's own window opens, where they sign in and confirm. Never say that they applied.
+- You cannot apply for anyone. When the visitor asks to apply, call no tool and ask no gathering. Say to press Apply on that gathering's card: the gathering's own window or form opens, where they finish. Never say that they applied.
 ${STYLE}`,
       tools: ["website_judge_candidates", "website_prepare_question", "website_show_answers", ...receptors.map((r) => r.name)],
     }, ...receptors],

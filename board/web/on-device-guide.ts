@@ -12,7 +12,7 @@ import { answer, read, TIMES, toSearch, type Time, type Wish } from "./reading.t
 const TIME: Record<Time, string> = {
   this_week: say("This week", "今週"), weekend: say("This weekend", "今度の週末"), next_week: say("Next week", "来週"), this_month: say("This month", "今月"), next_month: say("Next month", "来月"),
 };
-const HOW = say("Each gathering has its own site and its own assistant. Press Details to see it, or Apply to sign up in the gathering's own window.", "コミュニティごとに、自分のサイトとアシスタントがあります。「詳しく」で中身を見られます。「申し込む」を押すと、コミュニティの窓が開き、ログインして申し込めます。");
+const HOW = say("Each gathering has its own site and its own assistant. Press Details to see it, or Apply to sign up in the gathering's own window or form.", "コミュニティごとに、自分のサイトとアシスタントがあります。「詳しく」で中身を見られます。「申し込む」を押すと、コミュニティの窓かフォームが開き、そこで申し込めます。");
 const OTHER = say("This computer's AI can only search for gatherings. Tell me what you want to learn. For other questions, connect an AI such as Otari in the settings below.", "このパソコンのAIにできるのは、コミュニティを探すことだけです。学びたいことを教えてください。ほかの質問には、下の設定でOtariなどのAIをつないでください。");
 
 /** Takes the model's place in the guide: one form to read, one search, one answer in fixed words. */

@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=24.0.0" },
   "bin": { "ontogather": "dist/cli.js" },
-  "files": ["dist", "livekit", "!livekit/.env", "!livekit/keys", "!livekit/recordings", "env.example"],
+  "files": ["dist", "livekit", "!livekit/.env", "!livekit/keys", "!livekit/recordings", "env.example", "static.example.json"],
   "scripts": { "prepack": "cd ../.. && node scripts/build.mjs ontogather" },
   "dependencies": {
     "google-auth-library": "^10.9.1",

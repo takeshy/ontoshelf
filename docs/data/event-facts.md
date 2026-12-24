@@ -31,6 +31,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `title` | 題名。80文字まで |
 | `starts_at`、`ends_at`、`deadline` | ISO 8601。時差の指定が必須 |
 | `capacity`、`registered` | 定員と申込数。コミュニティのサイトだけが持ち、掲示板には渡さない |
+| `apply_url` | 申し込み先のURL。サイト自身が申し込みを受けないときだけ |
 | `no_waiting` | キャンセル待ちを受け付けない回だけにある |
 | `full` | 満席かどうか。主催が残席を公開しない回だけにあり、上の2つの代わりになる |
 | `level` | `beginner`、`intermediate`、`advanced` の一覧 |

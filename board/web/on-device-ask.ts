@@ -24,7 +24,7 @@ const SYSTEM = `You read one message that a visitor sent on a page that compares
 - wants: "apply" only when they ask to be signed up. "compare_or_change_conditions" when they ask to compare, or name a subject, a language or a level. "ask_about_sessions" when they ask what past sessions covered, whether a topic came up, what the minutes say, how many people applied or what the talks are about. "answer_was_wrong" when they only say that the last answer was wrong or strange. "something_else" for the rest.
 - topic: with "ask_about_sessions", the topic they name, in their own words. Otherwise "".
 - coming: true only when they ask about sessions that are still to come.`;
-const PRESS = say("I cannot apply for you. Press Apply on that gathering's card. Its own window opens, where you sign in and confirm.", "申し込みは、そのコミュニティのカードにある「申し込む」を押してください。コミュニティの小窓が開くので、ログインして確定します。");
+const PRESS = say("I cannot apply for you. Press Apply on that gathering's card. Its own window or form opens, where you finish.", "申し込みは、そのコミュニティのカードにある「申し込む」を押してください。コミュニティの小窓かフォームが開くので、そこで申し込みます。");
 
 /** Takes the model's place on the page that asks: the asker, the askers and the groups' own agents, which all run on this page. */
 export function onDeviceAsk(fill: Fill, vocabulary: Promise<Subjects>, names: string[]) {

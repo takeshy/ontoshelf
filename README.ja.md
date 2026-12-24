@@ -108,6 +108,8 @@ node scripts/dev-model.mjs
 ### コミュニティのサイト単体を試す
 コミュニティサーバーのみをnpmパッケージとして試す手順やセルフホスト方法は [`packages/ontogather/README.md`](packages/ontogather/README.md) を参照してください（`npx ontogather demo` で即座に起動できます）。
 
+サーバーがなくても、`ontogather static` で、1つのJSONファイルから、GitHub Pagesなどに置ける静的ファイルのサイトを作れます。申し込みはGoogleフォームなど自分のリンクで受け付け、開催はMeetやZoom。それでも訪問者は、自分のAIでこのコミュニティに質問できます。
+
 ---
 
 ## 開発・確認

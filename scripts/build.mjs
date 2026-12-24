@@ -28,6 +28,9 @@ if (wanted.includes("stories")) await site("stories", ["stories/parts.ts"]);
 if (pick("ontogather")) {
   const root = "packages/ontogather";
   await site(root, [shared, ...["group", "bridge", "manage", "meet"].map((n) => `${root}/web/${n}.ts`)]);
+  // For `ontogather static`: two scripts without shared parts, and what its pages show.
+  await build({ entryPoints: [`${root}/web/static-page.ts`, `${root}/web/static-bridge.ts`], outdir: `${root}/dist/static`, entryNames: "[name]", bundle: true, format: "esm", target: "es2022", minify: true, logLevel: "warning" });
+  for (const name of ["styles.css", "icon.svg", "card-group.jpg", "fonts"]) await cp(`${root}/dist/assets/${name}`, `${root}/dist/static/${name}`, { recursive: true });
   // What changes a camera's background: Google's MediaPipe, served from here so that no visitor has to ask another company for it.
   const { version } = JSON.parse(await readFile("node_modules/@mediapipe/tasks-vision/package.json", "utf8")), vision = `${root}/dist/assets/vision/${version}`;
   if (!(await readFile(`${root}/web/devices.ts`, "utf8")).includes(`/assets/vision/${version}"`)) throw new Error(`web/devices.ts must name MediaPipe ${version}.`);
