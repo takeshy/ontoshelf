@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { isId, plainLine } from "../../../shared/facts.ts";
-import { FEED_PATH } from "../../../shared/feed.ts";
+import { FEED_PATH, readProposal } from "../../../shared/feed.ts";
 import { toneOf } from "../../../shared/tone.ts";
 import { Auth, same, userId, localPath } from "../../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readBytes, readJson, redirect, send } from "../../../shared/server/http.ts";
@@ -11,6 +11,7 @@ import { data, simplePage, type Lang, escape } from "../../../shared/server/page
 import type { Group, Removed, SubjectRequest, User } from "../../../shared/server/records.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../../shared/server/web.ts";
 import type { EventFacts } from "../../../shared/types.ts";
+import { Allowance } from "./allowance.ts";
 import { bridgeManifest, bridgeModule, groupFiles } from "./agentic.ts";
 import { Events, languageCodes, prose, subjectIds } from "./events.ts";
 import type { Writer } from "./openai.ts";
@@ -24,6 +25,8 @@ const MAX_FACTS = 5;
 
 /** Gatherings one person can run on a server for many. */
 const MOST_GROUPS = 3;
+/** Drafts by the AI in one day, for one person and for the whole server. */
+const DRAFTS_EACH = 20, DRAFTS_ALL = 300;
 
 /** A server for one gathering's site, or for many of them. */
 export class App extends WebServer {
@@ -103,7 +106,7 @@ export class App extends WebServer {
     if (method === "GET" && at === "/") { redirect(res, "/new"); return true; }
     if (method === "GET" && at === "/new") {
       if (!user) redirect(res, "/auth/login?next=/new");
-      else this.html(res, simplePage({ lang, title: ja ? "集まりを開く" : "Run a gathering", script: "manage", manual: "/manual/host", page: { lang, view: "new", base: new URL(origin).host, board: this.service.config.board }, body: `<div id="app"></div>` }));
+      else this.html(res, simplePage({ lang, title: ja ? "集まりを開く" : "Run a gathering", script: "manage", manual: "/manual/host", page: { lang, view: "new", base: new URL(origin).host, board: this.service.config.board, offers: this.meetings.offers }, body: `<div id="app"></div>` }));
       return true;
     }
     return method === "POST" && this.start(context);
@@ -150,7 +153,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     if (method === "GET" && at === "/new") {
       if (!user) { redirect(res, "/auth/login?next=/new"); return true; }
       if (!this.service.maySetUp(user)) throw new HttpError(403, "Only the person in ORGANIZER_EMAIL can set up this site.", "このサイトを設定できるのは、ORGANIZER_EMAILの人だけです。");
-      this.html(res, simplePage({ lang, title: ja ? "集まりを開く" : "Set up your gathering", script: "manage", manual: "/manual/host", page: { lang, view: "new", board: this.service.config.board }, body: `<div id="app"></div>` }));
+      this.html(res, simplePage({ lang, title: ja ? "集まりを開く" : "Set up your gathering", script: "manage", manual: "/manual/host", page: { lang, view: "new", board: this.service.config.board, offers: this.meetings.offers }, body: `<div id="app"></div>` }));
       return true;
     }
     return method === "POST" && this.start(context);
@@ -159,6 +162,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
   private async start(context: Context): Promise<boolean> {
     const { req, res, path: at, user, origin } = context, { service } = this, { many } = service.config;
     if (at === "/api/suggest") { await this.suggest(context); return true; }
+    if (at === "/api/draft" || at === "/api/name-subject") { await this.draft(context, at === "/api/draft"); return true; }
     if (at !== "/api/groups") return false;
     if (!user) throw new HttpError(401, "Sign in first.", "先にログインしてください。", "sign_in");
     this.limit(context, "groups", 10);
@@ -172,16 +176,19 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     if (many && (await service.groupsOf(user)).filter((g) => !g.demo || user.demo).length >= MOST_GROUPS) throw new HttpError(403, `One person can run ${MOST_GROUPS} gatherings at most.`, `1人で開ける集まりは${MOST_GROUPS}つまでです。`);
     const group: Group = { id: String(id), owner: user.id, ...this.readGroup(input), ...(user.demo ? { demo: true, byVisitor: true } : {}) };
     await service.saveGroup(group);
-    if (service.config.board && plainLine(input.wanted, 60)) await this.askForSubject(group, input.wanted, input.wantedNote, context.lang);
+    if (service.config.board) {
+      if (plainLine(input.wanted, 60)) await this.askForSubject(group, input.wanted, input.wantedNote, context.lang, input.wantedProposal);
+      for (const raw of Array.isArray(input.proposals) ? input.proposals.slice(0, 2) : []) { const proposal = readProposal(raw); if (proposal) await this.askForSubject(group, proposal.names[context.lang] || proposal.names.en, "", context.lang, proposal); }
+    }
     json(res, { ok: true, url: `${service.originOf(group)}/manage` });
     return true;
   }
 
   /** Asks the board's operator to add a subject to the shared list. */
-  private async askForSubject(group: Group, wanted: unknown, note: unknown, lang: SubjectRequest["lang"]) {
+  private async askForSubject(group: Group, wanted: unknown, note: unknown, lang: Lang, given?: unknown) {
     const name = plainLine(wanted, 60);
     if (!name) throw new HttpError(400, "Name the subject.", "分野の名前を入力してください。");
-    const request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(note, 200) || "", at: new Date(this.service.now()).toISOString() };
+    const proposal = readProposal(given), request: SubjectRequest = { id: newId("r"), group: group.id, name, lang, note: plainLine(note, 200) || "", at: new Date(this.service.now()).toISOString(), ...(proposal ? { proposal } : {}) };
     await this.service.store.put("subjectRequest", request.id, request);
     this.service.changed(group);
   }
@@ -195,14 +202,26 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     try { timeZone = new Intl.DateTimeFormat("en", { timeZone: String(input.timeZone || "UTC") }).resolvedOptions().timeZone; } catch { throw new HttpError(400, "This time zone is not known.", "このタイムゾーンは分かりません。"); }
     const meetingUrl = plainLine(input.meetingUrl, 500);
     if (meetingUrl && !(URL.canParse(meetingUrl) && new URL(meetingUrl).protocol === "https:")) throw new HttpError(400, "The meeting address must start with https://.", "会議のアドレスは https:// で始めてください。");
-    return { name, description: prose(input.description, 10_000), languages, subjects, timeZone, listed: input.listed !== false, ...(meetingUrl ? { meetingUrl } : {}) };
+    const basic = input.basic === true;
+    if (!meetingUrl && (basic || !this.meetings.offers.rooms)) throw new HttpError(400, "Give the address where you meet, such as a Zoom link. This site does not hold the meeting.", "会議のURLを入力してください。このサイトでは会議を開かないので、Zoomなどのリンクが必要です。");
+    return { name, description: prose(input.description, 10_000), languages, subjects, timeZone, listed: input.listed !== false, ...(basic ? { basic } : {}), ...(meetingUrl ? { meetingUrl } : {}) };
   }
-  private async suggest(context: Context) {
+  private readonly drafts = new Allowance(DRAFTS_EACH, DRAFTS_ALL);
+  private async draft(context: Context, whole: boolean) {
+    const { req, res, user } = context;
+    if (!user) throw new HttpError(401, "Sign in first.", "先にログインしてください。", "sign_in");
+    this.limit(context, "draft", 10);
+    const input = await readJson(req), text = whole ? prose(input.text, 2000) : plainLine(input.name, 60);
+    if (!text) throw new HttpError(400, "Write a few words first.", "先に、ひとこと書いてください。");
+    this.drafts.use(user.id, this.service.now());
+    json(res, whole ? await this.meetings.plan(text) : await this.meetings.nameSubject(text, plainLine(input.note, 200) || ""));
+  }
+  private async suggest(context: Context, group?: Group) {
     const { req, res, user, lang } = context;
     if (!user) throw new HttpError(401, "Sign in first.", "先にログインしてください。", "sign_in");
     this.limit(context, "suggest", 20);
-    const text = prose((await readJson(req)).text, 4000);
-    json(res, { subjects: (await this.meetings.suggest(text)).map((id) => this.service.subjects.view(id, lang)) });
+    const input = await readJson(req), text = prose(input.text, 4000);
+    json(res, { subjects: (await this.meetings.suggest(text, group ? !group.basic : input.basic !== true)).map((id) => this.service.subjects.view(id, lang)) });
   }
 
   // One gathering's own site.
@@ -273,7 +292,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       if (at === "/manage") {
         if (!user) { redirect(res, `/auth/login?next=/manage`); return true; }
         if (!service.isOrganizer(group, user)) throw new HttpError(403, "This page is for the organizer.", "このページは主催専用です。");
-        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", manual: "/manual/host", page: { lang, view: "group", invites: !!service.config.mail && !group.byVisitor, recorded, board: service.config.board }, body: `<div id="app"></div>` }));
+        this.html(res, simplePage({ lang, kind: "group", brand: group.name, tone: toneOf(group.id), title: lang === "ja" ? "管理" : "Manage", script: "manage", manual: "/manual/host", page: { lang, view: "group", invites: !!service.config.mail && !group.byVisitor, recorded, board: service.config.board, many: service.config.many, offers: this.meetings.offers }, body: `<div id="app"></div>` }));
         return true;
       }
     }
@@ -325,7 +344,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       json(res, {
         group, listing: listing ? { ok: listing.ok, text: listing.text[lang] } : null, events: all.reverse().map((e) => ({ ...e, waiting: e.waiting?.length || 0, minutesError: e.minutesError?.[lang] })), minutes,
         notices: notices.sort((a, b) => b.at.localeCompare(a.at)).map((n) => ({ ...n, text: n.text[lang] })),
-        requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting) || a.at.localeCompare(b.at)).map((a) => ({ event: a.event, name: a.name, at: a.at, waiting: !!a.waiting, mailed: !!service.config.mail && !!a.email, id: a.id, comment: a.comment, talk: a.talk, email: all.find((e) => e.id === a.event)?.invited?.find((email) => a.id === service.applicationId(a.event, userId(email))) })), now: service.now(), meeting: { demo: this.meetings.rooms.demo }, summarize: this.meetings.canSummarize,
+        requests: requests.map((r) => ({ id: r.id, name: r.name, added: !!service.subjects.lookup(r.name, r.lang).id })), applications: applications.sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting) || a.at.localeCompare(b.at)).map((a) => ({ event: a.event, name: a.name, at: a.at, waiting: !!a.waiting, mailed: !!service.config.mail && !!a.email, id: a.id, comment: a.comment, talk: a.talk, email: all.find((e) => e.id === a.event)?.invited?.find((email) => a.id === service.applicationId(a.event, userId(email))) })), now: service.now(), meeting: { demo: this.meetings.rooms.demo }, summarize: this.meetings.canSummarize(group),
       });
       return true;
     }
@@ -337,11 +356,16 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       return true;
     }
     this.limit(context, "manage", 120);
-    if (at === "/api/manage/suggest") { await this.suggest(context); return true; }
+    if (at === "/api/manage/suggest") { await this.suggest(context, group); return true; }
+    if (at === "/api/manage/name-subject") {
+      if (group.basic) throw new HttpError(403, "This gathering does not use the AI. You can change that in its settings.", "この集まりは、AIを使わない設定です。集まりの設定で変えられます。");
+      await this.draft(context, false);
+      return true;
+    }
     // The full text of a long meeting is larger than anything else people send.
     const input = await readJson(req, 1024 * 1024);
     if (at === "/api/manage/group") {
-      const { meetingUrl: _, ...rest } = group;
+      const { meetingUrl: _, basic: __, ...rest } = group;
       await service.saveGroup({ ...rest, ...this.readGroup(input) });
       await this.files.tidy(group);
       json(res, { ok: true });
@@ -364,14 +388,14 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       return true;
     }
     if (at === "/api/manage/subject-requests") {
-      await this.askForSubject(group, input.name, input.note, lang);
+      await this.askForSubject(group, input.name, input.note, lang, input.proposal);
       json(res, { ok: true });
       return true;
     }
     const one = /^\/api\/manage\/events\/([a-z0-9-]+)(?:\/(minutes|confirm|summarize|delete|dismiss))?$/.exec(at);
     if (!one) return false;
     if (one[2] === "minutes") json(res, await events.saveMinutes(group, one[1], input, "draft"));
-    else if (one[2] === "summarize") { this.limit(context, "summarize", 10); await events.get(group, one[1]); json(res, await this.meetings.summarize(prose(input.text, 150_000))); }
+    else if (one[2] === "summarize") { this.limit(context, "summarize", 10); await events.get(group, one[1]); if (group.basic) throw new HttpError(403, "This gathering does not use the AI. You can change that in its settings.", "この集まりは、AIを使わない設定です。集まりの設定で変えられます。"); json(res, await this.meetings.summarize(prose(input.text, 150_000))); }
     else if (one[2] === "dismiss") { await events.dismiss(group, one[1], input.application); json(res, { ok: true }); }
     else if (one[2] === "delete") { await this.meetings.closeAll([await events.remove(group, one[1])]); json(res, { ok: true }); }
     else if (one[2] === "confirm") json(res, await events.saveMinutes(group, one[1], input, "confirmed"));

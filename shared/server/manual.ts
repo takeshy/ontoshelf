@@ -7,7 +7,7 @@ export const SCREENS: Sizes = {
   confirm: { en: [560, 498], ja: [560, 500] },
   applied: { en: [800, 596], ja: [800, 596] },
   lobby: { en: [800, 760], ja: [800, 758] },
-  create: { en: [800, 935], ja: [800, 935] },
+  create: { en: [800, 1355], ja: [800, 1376] },
   meet: { en: [800, 490], ja: [800, 490] },
   session: { en: [800, 851], ja: [800, 851] },
   people: { en: [800, 632], ja: [800, 657] },
@@ -70,8 +70,8 @@ function forOrganizers(lang: Lang): Part[] {
   const say = pick(lang);
   return [
     { id: "create", title: say("Create the site", "サイトを作る"),
-      steps: [say("Sign in with Google on the page to start a gathering.", "「集まりを作る」のページで、Googleでログインします。"), say(`Enter the ${b("name")}, the ${b("address")} and the ${b("subject")}. Everything else can wait.`, `${b("集まりの名前")}、${b("サイトのアドレス")}、${b("分野")}を入れます。ほかはあとからで構いません。`), say(`Press ${b("Create the site")}. The manage page opens.`, `${b("サイトを作る")}を押すと、管理画面が開きます。`)],
-      notes: [say("The address cannot be changed later.", "アドレスは、あとから変えられません。"), say("On a server for many gatherings, one person can run up to three.", "たくさんの集まりが入るサーバーでは、1人3つまで作れます。"), say(`Later, open the manage page with ${b("Manage")} at the top right of your gathering's site.`, `次からは、集まりのサイトの右上にある${b("管理")}から管理画面を開きます。`)],
+      steps: [say("Sign in with Google on the page to start a gathering.", "「集まりを作る」のページで、Googleでログインします。"), say(`Choose how to run it. ${b("With AI and a meeting room")}, people meet on the site and AI drafts for you. ${b("Without AI")}, you type everything and give the link to your own meeting, such as Zoom.`, `開き方を選びます。${b("AIと会議室を使う")}なら、会議はサイトの中で開け、AIが下書きをします。${b("AIを使わない")}なら、自分で入力し、Zoomなどの会議のURLを入れます。`), say(`With AI, write in a few words what you want to do and press ${b("Draft with AI")}. Check what it wrote.`, `AIを使うときは、どんな集まりにしたいかをひとこと書いて、${b("AIで下書きする")}を押します。できた内容を確かめて直します。`), say(`Make sure of the ${b("name")}, the ${b("address")} and the ${b("subject")}. Everything else can wait.`, `${b("集まりの名前")}、${b("サイトのアドレス")}、${b("分野")}が決まれば作れます。ほかはあとからで構いません。`), say(`Press ${b("Create the site")}. The manage page opens.`, `${b("サイトを作る")}を押すと、管理画面が開きます。`)],
+      notes: [say("The address cannot be changed later.", "アドレスは、あとから変えられません。"), say("On a server for many gatherings, one person can run up to three.", "たくさんの集まりが入るサーバーでは、1人3つまで作れます。"), say("On a server that has no AI or no meeting room, those choices do not appear.", "AIや会議室がないサーバーでは、その選択は出ません。"), say(`Later, open the manage page with ${b("Manage")} at the top right of your gathering's site.`, `次からは、集まりのサイトの右上にある${b("管理")}から管理画面を開きます。`)],
       shot: ["create", say("The form to create a site: name, address and subject.", "サイトを作る画面。名前、アドレス、分野の欄がある。")] },
     { id: "session", title: say("Add a session", "回を追加する"),
       steps: [say(`Press ${b("Add a session")} on the manage page.`, `管理画面で${b("回を追加")}を押します。`), say(`Enter the title, the date, the times and the ${b("number of people")}. Without a number, nobody can apply.`, `題名、開催日、時刻、${b("定員")}を入れます。定員が空だと、申し込みを受け付けません。`), say("Write what you will do. The buttons make headings, lists and tables, and you can attach pictures and files.", "内容を書きます。ボタンで見出し、箇条書き、表を入れられます。画像やファイルも添付できます。"), say(`Press ${b("Publish the session")}.`, `${b("この回を公開")}を押します。`)],
@@ -100,7 +100,7 @@ function forOrganizers(lang: Lang): Part[] {
     { id: "help", title: say("When something does not work", "困ったとき"),
       more: rows([[say("Nobody can apply", "申し込みを受け付けない"), say("Look at the line under the session's title. Usually the number of people is empty or the closing date has passed. Change fixes both.", "回の題名の下の表示を見てください。多くは、定員が空か、締め切りを過ぎています。どちらも「変更」で直せます。")],
         [say("The board does not list the gathering", "掲示板に載らない"), say("The manage page says why at the top.", "管理画面の上のほうに、理由が出ます。")],
-        [say("Your subject is missing", "選びたい分野がない"), say("Choose the closest one, and ask for yours under “Your subject is not in the list?”.", "いちばん近い分野を選び、「選びたい分野が一覧にないとき」から追加を頼んでください。")],
+        [say("Your subject is missing", "選びたい分野がない"), say("Choose the closest one, and ask for yours under “Your subject is not in the list?”. AI can suggest the other names people search for. Once it is added, your gathering is listed under it by itself.", "いちばん近い分野を選び、「選びたい分野が一覧にないとき」から追加を頼んでください。探す人が使いそうな別名の候補を、AIに出してもらえます。追加されると、集まりの分野にも自動で入ります。")],
         [say("No draft of the minutes", "議事録の下書きが出ない"), say("Wait some ten minutes and load the page again. Problems are listed under Notices on the manage page.", "10分ほど待って、ページを読み込み直してください。問題があれば、管理画面の「お知らせ」に出ます。")]], true) },
   ];
 }

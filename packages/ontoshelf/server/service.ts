@@ -66,6 +66,16 @@ export class Service {
     catch (error) { console.error("The board's vocabulary cannot be used:", error instanceof Error ? error.message : error); return false; }
   }
 
+  /** Puts a group under a subject it asked for, once the board has it. The organizer can take it off again. */
+  private async takeAdded() {
+    for (const request of await this.store.list("subjectRequest")) {
+      const id = request.added ? undefined : this.subjects.lookup(request.name, request.lang).id, group = id && (await this.group(request.group));
+      if (!id || !group) continue;
+      if (!group.subjects.includes(id)) await this.saveGroup({ ...group, subjects: [...group.subjects, id] });
+      await this.store.put("subjectRequest", request.id, { ...request, added: true });
+    }
+  }
+
   /** Reads the board's vocabulary every hour. */
   async refresh(force = false) {
     const now = this.now();
@@ -75,6 +85,7 @@ export class Service {
         const subjects = readSubjects(await this.remote(`${this.config.board}/vocab.json`));
         if (subjects.length && this.useSubjects(subjects)) await this.store.put("vocabulary", "board", { subjects });
       } catch (error) { console.error("Reading the board's vocabulary:", error instanceof Error ? error.message : error); }
+      await this.takeAdded();
     }
   }
 
@@ -173,7 +184,7 @@ export class Service {
     return {
       ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [],
       subjects: this.subjectsOf(group, { subjects: [] }), languages: group.languages,
-      wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note }) => ({ name, lang, note })),
+      wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note, proposal }) => ({ name, lang, note, ...(proposal ? { proposal } : {}) })),
       sessions: coming.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
     };
   }

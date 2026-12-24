@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { splitOgg } from "../packages/ontoshelf/server/ogg.ts";
-import { clock, openAIWriter, sentences } from "../packages/ontoshelf/server/openai.ts";
+import { clock, openAIWriter, placeProposal, sentences } from "../packages/ontoshelf/server/openai.ts";
 import { Subjects } from "../shared/vocab.ts";
 
 /** One Ogg page with one packet that ends `second` seconds into the sound. */
@@ -56,4 +56,15 @@ test("a recording becomes a draft, and an error never shows the key", async () =
     const refused = openAIWriter({ apiKey: "sk-secret", model: "m" }, () => subjects, async () => Response.json({ error: { code: "invalid_api_key", message: "Incorrect key: sk-secret" } }, { status: 401 }));
     await assert.rejects(refused.fromText("x"), (error: Error) => error.message === "OpenAI answered 401 invalid_api_key");
   } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+test("a draft of a gathering keeps only subjects that exist, and asks for the ones that do not", async () => {
+  const known = new Subjects([{ id: "programming", broader: [], related: [], names: { en: "Programming" } }, { id: "generics", broader: ["programming"], related: [], names: { en: "Generics", ja: "ジェネリクス" } }]);
+  const zig = { names: { en: "Zig", ja: "Zig言語" }, alt: { en: ["ziglang", "Zig", "generics"], ja: ["ジグ"] }, broader: ["programming", "made-up"], same_as: "" };
+  const reply = { name: "Zig\u202e Club", address: "Zig Club!", description: "We read.", languages: ["en", "English"], subjects: ["made-up", "generics"], new_subjects: [zig, { ...zig, names: { en: "generics", ja: "" } }] };
+  const writer = openAIWriter({ apiKey: "k", model: "m" }, () => known, async (_, init) => { const sent = JSON.parse(String(init!.body)); assert.match(sent.input, /generics: Generics \(under programming\)/); return Response.json({ output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(reply) }] }] }); });
+  const placed = { names: zig.names, alt: { en: ["ziglang"], ja: ["ジグ"] }, broader: ["programming"] };
+  assert.deepEqual(await writer.plan("Zig"), { name: "Zig Club", address: "zig-club", description: "We read.", languages: ["en"], subjects: ["generics", "programming"], proposals: [placed] });
+  assert.deepEqual(placeProposal(known, { ...zig, same_as: "generics" }), { id: "generics" }, "the same subject under another name is not a new one");
+  assert.deepEqual(placeProposal(known, "nonsense"), {});
 });

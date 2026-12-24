@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Config } from "./config.ts";
 import { LONGEST_EVENT_MS, type Events } from "./events.ts";
-import type { Writer } from "./openai.ts";
+import type { Named, Plan, Writer } from "./openai.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { EventRecord, Group, Minutes, Recording, User } from "../../../shared/server/records.ts";
@@ -148,15 +148,18 @@ export class Meetings {
     }
     if (now < event.starts_ms) throw new HttpError(403, "The meeting has not started yet. You can join from the start time.", "会議はまだ始まっていません。開始時刻から入れます。", "too_early");
     if (now >= event.ends_ms) throw new HttpError(403, "This meeting is over.", "この会議は終わりました。", "over");
-    if (this.rooms.demo && group.meetingUrl) return { state: "elsewhere" as const, url: group.meetingUrl };
-    if (this.rooms.demo && !this.service.config.devLogin) throw new HttpError(503, "The organizer has not said where this meeting is held.", "会議の場所を、主催がまだ登録していません。", "no_meeting");
+    if (group.meetingUrl && (this.rooms.demo || group.basic)) return { state: "elsewhere" as const, url: group.meetingUrl };
+    if (group.basic || !this.offers.rooms) throw new HttpError(503, "The organizer has not said where this meeting is held.", "会議の場所を、主催がまだ登録していません。", "no_meeting");
     if (!(await this.rooms.ready())) return { state: "preparing" as const };
     await this.rooms.open(event);
     return { state: "open" as const, demo: this.rooms.demo, ends_at: event.ends_at, ...(await this.rooms.token(event, user)) };
   }
 
   /** Whether a meeting of this group is recorded, so pages can say so before anyone applies. */
-  recorded(group: Group) { return !this.rooms.demo || (!group.meetingUrl && this.service.config.devLogin); }
+  recorded(group: Group) { return !group.basic && (!this.rooms.demo || (!group.meetingUrl && this.service.config.devLogin)); }
+
+  /** What this server has for a group that is not `basic`. */
+  get offers() { return { ai: !!this.writer, rooms: !this.rooms.demo || this.service.config.devLogin }; }
 
   /** Ends the meetings of a group that are running now. */
   async closeAll(events: EventRecord[]) {
@@ -182,7 +185,8 @@ export class Meetings {
     for (const event of near) {
       try {
         const group = await this.service.group(event.group);
-        if (!group) continue;
+        // A basic group meets elsewhere, so there is no room to watch and nothing to write.
+        if (!group || group.basic) continue;
         if (now < event.ends_ms) {
           if (!(await this.rooms.ready())) await this.tell(event, "server", { en: "The meeting server does not answer, so nobody can join yet.", ja: "会議サーバーが応答しないので、まだ誰も入れません。" });
         } else if (now >= event.ends_ms + OVERRUN_MS) await this.wrapUp(group, event);
@@ -236,7 +240,18 @@ export class Meetings {
     await this.tell(event, "draft", { en: "A draft of the minutes is ready for you to check.", ja: "議事録の下書きができました。確認してください。" });
   }
 
-  get canSummarize() { return !!this.writer; }
+  canSummarize(group: Group) { return !!this.writer && !group.basic; }
+  /** Drafts of the AI for a form. Nothing is saved. */
+  async plan(text: string): Promise<Plan> { return this.drafted((writer) => writer.plan(text)); }
+  async nameSubject(words: string, note: string): Promise<Named> { return this.drafted((writer) => writer.nameSubject(words, note)); }
+  private async drafted<T>(make: (writer: Writer) => Promise<T>): Promise<T> {
+    if (!this.writer) throw new HttpError(404, "This site has no AI for this. Please type it yourself.", "このサイトには、下書きを作るAIがありません。手で入力してください。");
+    try { return await make(this.writer); }
+    catch (error) {
+      console.error("Draft:", error instanceof Error ? error.message : error);
+      throw new HttpError(502, "The AI could not write a draft. Try again, or type it yourself.", "AIが下書きを作れませんでした。もう一度試すか、手で入力してください。");
+    }
+  }
   /** A summary and topics to look over. Nothing is saved. */
   async summarize(text: string): Promise<Pick<Minutes, "summary" | "topics">> {
     if (!this.writer) throw new HttpError(404, "This site has no AI for summaries.", "このサイトには、要約を作るAIがありません。");
@@ -249,9 +264,9 @@ export class Meetings {
   }
 
   /** Subjects for a description, from the vocabulary only. */
-  async suggest(text: string): Promise<string[]> {
+  async suggest(text: string, ai = true): Promise<string[]> {
     const found = this.service.subjects.mentionedIn(text);
-    if (this.writer && text) {
+    if (ai && this.writer && text) {
       try { for (const words of await this.writer.suggest(text)) { const { id } = this.service.subjects.lookup(words); if (id && !found.includes(id)) found.push(id); } }
       catch (error) { console.error("Subject suggestions:", error instanceof Error ? error.message : error); }
     }

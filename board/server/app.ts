@@ -160,13 +160,15 @@ export class App extends WebServer {
       for (const id of ids) if (typeof id !== "string" || !subjects.has(id) || id === input.id) throw new HttpError(400, `Unknown subject: ${String(id).slice(0, 64)}`, `知らない分野です：${String(id).slice(0, 64)}`);
       return ids as string[];
     };
-    const names = Object.fromEntries(Object.entries((input.names || {}) as object).flatMap(([lang, name]) => { const text = plainLine(name, 60); return isLanguage(lang) && text ? [[lang, text]] : []; }));
+    // The form knows a few languages. What a subject has in the others stays.
+    const old = subjects.data.find((s) => s.id === input.id), names: Record<string, string> = { ...old?.names }, alt: Record<string, string[]> = { ...old?.alt };
+    for (const [lang, given] of Object.entries((input.names || {}) as object)) if (isLanguage(lang)) { const text = plainLine(given, 60); if (text) names[lang] = text; else delete names[lang]; }
     if (!names.en) throw new HttpError(400, "Give the subject an English name.", "分野の英語名を入力してください。");
     const broader = list(input.broader), replacedBy = input.replacedBy ? list([input.replacedBy])[0] : undefined;
     if (!broader.length && !replacedBy) throw new HttpError(400, "Put the subject under a broader one.", "上位の分野を選んでください。");
     if (broader.some((id) => subjects.withAncestors([id]).includes(input.id as string))) throw new HttpError(400, "A subject cannot be under itself.", "分野を、それ自身の下には置けません。");
-    const alt = Object.fromEntries(Object.entries((input.alt || {}) as object).flatMap(([lang, given]) => (isLanguage(lang) && Array.isArray(given) ? [[lang, given.map((n) => plainLine(n, 60)).filter((n) => n !== undefined)]] : [])));
-    await board.store.put("subject", input.id, { id: input.id, broader, related: list(input.related), names, alt, ...(replacedBy ? { replacedBy } : {}) });
+    for (const [lang, given] of Object.entries((input.alt || {}) as object)) if (isLanguage(lang) && Array.isArray(given)) { const words = given.map((n) => plainLine(n, 60)).filter((n) => n !== undefined); if (words.length) alt[lang] = words; else delete alt[lang]; }
+    await board.store.put("subject", input.id, { id: input.id, broader, related: list(input.related), names, alt, ...(old?.wikidata ? { wikidata: old.wikidata } : {}), ...(replacedBy ? { replacedBy } : {}) });
     await board.loadSubjects();
   }
 }

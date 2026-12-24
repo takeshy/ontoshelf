@@ -1,5 +1,6 @@
 import type { Lang, Words } from "../lang.ts";
 import type { Format, Level } from "../types.ts";
+import type { Proposal } from "../feed.ts";
 import type { SubjectData } from "../vocab.ts";
 
 export interface User {
@@ -20,7 +21,9 @@ export interface Group {
   timeZone: string;
   /** The organizer wants it on the board. */
   listed: boolean;
-  /** Where people meet when this server runs no meetings of its own. */
+  /** Uses neither this server's AI nor its meeting rooms: the organizer types everything, and people meet at `meetingUrl`. */
+  basic?: true;
+  /** Where people meet when this server runs no meetings of its own, or the group is `basic`. */
   meetingUrl?: string;
   demo?: boolean;
   /** Started by a demo visitor. There, demo visitors take seats like everyone else. */
@@ -106,7 +109,9 @@ export interface Minutes {
   open?: boolean;
 }
 
-export interface SubjectRequest { id: string; group: string; name: string; lang: string; note: string; at: string }
+export interface SubjectRequest { id: string; group: string; name: string; lang: string; note: string; at: string; proposal?: Proposal;
+  /** The board has the subject now, and the group was put under it. */
+  added?: true }
 
 /** A gathering's site on a board. */
 export interface Site { id: string; origin: string; name: string; hidden: boolean; added_at: string }

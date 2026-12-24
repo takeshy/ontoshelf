@@ -52,11 +52,14 @@ export const ManageDeleting = page(manage(), "details:last-of-type > summary");
 export const ManageChangingASession = page(manage(), "article button.secondary");
 
 const create = (base?: string) => (lang: Lang): Page => ({
-  html: simplePage({ lang, title: pick(lang)("Run a gathering", "集まりを開く"), script: "manage", page: { lang, view: "new", board: BOARD, ...(base ? { base } : {}) }, body: `<div id="app"></div>` }),
-  api: { "/api/me": { user: { name: "Olivia Organizer" }, groups: base ? [{ name: circle.name, url: "#" }] : [] }, "/api/groups": { url: "#" }, "/api/suggest": { subjects: [vocabulary.view("typescript", lang)] } },
+  html: simplePage({ lang, title: pick(lang)("Run a gathering", "集まりを開く"), script: "manage", page: { lang, view: "new", board: BOARD, ...(base ? { base, offers: { ai: true, rooms: true } } : { offers: { ai: false, rooms: false } }) }, body: `<div id="app"></div>` }),
+  api: { "/api/me": { user: { name: "Olivia Organizer" }, groups: base ? [{ name: circle.name, url: "#" }] : [] }, "/api/groups": { url: "#" }, "/api/suggest": { subjects: [vocabulary.view("typescript", lang)] },
+    "/api/draft": { name: "Zig Mornings", address: "zig-mornings", description: "We read Zig code together.", languages: ["en"], subjects: ["programming"], proposals: [{ names: { en: "Zig", ja: "Zig言語" }, alt: { en: ["ziglang"], ja: ["ジグ"] }, broader: ["programming"] }] } },
 });
 export const SetUp = page(create());
 export const SetUpAmongMany = page(create("groups.example.com"));
+export const SetUpDraftedByAI = page(create("groups.example.com"), ".draft button");
+export const SetUpWithoutAI = page(create("groups.example.com"), ".ways label:last-of-type input");
 
 /** A refusal here carries only its code: the page has its own words for each. */
 const meet = (answer?: unknown, recorded = true) => (lang: Lang): Page => ({

@@ -25,7 +25,7 @@ sources:
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:05Z" }
 ---
 
 # 設定（環境変数）
@@ -66,7 +66,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET` | [会議サーバー](../components/meeting-server.md) |
 | `RECORDINGS_DIR` か `RECORDING_BUCKET` | `LIVEKIT_URL` があるとき、どちらか必須。両方あればバケット |
 | `RECORDING_DAYS` | フォルダーの録音を残す日数。既定30 |
-| `OPENAI_API_KEY`、`OPENAI_MODEL` | [議事録](../flows/minutes.md)。キーがあればモデルも必須 |
+| `OPENAI_API_KEY`、`OPENAI_MODEL` | [議事録](../flows/minutes.md)、集まりの下書き、新しい分野の別名の案。キーがあればモデルも必須。ないサーバーでは手で入力する |
 | `RESEND_API_KEY`、`MAIL_FROM`、`MAIL_PER_DAY` | [メール](../flows/mail.md)。キーがあれば差出人も必須 |
 | `DEMO_DATA` | `true` でデモの集まりを作る |
 | `DEMO_LOGIN_KEY` | デモ用リンクの鍵。24文字以上。`MANY_GROUPS` のときだけ効く |

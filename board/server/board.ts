@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { FEED_PATH, readFeed, type Feed } from "../../shared/feed.ts";
+import { FEED_PATH, readFeed, type Feed, type Proposal } from "../../shared/feed.ts";
 import { SaidError, wordsOf } from "../../shared/server/http.ts";
 import { type Remote, remote } from "../../shared/server/remote.ts";
 import type { Site } from "../../shared/server/records.ts";
@@ -20,7 +20,7 @@ const AT_ONCE = 8;
 
 /** A coming session of a listed site, as it was read last. */
 export interface Entry { id: string; site: Site; facts: EventFacts; starts: number; ends: number; keys: Set<string>; readAt: number }
-export interface Wanted { key: string; site: string; name: string; lang: string; note: string }
+export interface Wanted { key: string; site: string; name: string; lang: string; note: string; proposal?: Proposal }
 
 /** The listed sites, what was read from them, and the vocabulary. */
 export class Board {

@@ -36,5 +36,5 @@ export function subjectPicker(chosen: string[]) {
   });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const { id } = subjects.lookup(input.value, lang); if (id) add(id); } });
   draw();
-  return { box: el("span", { className: "picker" }, list, input, options), get: () => [...picked], add };
+  return { box: el("span", { className: "picker" }, list, input, options), get: () => [...picked], add, set: (ids: string[]) => { picked.clear(); for (const id of ids) picked.add(id); draw(); } };
 }

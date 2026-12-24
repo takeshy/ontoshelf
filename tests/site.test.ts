@@ -2,7 +2,8 @@ import { markdown, plainText } from "../packages/ontoshelf/server/markdown.ts";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { MemoryStore } from "../shared/server/store.ts";
-import type { Rooms } from "../packages/ontoshelf/server/meeting.ts";
+import { Allowance } from "../packages/ontoshelf/server/allowance.ts";
+import { demoRooms, Meetings, type Rooms } from "../packages/ontoshelf/server/meeting.ts";
 import type { Writer } from "../packages/ontoshelf/server/openai.ts";
 import { userId } from "../shared/server/auth.ts";
 import { seed } from "../packages/ontoshelf/server/seed.ts";
@@ -19,7 +20,9 @@ const rooms: Rooms = {
   withRecording: async (r, use) => use(r.path),
 };
 const draft = { summary: "We narrowed types.", transcript: [{ at: "00:01", text: "Hello" }], topics: [{ words: "type guards", subject: "type-guards", quote: "a guard" }, { words: "mystery" }] };
-const writer: Writer = { fromAudio: async () => { audio += 1; return structuredClone(draft); }, fromText: async () => structuredClone(draft), suggest: async () => ["TS", "nonsense words"] };
+const zig = { names: { en: "Zig", ja: "Zig言語" }, alt: { en: ["ziglang"], ja: ["ジグ"] }, broader: ["programming"] };
+const writer: Writer = { fromAudio: async () => { audio += 1; return structuredClone(draft); }, fromText: async () => structuredClone(draft), suggest: async () => ["TS", "nonsense words"],
+  plan: async (text) => ({ name: "Zig Mornings", address: "zig-mornings", description: text, languages: ["en"], subjects: ["programming"], proposals: [zig] }), nameSubject: async () => ({ proposal: zig }) };
 before(async () => { run = await start({ rooms, writer, alone: {} }); });
 after(() => run.stop());
 const TS = "http://ts-circle.groups.test";
@@ -400,6 +403,63 @@ test("a subject that is missing can be asked for while creating the group", asyn
   assert.equal((await run.service.store.list("subjectRequest", "group", "bonsai-club")).length, 0, "nothing is sent for a group that was not created");
   assert.equal((await run.call(`${HOME}/api/groups`, { method: "POST", cookie, body })).status, 200);
   assert.deepEqual((await run.call("http://bonsai-club.groups.test/ontoshelf.json")).json.wanted_subjects.map((w: any) => [w.name, w.note]), [["Bonsai history", "trees"]]);
+});
+
+test("with the AI: a draft for the form, and a missing subject goes to the board with the names people search for", async (t) => {
+  const run = await start({ rooms, writer }); t.after(run.stop);
+  const cookie = await run.signInAt(HOME, "max@example.com"), at = (path: string, body: unknown, who: string | undefined = cookie) => run.call(HOME + path, { method: "POST", body, ...(who ? { cookie: who } : {}) });
+  assert.equal((await run.call(`${HOME}/api/draft`, { method: "POST", body: { text: "Zig" } })).status, 401);
+  assert.equal((await at("/api/draft", { text: " " })).status, 400);
+  const { json: made } = await at("/api/draft", { text: "Zig before work" });
+  assert.equal(made.name, "Zig Mornings");
+  assert.equal((await at("/api/groups", { ...made, id: "zig-mornings" })).status, 200);
+  await run.service.tellBoard();
+  const opal = await run.signInAt(BOARD, "opal@example.com"), wanted = (await run.call("/api/admin", { cookie: opal })).json.wanted.find((w: any) => w.name === "Zig");
+  assert.deepEqual(wanted.proposal, zig);
+  assert.equal((await run.call("/api/admin/subjects", { method: "POST", cookie: opal, body: { id: "zig", ...wanted.proposal } })).status, 200);
+  assert.equal((await run.call(`/api/search?subject=${encodeURIComponent("ジグ")}`)).json.widenedFrom.id, "zig");
+  await run.service.refresh(true); await run.service.tellBoard();
+  const found = (await run.call(`/api/search?subject=${encodeURIComponent("ジグ")}`)).json;
+  assert.deepEqual([found.status, found.groups.map((g: any) => g.group)], ["found", ["zig-mornings"]], "the gathering is under its subject as soon as the board has it");
+  // What the form does not show stays: other languages, and where the entry came from.
+  const before = run.board.subjects.data.find((s) => s.id === "rust")!;
+  assert.equal((await run.call("/api/admin/subjects", { method: "POST", cookie: opal, body: { id: "rust", names: { en: before.names.en }, alt: { en: ["rustlang"] }, broader: before.broader } })).status, 200);
+  const after = run.board.subjects.data.find((s) => s.id === "rust")!;
+  assert.deepEqual([after.names, after.wikidata, after.alt!.en], [before.names, before.wikidata, ["rustlang"]]);
+});
+
+test("the server's AI drafts a limited number a day, for each person and in all", () => {
+  const allowance = new Allowance(2, 3), day = Date.UTC(2027, 0, 5, 12);
+  allowance.use("a", day); allowance.use("a", day);
+  assert.throws(() => allowance.use("a", day), /enough drafts/);
+  allowance.use("b", day);
+  assert.throws(() => allowance.use("c", day), /enough drafts/);
+  allowance.use("a", day + 86400_000);
+});
+
+test("without the AI: the organizer types everything, and gives the link to the meeting", async (t) => {
+  const run = await start({ rooms, writer }); t.after(run.stop);
+  const cookie = await run.signInAt(HOME, "max@example.com"), body = { id: "plain-club", name: "Plain Club", languages: ["en"], subjects: ["css"], basic: true };
+  const create = (more: object = {}) => run.call(`${HOME}/api/groups`, { method: "POST", cookie, body: { ...body, ...more } });
+  assert.match((await create()).json.error, /address where you meet/);
+  assert.equal((await create({ meetingUrl: "https://meet.example/plain" })).status, 200);
+  const group = (await run.service.group("plain-club"))!, site = run.site("plain-club"), sam = (await run.signIn("plain-club", "max@example.com")).cookie;
+  const { id } = await run.app.events.create(group, { title: "One", starts_at: new Date(run.clock.now).toISOString(), ends_at: new Date(run.clock.now + 3600_000).toISOString(), capacity: 3, deadline: new Date(run.clock.now + 3600_000).toISOString() });
+  const at = (path: string, body: unknown = {}) => run.call(site + path, { method: "POST", cookie: sam, body });
+  assert.deepEqual((await at(`/api/events/${id}/meeting`)).json, { state: "elsewhere", url: "https://meet.example/plain" });
+  assert.equal((await run.call(`${site}/api/me`, { cookie: sam })).json.recorded, false);
+  assert.equal((await run.call(`${site}/api/manage`, { cookie: sam })).json.summarize, false);
+  assert.equal((await at(`/api/manage/events/${id}/summarize`, { text: "x" })).status, 403);
+  assert.equal((await at("/api/manage/name-subject", { name: "Zig" })).status, 403);
+  // Changing the way changes the meeting, and back again.
+  assert.equal((await at("/api/manage/group", { ...body, basic: false })).status, 200);
+  assert.equal((await at(`/api/events/${id}/meeting`)).json.state, "open");
+  assert.equal((await at("/api/manage/group", body)).status, 400);
+});
+
+test("a server with no meeting room of its own asks for the link", () => {
+  const offers = (rooms: Rooms) => new Meetings({ config: { devLogin: false } } as never, {} as never, rooms).offers;
+  assert.deepEqual(offers(demoRooms), { ai: false, rooms: false }); assert.deepEqual(offers(rooms), { ai: false, rooms: true });
 });
 
 test("a new group's address: the reason says whether it is taken or badly written", async () => {

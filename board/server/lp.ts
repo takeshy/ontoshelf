@@ -89,7 +89,7 @@ export function hostPage(lang: Lang, hosted: string | undefined, origin?: string
         shot: { file: "people", alt: say("A session on the manage page, with its link and two people who applied.", "管理画面の回。参加者に送るリンクと、申し込んだ2人が見える。") } },
       { id: "meeting", title: say("The meeting room is included", "会議室もついてくる"),
         text: [say("You need no other meeting service. People press one button on the session's page and are in.", "別の会議サービスは要りません。参加者は、回のページのボタンから入ります。")],
-        points: [say("Screen sharing, chat and files", "画面共有、チャット、ファイル"), say("If you prefer another service, put its link in instead", "使い慣れた会議サービスのリンクに替えることもできる")],
+        points: [say("Screen sharing, chat and files", "画面共有、チャット、ファイル"), say("If you prefer Zoom or another service, choose “Without AI” and give its link", "Zoomなどを使うときは、「AIを使わない」を選んでリンクを入れる")],
         shot: { file: "meet", alt: say("A meeting. A shared slide is large, and four people are beside it.", "会議の画面。共有したスライドが大きく、横に4人が並ぶ。") } },
       { id: "minutes", title: say("The minutes begin as a draft", "議事録は、下書きから"),
         text: [say("If the meeting was recorded, its text and a summary are ready some ten minutes after it ends. You correct them, and choose whether members or everyone can read the summary.", "録音した会議なら、終わって10分ほどで全文と要約の下書きができます。直してから、要約を会員だけに見せるか、誰でも読めるようにするかを選びます。"),
@@ -99,8 +99,8 @@ export function hostPage(lang: Lang, hosted: string | undefined, origin?: string
     rest: `<section class="lp-more"><h2>${say("People find you", "探している人に見つかる")}</h2><ul class="cards">
 <li class="card"><h3>${say("On the board", "掲示板に載る")}</h3><p>${say("OntoShelf lists your coming sessions by subject, language and level. You can stay off the list.", "これからの回が、分野、言語、レベルでOntoShelfの検索に出ます。載せないこともできます。")}</p></li>
 <li class="card"><h3>${say("Your own assistant", "専用のAIアシスタント")}</h3><p>${say("It answers visitors about dates, seats and past topics, using what your site says. Visitors connect their own AI, so it costs you nothing.", "日時、残席、過去の話題について、サイトの情報をもとに答えます。AIは訪問者が自分でつなぐので、主催の費用はかかりません。")}</p></li>
-<li class="card"><h3>${say("On your own server", "自分のサーバーでも")}</h3><p>${say("The software is open source. You can run it at your own address and still be on the board.", "ソフトは公開しています。自分のアドレスで動かしても、掲示板に載せられます。")} <a href="/run">${say("For engineers", "エンジニア向けの説明")}</a></p></li></ul></section>
-<section class="lp-more"><h2>${say("Start in a few minutes", "数分で始められます")}</h2><ol class="lp-steps"><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Give the gathering a name and a subject.", "集まりの名前と分野を決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol></section>`,
+<li class="card"><h3>${say("On your own server", "自分のサーバーでも")}</h3><p>${say("The software is open source. You can run it for free at your own address and still be on the board. For AI drafts and meetings there, you add your own OpenAI key and LiveKit server.", "ソフトは公開しています。自分のアドレスで無料で動かせて、掲示板にも載せられます。AIの下書きと会議室は、自分のOpenAIのキーとLiveKitのサーバーを用意すると使えます。")} <a href="/run">${say("For engineers", "エンジニア向けの説明")}</a></p></li></ul></section>
+<section class="lp-more"><h2>${say("Start in a few minutes", "数分で始められます")}</h2><ol class="lp-steps"><li>${say("Sign in with Google.", "Googleでログインします。")}</li><li>${say("Say in a few words what you want to do. AI drafts the name, the text and the subject, and you correct them.", "どんな集まりにしたいか、ひとこと書きます。名前、説明、分野をAIが下書きするので、直して決めます。")}</li><li>${say("Add the first session, and send its link to people.", "第1回の日時を入れて、リンクを参加者に送ります。")}</li></ol></section>`,
     end: `<h2>${say("What will you study together?", "みんなで、何を学びますか？")}</h2><p class="actions">${make}<a class="button secondary" href="/">${say("Look at other gatherings", "ほかの集まりを見る")}</a></p>`,
   });
 }

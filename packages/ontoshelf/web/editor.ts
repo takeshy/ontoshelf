@@ -1,6 +1,6 @@
 import { ApiError, el, lang, say } from "../../../shared/web/common.ts";
 
-export interface Editor { box: HTMLElement; get: () => string }
+export interface Editor { box: HTMLElement; get: () => string; set: (text: string) => void }
 
 async function send(file: File): Promise<{ url: string; name: string; image: boolean }> {
   if (file.size > 5 * 1024 * 1024) throw new Error(say("A file can have 5 MB at most.", "ファイルは5MBまでです。"));
@@ -47,5 +47,5 @@ export function markdownEditor(value: string, { files, placeholder = "" }: { fil
     place.replaceChildren(holder);
     editor = made;
   })().catch(() => { /* the plain field stays */ });
-  return { box, get };
+  return { box, get, set: (text) => { if (editor) editor.setMarkdown(text); else plain.value = text; } };
 }

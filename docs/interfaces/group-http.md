@@ -16,12 +16,12 @@ sources:
   - id: files
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontoshelf/server/files.ts"
     title: "packages/ontoshelf/server/files.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:26Z" }
 ---
 
 # 集まりサーバーのHTTP
 
-多数の集まりを動かすときは、下の経路が集まりごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`、マニュアル。[^app]
+多数の集まりを動かすときは、下の経路が集まりごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、`POST /api/draft`（AIの下書き）、`POST /api/name-subject`（新しい分野の案）、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`、マニュアル。[^app]
 
 ## 誰でも読めるもの
 
@@ -54,6 +54,7 @@ POSTの3つは、合わせて1分に30回まで。会議の画面は `/meet/<回
 | `POST /api/manage/…` | 内容 |
 | --- | --- |
 | `group`、`delete` | 集まりの設定、削除 |
+| `suggest`、`name-subject` | 説明文から分野を探す。新しい分野の案を出す（AIを使う集まりだけ） |
 | `events`、`events/<回>` | 回の作成、変更 |
 | `events/<回>/delete` | 回の削除 |
 | `events/<回>/dismiss` | 申し込みの取り消し |

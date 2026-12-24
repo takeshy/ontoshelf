@@ -14,7 +14,33 @@ const checks = <T extends string>(values: readonly T[], name: (value: T) => stri
 const LANGUAGES = ["en", "ja", "zh", "ko", "es", "fr", "de", "pt", "it", "vi", "th", "id", "hi", "ar", "ru"];
 function languagePicker(chosen: string[]) {
   const near = [...new Set([...chosen, lang, "ja", "en"])], name = (code: string) => languageName(code, lang), first = checks(near, name, chosen), rest = checks(LANGUAGES.filter((l) => !near.includes(l)), name);
-  return { box: el("span", {}, first.box, el("details", { className: "more" }, el("summary", {}, say("Other languages", "ほかの言語")), rest.box)), get: () => [...first.get(), ...rest.get()] };
+  const others = el("details", { className: "more" }, el("summary", {}, say("Other languages", "ほかの言語")), rest.box);
+  /** Checks exactly these. */
+  const set = (codes: string[]) => { if (!codes.length) return; for (const box of [first.box, rest.box]) for (const input of box.querySelectorAll("input")) input.checked = codes.includes(input.value); if (rest.get().length) others.open = true; };
+  return { box: el("span", {}, first.box, others), set, get: () => [...first.get(), ...rest.get()] };
+}
+
+interface Proposal { names: { en: string; ja?: string }; alt: { en: string[]; ja: string[] }; broader: string[] }
+/** What would be added to the shared list, in words. */
+function proposed({ names, alt, broader }: Proposal) {
+  const others = [...new Set([names.en, names.ja, ...alt.en, ...alt.ja])].filter((n) => n && n !== (lang === "ja" ? names.ja || names.en : names.en)), under = broader.map((id) => subjects.label(id, lang));
+  return el("span", {}, el("strong", {}, lang === "ja" ? names.ja || names.en : names.en), others.length ? say(` · also found as ${others.join(", ")}`, `：「${others.join("」「")}」でも見つかる`) : "", under.length ? say(` · under ${under.join(", ")}`, `／上位の分野は${under.join("、")}`) : "");
+}
+/** The fields to ask for a subject. The AI, where there is one, adds the other names people search for. */
+function subjectRequest(required: boolean, path: string, ai: () => boolean) {
+  const name = el("input", { type: "text", required, maxLength: 60 }), note = el("input", { type: "text", maxLength: 200 }), result = el("p", { role: "status" });
+  let proposal: Proposal | undefined;
+  const clear = () => { proposal = undefined; result.replaceChildren(); };
+  name.addEventListener("input", clear);
+  const suggest = el("button", { type: "button", className: "secondary", onclick: run(async () => {
+    clear();
+    const made = await api(path, { name: name.value, note: note.value }) as { id?: string; proposal?: Proposal };
+    proposal = made.proposal;
+    result.replaceChildren(proposal ? proposed(proposal) : made.id ? say(`The list has it already as “${subjects.label(made.id, lang)}”.`, `「${subjects.label(made.id, lang)}」として、すでに一覧にあります。`) : say("No other names found. You can ask as it is.", "別名は見つかりませんでした。このまま頼めます。"));
+  }) }, say("Suggest other names with AI", "AIで別名の候補を出す"));
+  const refresh = () => { suggest.hidden = !ai(); if (suggest.hidden) clear(); };
+  refresh();
+  return { refresh, fields: [field(say("Subject to add", "追加してほしい分野"), name), field(say("What it is about (optional)", "どんな分野か（任意）"), note), suggest, result], read: () => ({ name: name.value.trim(), note: note.value, ...(proposal ? { proposal } : {}) }) };
 }
 const more = (...children: (Node | null)[]) => el("details", {}, el("summary", {}, say("More settings (optional)", "詳しい設定（任意）")), ...children);
 
@@ -30,21 +56,50 @@ function groupForm(group: any, create = false, base?: string) {
   showAddress();
   const zone = el("input", { type: "text", value: group.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone });
   const picker = subjectPicker(group.subjects || []), listed = el("input", { type: "checkbox", checked: group.listed !== false }), meeting = el("input", { type: "url", maxLength: 500, value: group.meetingUrl || "", placeholder: "https://" });
+  // A server for many offers both ways. Someone's own server has what its owner has set up.
+  const offers = page.offers || { ai: false, rooms: true }, choose = (!!base || page.many) && (offers.ai || offers.rooms);
+  const included = el("input", { type: "radio", name: "way", checked: !group.basic }), basic = el("input", { type: "radio", name: "way", checked: !!group.basic }), ai = () => offers.ai && !basic.checked;
+  const way = choose ? el("fieldset", { className: "ways" }, el("legend", {}, say("How to run it", "開き方")),
+    el("label", {}, included, el("span", {}, el("strong", {}, offers.ai && offers.rooms ? say("With AI and a meeting room", "AIと会議室を使う") : offers.ai ? say("With AI", "AIを使う") : say("With a meeting room", "会議室を使う")),
+      el("small", {}, [offers.ai ? say("AI drafts this form and the minutes.", "この画面と議事録の下書きを、AIが作ります。") : "", offers.rooms ? say("People meet on this site.", "会議は、このサイトで開けます。") : "", say("Free for now.", "いまは無料です。")].filter(Boolean).join(lang === "ja" ? "" : " ")))),
+    el("label", {}, basic, el("span", {}, el("strong", {}, say("Without AI", "AIを使わない")), el("small", {}, say("You type everything yourself, and people meet at your own link, such as Zoom.", "内容は自分で入力し、会議はZoomなど、自分で用意したURLで開きます。"))))) : null;
   // Before the site exists, the request goes along with the form. Later the manage page has a form for it.
-  const wanted = el("input", { type: "text", maxLength: 60 }), note = el("input", { type: "text", maxLength: 200 });
+  const request = subjectRequest(false, "/api/name-subject", ai);
   const missing = create && page.board ? el("details", {}, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
-    el("p", {}, say("Choose the closest subject above for now, and write the one you want here. The board's operator gets your request when you create the site. Once it is added, you can choose it on the manage page.", "まず上の欄で、いちばん近い分野を選んでください。追加してほしい分野をここに書くと、サイトを作るときに運営へ届きます。追加されたら、管理画面で選び直せます。")),
-    field(say("Subject to add", "追加してほしい分野"), wanted), field(say("What it is about (optional)", "どんな分野か（任意）"), note)) : null;
-  const read = () => ({ ...(missing && wanted.value.trim() ? { wanted: wanted.value, wantedNote: note.value } : {}), ...(base ? { id: id.value } : {}), listed: listed.checked, meetingUrl: meeting.value, name: name.value, description: text.get(), languages: languages.get(), timeZone: zone.value, subjects: picker.get() });
+    el("p", {}, say("Choose the closest subject above for now, and write the one you want here. The board's operator gets your request when you create the site. Once it is added, your gathering is listed under it by itself.", "まず上の欄で、いちばん近い分野を選んでください。追加してほしい分野をここに書くと、サイトを作るときに運営へ届きます。追加されると、この集まりの分野にも自動で入ります。")),
+    ...request.fields) : null;
+  // The AI's idea for the whole form. Each subject it misses in the list is asked for only if the organizer leaves it checked.
+  const idea = el("textarea", { rows: 2, maxLength: 2000, placeholder: say("e.g. A weekly evening for beginners to learn TypeScript types together", "例：初心者が集まって、週1回TypeScriptの型を学ぶ会") }), asks = el("div", {}), state = el("span", { className: "note", role: "status" }), wishes: { box: HTMLInputElement; proposal: Proposal }[] = [];
+  const draft = el("section", { className: "draft" }, field(say("Let AI fill in the form", "AIに下書きを頼む"), idea, say("Write in a few words what you want to do. You can change everything it writes.", "どんな集まりにしたいか、ひとこと書いてください。できた下書きは、すべて直せます。")),
+    el("button", { type: "button", className: "secondary", onclick: run(async () => {
+      state.textContent = say("Writing. This takes about ten seconds.", "書いています。10秒ほどかかります。");
+      const made = await api("/api/draft", { text: idea.value }).finally(() => { state.textContent = ""; }) as { name: string; address: string; description: string; languages: string[]; subjects: string[]; proposals: Proposal[] };
+      if (made.name) name.value = made.name;
+      if (made.address && !typed) { id.value = made.address; showAddress(); }
+      if (made.description) text.set(made.description);
+      languages.set(made.languages); if (made.subjects.length) picker.set(made.subjects);
+      wishes.splice(0, wishes.length, ...(page.board ? made.proposals : []).map((proposal) => ({ proposal, box: el("input", { type: "checkbox", checked: true }) })));
+      asks.replaceChildren(...(wishes.length ? [el("p", {}, say("Not in the list of subjects yet. Checked ones go to the board's operator when you create the site:", "まだ分野の一覧にないものです。チェックしたものは、サイトを作るときに運営へ追加を頼みます。")), ...wishes.map((w) => el("label", { className: "wish" }, w.box, " ", proposed(w.proposal)))] : []));
+      name.focus();
+    }) }, say("Draft with AI", "AIで下書きする")), state);
+  const meetingField = el("div", {}, field(say("Link to your meeting", "会議のURL"), meeting, say("Such as a Zoom or Google Meet link that stays the same. Only people who applied see it, during the session.", "ZoomやGoogle Meetなどの、毎回同じリンクを入れます。申し込んだ人にだけ、開催時間のあいだ見せます。")));
+  const refresh = () => {
+    const own = basic.checked || !offers.rooms;
+    meetingField.hidden = !own; meeting.required = own; meeting.disabled = !own;
+    draft.hidden = asks.hidden = !create || !ai(); request.refresh();
+  };
+  for (const input of [included, basic]) input.addEventListener("change", refresh);
+  refresh();
+  const read = () => ({ ...(missing && request.read().name ? { wanted: request.read().name, wantedNote: request.read().note, wantedProposal: request.read().proposal } : {}), ...(ai() && wishes.length ? { proposals: wishes.filter((w) => w.box.checked).map((w) => w.proposal) } : {}), ...(base ? { id: id.value } : {}), listed: listed.checked, basic: basic.checked, meetingUrl: meeting.disabled ? "" : meeting.value, name: name.value, description: text.get(), languages: languages.get(), timeZone: zone.value, subjects: picker.get() });
   const suggest = el("button", { type: "button", className: "secondary", onclick: run(async () => {
-    const found = (await api(create ? "/api/suggest" : "/api/manage/suggest", { text: `${name.value}\n${text.get()}` })).subjects as { id: string; name: string }[];
+    const found = (await api(create ? "/api/suggest" : "/api/manage/suggest", { text: `${name.value}\n${text.get()}`, basic: basic.checked })).subjects as { id: string; name: string }[];
     suggestions.replaceChildren(...(found.length ? found.map((s) => el("button", { type: "button", className: "secondary", onclick: () => picker.add(s.id) }, `+ ${s.name}`)) : [say("Nothing found. Type a subject instead.", "見つかりません。名前を入力してください。")]));
   }) }, say("Suggest from the description", "説明文から提案")), suggestions = el("div", { className: "options" });
   return { read, fields: [
+    way, create ? draft : null,
     field(say("Name", "集まりの名前"), name), base ? el("label", { className: "field" }, el("span", {}, say("Address of the site", "サイトのアドレス")), id, address) : null, field(say("Description (optional)", "説明（任意）"), text.box),
-    field(say("Subject", "分野"), picker.box, say("Type a word and choose from the list. You can choose more than one.", "言葉を入力して、出てきた候補から選びます。複数選べます。")), suggest, suggestions, missing, field(say("Language you speak there", "使う言語"), languages.box),
+    field(say("Subject", "分野"), picker.box, say("Type a word and choose from the list. You can choose more than one.", "言葉を入力して、出てきた候補から選びます。複数選べます。")), suggest, suggestions, asks, missing, field(say("Language you speak there", "使う言語"), languages.box), meetingField,
     more(field(say("Time zone", "タイムゾーン"), zone),
-      field(say("Meeting address, if you use Zoom or another service", "会議のアドレス（Zoomなど別のサービスを使う場合）"), meeting, say("Usually empty: this site holds the meeting. If you give one and this site has no meeting server, only people who applied see it, during the session.", "ふだんは空のままで、会議はこのサイトで開きます。このサイトに会議サーバーがない場合だけ、申し込んだ人に開催時間のあいだ見せます。")),
       page.board ? el("label", {}, listed, say(` Let people find this gathering on ${new URL(page.board).host}`, ` ${new URL(page.board).host}で探せるようにする`)) : null),
   ] };
 }
@@ -174,7 +229,7 @@ function deletion(group: any, mail: boolean) {
 async function groupView() {
   const data = await api("/api/manage"), group = data.group;
   const reload = () => groupView().catch((error) => { message.textContent = error.message; });
-  const edit = groupForm(group), editing = el("div", {}), wanted = el("input", { type: "text", required: true, maxLength: 60 }), note = el("input", { type: "text", maxLength: 200 });
+  const edit = groupForm(group), editing = el("div", {}), request = subjectRequest(true, "/api/manage/name-subject", () => !!page.offers?.ai && !group.basic);
   const count = (id: string) => data.applications.filter((a: any) => a.event === id);
   /** One person who applied, for the organizer alone. */
   const person = (e: any, a: any) => {
@@ -205,9 +260,9 @@ async function groupView() {
         removal(e, count(e.id), data.now, reload)))),
     el("details", { className: "settings" }, el("summary", {}, say("Settings of the gathering", "集まりの設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
     page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
-      el("p", {}, say("All gatherings choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, you can choose it under Subjects.", "分野は、探す人が見つけやすいように、すべての集まりで共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、「分野」の欄で選べるようになります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", { name: wanted.value, note: note.value }); reload(); }) },
-      field(say("Subject to add", "追加してほしい分野"), wanted), field(say("What it is about (optional)", "どんな分野か（任意）"), note), el("button", {}, say("Ask to add it", "追加を頼む")),
-      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added, you can choose it now", "追加されました。「分野」の欄で選べます") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "",
+      el("p", {}, say("All gatherings choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, your gathering is listed under it by itself.", "分野は、探す人が見つけやすいように、すべての集まりで共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、この集まりの分野にも自動で入ります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", request.read()); reload(); }) },
+      ...request.fields, el("button", {}, say("Ask to add it", "追加を頼む")),
+      data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added", "追加されました") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "",
     deletion(group, data.applications.some((a: any) => a.mailed)));
 }
 

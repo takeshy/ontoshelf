@@ -25,14 +25,15 @@ All data is in `ontoshelf.db`. Copy it while the server is stopped, together wit
 
 ## Be found
 
-Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the facts of your sessions. It holds no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
+Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the subjects and languages of the gathering, and the facts of its coming sessions. It holds no past sessions, no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
 
 ## Meetings and minutes
 
 Choose one:
 
-- **Another service.** Put its address on the manage page. People who applied see it during the session. You write the minutes on the manage page.
+- **Another service.** Give its link when you create the site. Without a meeting server of your own, the site asks for it. People who applied see it during the session. You write the minutes on the manage page.
 - **Mail.** With `RESEND_API_KEY` and `MAIL_FROM`, people who applied hear by mail when they are confirmed, move up from the waiting list or are cancelled, and when a session moves or is called off. Presenters you name get the link. The text is fixed, and nobody is shown an address.
+- **AI for the organizer.** With `OPENAI_API_KEY` and `OPENAI_MODEL`, a few words become a draft of the whole form, and a subject the board does not have yet gets the other names people search for. You pay OpenAI for this. Without a key you type everything yourself.
 - **Your own meeting server.** `npx ontoshelf livekit` writes a folder with LiveKit, a sound recorder and the steps to follow. With `OPENAI_API_KEY`, each recording becomes a draft of the minutes. You can edit the text and the summary, and save them for later. Others see them only after you confirm: members read everything, and you can open the summary alone to everyone.
 
 ## Many gatherings on one server
