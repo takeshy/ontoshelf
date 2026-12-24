@@ -28,7 +28,7 @@ const draw: { [K in keyof Parts]: (args: Parts[K]) => void } = {
       answer: (item, yes) => { (yes ? has : lacks).push(item); show(); },
     });
     show();
-    app.replaceChildren(el("div", { className: "cards compared", style: `max-width:340px;--tone:${toneOf(new URL(group.origin).host.split(".")[0])}` }, card));
+    app.replaceChildren(el("div", { className: "cards asked", style: `max-width:340px;--tone:${toneOf(new URL(group.origin).host.split(".")[0])}` }, card));
   },
   picker({ chosen }) { app.replaceChildren(subjectPicker(chosen).box); },
   confirmation(review) { void confirmDialog(review); },

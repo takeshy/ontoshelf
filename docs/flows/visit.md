@@ -1,7 +1,7 @@
 ---
 type: "Flow"
 title: "訪問（掲示板の中で開く）"
-description: "集まりのサイトを掲示板の枠の中に表示し、掲示板でつないだAIをキーを渡さずに使わせる仕組み。"
+description: "コミュニティのサイトを掲示板の枠の中に表示し、掲示板でつないだAIをキーを渡さずに使わせる仕組み。"
 tags: [flow, visit, iframe, relay]
 sources:
   - id: visit
@@ -22,12 +22,12 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/relay.test.ts"
     title: "tests/relay.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 訪問（掲示板の中で開く）
 
-`/visit/<id>/` は、薄い帯の下に集まりの本物のサイトを `iframe` で表示する。[^visit] 集まりごとにAIをつなぎ直さなくて済むようにするため。
+`/visit/<id>/` は、薄い帯の下にコミュニティの本物のサイトを `iframe` で表示する。[^visit] コミュニティごとにAIをつなぎ直さなくて済むようにするため。
 
 ## AIの中継
 
@@ -39,19 +39,19 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 - 最初の1回は訪問者に許可を求める。30分か40回を超えたら、もう一度聞く。内蔵のモデルは料金がかからないので聞かない。[^visit]
 - 1つの依頼は512KBまで。
-- 提供元とモデルは掲示板側の設定で決まり、集まりは選べない。
+- 提供元とモデルは掲示板側の設定で決まり、コミュニティは選べない。
 
 許可と上限、キーが渡らないことにはテストがある。[^tests]
 
 ## 枠に入れられる相手
 
-集まりのページの `frame-ancestors` は、載っている掲示板だけ。載っていなければ、誰も枠に入れられない。[^app]
+コミュニティのページの `frame-ancestors` は、載っている掲示板だけ。載っていなければ、誰も枠に入れられない。[^app]
 
 ## 枠の中でのログイン
 
-Googleのログイン画面は枠の中で動かない。そのため、ページ全体で集まりのログインへ移り、終わったら `/auth/board` を経て掲示板の同じ場所に戻る。[^common] [^app]
+Googleのログイン画面は枠の中で動かない。そのため、ページ全体でコミュニティのログインへ移り、終わったら `/auth/board` を経て掲示板の同じ場所に戻る。[^common] [^app]
 
-ブラウザが、別のドメインの枠にCookieを渡さないことがある。戻っても未ログインのままなら、集まりのサイトを新しいタブで開く案内を出す。[^common]
+ブラウザが、別のドメインの枠にCookieを渡さないことがある。戻っても未ログインのままなら、コミュニティのサイトを新しいタブで開く案内を出す。[^common]
 
 [^visit]: [board/web/visit.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/visit.ts)
 [^serve]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)

@@ -19,17 +19,17 @@ sources:
   - id: boardapp
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts"
     title: "board/server/app.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # ログイン
 
-Googleとのやりとりは、サーバーの `ORIGIN` でだけ行う。集まりごとのサブドメインには、一度だけ使えるチケットで結果を渡す。リダイレクト先の登録が1つで済む。[^auth]
+Googleとのやりとりは、サーバーの `ORIGIN` でだけ行う。コミュニティごとのサブドメインには、一度だけ使えるチケットで結果を渡す。リダイレクト先の登録が1つで済む。[^auth]
 
 ```mermaid
 sequenceDiagram
   participant V as ブラウザ
-  participant S as 集まりのサイト
+  participant S as コミュニティのサイト
   participant H as ORIGIN
   participant G as Google
   V->>S: /auth/login
@@ -51,8 +51,8 @@ sequenceDiagram
 - チケットは60秒、1回限り。頼んだホストの、頼んだブラウザでしか使えない。[^auth]
 - セッションは30日。Cookieの値そのものは保存せず、ハッシュで引く。[^auth]
 - ログイン後の行き先は、同じサイトの中のパスだけ。[^auth]
-- 集まりのサイトでログアウトすると、`ORIGIN` 側もログアウトする。残すと、次に誰なのかを聞かずに入れてしまうため。[^web]
-- Cookieの名前は、掲示板が `ob_`、集まりが `om_` で始まる。同じホストの別ポートでも混ざらない。[^boardapp] [^app]
+- コミュニティのサイトでログアウトすると、`ORIGIN` 側もログアウトする。残すと、次に誰なのかを聞かずに入れてしまうため。[^web]
+- Cookieの名前は、掲示板が `ob_`、コミュニティが `om_` で始まる。同じホストの別ポートでも混ざらない。[^boardapp] [^app]
 
 有効期限と1回限りであることにはテストがある。[^tests]
 

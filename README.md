@@ -2,29 +2,31 @@
 
 English | [日本語](README.ja.md)
 
-An open-source platform for online gatherings that meet more than once: study groups, seminar series, regular talks. Every gathering gets its own site and AI agent, connected by a central board to **find, compare, apply, meet online, and keep minutes** in one seamless flow.
+An open-source platform for online gatherings that meet more than once: study groups, seminar series, regular talks. Every gathering gets its own site and AI agent, connected by a central board to **find, ask, apply, meet online, and keep minutes** in one seamless flow.
 
 Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) and live at https://ontoshelf.com (the demo gatherings and people are fictional).
 
 > **Key idea — No AI cost for organizers to answer visitors, your choice of AI (or free built-in Nano) for visitors**
 > - **For organizers:** Every gathering gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**. (Drafting minutes from a recording is optional. It uses an OpenAI key on the server, and whoever runs the server pays for it.)
-> - **For visitors:** Bring your own preferred AI (API key / OpenRouter, etc.) to search, compare, and ask questions across gatherings—or **pay nothing by using Gemini Nano**, the model built right into desktop Chrome (no key required).
+> - **For visitors:** Bring your own preferred AI (API key / OpenRouter, etc.) to search and to ask questions across gatherings—or **pay nothing by using Gemini Nano**, the model built right into desktop Chrome (no key required).
 > - **Keys stay in your browser:** All agents run client-side in the visitor's browser, so API keys never reach any server.
 
 ## What It Does
 
 ### 1. Find a Gathering
-Search and browsing on the start page require no AI key and no sign-in. Ask the AI guide in your own words and it picks up to three upcoming sessions. Subjects share a single ID across languages and spellings, and search traverses broader and narrower subjects.
+Search and browsing on the start page require no AI key and no sign-in. Ask the AI guide in your own words and it lists the gatherings that match, each with its next session, seats and things to bring. The board answers questions about coming sessions from its own copy of what gatherings publish. Subjects share a single ID across languages and spellings, and search traverses broader and narrower subjects.
 
-<img src="board/web/static/lp/find-en.webp" width="520" alt="The AI guide suggesting three upcoming gatherings with Details and Apply buttons">
+<img src="board/web/static/lp/find-en.webp" width="520" alt="The AI guide listing matching gatherings with Details and Apply buttons">
 
-### 2. Compare With Clear Reasons
-With the visitor's permission, the comparison page's agent asks each gathering's agent directly. Only typed facts pass between them inside the browser, and rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) evaluate each session as **fits**, **does not fit**, or **undecided** with explicit reasons. Unspecified requirements stay "unknown", and the page asks you directly when only you can answer.
+### 2. Pick Some and Ask Them
+Tick up to three gatherings and ask: what they covered before, what their public minutes say, how full the next session is. With the visitor's permission, the board's agent asks each gathering's own agent, and the page shows each answer as that gathering gave it.
 
-<img src="board/web/static/lp/compare-en.webp" width="560" alt="Two gatherings compared side by side with pass/fail reasons">
+The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell.
+
+<img src="board/web/static/lp/ask-en.webp" width="396" alt="A gathering's answer: past sessions, topics covered and a public summary">
 
 ### 3. Apply Safely in Person
-Every candidate on the board—whether on a card or under a chat answer—has **Details** and **Apply** buttons. Clicking **Apply** (or asking the comparison agent to apply) opens a small window of the gathering's own site so you sign in with Google and confirm yourself. The AI never applies on your behalf.
+Every candidate on the board—whether on a card or under a chat answer—has **Details** and **Apply** buttons. Clicking **Apply** opens a small window of the gathering's own site so you sign in with Google and confirm yourself. The AI never applies on your behalf.
 
 - Add a few words when applying (the attendee list is public only if the organizer opts in, and shows only people who were informed when they applied)
 - Optional presenter slots on top of regular capacity—organizers can invite presenters by Google email (hidden from others) or leave slots open for volunteers
@@ -55,15 +57,15 @@ OntoShelf is split into **two servers**:
 
 | Server | What it does | Who runs it |
 | --- | --- | --- |
-| **Board** `board/` | AI guide, search, comparison, public catalog (`llms.txt`), subject vocabulary | An operator |
+| **Board** `board/` | AI guide, search, questions to gatherings, public catalog (`llms.txt`), subject vocabulary | An operator |
 | **Gathering** [`packages/ontogather/`](packages/ontogather/README.md) | Gathering site, agent, sign-in, applications, meetings with audio recording (LiveKit), minutes (npm package) | An organizer, or an operator hosting many gatherings |
 
 ```mermaid
 flowchart LR
   subgraph Browser["Visitor's Browser (AI key never leaves here)"]
-    BoardAgent["Board Agent\n(Guide & Compare)"]
+    BoardAgent["Board Agent\n(Guide & Ask)"]
     GroupAgent["Group Agent\n(Q&A & Apply)"]
-    BoardAgent <-->|"Typed facts only\n(with permission)"| GroupAgent
+    BoardAgent <-->|"Past sessions, public summaries, seats\n(with permission)"| GroupAgent
   end
 
   BoardServer["Board Server (board/)"]
@@ -76,9 +78,9 @@ flowchart LR
   Browser -->|"Direct request"| LLM
 ```
 
-- **No organizer AI cost for visitor chat & user's choice of AI:** Agents run in the visitor's browser using either their own preferred AI key or—at zero cost—the built-in desktop Chrome model (Gemini Nano, no key needed). Organizers never pay for visitor chat/assistant usage, and API keys never reach any server. The built-in model only converts a sentence into structured fields; the page then runs the same actions and rules and replies in fixed text. (The gathering server's optional OpenAI key is used solely for generating minutes and suggesting subjects to organizers, and is billed to whoever runs that server.)
+- **No organizer AI cost for visitor chat & user's choice of AI:** Agents run in the visitor's browser using either their own preferred AI key or—at zero cost—the built-in desktop Chrome model (Gemini Nano, no key needed). Organizers never pay for visitor chat/assistant usage, and API keys never reach any server. The built-in model only converts a sentence into structured fields; the page then runs the same actions and rules and replies in fixed text. (The gathering server's optional OpenAI key is used solely to help organizers: drafting a new gathering, its subjects and the minutes, and is billed to whoever runs that server.)
 - **Keys stay on the board when visiting a gathering:** Opening a gathering from the board displays its site under a thin bar. Its assistant uses the AI connected on the board without ever seeing the key—the gathering site hands its request to the board, which asks the visitor once and forwards it to the provider (re-confirming after 40 requests in 30 minutes). A gathering site can only be framed by the board it is listed on.
-- **Only typed session facts are shared:** A gathering's site publishes session facts at `/ontoshelf.json` and notifies the board on changes. The board lists only sites whose organizer chose it, and re-reads them every 10 minutes. Members, minutes, and organizer-written descriptions are never passed to the board or other agents.
+- **Only what is public leaves a gathering:** A gathering's site publishes session facts at `/ontoshelf.json` and notifies the board on changes. The board lists only sites whose organizer chose it, and re-reads them every 10 minutes. When a visitor asks a gathering from the board, its agent hands over past sessions, seat counts, talks, and the minutes summaries the organizer made public. The page shows summaries and talks as they are; the asking model never reads them. Members, full minutes, and other summaries stay on the gathering's own site.
 
 ---
 
@@ -132,7 +134,7 @@ npm run check:package                                                     # Pack
 npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Contest verification (uses stub model, no cost)
 ```
 
-`check:site` runs the contest's verification against the start page, comparison page, and two gathering sites at once.
+`check:site` runs the contest's verification against the start page, asking page, and two gathering sites at once.
 
 ### Repository Layout
 
@@ -155,14 +157,14 @@ npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Con
 - The chat widget comes from the English-only reference runtime; `shared/web/chat-ja.ts` translates it from the outside, and `tests/chat.test.ts` catches stale translations when the runtime changes.
 
 #### Visual Design
-- Black on white with a single highlighter colour: yellow for the board, and a deterministic per-group colour derived from its ID (`shared/tone.ts`) shared across the gathering's site and the comparison page.
+- Black on white with a single highlighter colour: yellow for the board, and a deterministic per-group colour derived from its ID (`shared/tone.ts`) shared across the gathering's site and the asking page.
 - Single stylesheet (`shared/web/static/styles.css`); the chat widget is styled purely via CSS without modifying its code.
 - Headings use Gabarito and body text uses Hanken Grotesk (both SIL OFL 1.1), copied to `dist/assets/fonts/` during build with no external font requests. Japanese text uses system fonts.
 
 #### Design Decisions
 - A gathering's members are its organizer and everyone who has applied to any of its sessions.
 - A session without a capacity or closing time accepts no applications.
-- Seat counts on the board reflect its last fetch; comparing and applying always check the gathering's site directly.
+- Seat counts on the board reflect its last fetch; asking about seats and applying always check the gathering's site directly.
 - A site that does not respond for a day drops out of search until it responds again. A site taken down by the operator stays unlisted until restored.
 - The board and gathering servers each run on a single machine.
 - Organizers can delete individual sessions or an entire gathering. When a gathering is deleted, only its address and owner ID are retained so the board drops it and no one else can claim the address. Recordings are deleted after 30 days like all others.

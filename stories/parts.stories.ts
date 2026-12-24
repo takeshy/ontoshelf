@@ -16,10 +16,10 @@ export const JudgementDoesNotFit = page(part("judgement", { facts: event, reques
 export const JudgementUndecided = page(part("judgement", { facts: event, request: wish }));
 export const JudgementOfAnApplication = page(part("judgement", { facts: event, applied: false }));
 
-export const ComparedFits = page(part("card", { group: { name: circle.name, origin }, facts: { ...event, requires: [] }, request: wish }));
-export const ComparedUndecided = page(part("card", { group: { name: circle.name, origin }, facts: event, request: wish }));
-export const ComparedDoesNotFit = page(part("card", { group: { name: circle.name, origin }, facts: facts(coming[1]), request: wish }));
-export const ComparedNoFacts = page(part("card", { group: night }));
+export const AskedFits = page(part("card", { group: { name: circle.name, origin }, facts: { ...event, requires: [] }, request: wish }));
+export const AskedUndecided = page(part("card", { group: { name: circle.name, origin }, facts: event, request: wish }));
+export const AskedDoesNotFit = page(part("card", { group: { name: circle.name, origin }, facts: facts(coming[1]), request: wish }));
+export const AskedNoFacts = page(part("card", { group: night }));
 
 export const SubjectPicker = page(part("picker", { chosen: ["typescript", "type-guards"] }));
 

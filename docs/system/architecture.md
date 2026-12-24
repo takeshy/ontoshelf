@@ -28,9 +28,9 @@ sources:
   - id: boardindex
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts"
     title: "board/server/index.ts"
-  - id: compare
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
-    title: "board/web/compare.ts"
+  - id: ask
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
+    title: "board/web/ask.ts"
   - id: judge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
     title: "shared/judge.ts"
@@ -43,7 +43,7 @@ sources:
   - id: helpers
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/helpers.ts"
     title: "tests/helpers.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # アーキテクチャ
@@ -52,7 +52,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 
 ## 層
 
-| 層 | 集まり（`packages/ontogather`） | 掲示板（`board`） | 共通（`shared`） |
+| 層 | コミュニティ（`packages/ontogather`） | 掲示板（`board`） | 共通（`shared`） |
 | --- | --- | --- | --- |
 | 起動と定期処理 | `server/cli.ts`、`start.ts` | `server/index.ts` | |
 | HTTPの入口 | `server/app.ts` | `server/app.ts` | `server/web.ts`、`auth.ts` |
@@ -100,7 +100,7 @@ flowchart TB
 
 1. ブラウザが `POST /api/events/<回>/apply` を送る。`WebServer` が `Host` からサイトを決め、`Origin` を確かめる。[^web]
 2. `Events.apply` が1つの取引の中で、読み、判定し、書く。[^events]
-3. 書けたら `service.changed(group)` が、その集まりに「掲示板に未連絡」の印を付ける。申し込みはここで完了する。
+3. 書けたら `service.changed(group)` が、そのコミュニティに「掲示板に未連絡」の印を付ける。申し込みはここで完了する。
 4. 5秒ごとの `tellBoard` が掲示板の `/open/sites` に、サイトのアドレスだけを送る。[^start] [^service]
 5. 掲示板が `/ontoshelf.json` を読み、検証し、検索とカタログの関係する部分を作り直す。[^board]
 
@@ -113,8 +113,8 @@ flowchart TB
 | 通り道 | 使う場面 | 受け取る側の検証 |
 | --- | --- | --- |
 | `/ontoshelf.json` | 掲示板の検索とカタログ | `readFeed` と `readFacts`[^facts] |
-| 窓口の `get_event_facts` | [比較](../flows/compare.md)。隠れた枠を通り、チャットには出ない | 比較ページの `readFacts`[^compare] |
-| `/api/facts` | 集まり自身のページとアシスタント | なし（同じサイトのため） |
+| 窓口の `get_event_facts` | [質問](../flows/ask.md)。隠れた枠を通り、チャットには出ない | 質問のページの `readDetails`（`shared/web/details.ts`）[^ask] |
+| `/api/facts` | コミュニティ自身のページとアシスタント | なし（同じサイトのため） |
 
 ## 判定が動く場所
 
@@ -122,9 +122,9 @@ flowchart TB
 
 | 場所 | 使う事実 | 結果の役割 |
 | --- | --- | --- |
-| 集まりサーバーの `apply` | 保存している本当の値 | 席を渡すかを決める |
-| 集まりの画面、窓口 | 公開している値 | 何を見せ、どのボタンを出すか |
-| 掲示板の画面 | 集まりから届いた値か、掲示板の写し | 候補の比較 |
+| コミュニティサーバーの `apply` | 保存している本当の値 | 席を渡すかを決める |
+| コミュニティの画面、窓口 | 公開している値 | 何を見せ、どのボタンを出すか |
+| 掲示板の画面 | コミュニティから届いた値か、掲示板の写し | 候補の判定 |
 
 席を決めるのはサーバーだけで、ブラウザの判定は案内にすぎない。
 
@@ -135,8 +135,8 @@ flowchart TB
 | メモリにあるもの | 再起動のあと |
 | --- | --- |
 | 掲示板が読んだ事実、検索のキー、カタログ | 全サイトを読み直して作る[^boardindex] |
-| 掲示板に未連絡の印 | 全部の集まりに付け直す[^service] |
-| 集まりの一覧の写し | 読み直す。動作中も30秒より古ければ読み直す[^service] |
+| 掲示板に未連絡の印 | 全部のコミュニティに付け直す[^service] |
+| コミュニティの一覧の写し | 読み直す。動作中も30秒より古ければ読み直す[^service] |
 | メール送信中、議事録作成中の印 | 保存してあるメールと回から続ける[^mail] [^meeting] |
 | 回数制限の数 | 0に戻る |
 
@@ -150,7 +150,7 @@ flowchart TB
 [^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)
 [^board]: [board/server/board.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/board.ts)
 [^boardindex]: [board/server/index.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts)
-[^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
+[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)

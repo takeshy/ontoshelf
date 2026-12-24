@@ -6,12 +6,13 @@ import { zoned } from "../../../shared/time.ts";
 
 // Every group and person here is fictional.
 export const DEV_PEOPLE = [
-  { email: "olivia@example.com", name: "Olivia Organizer", role: { en: "runs the demo gatherings", ja: "デモの集まりの主催" } },
+  { email: "olivia@example.com", name: "Olivia Organizer", role: { en: "runs the demo gatherings", ja: "デモのコミュニティの主催" } },
   { email: "max@example.com", name: "Max Member", role: { en: "has applied before", ja: "申し込んだことがある人" } },
   { email: "nina@example.com", name: "Nina Newcomer", role: { en: "has not applied yet", ja: "まだ申し込んでいない人" } },
 ];
 
-interface Past { id: string; title: string; daysAgo: number; topics: string[]; summary: string; quotes?: Record<string, string>; transcript?: [string, string, string][] }
+/** `open`: everyone may read the summary. */
+interface Past { open?: true; id: string; title: string; daysAgo: number; topics: string[]; summary: string; quotes?: Record<string, string>; transcript?: [string, string, string][] }
 /** Without `inDays`, a session comes a week after the one before it. */
 interface Next { id: string; title: string; inDays?: number; hours?: number; capacity?: number; registered?: number; deadline?: false; level?: string[] | null; requires?: string[] | null; subjects?: string[]; format?: string; presenters?: number; openMembers?: true }
 /** `edition` is that of the texts, 1 unless given. With a higher number, a demo group that is there gets the new ones, over what it has. */
@@ -19,6 +20,7 @@ interface Demo { edition?: number; group: Omit<Group, "owner" | "demo" | "listed
 
 const DEMOS: Demo[] = [
   {
+    edition: 2,
     group: {
       id: "ts-circle", name: "TypeScript Circle", timeZone: "Europe/London", languages: ["en"], subjects: ["typescript"],
     },
@@ -28,7 +30,7 @@ const DEMOS: Demo[] = [
         summary: "We modelled a payment as a union of two shapes.\nWe narrowed it with typeof, in and a type guard function.\nWe stopped before generics, which open the next session.",
         quotes: { "type-guards": "This function is a type guard: after it returns true, the compiler knows which shape it is." },
         transcript: [["00:04", "Speaker 1", "Today we take one value that can have two shapes."], ["12:40", "Speaker 2", "This function is a type guard: after it returns true, the compiler knows which shape it is."], ["41:15", "Speaker 1", "We stop here. Generics come next time."]] },
-      { id: "ts-circle-2", title: "Session 2: Generics without fear", daysAgo: 14, topics: ["generics"],
+      { id: "ts-circle-2", open: true, title: "Session 2: Generics without fear", daysAgo: 14, topics: ["generics"],
         summary: "We wrote a generic first() and gave it a constraint with extends.\nWe compared a generic with a union.\nWe stopped at default type parameters.",
         quotes: { generics: "The caller chooses T, and the function keeps the promise." } },
     ],
@@ -44,13 +46,14 @@ const DEMOS: Demo[] = [
     ],
   },
   {
+    edition: 2,
     group: {
       id: "type-night", name: "Type Night", timeZone: "America/New_York", languages: ["en"], subjects: ["typescript", "type-systems"],
     },
     hour: 20,
     past: [
       { id: "type-night-1", title: "Night 1: Discriminated unions", daysAgo: 20, topics: ["union-types"], summary: "We solved five puzzles on discriminated unions and exhaustive checks." },
-      { id: "type-night-2", title: "Night 2: Mapped and conditional types", daysAgo: 6, topics: ["conditional-types", "generics"], summary: "We rebuilt Pick, Omit and ReturnType." },
+      { id: "type-night-2", open: true, title: "Night 2: Mapped and conditional types", daysAgo: 6, topics: ["conditional-types", "generics"], summary: "We rebuilt Pick, Omit and ReturnType." },
     ],
     next: [
       { id: "type-night-3", title: "Night 3: Inference puzzles", inDays: 6, capacity: 30, registered: 8, level: ["intermediate", "advanced"], format: "discussion" },
@@ -63,6 +66,7 @@ const DEMOS: Demo[] = [
     ],
   },
   {
+    edition: 2,
     group: { id: "rust-evenings", name: "Rust Evenings", timeZone: "Europe/Berlin", languages: ["en", "de"], subjects: ["rust"] },
     hour: 18, past: [],
     next: [
@@ -75,10 +79,10 @@ const DEMOS: Demo[] = [
     ],
   },
   {
-    edition: 2,
+    edition: 3,
     group: { id: "python-asa", name: "Morning Python", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["python"] },
     hour: 7,
-    past: [{ id: "python-asa-1", title: "Session 1: Lists and dictionaries", daysAgo: 10, topics: ["python"], summary: "We chose between lists and dictionaries for a household budget.\nWe stopped just before list comprehensions." }],
+    past: [{ id: "python-asa-1", open: true, title: "Session 1: Lists and dictionaries", daysAgo: 10, topics: ["python"], summary: "We chose between lists and dictionaries for a household budget.\nWe stopped just before list comprehensions." }],
     next: [
       { id: "python-asa-2", title: "Session 2: List comprehensions", inDays: 4, hours: 1, capacity: 10, registered: 4 },
       { id: "python-asa-3", title: "Session 3: Reading a file", inDays: 18, hours: 1, capacity: 10, registered: 0 },
@@ -89,10 +93,10 @@ const DEMOS: Demo[] = [
     ],
   },
   {
-    edition: 3,
+    edition: 4,
     group: { id: "jazz-kenban", name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["jazz-piano"] },
     hour: 20,
-    past: [{ id: "jazz-kenban-1", title: "Session 1: Two-five-one", daysAgo: 12, topics: ["jazz-harmony"], summary: "We played the chords of a two-five-one in three keys." }],
+    past: [{ id: "jazz-kenban-1", open: true, title: "Session 1: Two-five-one", daysAgo: 12, topics: ["jazz-harmony"], summary: "We played the chords of a two-five-one in three keys." }],
     next: [
       { id: "jazz-kenban-2", title: "Session 2: Left-hand chords", inDays: 9, capacity: 8, registered: 5, requires: ["Keyboard or piano"], deadline: false },
       { id: "jazz-kenban-3", title: "Session 3: First steps in improvising", inDays: 23, capacity: 8, registered: 0, requires: ["Keyboard or piano"], subjects: ["improvisation"] },
@@ -103,7 +107,7 @@ const DEMOS: Demo[] = [
     ],
   },
   {
-    edition: 2,
+    edition: 3,
     group: { id: "nihongo-n2", name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
     hour: 21, past: [],
     next: [
@@ -138,22 +142,26 @@ export async function seed(app: App) {
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);
     const common = { level: ["beginner"], requires: ["Laptop", "Node.js 24"], format: "hands-on" };
     if (base.id !== "ts-circle") common.requires = ["Laptop"];
-    const confirm = async (id: string, m: Pick<Past, "topics" | "summary" | "quotes" | "transcript">) => {
+    const confirm = async (id: string, m: Pick<Past, "topics" | "summary" | "quotes" | "transcript" | "open">) => {
       await store.put("minutes", id, {
         event: id, group: group.id, status: "draft", origin: m.transcript ? "recording" : "typed", summary: m.summary,
         transcript: (m.transcript || []).map(([time, speaker, words]) => ({ at: time, speaker, text: words })),
         topics: m.topics.map((subject) => ({ words: service.subjects.label(subject), subject, ...(m.quotes?.[subject] ? { quote: m.quotes[subject] } : {}) })),
       });
-      await events.saveMinutes(group, id, { topics: m.topics, summary: m.summary }, "confirmed");
+      await events.saveMinutes(group, id, { topics: m.topics, summary: m.summary, open: !!m.open }, "confirmed");
     };
     // Minutes someone typed get the new words too. Those from a recording are what was really said.
     const reword = async (id: string, m?: Pick<Past, "topics" | "summary">) => {
       const there = m && await store.get("minutes", id);
       if (there?.origin === "typed") await events.saveMinutes(group, id, { topics: m!.topics, summary: m!.summary }, there.status);
     };
+    const show = async (p: Past) => {
+      const there = p.open && await store.get("minutes", p.id);
+      if (there && there.status === "confirmed" && there.summary && !there.open) await store.put("minutes", p.id, { ...there, open: true });
+    };
     for (const p of past) {
       if (found) {
-        if (renew && await store.get("event", p.id)) { await events.change(group, p.id, (e) => ({ ...e, title: p.title, description: text(p.id), requires: common.requires })); await reword(p.id, p); }
+        if (renew && await store.get("event", p.id)) { await events.change(group, p.id, (e) => ({ ...e, title: p.title, description: text(p.id), requires: common.requires })); await reword(p.id, p); await show(p); }
         continue;
       }
       await events.create(group, { ...common, title: p.title, description: text(p.id), starts_at: at(-p.daysAgo), ends_at: at(-p.daysAgo, 2), capacity: 20, deadline: at(-p.daysAgo, -3), subjects: p.topics }, p.id);

@@ -39,7 +39,7 @@ export interface MatchRequest {
   busy?: { start: string; end: string }[];
 }
 
-/** Passed from the top page to the comparison page through sessionStorage. */
+/** Passed from the top page to the page that asks through sessionStorage. */
 export interface Conditions {
   subject?: string;
   language?: string;

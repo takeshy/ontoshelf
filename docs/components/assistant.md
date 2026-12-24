@@ -34,7 +34,7 @@ sources:
   - id: chatja
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/chat-ja.ts"
     title: "shared/web/chat-ja.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # アシスタント（ブラウザ内のエージェント）
@@ -43,7 +43,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 載っているページ
 
-掲示板のトップ（案内役）、比較ページ（比較役）、集まりのトップ（その会のアシスタント）の3種類。回のページにはなく、代わりに申し込みの操作がある。
+掲示板のトップ（案内役）、質問のページ（質問役）、コミュニティのトップ（その会のアシスタント）の3種類。回のページにはなく、代わりに申し込みの操作がある。
 
 サーバーはエージェントを動かさず、定義だけを公開する。`agent-manifest.json` と `<名前>.network.json` に、指示文、使える道具、聞いてよい相手を書く。[^agentic] 道具の一覧は[エージェントの操作](../interfaces/agent-actions.md)。
 
@@ -53,7 +53,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | --- | --- |
 | 訪問者のキー | ブラウザから提供元へ直接送る。既定の接続先はOtari |
 | このパソコンのAI | Chrome内蔵のGemini Nano。キー不要 |
-| 掲示板でつないだAI | 掲示板の中で集まりを開いたとき。依頼だけを掲示板に渡す（[訪問](../flows/visit.md)） |
+| 掲示板でつないだAI | 掲示板の中でコミュニティを開いたとき。依頼だけを掲示板に渡す（[訪問](../flows/visit.md)） |
 
 どこのキーか分からないものは、訪問者が選ぶまでどこにも送らない。[^settings]
 

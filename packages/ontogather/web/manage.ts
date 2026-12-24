@@ -66,11 +66,11 @@ function groupForm(group: any, create = false, base?: string) {
   // Before the site exists, the request goes along with the form. Later the manage page has a form for it.
   const request = subjectRequest(false, "/api/name-subject", ai);
   const missing = create && page.board ? el("details", {}, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
-    el("p", {}, say("Choose the closest subject above for now, and write the one you want here. The board's operator gets your request when you create the site. Once it is added, your gathering is listed under it by itself.", "まず上の欄で、いちばん近い分野を選んでください。追加してほしい分野をここに書くと、サイトを作るときに運営へ届きます。追加されると、この集まりの分野にも自動で入ります。")),
+    el("p", {}, say("Choose the closest subject above for now, and write the one you want here. The board's operator gets your request when you create the site. Once it is added, your gathering is listed under it by itself.", "まず上の欄で、いちばん近い分野を選んでください。追加してほしい分野をここに書くと、サイトを作るときに運営へ届きます。追加されると、このコミュニティの分野にも自動で入ります。")),
     ...request.fields) : null;
   // The AI's idea for the whole form. Each subject it misses in the list is asked for only if the organizer leaves it checked.
   const idea = el("textarea", { rows: 2, maxLength: 2000, placeholder: say("e.g. A weekly evening for beginners to learn TypeScript types together", "例：初心者が集まって、週1回TypeScriptの型を学ぶ会") }), asks = el("div", {}), state = el("span", { className: "note", role: "status" }), wishes: { box: HTMLInputElement; proposal: Proposal }[] = [];
-  const draft = el("section", { className: "draft" }, field(say("Let AI fill in the form", "AIに下書きを頼む"), idea, say("Write in a few words what you want to do. You can change everything it writes.", "どんな集まりにしたいか、ひとこと書いてください。できた下書きは、すべて直せます。")),
+  const draft = el("section", { className: "draft" }, field(say("Let AI fill in the form", "AIに下書きを頼む"), idea, say("Write in a few words what you want to do. You can change everything it writes.", "どんなコミュニティにしたいか、ひとこと書いてください。できた下書きは、すべて直せます。")),
     el("button", { type: "button", className: "secondary", onclick: run(async () => {
       state.textContent = say("Writing. This takes about ten seconds.", "書いています。10秒ほどかかります。");
       const made = await api("/api/draft", { text: idea.value }).finally(() => { state.textContent = ""; }) as { name: string; address: string; description: string; languages: string[]; subjects: string[]; proposals: Proposal[] };
@@ -97,7 +97,7 @@ function groupForm(group: any, create = false, base?: string) {
   }) }, say("Suggest from the description", "説明文から提案")), suggestions = el("div", { className: "options" });
   return { read, fields: [
     way, create ? draft : null,
-    field(say("Name", "集まりの名前"), name), base ? el("label", { className: "field" }, el("span", {}, say("Address of the site", "サイトのアドレス")), id, address) : null, field(say("Description (optional)", "説明（任意）"), text.box),
+    field(say("Name", "コミュニティの名前"), name), base ? el("label", { className: "field" }, el("span", {}, say("Address of the site", "サイトのアドレス")), id, address) : null, field(say("Description (optional)", "説明（任意）"), text.box),
     field(say("Subject", "分野"), picker.box, say("Type a word and choose from the list. You can choose more than one.", "言葉を入力して、出てきた候補から選びます。複数選べます。")), suggest, suggestions, asks, missing, field(say("Language you speak there", "使う言語"), languages.box), meetingField,
     more(field(say("Time zone", "タイムゾーン"), zone),
       page.board ? el("label", {}, listed, say(` Let people find this gathering on ${new URL(page.board).host}`, ` ${new URL(page.board).host}で探せるようにする`)) : null),
@@ -152,13 +152,14 @@ function applying(e: any, now: number): string {
   if (e.registered >= e.capacity) return say("Full. More people can join the waiting list.", "満席です。キャンセル待ちを受付中");
   return say("People can apply", "申し込みを受付中");
 }
-/** The link to send to people. */
-function invite(url: string, first: boolean) {
+/** A link to send, with a button that copies it. */
+function linkBox(url: string, text: string) {
   const link = el("input", { type: "text", readOnly: true, value: url, "aria-label": say("Link to send", "送るリンク"), onfocus: () => link.select() }), copy = el("button", { type: "button", className: "secondary", onclick: async () => {
     try { await navigator.clipboard.writeText(url); copy.textContent = say("Copied", "コピーしました"); } catch { link.focus(); }
   } }, say("Copy", "コピー"));
-  return el("div", { className: "invite" }, el("p", {}, !first ? say("Link to send to people", "参加者に送るリンク") : say("Send this link to people. They sign in, apply, and join the meeting from the same page.", "このリンクを参加者に送ってください。参加者は同じページで、ログイン、申し込み、会議への入室ができます。")), el("div", {}, link, copy));
+  return el("div", { className: "invite" }, el("p", {}, text), el("div", {}, link, copy));
 }
+const invite = (url: string, first: boolean) => linkBox(url, !first ? say("Link to send to people", "参加者に送るリンク") : say("Send this link to people. They sign in, apply, and join the meeting from the same page.", "このリンクを参加者に送ってください。参加者は同じページで、ログイン、申し込み、会議への入室ができます。"));
 
 /** One form for the minutes: the full text, the summary made from it, the topics, and who may read the summary. */
 function minutesBox(event: any, minutes: any, summarize: boolean, now: number, reload: () => Promise<void>) {
@@ -213,9 +214,9 @@ function removal(event: any, applied: any[], now: number, reload: () => void) {
 
 /** Deleting cannot be undone, so the organizer types the name first. */
 function deletion(group: any, mail: boolean) {
-  const name = el("input", { type: "text", autocomplete: "off" }), button = el("button", { className: "danger", disabled: true }, say("Delete this gathering for good", "この集まりを完全に消す"));
+  const name = el("input", { type: "text", autocomplete: "off" }), button = el("button", { className: "danger", disabled: true }, say("Delete this gathering for good", "このコミュニティを完全に消す"));
   name.addEventListener("input", () => { button.disabled = name.value.trim() !== group.name; });
-  return el("details", {}, el("summary", {}, say("Delete this gathering", "集まりを消す")), el("form", { className: "panel", onsubmit: run(async () => {
+  return el("details", {}, el("summary", {}, say("Delete this gathering", "コミュニティを消す")), el("form", { className: "panel", onsubmit: run(async () => {
     location.assign((await api("/api/manage/delete", { name: name.value })).next);
     await new Promise((done) => setTimeout(done, 10_000));
   }) }, el("div", {}, el("p", {}, say("This cannot be undone.", "元には戻せません。")), el("ul", {},
@@ -258,9 +259,10 @@ async function groupView() {
         el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: form(e) }, say("Change", "変更"))),
         e.starts_ms <= data.now ? minutesBox(e, data.minutes.find((m: any) => m.event === e.id), data.summarize, data.now, reload) : null,
         removal(e, count(e.id), data.now, reload)))),
-    el("details", { className: "settings" }, el("summary", {}, say("Settings of the gathering", "集まりの設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
+    data.ask ? el("section", { className: "panel" }, el("h2", {}, say("A link to ask your gathering", "コミュニティに質問できるリンク")), linkBox(data.ask, say("Put this link on your blog or in a post. People ask about past sessions, the summaries you made public and free seats, with their own AI. It costs you nothing.", "ブログやSNSに貼ってください。開いた人は、過去の回、一般公開した要約、参加の状況を、自分のAIで質問できます。主催の費用はかかりません。"))) : "",
+    el("details", { className: "settings" }, el("summary", {}, say("Settings of the gathering", "コミュニティの設定を変える")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/group", edit.read()); reload(); }) }, ...edit.fields, el("button", {}, say("Save", "保存")))),
     page.board ? el("details", { open: data.requests.length > 0 }, el("summary", {}, say("Your subject is not in the list?", "選びたい分野が一覧にないとき")),
-      el("p", {}, say("All gatherings choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, your gathering is listed under it by itself.", "分野は、探す人が見つけやすいように、すべての集まりで共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、この集まりの分野にも自動で入ります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", request.read()); reload(); }) },
+      el("p", {}, say("All gatherings choose from one shared list of subjects, so that visitors can find them. If yours is missing, ask the board's operator to add it. Once it is added, your gathering is listed under it by itself.", "分野は、探す人が見つけやすいように、すべてのコミュニティで共通の一覧から選びます。一覧にない分野は、掲示板の運営に追加を頼めます。追加されると、このコミュニティの分野にも自動で入ります。")), el("form", { className: "panel", onsubmit: run(async () => { await api("/api/manage/subject-requests", request.read()); reload(); }) },
       ...request.fields, el("button", {}, say("Ask to add it", "追加を頼む")),
       data.requests.length ? el("ul", {}, ...data.requests.map((r: any) => el("li", {}, `${r.name}: ${r.added ? say("added", "追加されました") : say("waiting for the operator", "運営の確認待ち")} `, el("button", { type: "button", className: "secondary", onclick: run(async () => { await api("/api/manage/subject-requests", { withdraw: r.id }); reload(); }) }, say("Remove", "消す"))))) : null)) : "",
     deletion(group, data.applications.some((a: any) => a.mailed)));
@@ -268,8 +270,8 @@ async function groupView() {
 
 async function newView() {
   const form = groupForm({}, true, page.base), who = await showAccount();
-  app.replaceChildren(el("h1", {}, say("Run a gathering", "集まりを開く")), el("p", { className: "lead" }, say("Name, address and subject are enough. You can change the rest later.", "名前、アドレス、分野を決めれば作れます。ほかはあとから変えられます。")), message,
-    who.groups?.length ? el("section", { className: "panel" }, el("h2", {}, say("Your gatherings", "あなたの集まり")), el("ul", {}, ...who.groups.map((g) => el("li", {}, el("a", { href: g.url }, g.name))))) : "",
+  app.replaceChildren(el("h1", {}, say("Run a gathering", "コミュニティを開く")), el("p", { className: "lead" }, say("Name, address and subject are enough. You can change the rest later.", "名前、アドレス、分野を決めれば作れます。ほかはあとから変えられます。")), message,
+    who.groups?.length ? el("section", { className: "panel" }, el("h2", {}, say("Your gatherings", "あなたのコミュニティ")), el("ul", {}, ...who.groups.map((g) => el("li", {}, el("a", { href: g.url }, g.name))))) : "",
     el("form", { className: "panel", onsubmit: run(async () => {
       location.assign((await api("/api/groups", form.read())).url);
       // The new page takes a moment to open. Until then the button stays off.

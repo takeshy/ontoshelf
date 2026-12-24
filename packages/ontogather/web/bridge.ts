@@ -2,7 +2,19 @@ import { judgeApplication, onlyFull, refusal } from "../../../shared/judge.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { ActionContext, Actions } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, me, page, say, signInUrl, when } from "../../../shared/web/common.ts";
+import { DETAILS_KEY, MOST_SESSIONS, type Notes } from "../../../shared/web/details.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
+
+/** Reads as someone who is not signed in, so that nothing meant for members leaves this site. */
+async function publicly(path: string) {
+  try { const answer = await fetch(path, { credentials: "omit" }); return answer.ok ? await answer.json() : undefined; } catch { return undefined; }
+}
+/** The summary the organizer opened to everyone, and what the presenters will talk about. Nobody's name. */
+async function notesOf(facts: EventFacts): Promise<Notes> {
+  const at = `/api/events/${encodeURIComponent(facts.event_id)}`, over = Date.parse(facts.ends_at || "") <= Date.now();
+  const [minutes, people] = await Promise.all([over ? publicly(`${at}/minutes?lang=${lang}`) : undefined, publicly(`${at}/people`)]);
+  return { summary: minutes?.minutes?.summary, talks: people?.talks?.map((t: { talk: string }) => t.talk) };
+}
 
 /**
  * What this group's site shares with other sites. A read runs in a hidden frame, and its facts
@@ -11,13 +23,14 @@ import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
  */
 export function register(actions: Actions, callerOrigins: string[]) {
   actions.register({
-    name: "get_event_facts", effect: "read", availability: "bridge", callerOrigins, inputSchema: FACTS_INPUT, slyData: { writes: ["event_facts"] },
-    description: "Hand the registered facts of this gathering's sessions to the site that asks. They go privately, not in this result. Changes nothing.",
+    name: "get_event_facts", effect: "read", availability: "bridge", callerOrigins, slyData: { writes: [DETAILS_KEY] },
+    inputSchema: FACTS_INPUT,
+    description: "Hand the registered facts of this gathering's sessions, their public summaries and the talks to the site that asks. They go privately, not in this result. Changes nothing.",
     execute: async (input: FactsInput) => {
       const answer = await getFacts(input);
       if (!answer.ok) return { ok: false, reason: answer.reason };
-      if (!answer.sessions?.length) return { ok: false, reason: "This gathering has no such session." };
-      return { ok: true, note: "Facts handed over privately.", sly_data: { event_facts: answer.sessions } };
+      const sessions = (answer.sessions || []).slice(0, MOST_SESSIONS), notes = await Promise.all(sessions.map(notesOf));
+      return { ok: true, note: "Facts handed over privately.", sly_data: { [DETAILS_KEY]: { asked: input, sessions, notes: Object.fromEntries(sessions.map((s, i) => [s.event_id, notes[i]])) } } };
     },
   });
   actions.register({
@@ -56,7 +69,7 @@ async function applyHere({ event_id }: { event_id: string }, context: ActionCont
       const problem = el("p", { role: "alert" });
       box.replaceChildren(el("h1", {}, wait ? say("Join the waiting list?", "キャンセル待ちに申し込みますか？") : say("Apply to this session?", "この回に申し込みますか？")),
         wait ? el("p", {}, say("The session is full. When a seat becomes free, the first in line gets it at once. ", "満席です。席が空くと、先に並んだ人から自動で申し込みが確定します。"), who.mail ? say("We tell you by mail when you get a seat.", "席が取れたら、メールでお知らせします。") : say("We send no message, so look at the session's page before it starts.", "お知らせは送らないので、始まる前に回のページを確かめてください。")) : "",
-        el("p", {}, say(`The assistant on ${caller} asked for this. It learns only whether you applied.`, `${caller}のアシスタントからの依頼です。相手に伝わるのは、申し込んだかどうかだけです。`)),
+        el("p", {}, say(`You came here from ${caller}. It learns only whether you applied.`, `${caller}から開きました。相手に伝わるのは、申し込んだかどうかだけです。`)),
         el("section", { className: "panel" }, el("h2", {}, facts.title || event_id), el("p", {}, `${when(facts.starts_at, facts.ends_at)} (${event_id})`),
           el("p", {}, say("You can cancel it on this site until the session starts.", "開始までは、このサイトで取り消せます。"), who.recorded ? say(" The meeting is recorded, sound only, and the recording becomes the minutes.", "会議は録音（音声のみ）され、議事録になります。") : "", shown ? say(" The list of people is public: your name appears on the session's page.", "参加者の一覧は公開です。あなたの名前が回のページに載ります。") : "")), problem,
         el("div", { className: "actions" }, !who.user ? el("button", { type: "button", onclick: signIn }, say("Sign in", "ログイン"))

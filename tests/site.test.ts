@@ -626,3 +626,14 @@ test("files in a description: the organizer adds them, images show, the rest is 
   await own.app.files.tidy(group); assert.deepEqual((await own.service.store.list("file")).map((f) => f.id), [id]);
   await own.service.removeGroup(group); assert.equal((await own.service.store.list("filePart")).length, 0);
 });
+
+test("a listed gathering offers the board's page that asks it, and one that left the list does not", async () => {
+  const link = `${run.board.config.origin}/ask/ts-circle/`, page = async () => (await run.call(`${TS}/`, { accept: "text/html" })).text;
+  const { cookie } = await run.signIn("ts-circle", "olivia@example.com"), manage = async () => (await run.call(`${TS}/api/manage`, { cookie })).json.ask;
+  assert.ok((await page()).includes(link)); assert.equal(await manage(), link);
+  assert.equal((await run.call(link, { accept: "text/html" })).status, 200);
+  const group = (await run.service.group("ts-circle"))!;
+  await run.service.saveGroup({ ...group, listed: false }); await run.service.tellBoard();
+  assert.ok(!(await page()).includes("/ask/")); assert.equal(await manage(), null);
+  await run.service.saveGroup(group); await run.service.tellBoard();
+});

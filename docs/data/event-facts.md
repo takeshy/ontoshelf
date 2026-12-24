@@ -1,7 +1,7 @@
 ---
 type: "Data Model"
 title: "回の事実（EventFacts）"
-description: "サイト間とエージェント間を渡る、1回の集まりの型の決まったデータ。日時、定員、分野など。"
+description: "サイト間とエージェント間を渡る、1回のコミュニティの型の決まったデータ。日時、定員、分野など。"
 tags: [data, facts, feed]
 sources:
   - id: types
@@ -16,7 +16,7 @@ sources:
   - id: service
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts"
     title: "packages/ontogather/server/service.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 回の事実（EventFacts）
@@ -40,7 +40,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 | `covered_topics` | 主催が確定した「扱った話題」だけ |
 | `source` | その回のページ |
 
-分野と言語には、集まりそのものに付けたものも足される。[^service]
+分野と言語には、コミュニティそのものに付けたものも足される。[^service]
 
 ## 受け取る側の検証
 
@@ -55,14 +55,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
 
 ## 公開ファイル `/ontoshelf.json`
 
-集まりのサイトが掲示板のために出すファイル。形は `Feed`。[^feed]
+コミュニティのサイトが掲示板のために出すファイル。形は `Feed`。[^feed]
 
 | 項目 | 内容 |
 | --- | --- |
 | `ontoshelf` | 形式の版。`1` |
-| `id`、`name` | 希望する短い名前と、集まりの名前 |
+| `id`、`name` | 希望する短い名前と、コミュニティの名前 |
 | `boards` | 載せてよい掲示板。空ならどこにも載らない |
-| `subjects`、`languages` | 集まりそのものの分野と言語。次の回がないときも、これで探せる |
+| `subjects`、`languages` | コミュニティそのものの分野と言語。次の回がないときも、これで探せる |
 | `wanted_subjects` | 語彙に足してほしい分野。20件まで |
 | `sessions` | 回の事実。終わっていない回だけを近い順に、500件まで |
 

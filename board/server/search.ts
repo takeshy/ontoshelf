@@ -5,7 +5,9 @@ import type { Board, Entry } from "./board.ts";
 
 /** Stands for "any" in a search key, so a question that names only one axis has a key too. */
 export const ANY = "*";
-export const MAX_RESULTS = 3;
+export const MAX_RESULTS = 12;
+/** With more than this, the narrower subjects are offered too. */
+const MANY = 3;
 
 /** The search keys of a session or a gathering: each language with each subject and every broader subject. */
 export function searchKeys(subjects: Subjects, facts: Pick<EventFacts, "languages" | "subjects">): Set<string> {
@@ -101,7 +103,7 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
 
   const direct = run(subject);
   if (direct.length) {
-    const narrower = subject && direct.length > MAX_RESULTS ? subjects.narrower(subject).map((id) => subjects.view(id, lang)) : [];
+    const narrower = subject && direct.length > MANY ? subjects.narrower(subject).map((id) => subjects.view(id, lang)) : [];
     return { status: "found", ...(subject ? { subject: named(subject) } : {}), groups: direct.slice(0, most), total: direct.length, ...(narrower.length ? { choices: narrower.slice(0, 12) } : {}) };
   }
   // Nothing there: go up one level at a time, and say so.
@@ -120,7 +122,7 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
 }
 
 /** The list a person sees on the start page: by subject, or by a word in the name of a group or a session. */
-export function browse(board: Board, words: string, language: string | undefined, lang: string, most = 12): SearchResult {
+export function browse(board: Board, words: string, language: string | undefined, lang: string, most = MAX_RESULTS): SearchResult {
   const base = { lang, ...(language ? { language } : {}) }, result = search(board, { ...base, ...(words ? { subject: words } : {}) }, most);
   // Without words it is the list of what can be joined, so a gathering with nothing planned is left out.
   if (!words) { const groups = result.groups.filter((g) => g.event); return { ...result, groups, total: groups.length }; }

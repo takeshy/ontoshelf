@@ -2,26 +2,26 @@ import { toneOf } from "../../shared/tone.ts";
 import { fileURLToPath } from "node:url";
 import { isId, isLanguage, plainLine } from "../../shared/facts.ts";
 import { siteOrigin } from "../../shared/feed.ts";
-import { factsKey, type Peer, MODEL, ROUTER } from "../../shared/server/agentic.ts";
+import { detailsKey, type Peer, MODEL, ROUTER } from "../../shared/server/agentic.ts";
 import { Auth } from "../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send, wordsOf } from "../../shared/server/http.ts";
 import { simplePage, type Person } from "../../shared/server/pages.ts";
 import { type Context, type Place, TYPES, WebServer } from "../../shared/server/web.ts";
-import { compareFiles, topFiles } from "./agentic.ts";
+import { askFiles, topFiles } from "./agentic.ts";
 import type { Board } from "./board.ts";
 import { manualPage } from "../../shared/server/manual.ts";
 import { hostPage, joinPage } from "./lp.ts";
-import { comparePage, visitPage, runPage, topPage } from "./pages.ts";
+import { MOST_ASKED } from "../web/handover.ts";
+import { askPage, visitPage, runPage, topPage } from "./pages.ts";
 import { browse, languagesHeld, readQuery, search } from "./search.ts";
 
-export const MAX_COMPARED = 3;
 // Fictional people for work on one machine.
 export const DEV_PEOPLE: Person[] = [
   { email: "opal@example.com", name: "Opal Operator", role: { en: "runs the board", ja: "掲示板の運営" } },
   { email: "max@example.com", name: "Max Member", role: { en: "a visitor", ja: "訪問者" } },
 ];
 
-/** The board: finds and compares the gatherings whose sites it reads. */
+/** The board: finds the gatherings whose sites it reads. */
 export class App extends WebServer {
   readonly board: Board;
   readonly auth: Auth;
@@ -50,7 +50,7 @@ export class App extends WebServer {
         // Gathering servers call this after a change, and visitors to add a site. The site decides.
         this.limit(context, "sites", 120);
         const wanted = siteOrigin((await readJson(req)).site, !board.config.secure);
-        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a gathering's site.", "集まりのサイトのアドレスを、https:// から入力してください。");
+        if (!wanted || wanted === origin) throw new HttpError(400, "Give the https address of a gathering's site.", "コミュニティのサイトのアドレスを、https:// から入力してください。");
         try { const site = await board.read(wanted); json(res, { ok: true, id: site.id, name: site.name, site: `${site.origin}/` }); }
         catch (error) { const { en, ja } = wordsOf(error); throw new HttpError(422, en, ja); }
         return true;
@@ -61,7 +61,7 @@ export class App extends WebServer {
     if (at === "/") {
       const { example } = board.config, words = (url.searchParams.get("q") || "").trim().slice(0, 80), held = languagesHeld(board), language = held.find((l) => l === url.searchParams.get("in"));
       if (words) this.limit(context, "search", 60);
-      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/compare/${example.join(",")}/` : undefined, origin), { frames: this.siteFrames });
+      this.html(res, topPage(lang, { words, language, held, result: browse(board, words, language, lang) }, example.length > 1 && example.every((id) => board.site(id)) ? `/ask/${example.join(",")}/` : undefined, origin), { frames: this.siteFrames });
       return true;
     }
     const visit = /^\/visit\/([a-z0-9-]+)(\/?)$/.exec(at);
@@ -94,8 +94,10 @@ export class App extends WebServer {
     if (subject) return file(board.catalog.subject(subject[1]));
     const list = /^\/catalog\/([a-z0-9-]+)\/([a-z0-9-]+)(?:\/(\d{1,4}))?\.json$/i.exec(at);
     if (list) return file(board.catalog.list(list[1].toLowerCase(), list[2], Number(list[3] || 1)));
-    const compare = /^\/compare\/([^/]+)(\/.*)?$/.exec(at);
-    if (compare) return this.compare(context, compare[1], compare[2]);
+    const old = /^\/compare\/([^/]+)\/?$/.exec(at);
+    if (old) { redirect(res, `/ask/${old[1]}/`); return true; }
+    const asked = /^\/ask\/([^/]+)(\/.*)?$/.exec(at);
+    if (asked) return this.askPage(context, asked[1], asked[2]);
     if (at === "/api/me") { json(res, user ? { user: { name: user.name }, admin: this.isAdmin(context) } : { user: null }); return true; }
     if (at === "/api/subjects") { json(res, board.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
     if (at === "/api/search") {
@@ -118,20 +120,20 @@ export class App extends WebServer {
   private get siteFrames() { return [this.web.secure ? "https:" : "http:"]; }
   private visited(id: string) {
     const site = isId(id) ? this.board.site(id) : undefined;
-    if (!site) throw new HttpError(404, "There is no such gathering.", "この集まりはありません。");
+    if (!site) throw new HttpError(404, "There is no such gathering.", "このコミュニティはありません。");
     return { id: site.id, name: site.name, origin: site.origin, tone: toneOf(site.id), router: ROUTER, model: MODEL };
   }
 
-  /** A comparison is made on the spot for the groups in its address. Only listed ones work. */
-  private async compare(context: Context, list: string, rest: string | undefined): Promise<boolean> {
+  /** The page that asks is made on the spot for the groups in its address, so its agent may reach only those. Only listed ones work. */
+  private async askPage(context: Context, list: string, rest: string | undefined): Promise<boolean> {
     const { res, origin, lang } = context, ids = list.split(",");
-    if (ids.length > MAX_COMPARED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such comparison.", "この比較ページはありません。");
+    if (ids.length > MOST_ASKED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such page.", "このページはありません。");
     const sites = ids.map((id) => this.board.site(id)).filter((s) => s !== undefined);
-    if (sites.length !== ids.length) throw new HttpError(404, "There is no such comparison.", "この比較ページはありません。");
-    if (rest === undefined) { redirect(res, `/compare/${list}/`); return true; }
+    if (sites.length !== ids.length) throw new HttpError(404, "There is no such page.", "このページはありません。");
+    if (rest === undefined) { redirect(res, `/ask/${list}/`); return true; }
     const peers = sites.map((s): Peer => ({ name: s.name, origin: s.origin }));
-    if (rest !== "/") return this.publish(context, rest.slice(1), compareFiles(peers));
-    this.html(res, comparePage(lang, `${origin}/compare/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, key: factsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: this.siteFrames });
+    if (rest !== "/") return this.publish(context, rest.slice(1), askFiles(peers));
+    this.html(res, askPage(lang, `${origin}/ask/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, details: detailsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: this.siteFrames });
     return true;
   }
 

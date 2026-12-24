@@ -7,7 +7,7 @@ import { page, Refusal, type Page } from "./frame.ts";
 
 export default { title: "Gathering/Pages" };
 
-export const Home = page((lang) => ({ html: groupPage(view(lang), coming.map(facts), past.map(facts)), ...site(), key: true }));
+export const Home = page((lang) => ({ html: groupPage(view(lang, { ask: `${BOARD}/ask/${circle.id}/` }), coming.map(facts), past.map(facts)), ...site(), key: true }));
 export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
 
 const nobody = { open_members: false, presenters: 0, open_places: 0, talks: [], members: [] };
@@ -37,7 +37,7 @@ const manage = (more: (lang: Lang) => object = () => ({})) => (lang: Lang): Page
     html: simplePage({ lang, kind: "group", brand: circle.name, tone: toneOf(circle.id), title: pick(lang)("Manage", "管理"), script: "manage", page: { lang, view: "group", recorded: true, board: BOARD }, body: `<div id="app"></div>` }),
     api: {
       "/api/me": { user: { name: "Olivia Organizer" }, organizer: true },
-      "/api/manage": { group: circle, listing: { ok: true, text: "" }, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, summarize: true, ...more(lang) },
+      "/api/manage": { group: circle, listing: { ok: true, text: "" }, ask: `${BOARD}/ask/${circle.id}/`, events, minutes: [draft, { ...draft, event: past[0].id, status: "confirmed", topics: [{ words: "Generics", subject: "generics" }] }], notices: [], requests: [], applications: [{ event: coming[0].id, name: max.name, at: today }], now, summarize: true, ...more(lang) },
       "/api/manage/suggest": { subjects: ["typescript", "type-guards"].map((id) => vocabulary.view(id, lang)) },
     },
   };
@@ -52,7 +52,7 @@ export const ManageDeleting = page(manage(), "details:last-of-type > summary");
 export const ManageChangingASession = page(manage(), "article button.secondary");
 
 const create = (base?: string) => (lang: Lang): Page => ({
-  html: simplePage({ lang, title: pick(lang)("Run a gathering", "集まりを開く"), script: "manage", page: { lang, view: "new", board: BOARD, ...(base ? { base, offers: { ai: true, rooms: true } } : { offers: { ai: false, rooms: false } }) }, body: `<div id="app"></div>` }),
+  html: simplePage({ lang, title: pick(lang)("Run a gathering", "コミュニティを開く"), script: "manage", page: { lang, view: "new", board: BOARD, ...(base ? { base, offers: { ai: true, rooms: true } } : { offers: { ai: false, rooms: false } }) }, body: `<div id="app"></div>` }),
   api: { "/api/me": { user: { name: "Olivia Organizer" }, groups: base ? [{ name: circle.name, url: "#" }] : [] }, "/api/groups": { url: "#" }, "/api/suggest": { subjects: [vocabulary.view("typescript", lang)] },
     "/api/draft": { name: "Zig Mornings", address: "zig-mornings", description: "We read Zig code together.", languages: ["en"], subjects: ["programming"], proposals: [{ names: { en: "Zig", ja: "Zig言語" }, alt: { en: ["ziglang"], ja: ["ジグ"] }, broader: ["programming"] }] } },
 });

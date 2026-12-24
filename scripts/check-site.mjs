@@ -1,4 +1,4 @@
-// Runs the challenge's own check on the board's start page, a comparison page and two group sites, side by side.
+// Runs the challenge's own check on the board's start page, a page that asks and two group sites, side by side.
 //   npm run check:site -- <path to a clone of the agentic-web repository> [path to Chrome]
 // The check sends a stand-in key and answers the model requests itself, so it costs nothing.
 import { spawn } from "node:child_process";
@@ -23,10 +23,10 @@ const check = (url) => new Promise((done) => {
 try {
   for (let i = 0; ; i++) {
     // Ready once the board has read both groups.
-    try { if ((await fetch(`${top}/compare/ts-circle,type-night/`)).ok) break; } catch { /* not up yet */ }
+    try { if ((await fetch(`${top}/ask/ts-circle,type-night/`)).ok) break; } catch { /* not up yet */ }
     if (i > 80) throw new Error("The servers did not start.");
     await new Promise((r) => setTimeout(r, 250));
   }
-  const results = await Promise.all([`${top}/`, `${top}/compare/ts-circle,type-night/`, ...Object.values(groups).map((g) => `${g}/`)].map(check));
+  const results = await Promise.all([`${top}/`, `${top}/ask/ts-circle,type-night/`, ...Object.values(groups).map((g) => `${g}/`)].map(check));
   process.exitCode = results.every(Boolean) ? 0 : 1;
 } finally { stop(); }

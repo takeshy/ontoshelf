@@ -71,7 +71,7 @@ export const signInFramed = (at = location.pathname) => window.parent.postMessag
 export function signInLink(text: string, className = "") {
   if (!framed) return el("a", { className, href: signInUrl() }, text);
   // Back from the sign-in and still nobody: this browser keeps the session of another domain out of frames.
-  if (location.hash === "#signed-in") return el("a", { className, href: location.pathname, target: "_blank" }, say("Continue on this gathering's site", "この集まりのサイトで続ける"));
+  if (location.hash === "#signed-in") return el("a", { className, href: location.pathname, target: "_blank" }, say("Continue on this gathering's site", "このコミュニティのサイトで続ける"));
   return el("a", { className, href: signInUrl(), onclick: (event: Event) => { event.preventDefault(); signInFramed(); } }, text);
 }
 export async function showAccount(): Promise<Me> {

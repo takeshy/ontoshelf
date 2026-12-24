@@ -28,7 +28,7 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/package.json"
     title: "package.json"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 手元で動かす
@@ -43,11 +43,11 @@ npm run dev
 | アドレス | 内容 |
 | --- | --- |
 | http://localhost:3000 | 掲示板 |
-| http://localhost:3010 | 集まりサーバー。集まりを作るページ |
+| http://localhost:3010 | コミュニティサーバー。コミュニティを作るページ |
 | http://127.0.0.1:3001 | TypeScript Circle |
 | http://127.0.0.1:3002 | Type Night |
 
-データはメモリの中だけで、止めると消える。2つの集まりが別のアドレスを持つのは、サイトごとにホストを分けるため（`GROUP_ORIGINS`）。[^demo]
+データはメモリの中だけで、止めると消える。2つのコミュニティが別のアドレスを持つのは、サイトごとにホストを分けるため（`GROUP_ORIGINS`）。[^demo]
 
 `npm run dev` はブラウザ用のファイルを最初に一度だけ作る。`web/` や `shared/` を変えたら、起動し直すか `npm run build` を動かす。
 
@@ -57,7 +57,7 @@ npm run dev
 
 | 人物 | 役割 |
 | --- | --- |
-| Olivia Organizer | デモの集まりの主催[^seed] |
+| Olivia Organizer | デモのコミュニティの主催[^seed] |
 | Max Member | 申し込んだことがある人[^seed] |
 | Nina Newcomer | まだ申し込んでいない人[^seed] |
 | Opal Operator | 掲示板の運営。掲示板だけ[^boardapp] |

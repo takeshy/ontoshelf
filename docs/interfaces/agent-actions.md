@@ -7,9 +7,9 @@ sources:
   - id: top
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts"
     title: "board/web/top.ts"
-  - id: compare
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
-    title: "board/web/compare.ts"
+  - id: ask
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
+    title: "board/web/ask.ts"
   - id: group
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts"
     title: "packages/ontogather/web/group.ts"
@@ -28,7 +28,7 @@ sources:
   - id: assistant
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts"
     title: "shared/web/assistant.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # エージェントの操作
@@ -40,13 +40,13 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | ページ | 操作 | 種類 | 内容 |
 | --- | --- | --- | --- |
 | トップ | `search_groups` | read | [検索](../flows/search.md)[^top] |
-| 比較 | `get_comparison` | read | 相手、条件、そのまま送る依頼文[^compare] |
-| 比較 | `judge_candidates` | read | 届いた事実を判定し、表に出す[^compare] |
-| 比較 | `prepare_application` | read | 申し込みの依頼文を作る。まだ何も申し込まない[^compare] |
+| 質問 | `judge_candidates` | read | 掲示板の写しで、次の回が条件に合うかを判定し、カードに出す[^ask] |
+| 質問 | `prepare_question` | read | 聞く相手と、そのまま送る依頼文[^ask] |
+| 質問 | `show_answers` | read | 届いた答えをチャットの下に出し、日時、話題、人数だけをモデルに返す[^ask] |
 
-比較役の下に、相手ごとの `ask_1`〜`ask_3` がいる。[^boardagents]
+質問役の下に、相手ごとの `ask_1`〜`ask_3` がいる。[^boardagents]
 
-## 集まり
+## コミュニティ
 
 | 操作 | 種類 | 内容 |
 | --- | --- | --- |
@@ -54,10 +54,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `check_application` | read | 申し込めるかを[規則](../rules/judgement.md)で判定 |
 | `check_match` | read | 条件に合うかを判定。予定の重なりも見られる |
 | `get_minutes` | read | 読める範囲の議事録 |
+| `get_participation` | read | 本人の申し込み、キャンセル待ちの順番、人数、発表の内容。ほかの人の名前は返さない |
 | `apply_to_event` | irreversible | [申し込み](../flows/apply.md)。満席ならキャンセル待ち |
-| `cancel_application` | irreversible | 自分の申し込みの取り消し |
 
-発表者としての申し込みと、ひとことは、アシスタントからはできない。回のページを案内する。[^group] [^groupagents]
+発表者としての申し込み、ひとこと、取り消しは、アシスタントからはできない。回のページを案内する。[^group] [^groupagents]
 
 ## ほかのサイトに開いているもの
 
@@ -65,19 +65,19 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 | 操作 | 動く場所 | 返すもの |
 | --- | --- | --- |
-| `get_event_facts` | 隠れた枠 | 「渡した」という文だけ。事実は会話の外で渡る |
-| `apply_to_event` | 集まり側の小窓 | 申し込めたか、キャンセル待ちか、断った理由 |
+| `get_event_facts` | 隠れた枠 | 「渡した」という文だけ。回の事実、一般公開の要約、発表の内容は会話の外で渡る |
+| `apply_to_event`（掲示板の「申し込む」ボタン用。掲示板のAIは使わない） | コミュニティ側の小窓 | 申し込めたか、キャンセル待ちか、断った理由 |
 
 ## 操作を足すとき
 
 1. `web/` の `registerActions` に足す。
 2. `server/agentic.ts` の `actions` と、使うエージェントの `tools` に名前を足す。
 3. 指示文に、いつ使うかを書く。
-4. `irreversible` なら、確認画面（`review`）に対応を足す。集まりのページでは、対応のない操作はエラーになる。[^group] [^assistant]
+4. `irreversible` なら、確認画面（`review`）に対応を足す。コミュニティのページでは、対応のない操作はエラーになる。[^group] [^assistant]
 5. 内蔵のモデルでも使うなら、`on-device-*.ts` に足す。
 
 [^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)
-[^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
+[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
 [^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^boardagents]: [board/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/agentic.ts)

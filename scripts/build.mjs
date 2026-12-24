@@ -22,7 +22,7 @@ const site = async (root, pages) => {
   console.log(`${root}/dist written`);
 };
 const shared = "shared/web/plain.ts";
-if (pick("board")) await site("board", [shared, ...["top", "compare", "visit", "run", "admin"].map((n) => `board/web/${n}.ts`)]);
+if (pick("board")) await site("board", [shared, ...["top", "ask", "visit", "run", "admin"].map((n) => `board/web/${n}.ts`)]);
 if (pick("board")) await cp("board/web/static", "board/dist/assets", { recursive: true });
 if (wanted.includes("stories")) await site("stories", ["stories/parts.ts"]);
 if (pick("ontogather")) {

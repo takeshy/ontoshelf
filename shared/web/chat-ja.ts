@@ -53,10 +53,10 @@ export const WORDS: Record<string, string> = {
 
 /** What the site's own agents and actions do, for the lines that name them. */
 const DOES: Record<string, string> = {
-  "search groups": "集まりを探す", "open groups": "集まりを開く", "get comparison": "比べる条件を読む", "judge candidates": "条件に合うか調べる", "get event facts": "回の情報を読む",
-  "check application": "申し込めるか調べる", "check match": "希望に合うか調べる", "get minutes": "議事録を読む", "apply to event": "申し込む", "guide": "案内役", "comparer": "比較役", "group assistant": "集まりの案内役", "an agent": "アシスタント", "a service": "サービス",
+  "search groups": "コミュニティを探す", "open groups": "コミュニティを開く", "prepare question": "質問を用意する", "show answers": "答えを出す", "judge candidates": "条件に合うか調べる", "get event facts": "回の情報を読む",
+  "check application": "申し込めるか調べる", "check match": "希望に合うか調べる", "get minutes": "議事録を読む", "apply to event": "申し込む", "guide": "案内役", "asker": "質問役", "group assistant": "コミュニティの案内役", "an agent": "アシスタント", "a service": "サービス",
 };
-const does = (name: string) => (/^ask[ _]\d+$/i.test(name) ? "集まりへの問い合わせ" : undefined) || DOES[name.toLowerCase().replace(/^website[ _]/, "").replaceAll("_", " ")] || name;
+const does = (name: string) => (/^ask[ _]\d+$/i.test(name) ? "コミュニティへの問い合わせ" : undefined) || DOES[name.toLowerCase().replace(/^website[ _]/, "").replaceAll("_", " ")] || name;
 const setup = (how: string) => `はじめに、AIの提供元につなぎます。チャットの下の「⚙ AIモデル設定」で、${how}提供元を選び、そのサイトでキーを作って「APIキー」の欄に貼り付け、「保存して始める」を押してください。キーはこのブラウザに保存されます。`;
 const inUse = (part: string) => ({ "via this site": "このサイト経由", "no provider set": "提供元は未設定", "no model set": "モデルは未設定", "key set": "キーは設定済み", "paid for by this site, no key needed": "費用はこのサイトが負担（キーは不要）" })[part]
   || part.replace(/^key ending …/, "キーの末尾 …").replace(/ \(this site's model\)$/, "（このサイトのモデル）");

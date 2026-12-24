@@ -1,7 +1,7 @@
 ---
 type: "Flow"
-title: "掲載（集まり → 掲示板）"
-description: "集まりのサイトが事実を公開し、掲示板が読んで載せるまで。載る条件、間隔、外れる条件。"
+title: "掲載（コミュニティ → 掲示板）"
+description: "コミュニティのサイトが事実を公開し、掲示板が読んで載せるまで。載る条件、間隔、外れる条件。"
 tags: [flow, listing, feed]
 sources:
   - id: board
@@ -25,27 +25,27 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/board.test.ts"
     title: "tests/board.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
-# 掲載（集まり → 掲示板）
+# 掲載（コミュニティ → 掲示板）
 
 掲示板に「登録する」APIはない。あるのは「このサイトを読んで」と頼むAPIだけで、載るかどうかは読んだファイルの中身で決まる。
 
 ```mermaid
 sequenceDiagram
   participant O as 主催
-  participant G as 集まりサーバー
+  participant G as コミュニティサーバー
   participant B as 掲示板
   O->>G: 回を作る・変える
-  G->>G: 変わった集まりとして記録
+  G->>G: 変わったコミュニティとして記録
   G->>B: POST /open/sites（5秒以内）
   B->>G: GET /ontoshelf.json
   B->>B: 検証し、検索とカタログに入れる
   B-->>G: 載った、または理由
 ```
 
-1. 回、申し込み、設定が変わると、集まりサーバーが印を付ける。5秒ごとの処理が掲示板に知らせる。失敗したら次の回にまた試す。[^service] [^start]
+1. 回、申し込み、設定が変わると、コミュニティサーバーが印を付ける。5秒ごとの処理が掲示板に知らせる。失敗したら次の回にまた試す。[^service] [^start]
 2. 掲示板は `/ontoshelf.json` を読み、形と発信元を確かめる。[^feed] [^remote]
 3. `boards` に自分のアドレスがあれば載せる。なければ断り、載っていたなら外す。[^board]
 4. 結果は、主催の管理ページに出る。
@@ -69,7 +69,7 @@ sequenceDiagram
 
 | きっかけ | 動き |
 | --- | --- |
-| 主催が掲載をやめる、集まりを消す | `boards` が空になり、次に読んだときに外れる |
+| 主催が掲載をやめる、コミュニティを消す | `boards` が空になり、次に読んだときに外れる |
 | 24時間続けて読めない | 検索から外れる。読めれば戻る |
 | 運営が取り下げる | 運営が戻すまで読まない |
 

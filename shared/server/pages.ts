@@ -14,7 +14,7 @@ interface Shell { lang: Lang; title: string; description?: string; script: strin
 function card({ lang, title, description, kind, canonical, origin }: Shell) {
   if (!origin) return "";
   const say = pick(lang), meta = (name: string, text: string | undefined) => (text ? `<meta property="og:${name}" content="${escape(text)}">\n` : "");
-  return `${meta("type", "website")}${meta("title", title)}${meta("description", description?.slice(0, 200))}${meta("url", canonical)}${kind === "service" ? meta("site_name", "OntoShelf") : ""}${meta("image", `${origin}/assets/card-${kind}.jpg`)}${meta("image:width", "1200")}${meta("image:height", "630")}${meta("image:alt", say("Find an online gathering, apply, and join from your browser.", "オンラインの集まりを探して、申し込み、ブラウザから参加できます。"))}<meta name="twitter:card" content="summary_large_image">`;
+  return `${meta("type", "website")}${meta("title", title)}${meta("description", description?.slice(0, 200))}${meta("url", canonical)}${kind === "service" ? meta("site_name", "OntoShelf") : ""}${meta("image", `${origin}/assets/card-${kind}.jpg`)}${meta("image:width", "1200")}${meta("image:height", "630")}${meta("image:alt", say("Find an online gathering, apply, and join from your browser.", "オンラインのコミュニティを探して、申し込み、ブラウザから参加できます。"))}<meta name="twitter:card" content="summary_large_image">`;
 }
 export function shell(options: Shell): string {
   const { lang, title, description, script, page, body, kind, tone, head, canonical } = options;
@@ -40,11 +40,13 @@ ${body}
 `;
 }
 
-export function assistant(lang: Lang, heading: string, intro: string) {
+/** `more` is markup, placed under the introduction. */
+export function assistant(lang: Lang, heading: string, intro: string, more = "") {
   const say = pick(lang);
   return `<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <div class="assistant-head"><h2 id="assistant-heading">${escape(heading)}</h2><p>${escape(intro)}</p></div>
 <p id="assistant-status" role="status">${say("Connecting the assistant…", "アシスタントに接続しています…")}</p>
+${more}
 <div id="agent-app">
 <div data-ns-slot="header"></div>
 <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>

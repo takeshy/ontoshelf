@@ -19,12 +19,12 @@ sources:
   - id: words
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts"
     title: "shared/web/judgement.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 判定の規則
 
-合うかどうかを決めるのは、AIでも画面のコードでもなく、`shared/judge.ts` の1か所。同じ規則を、集まりのサーバー、集まりの画面、掲示板の画面が使う。
+合うかどうかを決めるのは、AIでも画面のコードでもなく、`shared/judge.ts` の1か所。同じ規則を、コミュニティのサーバー、コミュニティの画面、掲示板の画面が使う。
 
 ## 3つの結果
 

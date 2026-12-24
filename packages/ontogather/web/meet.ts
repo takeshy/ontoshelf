@@ -32,7 +32,7 @@ function lobby(note = "") {
   app.replaceChildren(el("section", { className: "lobby" },
     el("div", { className: "booth" }, devices.picture, el("div", { className: "rounds" }, mic.button, cam.button)),
     el("div", {}, el("h1", {}, event.title), el("p", {}, when(event.starts_at, event.ends_at)),
-      el("p", {}, page.recorded ? say("This meeting is recorded, sound only. The recording becomes the minutes, which members of this gathering can read. The organizer may show its summary to everyone. Video and chat are not recorded.", "この会議は録音され、議事録になります。議事録はこの集まりの会員が読めます。要約は、主催が一般に公開することがあります。映像とチャットは記録しません。") : say("People who applied can join during the session.", "申し込んだ人が、開催時間のあいだ入れます。")),
+      el("p", {}, page.recorded ? say("This meeting is recorded, sound only. The recording becomes the minutes, which members of this gathering can read. The organizer may show its summary to everyone. Video and chat are not recorded.", "この会議は録音され、議事録になります。議事録はこのコミュニティの会員が読めます。要約は、主催が一般に公開することがあります。映像とチャットは記録しません。") : say("People who applied can join during the session.", "申し込んだ人が、開催時間のあいだ入れます。")),
       el("p", {}, say("Your microphone and camera start off. Turn them on with the buttons on the picture, now or in the meeting. If the browser asks, choose Allow.", "マイクとカメラは、最初は切れています。映像の上のボタンで、いまでも会議中でも入れられます。ブラウザに聞かれたら「許可」を選びます。")),
       el("button", { type: "button", id: "join", onclick: join }, page.recorded ? say("I agree. Join", "同意して入る") : say("Join", "入る")), status)), devices.panel);
 }

@@ -51,9 +51,9 @@ test("nothing on the subject: goes to a broader one and says so", async () => {
   assert.equal((await find({ subject: "buddhism" })).status, "none");
 });
 
-test("many groups: three at most, with narrower subjects to choose from", async () => {
+test("many groups: all are listed, with narrower subjects to choose from", async () => {
   const many = await find({ subject: "programming" });
-  assert.equal(many.groups.length, 3);
+  assert.equal(many.groups.length, 4);
   assert.equal(many.total, 4);
   assert.ok(many.choices.some((c: any) => c.id === "typescript"));
 });
@@ -151,19 +151,20 @@ test("long lists are split, with a link to the next file", async () => {
   assert.equal(second.next, undefined);
 });
 
-test("comparisons take listed groups only, three at most", async () => {
+test("the page that asks takes listed groups only, three at most", async () => {
   for (const bad of ["ts-circle,nobody", "a,b,c,d", "ts-circle,type-night,rust-evenings,python-asa", "ts-circle,ts-circle", "https:%2F%2Fevil.example", "ts-circle,"]) {
-    assert.equal((await run.call(`/compare/${bad}/`)).status, 404, bad);
-    assert.equal((await run.call(`/compare/${bad}/agent-manifest.json`)).status, 404, bad);
+    assert.equal((await run.call(`/ask/${bad}/`)).status, 404, bad);
+    assert.equal((await run.call(`/ask/${bad}/agent-manifest.json`)).status, 404, bad);
   }
-  const base = "/compare/ts-circle,jazz-kenban/";
+  assert.equal((await run.call("/compare/ts-circle,jazz-kenban/")).headers.location, "/ask/ts-circle,jazz-kenban/", "links from before");
+  const base = "/ask/ts-circle,jazz-kenban/";
   assert.equal((await run.call(base)).status, 200);
   const manifest = await run.call(`${base}agent-manifest.json`);
   assert.equal(manifest.headers["access-control-allow-origin"], "*");
   assert.deepEqual(manifest.json.allowed_peers, [run.site("ts-circle"), run.site("jazz-kenban")]);
-  const network = await run.call(`${base}ontoshelf_compare.network.json`);
+  const network = await run.call(`${base}ontoshelf_ask.network.json`);
   const asks = network.json.tools.filter((t: any) => /^ask_/.test(t.name));
-  assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_facts: "facts_1" }, { event_facts: "facts_2" }]);
+  assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_details: "details_1" }, { event_details: "details_2" }]);
   assert.ok(!network.text.includes("type-night"));
   assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
 });
@@ -190,7 +191,7 @@ test("the start page finds sessions without an AI: by subject, by name, and with
 
 test("a shared link has a card: a title, a text and a picture", async () => {
   const site = run.site("ts-circle"), [session] = (await run.call("/api/sessions?id=ts-circle")).json.sessions;
-  for (const [url, title, kind] of [["/", /find a gathering/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/compare/ts-circle,type-night/", /Compare/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
+  for (const [url, title, kind] of [["/", /find a gathering/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/ask/ts-circle,type-night/", /Ask/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
     const { text } = await run.call(url, { accept: "text/html" }), of = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)">`).exec(text)?.[1] || "";
     assert.match(of("title"), title, url); assert.ok(of("description").length > 20, url);
     assert.equal(of("image"), `${new URL(url, BOARD).origin}/assets/card-${kind}.jpg`, url);

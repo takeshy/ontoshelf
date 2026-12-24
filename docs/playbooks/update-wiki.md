@@ -7,7 +7,7 @@ sources:
   - id: readme
     resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
     title: "README.ja.md"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # このwikiの更新のしかた
@@ -33,7 +33,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:59:04Z" }
 - `sources` の `resource` は、GitHubのURLにする。バンドルの外を相対パスで指さない。
 - ページ間のリンクは相対パスで書く。`/` で始まるリンクもOKFでは使えるが、GitHubの画面では切れる。
 - コードを見れば足りる一覧（関数の引数など）は写さない。
-- 用語はREADME.ja.mdに合わせる。集まり、回、主催、運営、掲示板。
+- 用語はREADME.ja.mdに合わせる。コミュニティ、回、主催、運営、掲示板。
 
 ## 人が確かめたとき
 

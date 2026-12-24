@@ -19,7 +19,7 @@ test("a site is listed only if its organizer chose this board", async () => {
   await run.service.tellBoard();
   assert.deepEqual(await names("subject=rust&language=de"), []);
   assert.equal(run.board.site("rust-evenings"), undefined);
-  assert.equal((await run.call("/compare/rust-evenings/")).status, 404);
+  assert.equal((await run.call("/ask/rust-evenings/")).status, 404);
   const refused = await add(site);
   assert.equal(refused.status, 422);
   assert.match(refused.json.error, /not chosen/);

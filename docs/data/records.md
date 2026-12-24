@@ -16,7 +16,7 @@ sources:
   - id: auth
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/auth.ts"
     title: "shared/server/auth.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 保存するデータの種類
@@ -26,16 +26,16 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | 種類 | 持つサーバー | 内容 |
 | --- | --- | --- |
 | `session`、`ticket`、`login` | 両方 | [ログイン](../flows/sign-in.md)の状態 |
-| `group` | 集まり | 集まり。主催、分野、言語、タイムゾーン、掲載の希望 |
-| `removed` | 集まり | 消した集まりの跡 |
-| `event` | 集まり | 回 |
-| `application` | 集まり | 申し込み。IDは `<回>_<人>` |
-| `minutes` | 集まり | 議事録。IDは回と同じ |
-| `mail`、`mailDay` | 集まり | 送信待ちのメールと、1日の通数 |
-| `file`、`filePart` | 集まり | 説明文の画像とファイル。中身はbase64で分けて持つ |
-| `subjectRequest` | 集まり | 分野の追加の申請 |
-| `notice` | 集まり | 主催へのお知らせ |
-| `vocabulary` | 集まり | 掲示板から読んだ語彙 |
+| `group` | コミュニティ | コミュニティ。主催、分野、言語、タイムゾーン、掲載の希望 |
+| `removed` | コミュニティ | 消したコミュニティの跡 |
+| `event` | コミュニティ | 回 |
+| `application` | コミュニティ | 申し込み。IDは `<回>_<人>` |
+| `minutes` | コミュニティ | 議事録。IDは回と同じ |
+| `mail`、`mailDay` | コミュニティ | 送信待ちのメールと、1日の通数 |
+| `file`、`filePart` | コミュニティ | 説明文の画像とファイル。中身はbase64で分けて持つ |
+| `subjectRequest` | コミュニティ | 分野の追加の申請 |
+| `notice` | コミュニティ | 主催へのお知らせ |
+| `vocabulary` | コミュニティ | 掲示板から読んだ語彙 |
 | `site` | 掲示板 | 載せているサイト |
 | `subject` | 掲示板 | 運営が足した、または変えた分野 |
 | `declined` | 掲示板 | 見送った申請 |
@@ -61,7 +61,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## 会員
 
-主催と、その集まりのどれかの回に申し込んだ人。発表者も含み、キャンセル待ちだけの人は含まない。[^service] 会員が読めるものは[議事録](../flows/minutes.md)。
+主催と、そのコミュニティのどれかの回に申し込んだ人。発表者も含み、キャンセル待ちだけの人は含まない。[^service] 会員が読めるものは[議事録](../flows/minutes.md)。
 
 [^records]: [shared/server/records.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/records.ts)
 [^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)

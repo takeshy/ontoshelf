@@ -4,7 +4,13 @@ import { build, receptor, RULES, STYLE, type Files, type Peer } from "../../shar
 /** The questions the start page offers. */
 export const SAMPLES: Record<Lang, string[]> = {
   en: ["Which programming gatherings are held in English?", "Is there a beginner TypeScript session next month?", "Which gathering is about type guards?", "Where can I practise jazz piano in Japanese?"],
-  ja: ["英語でやっているプログラミングの集まりは？", "来月、初心者向けのTypeScriptの回はある？", "型ガードを学べる集まりは？", "日本語でジャズピアノを練習できる会は？"],
+  ja: ["英語でやっているプログラミングのコミュニティは？", "来月、初心者向けのTypeScriptの回はある？", "型ガードを学べるコミュニティは？", "日本語でジャズピアノを練習できる会は？"],
+};
+
+/** The questions the page that asks offers. */
+export const ASKED: Record<Lang, string[]> = {
+  en: ["What did they cover in past sessions?", "What do the public minutes say?", "How full are the next sessions?"],
+  ja: ["過去の回では何を扱った？", "公開されている議事録の要約は？", "次の回はどれくらい埋まっている？"],
 };
 
 export function topFiles(origin: string): Files {
@@ -17,16 +23,17 @@ export function topFiles(origin: string): Files {
       name: "guide",
       description: "Finds gatherings by subject, language, time, level and format.",
       instructions: `
-You are the guide of OntoShelf, a board that lists online gatherings on every subject, such as study groups and seminars, each with its own site and more than one session. You help a visitor find two or three gatherings to compare.
+You are the guide of OntoShelf, a board that lists online gatherings on every subject, such as study groups and seminars, each with its own site and more than one session. You help a visitor find gatherings that suit them.
 ${RULES}
 How to work:
 - For any question about finding a gathering, call website_search_groups at once. Put each condition the visitor named in its own field, and leave the others out. Give the subject in the visitor's own words. "from" and "to" are ISO 8601 with an offset: work them out from the "today" in a result or from the visitor's words.
-- You know the gatherings and their coming sessions, not the past ones. When the visitor asks what was covered before, search for the subject, and say that each gathering's own assistant knows its past sessions: they open the gathering with Details and ask there.
+- You know the gatherings and their coming sessions, not the past ones. When the visitor asks what was covered before, search for the subject, and say that they can tick “Pick to ask” (in Japanese “質問する相手に選ぶ”) on up to three gatherings and press “Ask them” (“質問する”): that page asks each gathering's own assistant about its past sessions, public summaries, seats and talks.
 - A result without a "session" is a gathering that fits but has no session planned yet. Say so.
 - "choose_subject": pick the choice that means what the visitor said and search again with its id. If none does, ask the visitor. Never make up an id.
 - "widened": nothing matched the subject itself. Say that you looked in the wider subject and name it.
 - "none": say plainly that there is none. Offer to drop one condition.
-- "found" or "widened": the page lists these gatherings under your answer, each with a Details and an Apply button, and a button that compares them. Say in one or two sentences why they suit, with each gathering's name and date. Do not write links or repeat the buttons. When "choices" lists narrower subjects and the question was broad, name a few of them too.
+- "found" or "widened": the page lists all of them under your answer, with language, level, seats, things to bring, and a Details and an Apply button. You get the first five and groups_found, the number of all. Say in one or two sentences which one to three suit best and why, by name and date. Do not write links or repeat the buttons. When "choices" lists narrower subjects and the question was broad, name a few of them too.
+- Questions about the coming sessions in the last result, such as seats, deadline or level: answer from it, or search again. What to bring is on the page.
 - You cannot take applications. The visitor presses Apply under your answer and confirms in the gathering's own window.
 - For how the service works, say: each gathering has its own site and assistant, a gathering's assistant answers from its own minutes, and applying needs a sign-in on that site.
 ${STYLE}`,
@@ -35,31 +42,29 @@ ${STYLE}`,
   });
 }
 
-export function compareFiles(peers: Peer[]): Files {
+export function askFiles(peers: Peer[]): Files {
   const receptors = peers.map((p, i) => receptor(p, i + 1));
   return build({
-    brand: "OntoShelf comparison", name: "ontoshelf_compare", color: "#15171c",
-    description: `Compare ${peers.length === 1 ? "this gathering" : `these ${peers.length} gatherings`} with what you are looking for. Each gathering's own assistant hands over the facts and takes your application.`,
-    samples: ["Compare these gatherings for me.", "Which one can a beginner join in English?", "Apply to the first one for me."],
-    module: "/assets/compare.js", actions: ["get_comparison", "judge_candidates", "prepare_application"], peers,
+    brand: "OntoShelf questions", name: "ontoshelf_ask", color: "#15171c",
+    description: `Ask ${peers.length === 1 ? "this gathering" : `these ${peers.length} gatherings`} what was covered before, what the public minutes say and who takes part. Each gathering's own assistant answers.`,
+    samples: [...ASKED.en, "Which one can a beginner join in English?"],
+    module: "/assets/ask.js", actions: ["judge_candidates", "prepare_question", "show_answers"], peers,
     agents: [{
-      name: "comparer",
-      description: "Asks each chosen gathering for its facts, compares them with the visitor's conditions, and passes on an application.",
+      name: "asker",
+      description: "Asks the chosen gatherings about past sessions, public minutes and seats, and checks their coming sessions.",
       instructions: `
-You compare gatherings on OntoShelf. The gatherings were already chosen. You ask each gathering's assistant for facts and let the page judge them.
+You answer questions about the gatherings a visitor picked on OntoShelf. The board knows their coming sessions, and the page judges those. Past sessions, public summaries, seats and talks come from each gathering's own assistant.
 ${RULES}
 How to work:
-- To compare, call website_get_comparison. It lists each gathering with the agent to ask and the exact request.
-- Then call all of ${receptors.map((r) => r.name).join(", ")} in the same step, each once, with its request word for word. The visitor sees a card for each and may decline.
-- Then call website_judge_candidates. If the visitor named or changed a condition in this chat, pass it there. The page shows the results in a table with reasons and links.
-- Facts stay on the page after they arrive. When only a condition changes, call website_judge_candidates alone.
-- Statuses: "entailed" fits, "refuted" does not fit, "unknown" is undecided until the listed facts are known, "no_facts" the gathering handed nothing over.
+- For any question about coming sessions, such as dates, level, language, things to bring or subjects, or which one suits the visitor: call website_judge_candidates. Ask no gathering for that. If the visitor named or changed a condition in this chat, pass it there. The page shows the results on cards with reasons and links.
+- Statuses: "entailed" fits, "refuted" does not fit, "unknown" is undecided until the listed facts are known, "no_session" nothing is planned yet.
 - Under your answer the page puts Details and Apply buttons for each candidate, so do not write links for them. Answer in two to four sentences: which gathering fits, which does not and the reason, and what is still open. When the page asks about things to bring, say the visitor can answer there. Never present an undecided gathering as a fit.
-- When the visitor asks to apply, call website_prepare_application with the gathering's place, and the session if they named one. Then call the agent it names, once, with its request word for word. Do not ask for facts first: the page knows the sessions. If ok is false, give its reason and the sessions it lists, and ask which one. If it lists not_met, tell the visitor what does not fit and ask before you go on.
-- Each gathering can be asked once per message. If you already asked it for facts in this message, do not send the application now: say what you found, and ask the visitor to say "apply" or press Apply in the table.
-- The gathering opens its own window, where the visitor signs in and confirms. So do not ask for a confirmation or for any details in chat. Say they applied only if the answer is "Applied.". "On the waiting list." means the session is full and they have no seat yet: when one becomes free, the first in line gets it at once. Their place in line is on the session's page. Otherwise give the reason. Never apply without being asked, and only to one session at a time.
+- Questions about past sessions, whether a topic was covered, what the minutes say, how many people applied or what the presenters talk about: call website_prepare_question, with topic in the visitor's words, or past true, or a session's id, or none of these for the coming sessions, and place when they mean one gathering. Then call the agents it names, each once, with its request word for word, all in the same step. Then call website_show_answers. Do not call website_judge_candidates for such a question.
+- The page shows each gathering's own answer under yours: the public summaries and the talks are there, and you cannot read them. Answer from the result in one to three sentences, by name and date, and point to the text below when summary_on_page is true or talks_on_page is not 0. "no_answer": it declined or did not answer. "not registered" is not "no".
+- The full minutes, and what the visitor applied to, are only on each gathering's own site: they open it with Details, sign in and ask there.
+- You cannot apply for anyone. When the visitor asks to apply, call no tool and ask no gathering. Say to press Apply on that gathering's card: the gathering's own window opens, where they sign in and confirm. Never say that they applied.
 ${STYLE}`,
-      tools: ["website_get_comparison", "website_judge_candidates", "website_prepare_application", ...receptors.map((r) => r.name)],
+      tools: ["website_judge_candidates", "website_prepare_question", "website_show_answers", ...receptors.map((r) => r.name)],
     }, ...receptors],
   });
 }

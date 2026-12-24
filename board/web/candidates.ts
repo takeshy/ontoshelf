@@ -1,4 +1,5 @@
 import { isFull } from "../../shared/facts.ts";
+import { languageName, levelName } from "../../shared/lang.ts";
 import { judgeApplication, onlyFull, refusal } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
 import { whenAnswered } from "../../shared/web/assistant.ts";
@@ -45,19 +46,24 @@ export function choices(candidate: Candidate): HTMLElement[] {
   ];
 }
 
+/** What the session is like, in one line: what it does not state is left out. */
+const about = (f: EventFacts) => [f.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), f.level?.map((l) => levelName(l, lang)).join(say(", ", "、")),
+  isFull(f) ? say("Full", "満席") : f.capacity === undefined ? "" : say(`Seats left: ${f.capacity - (f.registered || 0)}`, `残り${f.capacity - (f.registered || 0)}席`),
+  f.requires?.length ? say(`Bring: ${f.requires.join(", ")}`, `持ち物：${f.requires.join("、")}`) : ""].filter(Boolean).join(" · ");
+
 /** Puts the candidates under the answer in the chat, whatever the AI wrote. Only the latest ones stay. */
-export function offerInChat(candidates: Offer[], compare?: () => void) {
+export function offerInChat(candidates: Offer[], pick?: (id: string, name: string) => HTMLElement) {
   whenAnswered(() => {
     const messages = document.querySelector("#ns-msgs");
     document.querySelector("#ns-msgs .candidates")?.remove();
     if (!messages || !candidates.length) return;
     const box = el("div", { className: "ns-msg bot candidates" });
+    const picks = new Map(pick ? candidates.map(({ group }) => [group.id, pick(group.id, group.name)]) : []), picker = (group: Group) => picks.get(group.id) || "";
     const draw = () => box.replaceChildren(
       ...candidates.map(({ group, facts }) => (facts
-        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`), ...choices({ group, facts }))
+        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }), picker(group))
         : el("section", {}, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
-          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")))))),
-      ...(compare && candidates.length > 1 ? [el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: compare }, say(`Compare these ${candidates.length}`, `この${candidates.length}件を比べる`)))] : []));
+          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく"))), picker(group)))));
     draw(); redraw.chat = draw;
     messages.append(box);
     // From the start of the answer, not only its last button.

@@ -46,9 +46,9 @@ sources:
   - id: sagentic
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts"
     title: "shared/server/agentic.ts"
-  - id: compare
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
-    title: "board/web/compare.ts"
+  - id: ask
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
+    title: "board/web/ask.ts"
   - id: bridge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts"
     title: "packages/ontogather/web/bridge.ts"
@@ -67,7 +67,7 @@ sources:
   - id: storetest
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts"
     title: "tests/store.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 実装ポイント
@@ -111,7 +111,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 - 議事録は、下書きも失敗の記録（`minutesError`）もない回を、終了から1日のあいだだけ見る。それより長く止まっていた回の下書きは、自動では作られない。[^meeting]
 - 主催への知らせは `<回>_<種類>` をIDにして、1度だけ残す。[^meeting]
 - 時間のかかる処理のあとは、書く前に読み直す。議事録を作るあいだに、主催が回を消したり、手で確定したりするため。[^meeting] [^sitetest]
-- 削除は、入口になる記録から消す。集まり、回、申し込みの順にすれば、消している途中に新しい申し込みが入らない。残りは次の起動で消す。[^service]
+- 削除は、入口になる記録から消す。コミュニティ、回、申し込みの順にすれば、消している途中に新しい申し込みが入らない。残りは次の起動で消す。[^service]
 
 ## 参照実装の差し替え
 
@@ -123,14 +123,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 | `engine._makeCtx`、`engine.actions` | 相手の窓を待つあいだ時計を止める | `partner-window.ts`[^partner] |
 | `#ns-input`、`#ns-msgs` などの要素 | 二重送信の防止、文言、設定欄の整理 | `once.ts`、`ai-settings.ts` ほか[^once] |
 
-`_compile` も差し替えるのは、比較で動く相手のエージェントが別の `llm` を持つため。片方だけ直すと、比較ページでだけ効かない。
+`_compile` も差し替えるのは、質問のページで動く相手のエージェントが別の `llm` を持つため。片方だけ直すと、質問のページでだけ効かない。
 
 `npm test` が参照実装と突き合わせるのは、日本語に訳す原文だけ。[^chattest] 上の3か所は、`npm run check:site` とブラウザでの操作で確かめる。
 
 ## モデルに渡すもの
 
-- 比較役のモデルには、判定の状態と、短い名前や日時だけを返す。事実は `sly_data` を通ってページに届き、チャットには入らない。[^compare]
-- 事実のキーは集まりごとに分かれている（`facts_1`、`facts_2`）。書けるのは、その集まりに聞く担当だけ。[^sagentic]
+- 質問役のモデルには、判定の状態、短い名前、日時、話題、人数だけを返す。答えは `sly_data` を通ってページに届き、チャットには入らない。[^ask]
+- 答えのキーはコミュニティごとに分かれている（`details_1`、`details_2`）。書けるのは、そのコミュニティに聞く担当だけ。[^sagentic]
 - 規則が出した状態は、文を作るときも言い換えない。合うかどうかをモデルに考えさせない。[^sagentic]
 
 ## 結果は3つに分ける
@@ -155,7 +155,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T13:03:50Z" }
 [^partner]: [shared/web/partner-window.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/partner-window.ts)
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)
 [^sagentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
-[^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
+[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^common]: [shared/web/common.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/common.ts)
 [^spages]: [shared/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/pages.ts)

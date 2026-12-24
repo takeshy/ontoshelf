@@ -19,7 +19,7 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/mail.test.ts"
     title: "tests/mail.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # メール
@@ -36,9 +36,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | `cancelled` | 主催が取り消し | 本人 |
 | `invited` | 主催が発表者に指定 | 指定された人 |
 | `changed` | 日時の変更 | 申し込んだ全員（キャンセル待ちも） |
-| `deleted` | 終わっていない回か、その集まりの削除 | 申し込んだ全員（キャンセル待ちも） |
+| `deleted` | 終わっていない回か、そのコミュニティの削除 | 申し込んだ全員（キャンセル待ちも） |
 
-キャンセル待ちに入ったときと、開始前のお知らせは送らない。文面は固定で、主催が書いた文は入らない。入るのは集まりと回の名前だけ。言語は申し込んだときのもの。[^mail]
+キャンセル待ちに入ったときと、開始前のお知らせは送らない。文面は固定で、主催が書いた文は入らない。入るのはコミュニティと回の名前だけ。言語は申し込んだときのもの。[^mail]
 
 ## 送り方
 
@@ -47,14 +47,14 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ## 上限と失敗
 
 - 1日の合計は `MAIL_PER_DAY`（既定100通）。
-- 1人あたり1日20通。発表者の指定は、1つの集まりで1日20通。
+- 1人あたり1日20通。発表者の指定は、1つのコミュニティで1日20通。
 - 一時的な失敗は、間隔を倍にしながら8回まで試す。
 - 提供元の上限や鍵の誤りでは、全体を1分か30分止める。
 - 作ってから3日か、回の終了の早い方を過ぎたら、送らずに捨てる。[^mail]
 
 ## 送らない相手
 
-デモ参加者のアドレスは記録しない。デモ参加者が作った集まりは、発表者の指定メールを送らない。[^events] [^app]
+デモ参加者のアドレスは記録しない。デモ参加者が作ったコミュニティは、発表者の指定メールを送らない。[^events] [^app]
 
 [^mail]: [packages/ontogather/server/mail.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts)
 [^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)

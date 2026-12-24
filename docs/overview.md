@@ -1,7 +1,7 @@
 ---
 type: "System"
 title: "システム概要"
-description: "OntoShelf全体の構成。集まりサーバーと掲示板サーバーの役割分担、データの流れ、エージェントが動く場所。"
+description: "OntoShelf全体の構成。コミュニティサーバーと掲示板サーバーの役割分担、データの流れ、エージェントが動く場所。"
 resource: "https://ontoshelf.com"
 tags: [overview, architecture]
 sources:
@@ -23,20 +23,20 @@ sources:
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:22:30Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # システム概要
 
-OntoShelfは、集まりごとに独立したサイトとエージェントを持たせ、掲示板がそれらを探す、比べる、申し込むまでつなぐシステム。中央に会員や議事録を集めない。掲示板が持つのは、各サイトが公開した「集まりの分野と言語」と「これからの回の事実」の写しだけ。過去の回は集まりが持つ。[^readme]
+OntoShelfは、コミュニティごとに独立したサイトとエージェントを持たせ、掲示板がそれらを探す、質問する、申し込むまでつなぐシステム。中央に会員や議事録を集めない。掲示板が持つのは、各サイトが公開した「コミュニティの分野と言語」と「これからの回の事実」の写しだけ。過去の回はコミュニティが持つ。[^readme]
 
 ## 2つのサーバー
 
-| | [集まりサーバー](components/group-server.md) | [掲示板](components/board.md) |
+| | [コミュニティサーバー](components/group-server.md) | [掲示板](components/board.md) |
 | --- | --- | --- |
 | 場所 | `packages/ontogather`（npmパッケージ） | `board` |
-| 動かす人 | 主催が自分で、または運営が複数の集まりをまとめて | 運営 |
-| 正本として持つもの | 集まり、回、申し込み、議事録、ログイン | 載せているサイトの一覧、分野の語彙への追加分 |
+| 動かす人 | 主催が自分で、または運営が複数のコミュニティをまとめて | 運営 |
+| 正本として持つもの | コミュニティ、回、申し込み、議事録、ログイン | 載せているサイトの一覧、分野の語彙への追加分 |
 | 写しとして持つもの | 掲示板の語彙 | 各サイトの、これからの回の事実（メモリの中だけ） |
 
 両方に組み込む部品は[共通部品](components/shared.md)の `shared/` にある。会議は別の[会議サーバー](components/meeting-server.md)（LiveKit）が受け持つ。
@@ -50,11 +50,11 @@ flowchart LR
   end
   ai["AIの提供元"]
   board["掲示板"]
-  group["集まりサーバー"]
+  group["コミュニティサーバー"]
   livekit["LiveKit + 録音"]
   openai["OpenAI"]
   agent -- "訪問者のキー" --> ai
-  page -- "検索・比較" --> board
+  page -- "検索・質問" --> board
   page -- "申し込み・議事録" --> group
   page -- "会議" --> livekit
   board -- "/ontoshelf.json を読む" --> group
@@ -76,26 +76,26 @@ flowchart LR
 
 | サーバー | 間隔 | 処理 |
 | --- | --- | --- |
-| 集まり | 5秒 | 変わった集まりを掲示板に知らせる（[掲載](flows/listing.md)） |
-| 集まり | 15秒 | 待っているメールを送る（[メール](flows/mail.md)） |
-| 集まり | 1分 | 会議サーバーの確認、部屋を閉じる、議事録の下書き（[議事録](flows/minutes.md)） |
-| 集まり | 1時間 | 掲示板の語彙を読む。デモの回を足す |
+| コミュニティ | 5秒 | 変わったコミュニティを掲示板に知らせる（[掲載](flows/listing.md)） |
+| コミュニティ | 15秒 | 待っているメールを送る（[メール](flows/mail.md)） |
+| コミュニティ | 1分 | 会議サーバーの確認、部屋を閉じる、議事録の下書き（[議事録](flows/minutes.md)） |
+| コミュニティ | 1時間 | 掲示板の語彙を読む。デモの回を足す |
 | 掲示板 | 1分 | 終わった回をカタログから外す |
 | 掲示板 | 10分 | 載せている全サイトを読み直す |
 
-集まり側の間隔は起動処理で決まり、[^group-start] 掲示板側は1分ごとの呼び出しの中で10分たったかを見る。[^board-index]
+コミュニティ側の間隔は起動処理で決まり、[^group-start] 掲示板側は1分ごとの呼び出しの中で10分たったかを見る。[^board-index]
 
 ## 主な流れ
 
 1. 主催が回を作る → [掲載](flows/listing.md)
 2. 訪問者が探す → [検索](flows/search.md)
-3. 候補を比べる → [比較](flows/compare.md)
-4. 集まりのサイトを開く → [訪問](flows/visit.md)
+3. 選んで質問する → [質問](flows/ask.md)
+4. コミュニティのサイトを開く → [訪問](flows/visit.md)
 5. 申し込む → [申し込み](flows/apply.md)
 6. 会議に入る → [会議](flows/meeting.md)
 7. 記録が残る → [議事録](flows/minutes.md)
 
-公開環境 https://ontoshelf.com は、1台のVMで掲示板、集まり、Caddyの3つのコンテナを動かしている。[^compose] 手順は[配備](operations/deploy.md)。
+公開環境 https://ontoshelf.com は、1台のVMで掲示板、コミュニティ、Caddyの3つのコンテナを動かしている。[^compose] 手順は[配備](operations/deploy.md)。
 
 [^readme]: [README.ja.md](https://github.com/takeshy/ontoshelf/blob/main/README.ja.md)
 [^group-start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)

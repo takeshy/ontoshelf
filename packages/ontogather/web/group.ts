@@ -49,7 +49,6 @@ async function peopleOf(id: string): Promise<People> {
 }
 
 async function reviewApplication(action: string, args: Record<string, unknown>): Promise<Review> {
-  if (action === "cancel_application") return reviewCancelling(String(args.event_id));
   if (action !== "apply_to_event") throw new Error("This action cannot be confirmed here.");
   const id = String(args.event_id), facts = seen.get(id) || (await one(id));
   if (typeof facts === "string") throw new Error(facts);
@@ -80,7 +79,7 @@ async function reviewCancelling(id: string): Promise<Review> {
     title: say("Cancel this application?", "この申し込みを取り消しますか？"),
     sentence: [say("Your seat goes to the next person.", "あなたの席は、ほかの人のものになります。"),
       closed ? say("The deadline has passed, so you cannot apply again.", "締め切りを過ぎているので、申し込み直せません。") : again ? say("You may not get a seat again.", "申し込み直しても、席が取れないことがあります。") : "",
-      m.applied?.length === 1 && !m.organizer ? say("It is your only application here, so you can no longer read minutes that are for members.", "この集まりで申し込んだ回はこれだけなので、会員だけの議事録も読めなくなります。") : ""].filter(Boolean).join(lang === "ja" ? "" : " "),
+      m.applied?.length === 1 && !m.organizer ? say("It is your only application here, so you can no longer read minutes that are for members.", "このコミュニティで申し込んだ回はこれだけなので、会員だけの議事録も読めなくなります。") : ""].filter(Boolean).join(lang === "ja" ? "" : " "),
     confirm: m.user ? say("Cancel the application", "申し込みを取り消す") : say("Sign in to cancel", "ログインして取り消す"), decline: say("Keep it", "取り消さない"),
     details: [[say("Session", "回"), facts.title || id], [say("When", "日時"), when(facts.starts_at, facts.ends_at)], ...(m.user ? [[say("Applied as", "申し込んだ人"), m.user.name] as [string, string]] : [])],
   };
@@ -194,17 +193,36 @@ export function registerActions(actions: Actions) {
     },
   });
   actions.register({
+    name: "get_participation", effect: "read", availability: "local-only",
+    description: "Read who takes part. With event_id: how many have applied to that session, its presenters' talks and open places, and whether this visitor applied or waits, with their place in line. Without it: every session of this gathering that this visitor applied to. It names nobody else. Changes nothing.",
+    inputSchema: { type: "object", additionalProperties: false, properties: { event_id: id } },
+    execute: ({ event_id }: { event_id?: string }) => participation(event_id),
+  });
+  actions.register({
     name: "apply_to_event", effect: "irreversible", availability: "local-only",
-    description: "Apply for the signed-in visitor to one session. The browser asks them to confirm first. They can cancel until the session starts. For a full session it joins the waiting list instead, and the result says waiting_list. Returns ok true once it is done, or the site's reason.",
+    description: "Apply for the signed-in visitor to one session. The browser asks them to confirm first. For a full session it joins the waiting list instead, and the result says waiting_list. Returns ok true once it is done, or the site's reason.",
     inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
     execute: ({ event_id }: { event_id: string }) => apply(event_id),
   });
-  actions.register({
-    name: "cancel_application", effect: "irreversible", availability: "local-only",
-    description: "Cancel the signed-in visitor's own application to one session, or leave its waiting list, before it starts. Only when they ask for it. The browser asks them to confirm first. Returns ok true once it is done, or the site's reason.",
-    inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
-    execute: ({ event_id }: { event_id: string }) => cancel(event_id),
-  });
+}
+
+/** What the page knows about taking part. Other people's names stay on the page: they agreed to that, not to being sent to someone's AI. */
+async function participation(id?: string) {
+  const m = await who, mine = (event: string) => (!m.user ? "unknown until they sign in" : m.waiting?.[event] ? "waiting" : m.applied?.includes(event) ? "applied" : "not_applied");
+  const about = (facts: EventFacts) => ({ event_id: facts.event_id, session: facts.title, when: when(facts.starts_at, facts.ends_at), over: Date.parse(facts.ends_at || "") <= Date.now(), source: facts.source, visitor: mine(facts.event_id), ...(m.waiting?.[facts.event_id] ? { place_in_line: m.waiting[facts.event_id] } : {}) });
+  if (!id) {
+    if (!m.user) return { ok: false, reason: say("Sign in on this site to see the sessions you applied to.", "申し込んだ回は、このサイトにログインすると分かります。") };
+    const all = (await Promise.all((m.applied || []).slice(-20).map(one))).filter((f) => typeof f !== "string");
+    return { ok: true, sessions: all.sort((a, b) => (b.starts_at || "").localeCompare(a.starts_at || "")).map(about) };
+  }
+  const facts = await one(id);
+  if (typeof facts === "string") return { ok: false, reason: facts };
+  const people = await peopleOf(id);
+  return {
+    ok: true, ...about(facts), ...(facts.capacity === undefined ? { ...(facts.full === undefined ? {} : { full: facts.full }), count: "The organizer does not share the number." } : { applied: facts.registered || 0, seats: facts.capacity }),
+    presenter_places_open: people.open_places, talks: people.talks.map((t) => t.talk.slice(0, 300)),
+    list_of_people: people.open_members ? "On the session's page, for those who agreed to it." : "Not public.",
+  };
 }
 
 function cancelButton(facts: EventFacts, text = say("Cancel the application", "申し込みを取り消す")) {
@@ -249,7 +267,7 @@ async function showApply() {
   }
   if (applied || m.organizer) {
     const open = now >= start && now < end;
-    box.replaceChildren(el("p", { className: "verdict" }, people.mine?.talk ? say("You take part as a presenter", "発表者として申し込み済みです") : applied ? say("You have applied", "申し込み済みです") : say("You run this gathering", "あなたが主催の集まりです")),
+    box.replaceChildren(el("p", { className: "verdict" }, people.mine?.talk ? say("You take part as a presenter", "発表者として申し込み済みです") : applied ? say("You have applied", "申し込み済みです") : say("You run this gathering", "あなたが主催のコミュニティです")),
       el("p", {}, open ? say("The meeting is open.", "会議が開いています。") : say(`Open this page again at ${when(facts.starts_at)}. The button to join appears here.`, `${when(facts.starts_at)}になったら、このページを開いてください。ここに「会議に入る」ボタンが出ます。`), !open && applied ? (m.mailed?.includes(facts.event_id) ? say(" We tell you by mail if the time changes. We send no reminder, so please note the time.", "日時が変わったときは、メールでお知らせします。開始前のお知らせは送らないので、日時を控えておいてください。") : say(" We send no reminder, so please note the time.", "お知らせのメールは送らないので、日時を控えておいてください。")) : ""), open ? join : "", applied ? present : "", applied && now < start ? cancelButton(facts) : "");
     // Someone who waits on this page sees the button when it is time.
     if (now < start && start - now < 12 * 3600_000) setTimeout(() => void showApply(), start - now + 1000);
@@ -284,9 +302,11 @@ if (typeof document !== "undefined") {
   localTimes();
   if (framed) {
     document.body.classList.add("framed");
+    // The assistant uses the board's AI here already.
+    document.getElementById("ask-board")?.remove();
     for (const link of document.querySelectorAll<HTMLAnchorElement>("a[href^='/manage']")) link.target = "_blank";
   }
   void showAccount(); void showApply(); void showMinutes();
   // Only the group's own page has the assistant. A session's page has the way to apply instead.
-  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, onDevice: { can: say("It can look up sessions, check whether you can join, and start or cancel an application.", "できるのは、回を調べること、参加できるか確かめること、申し込みと取り消しを始めることです。"), chat: (fill) => onDeviceGroup(fill, vocabulary, getFacts, async () => (await who).applied || []) }, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
+  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, onDevice: { can: say("It can look up sessions, check whether you can join, and start an application.", "できるのは、回を調べること、参加できるか確かめること、申し込みを始めることです。"), chat: (fill) => onDeviceGroup(fill, vocabulary, getFacts, async () => (await who).applied || []) }, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
 }

@@ -116,7 +116,7 @@ export class Board {
       throw new SaidError(`The site could not be read. ${wordsOf(error).en}`, `サイトを読めませんでした。${wordsOf(error).ja}`);
     }
     const feed = readFeed(value, origin, !this.config.secure);
-    if (!feed) throw new SaidError("This is not a gathering's site made with ontogather.", "ontogatherで作った集まりのサイトではありません。");
+    if (!feed) throw new SaidError("This is not a gathering's site made with ontogather.", "ontogatherで作ったコミュニティのサイトではありません。");
     if (!feed.boards.includes(this.config.origin)) {
       if (known) await this.remove(known);
       throw new SaidError("The organizer has not chosen to list this site here.", "主催が、この掲示板への掲載を選んでいません。");

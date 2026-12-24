@@ -25,7 +25,7 @@ All data is in `ontogather.db`. Copy it while the server is stopped, together wi
 
 ## Be found
 
-Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and compare it with others. The site publishes `/ontoshelf.json` for this: the subjects and languages of the gathering, and the facts of its coming sessions. It holds no past sessions, no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
+Set `BOARD` to a board's address. The board then lists your gathering, and visitors can find it and ask it questions. The site publishes `/ontoshelf.json` for this: the subjects and languages of the gathering, and the facts of its coming sessions. It holds no past sessions, no people, no minutes and none of your descriptions. You can leave the board on the manage page at any time.
 
 ## Meetings and minutes
 

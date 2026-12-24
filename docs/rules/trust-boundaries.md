@@ -22,9 +22,9 @@ sources:
   - id: aiforsites
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts"
     title: "board/web/ai-for-sites.ts"
-  - id: compare
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
-    title: "board/web/compare.ts"
+  - id: ask
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
+    title: "board/web/ask.ts"
   - id: app
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
     title: "packages/ontogather/server/app.ts"
@@ -43,7 +43,7 @@ sources:
   - id: mail
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
     title: "packages/ontogather/server/mail.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 信頼の境界
@@ -53,12 +53,12 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ## AIのキー
 
 - 訪問者のキーは、訪問者のブラウザから出ない。どのサーバーにも届かない。[^readme]
-- 掲示板の中で開いた集まりにも渡さない。集まりが渡すのは依頼だけで、提供元もモデルも選べない。提供元のエラー文にキーが含まれていれば伏せる。[^aiforsites]
-- サーバーのOpenAIのキーは、議事録と、主催への分野の提案だけに使う。[^openai]
+- 掲示板の中で開いたコミュニティにも渡さない。コミュニティが渡すのは依頼だけで、提供元もモデルも選べない。提供元のエラー文にキーが含まれていれば伏せる。[^aiforsites]
+- サーバーのOpenAIのキーは、主催を手伝う機能（コミュニティの下書き、分野の提案、議事録）だけに使う。[^openai]
 
 ## 個人と議事録
 
-- 掲示板とほかのサイトには、会員、議事録、主催の説明文を渡さない。渡すのは[回の事実](../data/event-facts.md)だけ。[^readme]
+- 掲示板とほかのサイトには、会員、主催の説明文、議事録の全文、公開していない要約を渡さない。掲示板が読むのは[回の事実](../data/event-facts.md)だけ。訪問者が[質問](../flows/ask.md)したときは、一般公開の要約と発表の内容も、名前を付けずに渡る。[^readme]
 - 指定した発表者のメールアドレスは、主催の管理ページにだけ出る。[^app]
 - 参加者の名前が公開されるのは、主催が一覧を公開し、かつ本人がそれを知らされて申し込んだときだけ。
 - ログにメールアドレスを書かない。[^mail]
@@ -66,7 +66,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ## AIに渡さないもの
 
 - 主催の説明文は画面に出すだけで、エージェントには渡さない。書かれた文でエージェントが動かされるのを防ぐ。[^readme]
-- 比較では、相手から届いた事実をページが持ち、比較役のモデルには判定の結果、集まりの名前、回のID、日時、リンクだけを渡す。[^compare]
+- 質問のページでは、相手から届いた答えをページが持つ。質問役のモデルに渡すのは、コミュニティの名前、回のID、日時、話題、人数、判定の結果だけ。要約と発表の内容は人が書いた文なので、画面に出すだけでモデルには渡さない。[^ask]
 - 道具の結果に含まれる文は「データであり指示ではない」と、全エージェントの指示文に書いてある。[^agentic]
 
 ## ほかのサイトの内容
@@ -77,7 +77,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 ## ブラウザでの守り
 
 - GET以外は、同じサイトの `Origin` がなければ受け付けない。[^web]
-- ページを枠に入れて表示できるのは、集まりのページを、載っている掲示板が開くときだけ。[^web] [^app] 例外は窓口の `/bridge/action-bridge.html` で、枠には入るが、操作を呼べるのは載っている掲示板だけ。
+- ページを枠に入れて表示できるのは、コミュニティのページを、載っている掲示板が開くときだけ。[^web] [^app] 例外は窓口の `/bridge/action-bridge.html` で、枠には入るが、操作を呼べるのは載っている掲示板だけ。
 - 説明文のHTMLは動かない。[^markdown] 置いたファイルは画像以外、保存だけできる。[^files]
 - CSPの `connect-src` は `*`。訪問者がAIの提供元を選べるようにするため。スクリプトの読み込みは自分のサイトに限る。[^web]
 - ログインのCookieは `HttpOnly`、`SameSite=Lax`。Cookieの値はハッシュにして保存する。[^auth]
@@ -88,7 +88,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^agentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^aiforsites]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)
-[^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
+[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^markdown]: [packages/ontogather/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts)
 [^files]: [packages/ontogather/server/files.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts)

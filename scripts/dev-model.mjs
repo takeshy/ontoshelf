@@ -22,24 +22,26 @@ function next(messages, tools) {
     const found = result("website_search_groups");
     return found?.groups?.length ? `${found.status}: ${found.groups.map((g) => `${g.name} (${g.session?.when || "nothing planned"})`).join("; ")}` : `Nothing to open: ${found?.status || "no result"}.`;
   }
-  if (has("website_get_comparison")) {
-    if (/apply|申し込/i.test(said)) {
-      if (!called.length) return [call("website_prepare_application", { place: 1, ...(event ? { session: event } : {}) })];
-      const plan = result("website_prepare_application");
-      return called.length === 1 && plan?.ok ? [call(plan.ask, { request: plan.request })] : String(results.at(-1).content).slice(0, 300);
+  if (has("website_judge_candidates")) {
+    if (/apply|申し込/i.test(said)) return "Please press Apply in the table.";
+    if (/past|covered|過去|扱った/i.test(said)) {
+      const plan = result("website_prepare_question");
+      if (!called.length) return [call("website_prepare_question", subject ? { topic: subject } : { past: true })];
+      if (called.length === 1 && plan?.ok) return plan.groups.map((g) => call(g.ask, { request: g.request }));
+      if (!called.includes("website_show_answers")) return [call("website_show_answers")];
+      return (result("website_show_answers")?.answers || []).map((a) => `- ${a.name}: ${a.sessions?.length || 0} past`).join("\n");
     }
-    if (!called.length) return [call("website_get_comparison")];
-    const plan = result("website_get_comparison");
-    if (called.length === 1 && plan?.groups) return plan.groups.map((g) => call(g.ask, { request: g.request }));
-    if (!called.includes("website_judge_candidates")) return [call("website_judge_candidates")];
+    if (!called.length) return [call("website_judge_candidates")];
     return (result("website_judge_candidates")?.results || []).map((r) => `- ${r.name}: ${r.status}${r.not_met?.length ? ` (${r.not_met.join(", ")})` : ""}`).join("\n");
   }
   const partner = names.find((n) => !/^(website_|ask_|render_cruse$)/.test(n));
   if (partner && !has("website_get_event_facts")) return called.length ? (/^the facts were handed over/i.test(String(results[0]?.content).replace(/^[{"\s]+/, "")) || /handed over/i.test(String(results[0]?.content)) ? "Handed over." : String(results[0]?.content).slice(0, 400)) : [call(partner, { request: said.replace(/^.*?"request":\s*"|"\s*}\s*$/g, "") })];
   if (has("website_get_event_facts")) {
-    if (/\bcancel\b/i.test(said) && event && has("website_cancel_application")) { if (!called.length) return [call("website_cancel_application", { event_id: event })]; return `Cancelling: ${String(results[0].content).slice(0, 600)}`; }
+    if (/\bcancel\b/i.test(said)) return "Please use the button on the session's page.";
     if (/\bapply\b/i.test(said) && event) { if (!called.length) return [call("website_apply_to_event", { event_id: event })]; return `Applying: ${String(results[0].content).slice(0, 600)}`; }
     if (/minutes|議事録/i.test(said) && event && has("website_get_minutes")) { if (!called.length) return [call("website_get_minutes", { event_id: event })]; return String(results[0].content).slice(0, 900); }
+    const topic = /sessions about ([a-z0-9-]+), please/.exec(said)?.[1], past = /past sessions, please/.test(said);
+    if (!called.length && (topic || past)) return [call("website_get_event_facts", topic ? { topic } : { past })];
     if (!called.length) return [call("website_get_event_facts", event ? { event_id: event } : subject ? { topic: subject } : {})];
     const facts = result("website_get_event_facts");
     if (facts?.note) return "The facts were handed over.";

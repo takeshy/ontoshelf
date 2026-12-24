@@ -5,15 +5,15 @@ import { visitPath } from "./visit.ts";
 import { conditionList, statusText } from "../../shared/web/judgement.ts";
 
 export interface Verdict { facts: EventFacts; judgement: Judgement }
-interface Options { note?: string; answer: (item: string, yes: boolean) => void; choices?: HTMLElement[] }
+interface Options { answer: (item: string, yes: boolean) => void; choices?: HTMLElement[] }
 
-/** One group's card on the comparison page. Returns the things to bring that it asks the visitor about. */
-export function fillCard(card: HTMLElement, group: { id: string; name: string }, verdict: Verdict | undefined, { note, answer, choices = [] }: Options): string[] {
-  const site = el("p", {}, el("a", { href: visitPath(group.id) }, say("Open this gathering's site", "この集まりのサイトを開く")));
+/** One group's card on the page that asks. Returns the things to bring that it asks the visitor about. */
+export function fillCard(card: HTMLElement, group: { id: string; name: string }, verdict: Verdict | undefined, { answer, choices = [] }: Options): string[] {
+  const site = el("p", {}, el("a", { href: visitPath(group.id) }, say("Open this gathering's site", "このコミュニティのサイトを開く")));
   card.className = "card";
   card.replaceChildren(el("h3", {}, group.name));
   if (!verdict) {
-    card.append(el("p", { className: "verdict" }, say("This gathering handed over no facts.", "事実を受け取れませんでした。")), site);
+    card.append(el("p", { className: "verdict" }, say("No session is planned yet.", "次の回は、まだ決まっていません。")), site);
     return [];
   }
   const { facts, judgement } = verdict;
@@ -22,6 +22,6 @@ export function fillCard(card: HTMLElement, group: { id: string; name: string },
     el("p", {}, el("a", { href: visitPath(group.id, facts.source) }, facts.title || facts.event_id), el("br"), when(facts.starts_at, facts.ends_at)));
   const open = judgement.conditions.find((c) => c.key === "requires" && c.status === "unknown")?.items || [];
   const button = (item: string, yes: boolean) => el("button", { type: "button", className: "secondary", onclick: () => answer(item, yes) }, yes ? say("Yes", "はい") : say("No", "いいえ"));
-  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), ...choices, note ? el("p", { className: "note" }, note) : "", site);
+  card.append(conditionList(judgement), ...open.map((item) => el("p", { className: "question" }, say(`Do you have: ${item}? `, `「${item}」はありますか？ `), button(item, true), " ", button(item, false))), ...choices, site);
   return open;
 }

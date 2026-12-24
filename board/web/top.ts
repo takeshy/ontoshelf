@@ -5,6 +5,7 @@ import { api, lang, localTimes, say, when } from "../../shared/web/common.ts";
 import { offerInChat } from "./candidates.ts";
 import { visitLinks } from "./visit.ts";
 import { HANDOVER } from "./handover.ts";
+import { pickBox, pickToAsk } from "./pick.ts";
 import { onDeviceGuide } from "./on-device-guide.ts";
 
 type Result = SearchResult & { today: string };
@@ -22,27 +23,27 @@ async function searchGroups(input: Search) {
   shown = result;
   const { subject: _, ...rest } = input;
   last = { ...rest, ...(result.subject ? { subject: result.subject.id } : {}), events: Object.fromEntries(result.groups.flatMap((g) => (g.event ? [[g.group, g.event.event_id]] : []))) };
-  const ids = result.groups.map((g) => g.group);
-  offerInChat(result.groups.map((g) => ({ group: { id: g.group, name: g.name, origin: new URL(g.site).origin }, facts: g.event })), () => location.assign(handOver(ids)));
+  offerInChat(result.groups.map((g) => ({ group: { id: g.group, name: g.name, origin: new URL(g.site).origin }, facts: g.event })), pickBox);
   // Only typed facts and short names reach the model. The organizer's prose never does.
   return {
     ok: true, today: result.today, status: result.status, subject: result.subject, widened_from: result.widenedFrom, groups_found: result.total,
-    groups: result.groups.map((g) => ({ id: g.group, name: g.name, ...(g.event ? { session: { title: g.event.title, when: when(g.event.starts_at), languages: g.event.languages, level: g.event.level, format: g.event.format } } : {}) })),
+    // The visitor sees them all. The first ones suit best, and are enough to speak about.
+    groups: result.groups.slice(0, 5).map((g) => ({ id: g.group, name: g.name, ...(g.event ? { session: { title: g.event.title, when: when(g.event.starts_at), languages: g.event.languages, level: g.event.level, format: g.event.format, ...(g.event.capacity === undefined ? {} : { seats_left: Math.max(0, g.event.capacity - (g.event.registered || 0)) }), deadline: when(g.event.deadline), things_to_bring_on_page: g.event.requires?.length || 0 } } : {}) })),
     choices: result.choices?.map((c) => ({ id: c.id, name: c.name })),
   };
 }
 
-/** Leaves the visitor's conditions for the comparison page, and gives its address. */
+/** Leaves the visitor's conditions for the page that asks, and gives its address. */
 function handOver(ids: string[]) {
-  sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last }));
-  return `/compare/${ids.join(",")}/`;
+  if (last) sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last }));
+  return `/ask/${ids.join(",")}/`;
 }
 
 export function registerActions(actions: Actions) {
   const text = (description: string, maxLength = 80) => ({ type: "string", maxLength, description });
   actions.register({
     name: "search_groups", effect: "read", availability: "local-only",
-    description: "Search the gatherings on this service. Returns the best matches only, three at most, with the soonest fitting session of each, if one is planned. Leave out any field the visitor did not name. Changes nothing.",
+    description: "Search the gatherings on this service. Returns the first matches, with the soonest fitting session of each, if one is planned. Leave out any field the visitor did not name. Changes nothing.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -59,6 +60,8 @@ export function registerActions(actions: Actions) {
 
 if (typeof document !== "undefined") {
   localTimes(); visitLinks();
+  for (const row of document.querySelectorAll<HTMLElement>("#found [data-group]")) row.querySelector("div")!.append(pickBox(row.dataset.group!, row.dataset.name!));
+  pickToAsk((ids) => location.assign(handOver(ids)));
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
-  void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for gatherings.", "できるのは集まりを探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
+  void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for gatherings.", "できるのはコミュニティを探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

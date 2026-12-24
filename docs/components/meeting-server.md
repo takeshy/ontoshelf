@@ -22,12 +22,12 @@ sources:
   - id: tf
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/main.tf"
     title: "infra/cloud/main.tf"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 会議サーバー（LiveKit）
 
-会議サーバーは任意。なくても集まりサーバーは動き、主催が別のサービスのアドレスを登録できる（[会議](../flows/meeting.md)）。
+会議サーバーは任意。なくてもコミュニティサーバーは動き、主催が別のサービスのアドレスを登録できる（[会議](../flows/meeting.md)）。
 
 ## 構成
 
@@ -41,15 +41,15 @@ LiveKit本体はパソコンの上で直接動かし、録音（egress）、Redi
 
 起動は `bash start.sh`。手順は、フォルダーの中の `README.md` にある。[^readme] [^start]
 
-## 部屋を作れるのは集まりサーバーだけ
+## 部屋を作れるのはコミュニティサーバーだけ
 
-`auto_create: false` なので、入室の確認を通った人が来たときに集まりサーバーが作った部屋だけが開く。[^config]
+`auto_create: false` なので、入室の確認を通った人が来たときにコミュニティサーバーが作った部屋だけが開く。[^config]
 
 ## 録音の置き場
 
 | 設定 | 置き場 | 消し方 |
 | --- | --- | --- |
-| `RECORDINGS_DIR` | 同じパソコンのフォルダー | 集まりサーバーが1日1回、`RECORDING_DAYS`（既定30日）を過ぎたものを消す |
+| `RECORDINGS_DIR` | 同じパソコンのフォルダー | コミュニティサーバーが1日1回、`RECORDING_DAYS`（既定30日）を過ぎたものを消す |
 | `RECORDING_BUCKET` | Cloud Storage | バケットの規則が消す（既定30日） |
 
 録音は音声だけのOGG。[^meeting] バケットを使うとき、録音する側の鍵にできるのはファイルの追加だけで、読むことはできない。[^tf]

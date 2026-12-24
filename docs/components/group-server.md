@@ -1,7 +1,7 @@
 ---
 type: "Service"
-title: "集まりサーバー"
-description: "集まりのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontogather）。1つの集まりでも、多数でも動く。"
+title: "コミュニティサーバー"
+description: "コミュニティのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontogather）。1つのコミュニティでも、多数でも動く。"
 tags: [group, server, npm]
 sources:
   - id: cli
@@ -28,26 +28,26 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/package.json"
     title: "packages/ontogather/package.json"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
-# 集まりサーバー
+# コミュニティサーバー
 
-集まりの正本を持つサーバー。npmパッケージ `ontogather` として配る前提の作りで、`npx ontogather` で単独でも動く。`package.json` は今 `private: true`。[^package]
+コミュニティの正本を持つサーバー。npmパッケージ `ontogather` として配る前提の作りで、`npx ontogather` で単独でも動く。`package.json` は今 `private: true`。[^package]
 
 ## 2つの動かし方
 
-| | 1つの集まり | 多数の集まり（`MANY_GROUPS=true`） |
+| | 1つのコミュニティ | 多数のコミュニティ（`MANY_GROUPS=true`） |
 | --- | --- | --- |
 | アドレス | `ORIGIN` そのもの | `<id>.<ORIGINのホスト>` |
 | 作れる人 | `ORGANIZER_EMAIL` の人だけ | ログインした人なら誰でも。1人3つまで |
 | ログイン | そのサイトで | `ORIGIN` で行い、チケットで渡す（[ログイン](../flows/sign-in.md)） |
 
-どの集まりへの要求かは `Host` ヘッダーで決まる。[^app] [^service]
+どのコミュニティへの要求かは `Host` ヘッダーで決まる。[^app] [^service]
 
 ## 命令
 
-- `ontogather demo`: 架空の集まりで試す。何も残らない
+- `ontogather demo`: 架空のコミュニティで試す。何も残らない
 - `ontogather init`: `.env` のひな形を書く
 - `ontogather`: `.env` の設定で動かす
 - `ontogather livekit`: [会議サーバー](meeting-server.md)のフォルダーを、新しいキーつきで書き出す
@@ -60,27 +60,27 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 | --- | --- |
 | `server/start.ts` | 起動と定期処理[^start] |
 | `server/app.ts` | 経路の振り分け（[HTTP](../interfaces/group-http.md)） |
-| `server/service.ts` | 集まり、語彙、掲示板への知らせ、公開する事実 |
+| `server/service.ts` | コミュニティ、語彙、掲示板への知らせ、公開する事実 |
 | `server/events.ts` | 回、[申し込み](../flows/apply.md)、議事録の保存 |
 | `server/meeting.ts` | [会議](../flows/meeting.md)と録音 |
 | `server/openai.ts`、`ogg.ts` | [議事録](../flows/minutes.md)の下書き |
 | `server/mail.ts` | [メール](../flows/mail.md) |
 | `server/files.ts`、`markdown.ts` | 説明文の画像、ファイル、Markdown |
-| `server/seed.ts`、`demo-texts.ts` | デモの集まり |
-| `web/group.ts`、`manage.ts`、`meet.ts` | 集まりのページ、管理、会議の画面 |
+| `server/seed.ts`、`demo-texts.ts` | デモのコミュニティ |
+| `web/group.ts`、`manage.ts`、`meet.ts` | コミュニティのページ、管理、会議の画面 |
 | `web/bridge.ts` | 掲示板からの依頼を受ける窓口 |
 
 ## 説明文とファイル
 
-説明はMarkdown（GFM）。生のHTMLは文字として表示され、`javascript:` などのリンクは外れる。[^markdown] ファイルは1つ5MBまで、1つの集まりで60個・合計50MBまで（デモ参加者の集まりは10MB）。画像かどうかは名前でなく中身で決め、画像以外は保存だけできる。どの説明からも使われなくなったファイルは、1日たったあと、次に説明を保存したときに消える。[^files]
+説明はMarkdown（GFM）。生のHTMLは文字として表示され、`javascript:` などのリンクは外れる。[^markdown] ファイルは1つ5MBまで、1つのコミュニティで60個・合計50MBまで（デモ参加者のコミュニティは10MB）。画像かどうかは名前でなく中身で決め、画像以外は保存だけできる。どの説明からも使われなくなったファイルは、1日たったあと、次に説明を保存したときに消える。[^files]
 
 ## 削除
 
-主催は回も集まりも消せる。集まりを消すと、アドレスと主催のIDと日時だけを `removed` に残す。掲示板に外してもらうためと、ほかの人に同じアドレスを使わせないため。消す途中で止まっても、次の起動で続きを消す。[^service]
+主催は回もコミュニティも消せる。コミュニティを消すと、アドレスと主催のIDと日時だけを `removed` に残す。掲示板に外してもらうためと、ほかの人に同じアドレスを使わせないため。消す途中で止まっても、次の起動で続きを消す。[^service]
 
 ## デモ
 
-`DEMO_DATA=true` で6つの架空の集まりと、いつでも会議に入れる「Open Room」ができる（単独のサーバーでは最初の1つだけ）。1時間ごとに足りない回を足す。主催が消した回は戻さない。[^seed]
+`DEMO_DATA=true` で6つの架空のコミュニティと、いつでも会議に入れる「Open Room」ができる（単独のサーバーでは最初の1つだけ）。1時間ごとに足りない回を足す。主催が消した回は戻さない。[^seed]
 
 [^cli]: [packages/ontogather/server/cli.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/cli.ts)
 [^start]: [packages/ontogather/server/start.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/start.ts)

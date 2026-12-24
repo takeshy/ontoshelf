@@ -16,30 +16,29 @@ sources:
   - id: window
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts"
     title: "board/web/apply-window.ts"
-  - id: compare
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts"
-    title: "board/web/compare.ts"
+  - id: ask
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
+    title: "board/web/ask.ts"
   - id: app
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
     title: "packages/ontogather/server/app.ts"
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts"
     title: "tests/site.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
 # 申し込みと取り消し
 
-どこから始めても、本人が集まりのサイトでログインし、そこで確認する。最後に決めるのは常に集まりサーバーの `apply`。
+どこから始めても、本人がコミュニティのサイトでログインし、そこで確認する。最後に決めるのは常にコミュニティサーバーの `apply`。
 
 ## 入口
 
 | 入口 | 経路 |
 | --- | --- |
 | 回のページのボタン | そのまま確認画面へ[^group] |
-| 集まりのアシスタント | `apply_to_event` → 確認画面[^group] |
-| 掲示板の「申し込む」 | 集まり側の小窓を直接開く。AIは不要[^window] |
-| 比較ページのエージェント | 相手のエージェントを通して、同じ小窓が開く[^compare] |
+| コミュニティのアシスタント | `apply_to_event` → 確認画面[^group] |
+| 掲示板の「申し込む」 | コミュニティ側の小窓を直接開く。AIは不要[^window] |
 
 小窓では発表者としての申し込みや、ひとことの記入はできない。回のページから行う。相手のサイトに伝わるのは結果（申し込めた、キャンセル待ち、できなかった理由）だけ。[^bridge]
 
@@ -80,7 +79,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 
 ## デモ参加者
 
-デモ用リンクで入った人は、流れは同じで席を減らさない。デモ参加者が作った集まりでは席を取る。[^events]
+デモ用リンクで入った人は、流れは同じで席を減らさない。デモ参加者が作ったコミュニティでは席を取る。[^events]
 
 最後の1席、繰り上がりの順、発表者の枠にはテストがある。[^tests]
 
@@ -88,6 +87,6 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-23T12:32:24Z" }
 [^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
 [^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^window]: [board/web/apply-window.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts)
-[^compare]: [board/web/compare.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/compare.ts)
+[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/site.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts)

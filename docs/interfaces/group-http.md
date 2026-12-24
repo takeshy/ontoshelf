@@ -1,7 +1,7 @@
 ---
 type: "Interface"
-title: "集まりサーバーのHTTP"
-description: "集まりサーバーの経路の一覧。公開ファイル、参加者のAPI、主催の管理API、ほかのサイト向けの窓口。"
+title: "コミュニティサーバーのHTTP"
+description: "コミュニティサーバーの経路の一覧。公開ファイル、参加者のAPI、主催の管理API、ほかのサイト向けの窓口。"
 tags: [http, api, group]
 sources:
   - id: app
@@ -16,22 +16,22 @@ sources:
   - id: files
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/files.ts"
     title: "packages/ontogather/server/files.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T10:33:26Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 ---
 
-# 集まりサーバーのHTTP
+# コミュニティサーバーのHTTP
 
-多数の集まりを動かすときは、下の経路が集まりごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、`POST /api/draft`（AIの下書き）、`POST /api/name-subject`（新しい分野の案）、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`、マニュアル。[^app]
+多数のコミュニティを動かすときは、下の経路がコミュニティごとのサブドメインにある。`ORIGIN` 自身にあるのは、作成ページ `/new`、`POST /api/groups`、`POST /api/suggest`、`POST /api/draft`（AIの下書き）、`POST /api/name-subject`（新しい分野の案）、ログイン、デモ用リンク、`GET /api/me`、`GET /api/subjects`、マニュアル。[^app]
 
 ## 誰でも読めるもの
 
 | 経路 | 内容 |
 | --- | --- |
-| `/`、`/events/<回>` | 集まりと回のページ。回のページにはschema.orgの `Event` も入る |
+| `/`、`/events/<回>` | コミュニティと回のページ。回のページにはschema.orgの `Event` も入る |
 | `/manual`、`/manual/host` | 参加する人、開く人のマニュアル |
 | `/ontoshelf.json` | [掲示板向けの公開ファイル](../data/event-facts.md) |
 | `/agent-manifest.json`、`/study_group.network.json` | アシスタントの定義 |
-| `/api/facts` | 回の事実。`event_id`、`topic`、`past`。一度に5件まで |
+| `/api/facts` | 回の事実。`event_id`、`topic`、`past`。一度に5件、過去の回は20件まで |
 | `/api/events/<回>/people` | 発表と、公開されている参加者 |
 | `/api/me` | 本人の申し込み状況。未ログインなら `user: null` |
 | `/files/<id>/<名前>` | 説明文の画像とファイル |
@@ -53,8 +53,8 @@ POSTの3つは、合わせて1分に30回まで。会議の画面は `/meet/<回
 
 | `POST /api/manage/…` | 内容 |
 | --- | --- |
-| `group`、`delete` | 集まりの設定、削除 |
-| `suggest`、`name-subject` | 説明文から分野を探す。新しい分野の案を出す（AIを使う集まりだけ） |
+| `group`、`delete` | コミュニティの設定、削除 |
+| `suggest`、`name-subject` | 説明文から分野を探す。新しい分野の案を出す（AIを使うコミュニティだけ） |
 | `events`、`events/<回>` | 回の作成、変更 |
 | `events/<回>/delete` | 回の削除 |
 | `events/<回>/dismiss` | 申し込みの取り消し |
@@ -69,7 +69,7 @@ POSTの3つは、合わせて1分に30回まで。会議の画面は `/meet/<回
 
 ## 運用向け
 
-`/healthz` は動いているか、`/tls-check?domain=` はそのホストの集まりがあるかを答える。後者は、Caddyが証明書を取ってよいかを決めるのに使う。[^web]
+`/healthz` は動いているか、`/tls-check?domain=` はそのホストのコミュニティがあるかを答える。後者は、Caddyが証明書を取ってよいかを決めるのに使う。[^web]
 
 [^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
