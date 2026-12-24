@@ -68,7 +68,7 @@ function readEvent(service: Service, input: Record<string, unknown>): EventInput
     ...(requires ? { requires } : {}),
     subjects: subjectIds(service, input.subjects), languages: languageCodes(input.languages),
     ...(FORMATS.includes(input.format as Format) ? { format: input.format as Format } : {}),
-    ...(input.openMembers === true ? { openMembers: true } : {}), ...(presenters ? { presenters } : {}), ...(invited.length ? { invited } : {}),
+    ...(input.waitingList === false ? { noWaiting: true } : {}), ...(input.openMembers === true ? { openMembers: true } : {}), ...(presenters ? { presenters } : {}), ...(invited.length ? { invited } : {}),
     share: { seats: share.seats !== false, topics: share.topics !== false },
   };
 }
@@ -189,7 +189,6 @@ export class Events {
       tx.put("event", id, { ...event, registered: event.registered + (guest ? 0 : 1) });
       return { ok: true as const, application: key };
     });
-    if (result.ok) this.service.changed(group);
     return result;
   }
 
@@ -239,7 +238,6 @@ export class Events {
         if (byOrganizer) for (const mail of this.letters("cancelled", group, event, [application!])) tx.put("mail", mail.id, mail);
       });
     });
-    this.service.changed(group);
   }
 
   /** What a session's page shows about people. Names and comments are there only if the organizer opened the list and the person knew. */

@@ -25,8 +25,11 @@ export interface Judgement {
   missing: { condition: ConditionKey; item?: string; message: string }[];
   /** The pages the facts came from. */
   sources: string[];
+  /** The organizer takes no waiting list. */
+  noWaiting?: true;
 }
-export interface JudgeOptions { now?: number; lang?: "en" | "ja" }
+/** `onBoard`: a board has no seats, so without them nothing is said about them. On the gathering's own site they are a fact the organizer has not given. */
+export interface JudgeOptions { now?: number; lang?: "en" | "ja"; onBoard?: boolean }
 
 type Rule = ReturnType<typeof hasValue> | ReturnType<typeof allValuesFrom>;
 const EVENT = "event", APPLICATION = "application";
@@ -42,9 +45,9 @@ const PROPERTY: Record<string, ConditionKey> = {
   language: "language", level: "level", requires: "requires", scheduleClash: "schedule",
 };
 
-/** The rules of the plan. An axis the visitor did not name is left out of MatchesRequest. `hidden`: the site says only whether seats are left, not how many. */
-function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], hidden: boolean): { schema: Schema; matching: ConditionKey[] } {
-  const matching: ConditionKey[] = ["seats", "deadline"];
+/** The rules of the plan. An axis the visitor did not name is left out of MatchesRequest. `seen` is what is known of the seats: how many are left, only whether any are, or nothing, on a board. */
+function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], seen: Seats): { schema: Schema; matching: ConditionKey[] } {
+  const matching: ConditionKey[] = seen === "elsewhere" ? ["deadline"] : ["seats", "deadline"];
   const schema = define({ prefix: PREFIX }, (s) => {
     if (request.subject) addVocabulary(s, subjects);
     s.concept("Event", (c) => {
@@ -63,10 +66,10 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], hi
     });
     s.concept("OwnedItem", () => {});
 
-    const seats = hidden ? hasValue("full", false) : dataSomeValuesFrom("seatsLeft", { gte: 1 });
+    const seats = seen === "whether" ? hasValue("full", false) : dataSomeValuesFrom("seatsLeft", { gte: 1 });
     const deadline = hasValue("deadlinePassed", false);
     const first = hasValue("duplicate", false);
-    s.concept("OpenEvent", (c) => c.equivalentTo(intersectionOf(seats, deadline)));
+    s.concept("OpenEvent", (c) => c.equivalentTo(seen === "elsewhere" ? deadline : intersectionOf(seats, deadline)));
     s.concept("AcceptedApplication", (c) => c.equivalentTo(intersectionOf(someValuesFrom("event", { isA: "OpenEvent" }), first)));
     s.concept(PART.seats, (c) => c.equivalentTo(seats));
     s.concept(PART.deadline, (c) => c.equivalentTo(deadline));
@@ -87,7 +90,8 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], hi
   return { schema, matching };
 }
 
-const hidesSeats = (facts: EventFacts) => compute(facts, 0).full !== undefined;
+type Seats = "count" | "whether" | "elsewhere";
+const seatsSeen = (facts: EventFacts, onBoard: boolean): Seats => { const { full, seatsLeft } = compute(facts, 0); return full !== undefined ? "whether" : onBoard && seatsLeft === undefined ? "elsewhere" : "count"; };
 
 function setEvent(world: World, facts: EventFacts, request: MatchRequest, now: number, known: (id: string) => boolean) {
   const source = facts.source ? { source: "page" } : {};
@@ -161,28 +165,28 @@ function report(snapshot: Snapshot, target: string, concept: string, keys: Condi
 }
 
 /** 申し込めるか. `duplicate` is left out when nobody knows whether the visitor applied before. */
-export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, { now = Date.now(), lang = "en" }: JudgeOptions = {}): Judgement {
-  const { schema } = buildSchema({}, [], hidesSeats(facts));
+export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, { now = Date.now(), lang = "en", onBoard = false }: JudgeOptions = {}): Judgement {
+  const { schema, matching } = buildSchema({}, [], seatsSeen(facts, onBoard));
   const world = schema.newWorld();
   const items = setEvent(world, facts, {}, now, () => false);
   const application = world.individual(APPLICATION, { type: "Application" });
   application.set("event", [EVENT]).closeProperty("event");
   if (duplicate !== undefined) application.set("duplicate", duplicate);
-  return report(world.reason(), APPLICATION, "AcceptedApplication", ["seats", "deadline", "duplicate"], items, lang);
+  return { ...report(world.reason(), APPLICATION, "AcceptedApplication", [...matching.filter((k) => k !== "requires"), "duplicate"], items, lang), ...(facts.no_waiting ? { noWaiting: true as const } : {}) };
 }
 
 /** 条件に合うか. */
-export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: readonly SubjectData[], { now = Date.now(), lang = "en" }: JudgeOptions = {}): Judgement {
+export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: readonly SubjectData[], { now = Date.now(), lang = "en", onBoard = false }: JudgeOptions = {}): Judgement {
   const ids = new Set(subjects.map((s) => s.id));
   if (request.subject && !ids.has(request.subject)) throw new Error(`Unknown subject: ${request.subject}`);
-  const { schema, matching } = buildSchema(request, subjects, hidesSeats(facts));
+  const { schema, matching } = buildSchema(request, subjects, seatsSeen(facts, onBoard));
   const world = schema.newWorld();
   const items = setEvent(world, facts, request, now, (id) => ids.has(id));
   return report(world.reason(), EVENT, "MatchesRequest", matching, items, lang);
 }
 
-/** Whether a full session is all that stands in the way, so the visitor can join its waiting list. */
-export const onlyFull = ({ conditions }: Judgement) => conditions.some((c) => c.key === "seats" && c.status === "refuted")
+/** Whether a full session is all that stands in the way, so the visitor can join its waiting list, if it has one. */
+export const onlyFull = ({ conditions, noWaiting }: Judgement) => !noWaiting && conditions.some((c) => c.key === "seats" && c.status === "refuted")
   && conditions.every((c) => c.key === "seats" || (c.key === "deadline" ? c.status === "entailed" : c.status !== "refuted"));
 
 /** Why a session does not accept an application, in words for people. Empty when nothing stands in the way. */

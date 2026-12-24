@@ -274,8 +274,10 @@ async function showApply() {
     return;
   }
   const judgement = judgeApplication(facts, m.user ? false : undefined, { lang });
+  // Presenters have places of their own, also when every seat is taken.
+  const seatsOnly = judgement.conditions.every((c) => c.key === "seats" || c.status !== "refuted");
   const wait = onlyFull(judgement), blocked = wait ? "" : refusal(judgement, lang), full = wait ? el("p", {}, say("This session is full. You can join the waiting list.", "満席です。キャンセル待ちに申し込めます。")) : "", places = people.open_places && !people.mine?.invited && canPresent ? el("p", {}, say(`Presenters wanted: ${people.open_places} open.`, `発表者を募集しています（空き${people.open_places}）。`)) : people.mine?.invited && canPresent && !blocked ? el("p", {}, say("The organizer named you as a presenter. Apply here and write what you will talk about.", "主催から発表者に指定されています。下のボタンから、発表の内容を書いて申し込んでください。")) : "";
-  box.replaceChildren(people.mine?.removed ? el("p", { role: "status" }, say("The organizer cancelled your application.", "主催が、あなたの申し込みを取り消しました。")) : "", full, places, blocked ? el("div", {}, el("p", {}, blocked), people.mine?.invited ? present : "")
+  box.replaceChildren(people.mine?.removed ? el("p", { role: "status" }, say("The organizer cancelled your application.", "主催が、あなたの申し込みを取り消しました。")) : "", full, places, blocked ? el("div", {}, el("p", {}, blocked), people.mine?.invited || (seatsOnly && places) ? present : "")
     : !m.user ? el("div", {}, signInLink(say("Sign in to apply", "ログインして申し込む"), "button"), el("p", { className: "note" }, say("You sign in with a Google account, and come back to this page.", "Googleアカウントでログインすると、このページに戻ります。")))
     : el("button", { type: "button", onclick: joining(wait) }, wait && !canPresent ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")), RECORDED && !blocked ? el("p", { className: "note" }, RECORDED) : "");
 }

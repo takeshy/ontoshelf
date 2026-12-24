@@ -5,6 +5,7 @@ import type { EventFacts } from "../../shared/types.ts";
 import { whenAnswered } from "../../shared/web/assistant.ts";
 import { el, lang, say, when } from "../../shared/web/common.ts";
 import { applyInWindow, type Outcome } from "./apply-window.ts";
+import { askTogether, MOST_ASKED } from "./handover.ts";
 import { open, visitPath } from "./visit.ts";
 
 export interface Group { id: string; name: string; origin: string }
@@ -14,7 +15,7 @@ export interface Offer { group: Group; facts?: EventFacts }
 
 export const coming = (f: EventFacts) => Date.parse(f.starts_at || "") > Date.now();
 /** Why nobody can apply. A full session has a waiting list, so it is no reason. */
-export const refused = (f: EventFacts) => { const judged = judgeApplication(f, undefined, { lang }); return onlyFull(judged) ? "" : refusal(judged, lang); };
+export const refused = (f: EventFacts) => { const judged = judgeApplication(f, undefined, { lang, onBoard: true }); return onlyFull(judged) ? "" : refusal(judged, lang); };
 
 /** What came of pressing Apply, by session, wherever on the page it was pressed. */
 const outcomes = new Map<string, Outcome | "open">();
@@ -51,19 +52,34 @@ const about = (f: EventFacts) => [f.languages?.map((l) => languageName(l, lang))
   isFull(f) ? say("Full", "満席") : f.capacity === undefined ? "" : say(`Seats left: ${f.capacity - (f.registered || 0)}`, `残り${f.capacity - (f.registered || 0)}席`),
   f.requires?.length ? say(`Bring: ${f.requires.join(", ")}`, `持ち物：${f.requires.join("、")}`) : ""].filter(Boolean).join(" · ");
 
+/** A button that takes a gathering off a list, so that the visitor narrows it down before asking. */
+export const remover = (name: string, run: () => void) => el("button", { type: "button", className: "remove", title: say("Remove from the list", "候補から外す"), "aria-label": say(`Remove ${name} from the list`, `${name}を候補から外す`), onclick: run }, "×");
+
 /** Puts the candidates under the answer in the chat, whatever the AI wrote. Only the latest ones stay. */
-export function offerInChat(candidates: Offer[], ask?: (id: string) => void) {
+export function offerInChat(candidates: Offer[], ask?: (ids: string[]) => void) {
   whenAnswered(() => {
     const messages = document.querySelector("#ns-msgs");
     document.querySelector("#ns-msgs .candidates")?.remove();
     if (!messages || !candidates.length) return;
     const box = el("div", { className: "ns-msg bot candidates" });
-    const asking = ({ id }: Group) => (ask ? el("button", { type: "button", className: "secondary", onclick: () => ask(id) }, say("Ask with AI", "AIで質問する")) : undefined);
-    const draw = () => box.replaceChildren(
-      ...candidates.map(({ group, facts }) => (facts
-        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }, asking(group)))
-        : el("section", {}, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
-          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")), asking(group) || "")))));
+    let kept = candidates;
+    const asking = ({ id }: Group) => (ask ? el("button", { type: "button", className: "secondary", onclick: () => ask([id]) }, say("Ask with AI", "AIで質問する")) : undefined);
+    const one = (offer: Offer) => {
+      const { group, facts } = offer, remove = ask && kept.length > 1 ? remover(group.name, () => { kept = kept.filter((k) => k !== offer); draw(); }) : "";
+      return facts
+        ? el("section", {}, remove, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }, asking(group)))
+        : el("section", {}, remove, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
+          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")), asking(group) || ""));
+    };
+    const together = () => {
+      const some = kept.slice(0, MOST_ASKED).map((k) => k.group.id), back = kept.length < candidates.length;
+      if (!ask || (some.length < 2 && !back)) return "";
+      return el("div", { className: "actions together" },
+        some.length > 1 ? el("button", { type: "button", onclick: () => ask(some) }, askTogether(some.length, kept.length, lang)) : "",
+        back ? el("button", { type: "button", className: "secondary", onclick: () => { kept = candidates; draw(); } }, say("Put all back", "全部戻す")) : "",
+        kept.length > MOST_ASKED ? el("small", {}, say(`Up to ${MOST_ASKED} at once. Remove others with ×.`, `一度に${MOST_ASKED}つまで。×で外して絞れます。`)) : "");
+    };
+    const draw = () => box.replaceChildren(...kept.map(one), together());
     draw(); redraw.chat = draw;
     messages.append(box);
     // From the start of the answer, not only its last button.

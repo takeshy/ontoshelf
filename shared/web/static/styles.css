@@ -76,6 +76,10 @@ p.panel { max-width: none; } .panel ul:has(button) { list-style: none; padding: 
 .outcome { font-weight: 700; } .card > .actions { margin: 14px 0; } :is(.card > .actions, .candidates .actions) button { padding: 8px 18px; font-size: 16px; border: 2px solid var(--ink); }
 #agent-app .answers { display: grid; gap: 14px; max-width: 100%; } #agent-app .answers p { margin: 0; } #agent-app .answer { margin-top: 10px; } #agent-app .answer blockquote { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); }
 #agent-app .candidates { display: grid; gap: 14px; max-width: 100%; } #agent-app .candidates p { margin: 0; } #agent-app .candidates .actions { margin-top: 8px; gap: 8px; } #agent-app .candidates section + section, #agent-app .candidates section + .actions { border-top: 1px solid var(--line); padding-top: 14px; }
+#agent-app .candidates section { position: relative; } #agent-app .candidates section:has(> .remove) > p { padding-right: 36px; }
+#together { margin: 18px 0 14px; }
+.remove, #agent-app .remove { background: none; color: var(--soft); border: 0; padding: 0; width: 36px; height: 36px; font-size: 22px; line-height: 1; border-radius: 50%; } #agent-app .candidates .remove { position: absolute; top: 0; right: -8px; }
+#agent-app .candidates .together { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 0; }
 /* A verdict never relies on colour alone: it has a sign and a word. */
 .verdict { font-size: 19px; font-weight: 700; margin: 0 0 12px; }
 :is(.entailed, .refuted, .unknown) > .verdict { display: inline-flex; gap: .4em; align-items: center; padding: 4px 14px 4px 11px; border-radius: 99px; border: 2px solid; }

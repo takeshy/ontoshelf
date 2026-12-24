@@ -54,6 +54,6 @@ test("the rules say what fits, and names stay names", () => {
   assert.match(say(["a laptop"]), /fits if you have: a laptop$/);
   assert.match(say(undefined), /not decided yet/);
   assert.match(say(["a laptop"], { level: undefined }), /not registered: level$/);
-  assert.match(say([], { registered: 10 }), /full$/);
+  assert.match(say([], { capacity: undefined, registered: undefined }), /fits your conditions$/, "a board has no seats");
   assert.ok(say([], {}, "x](https://evil.example)").includes("x\\](https://evil.example)"));
 });

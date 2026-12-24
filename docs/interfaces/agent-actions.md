@@ -40,9 +40,9 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | ページ | 操作 | 種類 | 内容 |
 | --- | --- | --- | --- |
 | トップ | `search_groups` | read | [検索](../flows/search.md)[^top] |
-| 質問 | `judge_sessions` | read | 掲示板の写しで、次の回が条件に合うかを判定し、カードに出す[^ask] |
+| 質問 | `judge_candidates` | read | 掲示板の写しで、次の回が条件に合うかを判定し、カードに出す[^ask] |
 | 質問 | `prepare_question` | read | 聞く相手と、そのまま送る依頼文[^ask] |
-| 質問 | `show_answer` | read | 届いた答えをチャットの下に出し、日時、話題、人数だけをモデルに返す[^ask] |
+| 質問 | `show_answers` | read | 届いた答えをチャットの下に出し、日時、話題、人数だけをモデルに返す[^ask] |
 
 質問役の下に、相手ごとの `ask_1`〜`ask_3` がいる。[^boardagents]
 

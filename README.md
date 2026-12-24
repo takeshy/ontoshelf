@@ -14,12 +14,12 @@ Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/ag
 ## What It Does
 
 ### 1. Find a Gathering
-Search and browsing on the start page require no AI key and no sign-in. Ask the AI guide in your own words and it lists the gatherings that match, each with its next session, seats and things to bring. The board answers questions about coming sessions from its own copy of what gatherings publish. Subjects share a single ID across languages and spellings, and search traverses broader and narrower subjects.
+Search and browsing on the start page require no AI key and no sign-in. Ask the AI guide in your own words and it lists the gatherings that match, each with its next session, level and things to bring. The board answers questions about coming sessions from its own copy of what gatherings publish. Subjects share a single ID across languages and spellings, and search traverses broader and narrower subjects.
 
 <img src="board/web/static/lp/find-en.webp" width="520" alt="The AI guide listing matching gatherings with Details and Apply buttons">
 
 ### 2. Pick Some and Ask Them
-Choose one of the candidates and ask: what it covered before, what its public minutes say, how full the next session is. With the visitor's permission, the board's agent asks the gathering's own agent, and the page shows the answer as the gathering gave it.
+Ask one of the candidates, or remove the ones you do not want and ask up to four at once: what they covered before, what their public minutes say, how full the next session is. With the visitor's permission, the board's agent asks each gathering's own agent, and the page shows each answer as that gathering gave it.
 
 The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell.
 
@@ -164,7 +164,7 @@ npm run build && npm run check:site -- <copy of agentic-web> [Chrome path] # Con
 #### Design Decisions
 - A gathering's members are its organizer and everyone who has applied to any of its sessions.
 - A session without a capacity or closing time accepts no applications.
-- Seat counts on the board reflect its last fetch; asking about seats and applying always check the gathering's site directly.
+- The board has no seat counts, since they change with every application. Only each gathering knows them: ask it, or open its site.
 - A site that does not respond for a day drops out of search until it responds again. A site taken down by the operator stays unlisted until restored.
 - The board and gathering servers each run on a single machine.
 - Organizers can delete individual sessions or an entire gathering. When a gathering is deleted, only its address and owner ID are retained so the board drops it and no one else can claim the address. Recordings are deleted after 30 days like all others.

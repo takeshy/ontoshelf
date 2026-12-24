@@ -22,17 +22,17 @@ function next(messages, tools) {
     const found = result("website_search_groups");
     return found?.groups?.length ? `${found.status}: ${found.groups.map((g) => `${g.name} (${g.session?.when || "nothing planned"})`).join("; ")}` : `Nothing to open: ${found?.status || "no result"}.`;
   }
-  if (has("website_judge_sessions")) {
-    if (/apply|申し込/i.test(said)) return "Please press Apply on the card.";
+  if (has("website_judge_candidates")) {
+    if (/apply|申し込/i.test(said)) return "Please press Apply in the table.";
     if (/past|covered|過去|扱った/i.test(said)) {
       const plan = result("website_prepare_question");
       if (!called.length) return [call("website_prepare_question", subject ? { topic: subject } : { past: true })];
-      if (called.length === 1 && plan?.ok) return [call(plan.ask, { request: plan.request })];
-      if (!called.includes("website_show_answer")) return [call("website_show_answer")];
-      return `${result("website_show_answer")?.sessions?.length || 0} past sessions.`;
+      if (called.length === 1 && plan?.ok) return plan.groups.map((g) => call(g.ask, { request: g.request }));
+      if (!called.includes("website_show_answers")) return [call("website_show_answers")];
+      return (result("website_show_answers")?.answers || []).map((a) => `- ${a.name}: ${a.sessions?.length || 0} past`).join("\n");
     }
-    if (!called.length) return [call("website_judge_sessions")];
-    return `The next session: ${result("website_judge_sessions")?.result?.status}.`;
+    if (!called.length) return [call("website_judge_candidates")];
+    return (result("website_judge_candidates")?.results || []).map((r) => `- ${r.name}: ${r.status}${r.not_met?.length ? ` (${r.not_met.join(", ")})` : ""}`).join("\n");
   }
   const partner = names.find((n) => !/^(website_|ask_|render_cruse$)/.test(n));
   if (partner && !has("website_get_event_facts")) return called.length ? (/^the facts were handed over/i.test(String(results[0]?.content).replace(/^[{"\s]+/, "")) || /handed over/i.test(String(results[0]?.content)) ? "Handed over." : String(results[0]?.content).slice(0, 400)) : [call(partner, { request: said.replace(/^.*?"request":\s*"|"\s*}\s*$/g, "") })];

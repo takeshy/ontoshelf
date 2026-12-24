@@ -118,7 +118,7 @@ function eventForm(group: any, event: any, done: () => void, cancel?: () => void
   const format = el("select", {}, el("option", { value: "" }, "–"), ...FORMATS.map((f) => el("option", { value: f }, formatName(f, lang))));
   format.value = event?.format || "";
   const share = checks(["seats", "topics"] as const, (s) => (s === "seats" ? say("Seats left", "残席") : say("Topics covered", "扱った話題")), Object.entries(event?.share || { seats: true, topics: true }).filter(([, v]) => v).map(([k]) => k));
-  const presenters = el("input", { type: "number", min: "0", max: "20", value: String(event?.presenters || 0) }), invited = el("textarea", { rows: 2, value: (event?.invited || []).join("\n"), placeholder: "name@gmail.com", autocapitalize: "none", spellcheck: false }), openMembers = el("input", { type: "checkbox", checked: !!event?.openMembers });
+  const presenters = el("input", { type: "number", min: "0", max: "20", value: String(event?.presenters || 0) }), invited = el("textarea", { rows: 2, value: (event?.invited || []).join("\n"), placeholder: "name@gmail.com", autocapitalize: "none", spellcheck: false }), openMembers = el("input", { type: "checkbox", checked: !!event?.openMembers }), waitingList = el("input", { type: "checkbox", checked: !event?.noWaiting });
   const always = (names: string[]) => say(`${names.join(", ")} is included already.`, `「${names.join("、")}」は自動で入ります。ほかにあれば足してください。`);
   // The zone is worth a word only when it is not the organizer's own.
   const there = zone === Intl.DateTimeFormat().resolvedOptions().timeZone ? "" : ` (${zone})`;
@@ -127,13 +127,14 @@ function eventForm(group: any, event: any, done: () => void, cancel?: () => void
     const ends = iso(`${end.value < start.value ? nextDay(day.value) : day.value}T${end.value}`);
     const requires = bring.value.split("\n").map((s) => s.trim()).filter(Boolean);
     await api(event ? `/api/manage/events/${event.id}` : "/api/manage/events", {
-      title: title.value, description: text.get(), starts_at: iso(`${day.value}T${start.value}`), ends_at: ends, deadline: iso(deadline.value) || ends, capacity: capacity.value ? Number(capacity.value) : "", presenters: Number(presenters.value) || 0, invited: invited.value.split(/[\s,、]+/).filter(Boolean), openMembers: openMembers.checked, level: level.get(),
+      title: title.value, description: text.get(), starts_at: iso(`${day.value}T${start.value}`), ends_at: ends, deadline: iso(deadline.value) || ends, capacity: capacity.value ? Number(capacity.value) : "", presenters: Number(presenters.value) || 0, invited: invited.value.split(/[\s,、]+/).filter(Boolean), openMembers: openMembers.checked, waitingList: waitingList.checked, level: level.get(),
       ...(requires.length || nothing.checked ? { requires } : {}), subjects: picker.get(), languages: languages.get(), format: format.value, share: { seats: share.get().includes("seats"), topics: share.get().includes("topics") },
     });
     done();
   }) }, el("h3", {}, event ? say("Change the session", "回を変更") : say("New session", "新しい回")),
   field(say("Title", "題名"), title), field(say("Date", "開催日"), day), field(`${say("Start time", "開始時刻")}${there}`, start), field(`${say("End time", "終了時刻")}${there}`, end, say("Earlier than the start means the next day.", "開始より早い時刻は、翌日になります。")),
-  field(say("Number of people", "定員"), capacity, say("Without a number, nobody can apply.", "空にすると、申し込みを受け付けません。")), field(say("What you will do (optional)", "内容（任意）"), text.box),
+  field(say("Number of people", "定員"), capacity, say("Without a number, nobody can apply.", "空にすると、申し込みを受け付けません。")),
+  el("label", { className: "field" }, waitingList, say(" Take a waiting list when it is full", " 満席になったら、キャンセル待ちを受け付ける"), el("small", {}, say("Off: nobody new can wait, and people can apply again when someone cancels. Those already waiting keep their place.", "オフにすると、新しく待つことはできず、取り消しが出たときにまた申し込めます。すでに待っている人の順番は残ります。"))), field(say("What you will do (optional)", "内容（任意）"), text.box),
   el("label", { className: "field" }, openMembers, say(" Show everyone who takes part", " 参加者の一覧を公開する"), el("small", {}, say("Names and comments appear on the session's page. People who applied while it was off stay hidden. Off: only you see them.", "回のページに、名前とひとことが載ります。非公開のあいだに申し込んだ人は、公開に変えても載りません。オフなら、見えるのは主催だけです。"))),
   field(say("Number of presenters", "発表者の人数"), presenters, say("On top of the number of people above. 0: no presenters.", "上の定員とは別に数えます。0なら、発表者はなしです。")),
   field(say("Google addresses of presenters, one per line (optional)", "発表者のGoogleメールアドレス（任意、1行に1つ）"), invited, `${page.invites ? say("Only you see them. When you save, we send each new person a mail with the link.", "見えるのは主催だけです。保存すると、新しく入れた人にリンクをメールで送ります。") : say("Only you see them. We send no mail, so send the person the link yourself.", "見えるのは主催だけです。メールは送らないので、ご自分でリンクを送ってください。")}${say(" Places without an address are open for anyone to apply.", "アドレスのない枠は、発表者の募集になります。")}`),
@@ -150,6 +151,7 @@ function applying(e: any, now: number): string {
   if (!e.capacity) return say("Not open: set the number of people under Change.", "受け付けていません。「変更」で定員を入れてください。");
   if (!e.deadline) return say("Not open: save it once more under Change.", "受け付けていません。「変更」で保存し直してください。");
   if (Date.parse(e.deadline) <= now) return say("Applications are closed. You can change the closing time under Change.", "締め切りました。「変更」の詳しい設定で延ばせます。");
+  if (e.registered >= e.capacity && e.noWaiting) return say("Full. You take no waiting list.", "満席です。キャンセル待ちは受け付けていません。");
   if (e.registered >= e.capacity) return say("Full. More people can join the waiting list.", "満席です。キャンセル待ちを受付中");
   return say("People can apply", "申し込みを受付中");
 }

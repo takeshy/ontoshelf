@@ -1,4 +1,4 @@
-import { isId, isLanguage, plainLine, readFacts } from "./facts.ts";
+import { isId, isLanguage, plainLine, readFacts, withoutSeats } from "./facts.ts";
 import type { EventFacts } from "./types.ts";
 
 /** Every gathering's site publishes this file. A board reads it. */
@@ -60,6 +60,6 @@ export function readFeed(value: unknown, origin: string, local = false): Feed | 
       const wanted = plainLine(w?.name, 60), proposal = readProposal(w?.proposal);
       return wanted ? [{ name: wanted, lang: w.lang === "ja" ? "ja" : "en", note: plainLine(w.note, 200) || "", ...(proposal ? { proposal } : {}) }] : [];
     }),
-    sessions: (Array.isArray(raw.sessions) ? raw.sessions : []).slice(0, FEED_SESSIONS).map((s) => readFacts(s, origin)).filter((s) => s !== null),
+    sessions: (Array.isArray(raw.sessions) ? raw.sessions : []).slice(0, FEED_SESSIONS).map((s) => readFacts(s, origin)).filter((s) => s !== null).map(withoutSeats),
   };
 }

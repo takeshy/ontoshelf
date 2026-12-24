@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { readFacts } from "../shared/facts.ts";
+import { readFacts, withoutSeats } from "../shared/facts.ts";
 import { judgeApplication, judgeMatch, onlyFull, refusal } from "../shared/judge.ts";
 import type { EventFacts, MatchRequest } from "../shared/types.ts";
 import type { SubjectData } from "../shared/vocab.ts";
@@ -108,6 +108,15 @@ test("why nobody can apply, in words, and nothing when they can", () => {
   assert.match(why({ deadline: "2020-01-01T00:00:00Z" }, false), /deadline has passed/);
   assert.match(why({ capacity: undefined }, false), /not registered the capacity yet/);
   assert.match(why({}, true), /already applied/);
+});
+
+test("a board says nothing about seats it does not have, and the gathering's own site says they are missing", () => {
+  const bare = withoutSeats(facts()); assert.equal("capacity" in bare || "registered" in bare, false);
+  const here = judgeApplication(bare, false, { now, onBoard: true }); assert.equal(here.status, "entailed"); assert.ok(!here.conditions.some((c) => c.key === "seats"));
+  assert.equal(judgeMatch(bare, { has: ["Laptop", "Node.js 24"] }, subjects, { now, onBoard: true }).status, "entailed");
+  assert.equal(judgeApplication({ ...bare, deadline: "2020-01-01T00:00:00Z" }, false, { now, onBoard: true }).status, "refuted");
+  assert.equal(judgeApplication(bare, false, { now }).status, "unknown");
+  assert.deepEqual(decided(judgeApplication(facts({ registered: 20 }), false, { now, onBoard: true }).conditions, "refuted"), ["seats"], "once the gathering answered");
 });
 
 test("a session that hides its seats is open or full, never undecided", () => {

@@ -1,3 +1,4 @@
+import { detailsKey } from "../shared/server/agentic.ts";
 import { askFiles, topFiles } from "../board/server/agentic.ts";
 import { hostPage, joinPage } from "../board/server/lp.ts";
 import { askPage, runPage, topPage } from "../board/server/pages.ts";
@@ -16,8 +17,9 @@ export const Start = page(top(true));
 export const StartWithoutKey = page(top(false));
 export const StartNothingFound = page((lang) => ({ html: topPage(lang, { words: "guard", held: ["en"], result: { status: "choose_subject", total: 0, groups: [], choices: [vocabulary.view("type-guards", lang)] } }), files: topFiles(BOARD) }));
 
+const asked = [{ ...circle, origin }, night, rust];
 export const Ask = page((lang) => ({
-  html: askPage(lang, `${location.origin}/`, { id: circle.id, name: circle.name, origin }), files: askFiles({ name: circle.name, origin }), key: true,
+  html: askPage(lang, `${location.origin}/`, asked.map(({ id, name, origin }, i) => ({ id, name, origin, details: detailsKey(i + 1), ask: `ask_${i + 1}` }))), files: askFiles(asked), key: true,
 }));
 
 export const ForPeopleWhoJoin = page((lang) => ({ html: joinPage(lang) }));

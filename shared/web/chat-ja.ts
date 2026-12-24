@@ -53,7 +53,7 @@ export const WORDS: Record<string, string> = {
 
 /** What the site's own agents and actions do, for the lines that name them. */
 const DOES: Record<string, string> = {
-  "search groups": "コミュニティを探す", "open groups": "コミュニティを開く", "prepare question": "質問を用意する", "show answer": "答えを出す", "judge sessions": "条件に合うか調べる", "get event facts": "回の情報を読む",
+  "search groups": "コミュニティを探す", "open groups": "コミュニティを開く", "prepare question": "質問を用意する", "show answers": "答えを出す", "judge candidates": "条件に合うか調べる", "get event facts": "回の情報を読む",
   "check application": "申し込めるか調べる", "check match": "希望に合うか調べる", "get minutes": "議事録を読む", "apply to event": "申し込む", "guide": "案内役", "asker": "質問役", "group assistant": "コミュニティの案内役", "an agent": "アシスタント", "a service": "サービス",
 };
 const does = (name: string) => (/^ask[ _]\d+$/i.test(name) ? "コミュニティへの問い合わせ" : undefined) || DOES[name.toLowerCase().replace(/^website[ _]/, "").replaceAll("_", " ")] || name;
@@ -109,11 +109,13 @@ export function inJapanese(text: string): string | undefined {
 
 const ATTRIBUTES = ["placeholder", "title", "aria-label"];
 /** The visitor's words, and answers of the assistant. Notices of the runtime are single plain texts too, so those are looked at. */
-const written = (node: Node) => !!(node instanceof Element ? node : node.parentElement)?.closest("dialog.review, .candidates, .ns-msg.user, .ns-msg.bot:not(.ns-consent) :is(li, a), .ns-consent-req, pre, [contenteditable]");
+const written = (node: Node) => !!(node instanceof Element ? node : node.parentElement)?.closest("dialog.review, .candidates, .answers, .ns-msg.user, .ns-msg.bot:not(.ns-consent) :is(li, a), .ns-consent-req, pre, [contenteditable]");
 
 function translate(root: Node) {
   const text = (node: Text) => {
     if (written(node)) return;
+    // "Open ..." is a button of the runtime. Elsewhere it may be a gathering's name, such as Open Room.
+    if (/^\s*Open /.test(node.data) && !node.parentElement?.closest("button")) return;
     const now = inJapanese(node.data);
     if (now === undefined) return;
     const next = `${/^\s*/.exec(node.data)![0]}${now}${/\s*$/.exec(node.data)![0]}`;

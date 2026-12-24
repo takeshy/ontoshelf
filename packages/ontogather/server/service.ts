@@ -1,5 +1,5 @@
 import { Files } from "./files.ts";
-import { isId, isLanguage, plainLine } from "../../../shared/facts.ts";
+import { isId, isLanguage, plainLine, withoutSeats } from "../../../shared/facts.ts";
 import { type Feed, FEED_SESSIONS } from "../../../shared/feed.ts";
 import type { Words } from "../../../shared/lang.ts";
 import { wordsOf } from "../../../shared/server/http.ts";
@@ -185,7 +185,7 @@ export class Service {
       ontoshelf: 1, id: group.id, name: group.name, boards: this.config.board && group.listed ? [this.config.board] : [],
       subjects: this.subjectsOf(group, { subjects: [] }), languages: group.languages,
       wanted_subjects: wanted.filter((w) => !this.subjects.lookup(w.name, w.lang).id).slice(0, 20).map(({ name, lang, note, proposal }) => ({ name, lang, note, ...(proposal ? { proposal } : {}) })),
-      sessions: coming.slice(0, FEED_SESSIONS).map((e) => this.facts(group, e)),
+      sessions: coming.slice(0, FEED_SESSIONS).map((e) => withoutSeats(this.facts(group, e))),
     };
   }
 
@@ -217,6 +217,7 @@ export class Service {
       event_id: event.id, title: event.title, starts_at: event.starts_at, ends_at: event.ends_at,
       ...(seats && event.capacity !== undefined ? { capacity: event.capacity, registered: event.registered } : {}),
       ...(!seats && event.capacity !== undefined ? { full: event.registered >= event.capacity } : {}),
+      ...(event.noWaiting ? { no_waiting: true as const } : {}),
       ...(event.deadline ? { deadline: event.deadline } : {}),
       ...(event.level?.length ? { level: event.level } : {}),
       ...(event.requires ? { requires: event.requires } : {}),

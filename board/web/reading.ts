@@ -75,12 +75,12 @@ export function answer(result: SearchResult, wish: Wish, subjects: Subjects, wor
   if (!result.groups.length) return say("No gathering matches these conditions. Change or remove one below and search again.", "この条件に合うコミュニティはありません。下の条件を変えるか外して、探し直してください。");
   const fits = (event: SearchResult["groups"][number]["event"]) => {
     if (!event) return say("fits, but the next session is not planned yet", "条件に合いますが、次の回はまだ決まっていません");
-    const judged = judgeMatch(event, { ...(result.subject ? { subject: result.subject.id } : {}), ...(wish.language ? { language: wish.language } : {}), ...(wish.level ? { level: wish.level } : {}) }, subjects.data, { lang });
+    const judged = judgeMatch(event, { ...(result.subject ? { subject: result.subject.id } : {}), ...(wish.language ? { language: wish.language } : {}), ...(wish.level ? { level: wish.level } : {}) }, subjects.data, { lang, onBoard: true });
     if (judged.status === "entailed") return say("fits your conditions", "条件に合います");
-    if (judged.status === "refuted") return judged.conditions.some((c) => c.key === "seats" && c.status === "refuted") ? say("full", "満席です") : say("does not fit", "条件に合いません");
+    if (judged.status === "refuted") return say("does not fit", "条件に合いません");
     const items = [...new Set(judged.missing.flatMap((m) => m.item || []))].map(plain);
     // A session that also lacks a registered fact stays open, whatever the visitor owns.
-    const open = [...new Set(judged.missing.filter((m) => !m.item).map((m) => ({ level: say("level", "対象レベル"), language: say("language", "言語"), subject: say("subject", "分野"), seats: say("number of people", "定員"), deadline: say("deadline", "締め切り") } as Record<string, string>)[m.condition] || m.condition))];
+    const open = [...new Set(judged.missing.filter((m) => !m.item).map((m) => ({ level: say("level", "対象レベル"), language: say("language", "言語"), subject: say("subject", "分野"), deadline: say("deadline", "締め切り") } as Record<string, string>)[m.condition] || m.condition))];
     if (open.length) return say(`not decided yet, because this is not registered: ${open.join(", ")}`, `まだ決められません（未登録: ${open.join("、")}）`);
     return items.length ? say(`fits if you have: ${items.join(", ")}`, `「${items.join("」「")}」があれば合います`) : say("not decided yet, because the organizer has not registered everything", "主催が登録していない項目があり、まだ決められません");
   };

@@ -1,4 +1,4 @@
-import { isFull, isLanguage } from "../../shared/facts.ts";
+import { isLanguage } from "../../shared/facts.ts";
 import { FORMATS, LEVELS, type EventFacts, type Format, type Level } from "../../shared/types.ts";
 import type { Subjects, SubjectView } from "../../shared/vocab.ts";
 import type { Board, Entry } from "./board.ts";
@@ -91,10 +91,9 @@ export function search(board: Board, query: SearchQuery, most = MAX_RESULTS): Se
       bySite.set(entry.site.id, [...(bySite.get(entry.site.id) || []), entry]);
     }
     const sure = ({ facts }: Entry) => (query.level && !facts.level ? 1 : 0);
-    const full = ({ facts }: Entry) => (isFull(facts) ? 1 : 0);
     const closed = ({ facts }: Entry) => (facts.deadline && Date.parse(facts.deadline) < now ? 1 : 0);
     // Sessions the visitor can still join come first, then the soonest.
-    const order = (a: Entry, b: Entry) => closed(a) - closed(b) || full(a) - full(b) || sure(a) - sure(b) || a.starts - b.starts || a.id.localeCompare(b.id);
+    const order = (a: Entry, b: Entry) => closed(a) - closed(b) || sure(a) - sure(b) || a.starts - b.starts || a.id.localeCompare(b.id);
     const as = (site: Entry["site"], event?: EventFacts): Found => ({ group: site.id, name: site.name, site: `${site.origin}/`, ...(event ? { event } : {}) });
     // A gathering with nothing planned comes last, and only when no condition is about a session.
     const resting = query.from ?? query.to ?? query.level ?? query.format ? [] : [...board.resting()].filter((r) => r.keys.has(key)).map((r) => as(r.site)).sort((a, b) => a.name.localeCompare(b.name));

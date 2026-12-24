@@ -27,6 +27,6 @@ try {
     if (i > 80) throw new Error("The servers did not start.");
     await new Promise((r) => setTimeout(r, 250));
   }
-  const results = await Promise.all([`${top}/`, `${top}/ask/ts-circle/`, ...Object.values(groups).map((g) => `${g}/`)].map(check));
+  const results = await Promise.all([`${top}/`, `${top}/ask/ts-circle/`, `${top}/ask/ts-circle,type-night/`, ...Object.values(groups).map((g) => `${g}/`)].map(check));
   process.exitCode = results.every(Boolean) ? 0 : 1;
 } finally { stop(); }

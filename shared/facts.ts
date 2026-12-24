@@ -60,6 +60,7 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   add("capacity", isCount(raw.capacity) ? raw.capacity : undefined);
   add("registered", isCount(raw.registered) ? raw.registered : undefined);
   add("full", typeof raw.full === "boolean" ? raw.full : undefined);
+  add("no_waiting", raw.no_waiting === true ? true : undefined);
   add("deadline", isMoment(raw.deadline) ? raw.deadline : undefined);
   add("level", nonEmpty(list(raw.level, 3, (v) => (LEVELS.includes(v as Level) ? (v as Level) : undefined))));
   add("requires", list(raw.requires, 20, (v) => plainLine(v, ITEM_MAX)));
@@ -71,6 +72,8 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   return facts;
 }
 
+/** What a board keeps of a session. Seats change with every application, so only the gathering has them. */
+export function withoutSeats({ capacity: _, registered: __, full: ___, no_waiting: ____, ...rest }: EventFacts): EventFacts { return rest; }
 /** Whether every seat is taken. Undefined when nobody registered how many there are. */
 export const isFull = ({ capacity, registered, full }: EventFacts) => (capacity !== undefined && registered !== undefined ? registered >= capacity : full);
 

@@ -8,8 +8,8 @@ interface Part { id: string; title: string; text: string[]; points?: string[]; s
 
 /** The pictures only these pages have. The others come from the manual. */
 const OWN: Sizes = {
-  find: { en: [616, 690], ja: [616, 840] },
-  ask: { en: [396, 315], ja: [396, 220] },
+  find: { en: [616, 759], ja: [616, 910] },
+  ask: { en: [396, 519], ja: [396, 381] },
   apply: { en: [700, 560], ja: [700, 560] },
   now: { en: [800, 596], ja: [800, 596] },
   minutes: { en: [800, 688], ja: [800, 688] },
@@ -48,13 +48,13 @@ export function joinPage(lang: Lang, origin?: string) {
         text: [say("Type a subject into the search box, or tell the AI guide in your own words. It lists the gatherings that match, with their next session.", "検索欄に分野を入れるか、AIの案内役にふつうの言葉で相談します。合うコミュニティを、次の回と一緒に並べます。"),
           say("The search works without an AI and without an account.", "検索だけなら、AIもアカウントも要りません。")],
         shot: { file: "find", alt: say("The AI guide lists the gatherings that match. Each has a Details and an Apply button, and a box to pick it.", "AIの案内役が、合うコミュニティを並べた画面。それぞれに「詳しく」と「申し込む」、選ぶための欄がある。") } },
-      { id: "ask", title: say("Choose one and ask it", "気になるコミュニティに質問する"),
-        text: [say("What did it cover before? What do the public minutes say? How full is the next session? Press “Ask with AI” on a gathering, and the AI asks its own assistant once you allow it.", "過去の回で何を扱ったか。公開されている議事録の要約は。次の回はどれくらい埋まっているか。「AIで質問する」を押すと、あなたの許可を得て、AIがそのコミュニティのアシスタントに聞きます。"),
+      { id: "ask", title: say("Ask one, or several at once", "1つに、またはまとめて質問する"),
+        text: [say("What did it cover before? What do the public minutes say? How full is the next session? Press “Ask with AI” on a gathering, and the AI asks its own assistant once you allow it. With many candidates, one button asks up to four at once.", "過去の回で何を扱ったか。公開されている議事録の要約は。次の回はどれくらい埋まっているか。「AIで質問する」を押すと、あなたの許可を得て、AIがそのコミュニティのアシスタントに聞きます。候補が多いときは、4つまでまとめて質問できます。"),
           say("The page also shows whether the next session suits you, with the reasons. What a gathering has not written stays “unknown”.", "次の回が自分に合うかも、理由と一緒に出ます。コミュニティが書いていないことは「分からない」のまま示します。")],
         shot: { file: "ask", alt: say("The answer from a gathering: its past sessions, the topics covered and a public summary.", "コミュニティからの答え。過去の回、扱った話題、公開されている要約が並ぶ。") } },
       { id: "applying", title: say("Apply in a small window", "申し込みは小さな窓で"),
         text: [say("The gathering's own site opens in a small window. You read what you are applying to and press the button yourself. The AI cannot do it for you.", "コミュニティのサイトが小さな窓で開きます。内容を確かめて、最後のボタンはあなたが押します。AIが勝手に申し込むことはありません。"),
-          say("You sign in with Google. If the session is full, you can join the waiting list, and you can cancel until it starts.", "ログインはGoogleアカウントです。満席ならキャンセル待ちに入れます。開始までは取り消せます。")],
+          say("You sign in with Google. If a session is full, most let you join a waiting list. You can cancel until it starts.", "ログインはGoogleアカウントです。満席でも、受け付けている回ならキャンセル待ちに入れます。開始までは取り消せます。")],
         shot: { file: "apply", alt: say("The window asks whether to apply to the session, with the date and two buttons.", "回の日時と、申し込むボタン、やめるボタンが出ている小さな窓。") } },
       { id: "meet", title: say("Join from the same page", "時間になったら、同じページから入る"),
         text: [say("The meeting runs in your browser, on a phone too.", "会議はブラウザで開きます。スマホからも入れます。")],

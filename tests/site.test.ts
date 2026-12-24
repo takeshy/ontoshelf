@@ -128,8 +128,7 @@ test("a session that hides its seats still takes applications, and says when it 
   assert.match(await page(), /<dt>Seats<\/dt><dd>Full<\/dd>/);
   await run.service.tellBoard();
   const listed = (await run.call("/catalog/en/css.json")).json.events.find((e: any) => e.event_id === id);
-  assert.equal(listed.full, true);
-  for (const key of ["capacity", "registered"]) assert.equal(key in listed, false, key);
+  for (const key of ["capacity", "registered", "full"]) assert.equal(key in listed, false, key);
 });
 
 test("cancelling frees the seat, until the session starts", async (t) => {
@@ -153,6 +152,21 @@ test("cancelling frees the seat, until the session starts", async (t) => {
   assert.equal((await send("cancel", max)).status, 200, "also after the deadline"); assert.equal((await send("apply", max)).status, 409);
   own.clock.now = now; assert.equal((await send("apply", nina)).status, 200);
   own.clock.now = now + 3600_000; assert.equal((await send("cancel", nina)).json.code, "started"); assert.equal(await seats(), 1);
+});
+
+test("an organizer can take no waiting list, and those already in line still move up", async (t) => {
+  const own = await start(); t.after(() => own.stop());
+  const group = (await own.service.group("ts-circle"))!, now = own.clock.now, at = (ms: number) => new Date(now + ms).toISOString();
+  const input = { title: "One seat", starts_at: at(3600_000), ends_at: at(7200_000), capacity: 1, deadline: at(1800_000) }, { id } = await own.app.events.create(group, input);
+  const person = (name: string) => ({ id: userId(`${name}@example.com`), email: `${name}@example.com`, name }), [a, b, c] = ["a", "b", "c"].map(person), apply = (user: typeof a) => own.app.events.apply(group, id, user, { wait: true });
+  await apply(a); assert.equal((await apply(b) as any).place, 1);
+  await own.app.events.update(group, id, { ...input, waitingList: false });
+  const refused = await apply(c) as any; assert.equal(refused.ok, false); assert.equal(refused.full, false); assert.match(refused.reason, /No seats are left\.$/);
+  await own.app.events.cancel(group, id, a);
+  assert.equal((await own.service.application(id, b))?.waiting, undefined, "the one who waited has the seat");
+  await own.app.events.cancel(group, id, b); assert.equal((await apply(c)).ok, true, "a free seat goes to whoever applies");
+  assert.equal(own.service.facts(group, (await own.service.store.get("event", id))!).no_waiting, true);
+  await own.app.events.update(group, id, { ...input }); assert.equal((await apply(a) as any).place, 1, "on again");
 });
 
 test("a full session has a waiting list, and a cancellation moves it up in order", async (t) => {

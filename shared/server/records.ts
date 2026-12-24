@@ -54,6 +54,8 @@ export interface EventRecord {
   registered: number;
   /** Applications waiting for a seat, the first in line first. */
   waiting?: string[];
+  /** Nobody new can join that line. Those who are in it stay. */
+  noWaiting?: true;
   /** Everyone can see who takes part. */
   openMembers?: true;
   /** Places for presenters, on top of the capacity. */

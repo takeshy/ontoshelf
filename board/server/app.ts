@@ -1,8 +1,9 @@
+import { MOST_ASKED } from "../web/handover.ts";
 import { toneOf } from "../../shared/tone.ts";
 import { fileURLToPath } from "node:url";
 import { isId, isLanguage, plainLine } from "../../shared/facts.ts";
 import { siteOrigin } from "../../shared/feed.ts";
-import { MODEL, ROUTER } from "../../shared/server/agentic.ts";
+import { detailsKey, type Peer, MODEL, ROUTER } from "../../shared/server/agentic.ts";
 import { Auth } from "../../shared/server/auth.ts";
 import { HttpError, json, PUBLIC, readJson, redirect, send, wordsOf } from "../../shared/server/http.ts";
 import { simplePage, type Person } from "../../shared/server/pages.ts";
@@ -93,10 +94,10 @@ export class App extends WebServer {
     if (subject) return file(board.catalog.subject(subject[1]));
     const list = /^\/catalog\/([a-z0-9-]+)\/([a-z0-9-]+)(?:\/(\d{1,4}))?\.json$/i.exec(at);
     if (list) return file(board.catalog.list(list[1].toLowerCase(), list[2], Number(list[3] || 1)));
-    // Links from before, some of them to several gatherings.
-    const old = /^\/(?:compare\/([a-z0-9-]+)[a-z0-9,-]*|ask\/([a-z0-9-]+)(?:,[a-z0-9,-]*)?)\/?$/.exec(at), first = old && (old[1] || old[2]);
-    if (first && at !== `/ask/${first}/`) { redirect(res, `/ask/${first}/`); return true; }
-    const asked = /^\/ask\/([a-z0-9-]+)(\/.*)$/.exec(at);
+    // Links from before.
+    const old = /^\/(?:compare|ask)\/([a-z0-9,-]+)\/?$/.exec(at);
+    if (old && at !== `/ask/${old[1]}/`) { redirect(res, `/ask/${old[1]}/`); return true; }
+    const asked = /^\/ask\/([a-z0-9,-]+)(\/.*)$/.exec(at);
     if (asked) return this.askPage(context, asked[1], asked[2]);
     if (at === "/api/me") { json(res, user ? { user: { name: user.name }, admin: this.isAdmin(context) } : { user: null }); return true; }
     if (at === "/api/subjects") { json(res, board.subjects.data, 200, { "Cache-Control": "public, max-age=60" }); return true; }
@@ -124,11 +125,15 @@ export class App extends WebServer {
     return { id: site.id, name: site.name, origin: site.origin, tone: toneOf(site.id), router: ROUTER, model: MODEL };
   }
 
-  /** The page that asks is made on the spot for the group in its address, so its agent may reach only that one. Only a listed one works. */
-  private async askPage(context: Context, id: string, rest: string): Promise<boolean> {
-    const { res, origin, lang } = context, { name, origin: site } = this.visited(id);
-    if (rest !== "/") return this.publish(context, rest.slice(1), askFiles({ name, origin: site }));
-    this.html(res, askPage(lang, `${origin}/ask/${id}/`, { id, name, origin: site }), { frames: this.siteFrames });
+  /** The page that asks is made on the spot for the groups in its address, so its agent may reach only those. Only listed ones work. */
+  private async askPage(context: Context, list: string, rest: string): Promise<boolean> {
+    const { res, origin, lang } = context, ids = list.split(",");
+    if (ids.length > MOST_ASKED || !ids.every(isId) || new Set(ids).size !== ids.length) throw new HttpError(404, "There is no such page.", "このページはありません。");
+    const sites = ids.map((id) => this.board.site(id)).filter((s) => s !== undefined);
+    if (sites.length !== ids.length) throw new HttpError(404, "There is no such page.", "このページはありません。");
+    const peers = sites.map((s): Peer => ({ name: s.name, origin: s.origin }));
+    if (rest !== "/") return this.publish(context, rest.slice(1), askFiles(peers));
+    this.html(res, askPage(lang, `${origin}/ask/${list}/`, sites.map((s, i) => ({ id: s.id, name: s.name, origin: s.origin, details: detailsKey(i + 1), ask: `ask_${i + 1}` }))), { frames: this.siteFrames });
     return true;
   }
 

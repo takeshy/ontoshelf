@@ -15,6 +15,8 @@ export interface EventFacts {
   registered?: number;
   /** Whether every seat is taken. Only where the organizer keeps the two numbers above to themselves. */
   full?: boolean;
+  /** The organizer takes no waiting list: a full session is closed until someone cancels. */
+  no_waiting?: true;
   deadline?: string;
   level?: Level[];
   /** What to bring or have. [] means the organizer said nothing is needed. */

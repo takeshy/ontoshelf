@@ -86,23 +86,22 @@ test("answers on a group's site repeat what the rules said", async () => {
 });
 
 test("the board checks coming sessions on its own, and asks no gathering", async () => {
-  const fill = async ({ schema }: any) => (schema.properties.topic ? { wants: "check_or_change_conditions", topic: "", coming: true } : { wants: "find_groups", level: "beginner" }), offers = ["website_judge_sessions", "website_prepare_question", "website_show_answer", "ask_gathering"];
-  const chat = onDeviceAsk(fill as never, vocabulary, "A"), start = user("Which one suits a beginner?", ...offers);
-  assert.deepEqual(asked(await chat(start)), [["website_judge_sessions", { level: "beginner" }]]);
-  const answer = await chat(after(start, "website_judge_sessions", { ok: true, result: { name: "A", status: "refuted", not_met: ["level"] } }));
-  assert.match(answer.content, /A — does not fit \(Level\)/);
+  const fill = async ({ schema }: any) => (schema.properties.topic ? { wants: "compare_or_change_conditions", topic: "", coming: true } : { wants: "find_groups", level: "beginner" }), offers = ["website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2"];
+  const chat = onDeviceAsk(fill as never, vocabulary, ["A", "B"]), start = user("Which one suits a beginner?", ...offers);
+  assert.deepEqual(asked(await chat(start)), [["website_judge_candidates", { level: "beginner" }]]);
+  const answer = await chat(after(start, "website_judge_candidates", { ok: true, results: [{ name: "A", status: "entailed" }, { name: "B", status: "refuted", not_met: ["level"] }] }));
+  assert.match(answer.content, /A — fits your conditions\n- B — does not fit \(Level\)/);
 });
 
-test("past sessions are asked of the gathering's own agent, in one fixed sentence", async () => {
-  const offers = ["website_judge_sessions", "website_prepare_question", "website_show_answer", "ask_gathering"], request = "Details of the sessions about type-guards, please.";
-  const chat = onDeviceAsk(async () => ({ wants: "ask_about_sessions", topic: "型ガード", coming: false }), vocabulary, "A"), start = user("型ガードはもう扱った？", ...offers);
+test("past sessions are asked of every gathering's own agent, in one fixed sentence", async () => {
+  const offers = ["website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2"], request = "Details of the sessions about type-guards, please.";
+  const chat = onDeviceAsk(async () => ({ wants: "ask_about_sessions", topic: "型ガード", coming: false }), vocabulary, ["A", "B"]), start = user("型ガードはもう扱った？", ...offers);
   assert.deepEqual(asked(await chat(start)), [["website_prepare_question", { topic: "type-guards" }]]);
-  const plan = after(start, "website_prepare_question", { ok: true, ask: "ask_gathering", request });
-  assert.deepEqual(asked(await chat(plan)), [["ask_gathering", { request }]]);
-  const back = after(plan, "ask_gathering", {});
-  assert.deepEqual(asked(await chat(back)), [["website_show_answer", {}]]);
-  const said = async (result: object) => (await chat(after(back, "website_show_answer", { ok: true, ...result }))).content;
-  assert.match(await said({ status: "answered", sessions: [{}] }), /A answered with 1 session, below/); assert.match(await said({ status: "no_answer" }), /did not answer/);
+  const plan = after(start, "website_prepare_question", { ok: true, groups: [{ ask: "ask_1", request }, { ask: "ask_2", request }] });
+  assert.deepEqual(asked(await chat(plan)), [["ask_1", { request }], ["ask_2", { request }]]);
+  const back = after(after(plan, "ask_1", {}), "ask_2", {});
+  assert.deepEqual(asked(await chat(back)), [["website_show_answers", {}]]);
+  assert.match((await chat(after(back, "website_show_answers", { ok: true, answers: [{ name: "A", status: "answered", sessions: [{}] }, { name: "B", status: "no_answer" }] }))).content, /A: 1 session, below\n- B: no answer/);
   assert.deepEqual(asked(await chat(user(JSON.stringify({ request }), "https://a.example/study_group"))), [["https://a.example/study_group", { request }]]);
   assert.deepEqual(asked(await chat(user(request, "website_get_event_facts"))), [["website_get_event_facts", { topic: "type-guards" }]]);
   for (const question of [{ event_id: "a-3" }, { topic: "css" }, { past: true }, {}]) assert.deepEqual(questionIn(askFor(question)), question);
@@ -115,7 +114,7 @@ test("an answer from a gathering counts only for this question and its own site"
   for (const bad of [undefined, null, "x", {}, { asked, sessions: 1 }]) assert.equal(readDetails(bad, asked, origin), undefined);
 });
 
-test("the page that asks never applies: it points to the button", async () => {
-  const chat = onDeviceAsk(async () => ({ wants: "apply" }), vocabulary, "A"), answer = await chat(user("Apply to session 3 of B", "website_judge_sessions", "ask_gathering"));
+test("the comparison never applies: it points to the button", async () => {
+  const chat = onDeviceAsk(async () => ({ wants: "apply" }), vocabulary, ["A", "B"]), answer = await chat(user("Apply to session 3 of B", "website_judge_candidates", "ask_1", "ask_2"));
   assert.deepEqual(asked(answer), []); assert.match(answer.content!, /Press Apply/);
 });

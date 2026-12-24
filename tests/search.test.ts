@@ -130,7 +130,8 @@ test("the catalog follows registered, changed and ended sessions, and holds no p
   assert.equal((await run.call(`${run.site("ts-circle")}/api/events/${id}/apply`, { method: "POST", body: {}, cookie })).json.ok, true);
   await run.service.tellBoard();
   const text = (await Promise.all(["/catalog/en/css.json", "/catalog/en/programming.json", "/catalog/ja/programming.json", "/llms.txt"].map(list))).map((a) => a.text).join();
-  assert.match(text, /"registered": 1/);
+  // Seats change with every application, so the board does not have them.
+  for (const seats of ["registered", "capacity", "full"]) assert.ok(!text.includes(`"${seats}"`), seats);
   for (const secret of ["Nina", "nina@", "Secret prose", "SYSTEM NOTE", "covered_topics", "We modelled", "household budget"]) assert.ok(!text.includes(secret), secret);
   run.clock.now = Date.parse("2027-01-06T11:00:01Z");
   run.board.catalog.sweep();
@@ -151,19 +152,22 @@ test("long lists are split, with a link to the next file", async () => {
   assert.equal(second.next, undefined);
 });
 
-test("the page that asks takes one listed group, and older links lead there", async () => {
-  for (const bad of ["nobody", "https:%2F%2Fevil.example", "TS"]) {
+test("the page that asks takes listed groups only, four at most", async () => {
+  for (const bad of ["ts-circle,nobody", "a,b,c,d", "ts-circle,type-night,rust-evenings,python-asa,jazz-kenban", "ts-circle,ts-circle", "https:%2F%2Fevil.example", "ts-circle,"]) {
     assert.equal((await run.call(`/ask/${bad}/`)).status, 404, bad);
     assert.equal((await run.call(`/ask/${bad}/agent-manifest.json`)).status, 404, bad);
   }
-  for (const old of ["/compare/ts-circle,jazz-kenban/", "/ask/ts-circle,jazz-kenban/", "/compare/ts-circle", "/ask/ts-circle"]) assert.equal((await run.call(old)).headers.location, "/ask/ts-circle/", old);
-  assert.equal((await run.call("/ask/ts-circle/")).status, 200);
-  const manifest = await run.call("/ask/ts-circle/agent-manifest.json");
+  assert.equal((await run.call("/compare/ts-circle,jazz-kenban/")).headers.location, "/ask/ts-circle,jazz-kenban/", "links from before");
+  assert.equal((await run.call("/ask/ts-circle")).headers.location, "/ask/ts-circle/");
+  for (const good of ["ts-circle", "ts-circle,type-night,rust-evenings,python-asa"]) assert.equal((await run.call(`/ask/${good}/`)).status, 200, good);
+  const base = "/ask/ts-circle,jazz-kenban/";
+  assert.equal((await run.call(base)).status, 200);
+  const manifest = await run.call(`${base}agent-manifest.json`);
   assert.equal(manifest.headers["access-control-allow-origin"], "*");
-  assert.deepEqual(manifest.json.allowed_peers, [run.site("ts-circle")]);
-  const network = await run.call("/ask/ts-circle/ontoshelf_ask.network.json");
+  assert.deepEqual(manifest.json.allowed_peers, [run.site("ts-circle"), run.site("jazz-kenban")]);
+  const network = await run.call(`${base}ontoshelf_ask.network.json`);
   const asks = network.json.tools.filter((t: any) => /^ask_/.test(t.name));
-  assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_details: "gathering_answer" }]);
+  assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_details: "details_1" }, { event_details: "details_2" }]);
   assert.ok(!network.text.includes("type-night"));
   assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
 });
