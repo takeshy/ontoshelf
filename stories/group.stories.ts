@@ -8,6 +8,7 @@ import { page, Refusal, type Page } from "./frame.ts";
 export default { title: "Gathering/Pages" };
 
 export const Home = page((lang) => ({ html: groupPage(view(lang, { ask: `${BOARD}/ask/${circle.id}/` }), coming.map(facts), past.map(facts)), ...site(), key: true }));
+export const HomeWithoutChat = page((lang) => ({ html: groupPage(view(lang, { group: { ...circle, noChat: true }, ask: `${BOARD}/ask/${circle.id}/` }), coming.map(facts), past.map(facts)), ...site() }));
 export const HomeWithoutSessions = page((lang) => ({ html: groupPage(view(lang, { board: undefined }), [], []), ...site({ user: { name: "Olivia Organizer" }, organizer: true }) }));
 
 const nobody = { open_members: false, presenters: 0, open_places: 0, talks: [], members: [] };

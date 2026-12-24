@@ -10,8 +10,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     ...web, data: dataConfig(env, "board.db"), adminEmails: listOf(env.ADMIN_EMAILS).map((email) => email.toLowerCase()),
     /** A server where people can have their group's site hosted, if the operator runs one. */
     hosted,
-    /** Two or three sites the start page links to as an example of asking. */
-    example: listOf(env.EXAMPLE),
   };
 }
 export type Config = ReturnType<typeof loadConfig>;

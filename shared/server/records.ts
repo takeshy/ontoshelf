@@ -21,6 +21,8 @@ export interface Group {
   timeZone: string;
   /** The organizer wants it on the board. */
   listed: boolean;
+  /** Its site shows no chat. The board's page can still ask its assistant. */
+  noChat?: boolean;
   /** Uses neither this server's AI nor its meeting rooms: the organizer types everything, and people meet at `meetingUrl`. */
   basic?: true;
   /** Where people meet when this server runs no meetings of its own, or the group is `basic`. */

@@ -8,7 +8,7 @@ export function runDemo(port, extra = {}, stdio = "inherit") {
   const groups = { "ts-circle": `http://127.0.0.1:${port + 1}`, "type-night": `http://127.0.0.1:${port + 2}` };
   const run = (file, env) => spawn(process.execPath, [file], { env: { ...process.env, ...LOCAL, ...env }, stdio });
   const servers = [
-    run("board/server/index.ts", { ORIGIN: board, PORT: String(port), HOSTED: home, EXAMPLE: "ts-circle,type-night" }),
+    run("board/server/index.ts", { ORIGIN: board, PORT: String(port), HOSTED: home }),
     run("packages/ontogather/server/cli.ts", { ...extra, ORIGIN: home, PORT: String(port + 10), MANY_GROUPS: "true", DEMO_DATA: "true", BOARD: board, GROUP_ORIGINS: Object.entries(groups).map((g) => g.join("=")).join(",") }),
   ];
   const stop = () => { for (const server of servers) server.kill(); };

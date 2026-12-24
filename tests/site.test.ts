@@ -627,6 +627,17 @@ test("files in a description: the organizer adds them, images show, the rest is 
   await own.service.removeGroup(group); assert.equal((await own.service.store.list("filePart")).length, 0);
 });
 
+test("a site without a chat points to the board's page, and its assistant still answers there", async () => {
+  const group = (await run.service.group("ts-circle"))!, link = `${run.board.config.origin}/ask/ts-circle/`, page = async () => (await run.call(`${TS}/`, { accept: "text/html" })).text;
+  assert.ok((await page()).includes('id="assistant"'));
+  await run.service.saveGroup({ ...group, noChat: true }); await run.service.tellBoard();
+  const without = await page(); assert.ok(!without.includes('id="agent-app"')); assert.ok(without.includes(link));
+  assert.equal((await run.call(`${TS}/agent-manifest.json`)).status, 200); assert.equal((await run.call(link, { accept: "text/html" })).status, 200);
+  await run.service.saveGroup({ ...group, noChat: true, listed: false }); await run.service.tellBoard();
+  assert.ok(!(await page()).includes("ask-away"));
+  await run.service.saveGroup(group); await run.service.tellBoard();
+});
+
 test("a listed gathering offers the board's page that asks it, and one that left the list does not", async () => {
   const link = `${run.board.config.origin}/ask/ts-circle/`, page = async () => (await run.call(`${TS}/`, { accept: "text/html" })).text;
   const { cookie } = await run.signIn("ts-circle", "olivia@example.com"), manage = async () => (await run.call(`${TS}/api/manage`, { cookie })).json.ask;

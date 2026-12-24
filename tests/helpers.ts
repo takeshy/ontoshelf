@@ -53,7 +53,7 @@ export async function start({ rooms, writer, demo = true, store = new MemoryStor
     return answer.json;
   };
 
-  const board = new Board(boardConfig({ ORIGIN: BOARD, DEV_LOGIN: "true", NODE_ENV: "test", HOSTED: HOME, EXAMPLE: "ts-circle,type-night" }), new MemoryStore(), now, reach, 0);
+  const board = new Board(boardConfig({ ORIGIN: BOARD, DEV_LOGIN: "true", NODE_ENV: "test", HOSTED: HOME }), new MemoryStore(), now, reach, 0);
   await board.start();
   const boardApp = new BoardApp(board);
   await listen("board.test", boardApp.server());

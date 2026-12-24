@@ -67,7 +67,7 @@ const DEMOS: Demo[] = [
   },
   {
     edition: 2,
-    group: { id: "rust-evenings", name: "Rust Evenings", timeZone: "Europe/Berlin", languages: ["en", "de"], subjects: ["rust"] },
+    group: { id: "rust-evenings", noChat: true, name: "Rust Evenings", timeZone: "Europe/Berlin", languages: ["en", "de"], subjects: ["rust"] },
     hour: 18, past: [],
     next: [
       { id: "rust-evenings-7", title: "Chapter 7: Modules", inDays: 8, capacity: 15, registered: 6, format: "reading", level: null },
@@ -94,7 +94,7 @@ const DEMOS: Demo[] = [
   },
   {
     edition: 4,
-    group: { id: "jazz-kenban", name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["jazz-piano"] },
+    group: { id: "jazz-kenban", noChat: true, name: "Jazz Keys", timeZone: "Asia/Tokyo", languages: ["en", "ja"], subjects: ["jazz-piano"] },
     hour: 20,
     past: [{ id: "jazz-kenban-1", open: true, title: "Session 1: Two-five-one", daysAgo: 12, topics: ["jazz-harmony"], summary: "We played the chords of a two-five-one in three keys." }],
     next: [
@@ -108,7 +108,7 @@ const DEMOS: Demo[] = [
   },
   {
     edition: 3,
-    group: { id: "nihongo-n2", name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
+    group: { id: "nihongo-n2", noChat: true, name: "Nihongo N2 Study Room", timeZone: "Asia/Singapore", languages: ["en", "ja"], subjects: ["jlpt-n2"] },
     hour: 21, past: [],
     next: [
       { id: "nihongo-n2-1", title: "Grammar: wake and hazu", inDays: 7, capacity: 25, registered: 9, level: ["intermediate"], requires: [] },
@@ -138,6 +138,8 @@ export async function seed(app: App) {
     // Someone's own group may have taken the name, or the organizer deleted this one.
     if ((found && !found.demo) || service.wasRemoved(base.id)) continue;
     const renew = !!found && (found.demoText || 0) < edition, group: Group = found || { ...base, description: text(base.id), owner, listed: true, demo: true, demoText: edition };
+    // A demo from before the choice existed gets it once. After that it is the organizer's.
+    if (found && base.noChat && found.noChat === undefined) { found.noChat = true; await service.saveGroup(found); }
     if (!found) await service.saveGroup(group);
     const at = (days: number, add = 0) => zoned(now, days, hour + add, group.timeZone);
     const common = { level: ["beginner"], requires: ["Laptop", "Node.js 24"], format: "hands-on" };

@@ -55,7 +55,7 @@ function groupForm(group: any, create = false, base?: string) {
   name.addEventListener("input", () => { if (typed) return; id.value = name.value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-$/, ""); showAddress(); });
   showAddress();
   const zone = el("input", { type: "text", value: group.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone });
-  const picker = subjectPicker(group.subjects || []), listed = el("input", { type: "checkbox", checked: group.listed !== false }), meeting = el("input", { type: "url", maxLength: 500, value: group.meetingUrl || "", placeholder: "https://" });
+  const picker = subjectPicker(group.subjects || []), listed = el("input", { type: "checkbox", checked: group.listed !== false }), chat = el("input", { type: "checkbox", checked: !group.noChat }), meeting = el("input", { type: "url", maxLength: 500, value: group.meetingUrl || "", placeholder: "https://" });
   // A server for many offers both ways. Someone's own server has what its owner has set up.
   const offers = page.offers || { ai: false, rooms: true }, choose = (!!base || page.many) && (offers.ai || offers.rooms);
   const included = el("input", { type: "radio", name: "way", checked: !group.basic }), basic = el("input", { type: "radio", name: "way", checked: !!group.basic }), ai = () => offers.ai && !basic.checked;
@@ -90,7 +90,7 @@ function groupForm(group: any, create = false, base?: string) {
   };
   for (const input of [included, basic]) input.addEventListener("change", refresh);
   refresh();
-  const read = () => ({ ...(missing && request.read().name ? { wanted: request.read().name, wantedNote: request.read().note, wantedProposal: request.read().proposal } : {}), ...(ai() && wishes.length ? { proposals: wishes.filter((w) => w.box.checked).map((w) => w.proposal) } : {}), ...(base ? { id: id.value } : {}), listed: listed.checked, basic: basic.checked, meetingUrl: meeting.disabled ? "" : meeting.value, name: name.value, description: text.get(), languages: languages.get(), timeZone: zone.value, subjects: picker.get() });
+  const read = () => ({ ...(missing && request.read().name ? { wanted: request.read().name, wantedNote: request.read().note, wantedProposal: request.read().proposal } : {}), ...(ai() && wishes.length ? { proposals: wishes.filter((w) => w.box.checked).map((w) => w.proposal) } : {}), ...(base ? { id: id.value } : {}), listed: listed.checked, chat: chat.checked, basic: basic.checked, meetingUrl: meeting.disabled ? "" : meeting.value, name: name.value, description: text.get(), languages: languages.get(), timeZone: zone.value, subjects: picker.get() });
   const suggest = el("button", { type: "button", className: "secondary", onclick: run(async () => {
     const found = (await api(create ? "/api/suggest" : "/api/manage/suggest", { text: `${name.value}\n${text.get()}`, basic: basic.checked })).subjects as { id: string; name: string }[];
     suggestions.replaceChildren(...(found.length ? found.map((s) => el("button", { type: "button", className: "secondary", onclick: () => picker.add(s.id) }, `+ ${s.name}`)) : [say("Nothing found. Type a subject instead.", "見つかりません。名前を入力してください。")]));
@@ -100,7 +100,8 @@ function groupForm(group: any, create = false, base?: string) {
     field(say("Name", "コミュニティの名前"), name), base ? el("label", { className: "field" }, el("span", {}, say("Address of the site", "サイトのアドレス")), id, address) : null, field(say("Description (optional)", "説明（任意）"), text.box),
     field(say("Subject", "分野"), picker.box, say("Type a word and choose from the list. You can choose more than one.", "言葉を入力して、出てきた候補から選びます。複数選べます。")), suggest, suggestions, asks, missing, field(say("Language you speak there", "使う言語"), languages.box), meetingField,
     more(field(say("Time zone", "タイムゾーン"), zone),
-      page.board ? el("label", {}, listed, say(` Let people find this gathering on ${new URL(page.board).host}`, ` ${new URL(page.board).host}で探せるようにする`)) : null),
+      page.board ? el("label", {}, listed, say(` Let people find this gathering on ${new URL(page.board).host}`, ` ${new URL(page.board).host}で探せるようにする`)) : null,
+      el("label", {}, chat, say(" Show a chat with your assistant on this site", " このサイトに、アシスタントとのチャットを出す"), page.board ? el("small", {}, say("Without it, people can still ask on the board, through your link.", "出さなくても、掲示板のリンクからは質問できます。")) : "")),
   ] };
 }
 

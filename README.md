@@ -19,7 +19,7 @@ Search and browsing on the start page require no AI key and no sign-in. Ask the 
 <img src="board/web/static/lp/find-en.webp" width="520" alt="The AI guide listing matching gatherings with Details and Apply buttons">
 
 ### 2. Pick Some and Ask Them
-Tick up to three gatherings and ask: what they covered before, what their public minutes say, how full the next session is. With the visitor's permission, the board's agent asks each gathering's own agent, and the page shows each answer as that gathering gave it.
+Choose one of the candidates and ask: what it covered before, what its public minutes say, how full the next session is. With the visitor's permission, the board's agent asks the gathering's own agent, and the page shows the answer as the gathering gave it.
 
 The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell.
 

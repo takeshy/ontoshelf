@@ -5,7 +5,6 @@ import { api, lang, localTimes, say, when } from "../../shared/web/common.ts";
 import { offerInChat } from "./candidates.ts";
 import { visitLinks } from "./visit.ts";
 import { HANDOVER } from "./handover.ts";
-import { pickBox, pickToAsk } from "./pick.ts";
 import { onDeviceGuide } from "./on-device-guide.ts";
 
 type Result = SearchResult & { today: string };
@@ -23,7 +22,7 @@ async function searchGroups(input: Search) {
   shown = result;
   const { subject: _, ...rest } = input;
   last = { ...rest, ...(result.subject ? { subject: result.subject.id } : {}), events: Object.fromEntries(result.groups.flatMap((g) => (g.event ? [[g.group, g.event.event_id]] : []))) };
-  offerInChat(result.groups.map((g) => ({ group: { id: g.group, name: g.name, origin: new URL(g.site).origin }, facts: g.event })), pickBox);
+  offerInChat(result.groups.map((g) => ({ group: { id: g.group, name: g.name, origin: new URL(g.site).origin }, facts: g.event })), (id) => location.assign(askAbout(id)));
   // Only typed facts and short names reach the model. The organizer's prose never does.
   return {
     ok: true, today: result.today, status: result.status, subject: result.subject, widened_from: result.widenedFrom, groups_found: result.total,
@@ -34,9 +33,9 @@ async function searchGroups(input: Search) {
 }
 
 /** Leaves the visitor's conditions for the page that asks, and gives its address. */
-function handOver(ids: string[]) {
-  if (last) sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last }));
-  return `/ask/${ids.join(",")}/`;
+function askAbout(id: string) {
+  sessionStorage.setItem(HANDOVER, JSON.stringify({ group: id, conditions: last }));
+  return `/ask/${id}/`;
 }
 
 export function registerActions(actions: Actions) {
@@ -60,8 +59,6 @@ export function registerActions(actions: Actions) {
 
 if (typeof document !== "undefined") {
   localTimes(); visitLinks();
-  for (const row of document.querySelectorAll<HTMLElement>("#found [data-group]")) row.querySelector("div")!.append(pickBox(row.dataset.group!, row.dataset.name!));
-  pickToAsk((ids) => location.assign(handOver(ids)));
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
   void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for gatherings.", "できるのはコミュニティを探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }

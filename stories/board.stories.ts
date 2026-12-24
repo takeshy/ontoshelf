@@ -1,7 +1,6 @@
 import { askFiles, topFiles } from "../board/server/agentic.ts";
 import { hostPage, joinPage } from "../board/server/lp.ts";
 import { askPage, runPage, topPage } from "../board/server/pages.ts";
-import { detailsKey } from "../shared/server/agentic.ts";
 import { manualPage } from "../shared/server/manual.ts";
 import { toneOf } from "../shared/tone.ts";
 import { messagePage, pick, simplePage, type Lang } from "../shared/server/pages.ts";
@@ -11,15 +10,14 @@ import { page, Refusal, type Page } from "./frame.ts";
 export default { title: "Board/Pages" };
 
 const top = (key: boolean) => (lang: Lang): Page => {
-  return { html: topPage(lang, { words: "", held: ["en", "ja"], result: { status: "found", total: 1, groups: [{ group: circle.id, name: circle.name, site: `${origin}/`, event: facts(coming[0]) }] } }, "/ask/ts-circle,type-night/"), files: topFiles(BOARD), key };
+  return { html: topPage(lang, { words: "", held: ["en", "ja"], result: { status: "found", total: 1, groups: [{ group: circle.id, name: circle.name, site: `${origin}/`, event: facts(coming[0]) }] } }), files: topFiles(BOARD), key };
 };
 export const Start = page(top(true));
 export const StartWithoutKey = page(top(false));
 export const StartNothingFound = page((lang) => ({ html: topPage(lang, { words: "guard", held: ["en"], result: { status: "choose_subject", total: 0, groups: [], choices: [vocabulary.view("type-guards", lang)] } }), files: topFiles(BOARD) }));
 
-const asked = [{ ...circle, origin }, night, rust];
 export const Ask = page((lang) => ({
-  html: askPage(lang, `${location.origin}/`, asked.map(({ id, name, origin }, i) => ({ id, name, origin, details: detailsKey(i + 1), ask: `ask_${i + 1}` }))), files: askFiles(asked), key: true,
+  html: askPage(lang, `${location.origin}/`, { id: circle.id, name: circle.name, origin }), files: askFiles({ name: circle.name, origin }), key: true,
 }));
 
 export const ForPeopleWhoJoin = page((lang) => ({ html: joinPage(lang) }));

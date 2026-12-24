@@ -54,6 +54,8 @@ export const hasKey = () => !!engine && (engine.mockLLM || engine.publisherFunde
 
 /** A question pressed while the assistant was still loading. It is asked as soon as it can be. */
 let early: string | undefined;
+/** One pressed before an AI was connected. Connecting loads the page again, and then it stands in the box, ready to send. */
+const UNSENT = "ontoshelf:unsent";
 /** Puts a question in the chat and sends it, as if the visitor typed it. */
 export function ask(text: string): boolean {
   const input = document.querySelector<HTMLInputElement>("#ns-input"), send = document.querySelector<HTMLButtonElement>("#ns-send");
@@ -62,9 +64,23 @@ export function ask(text: string): boolean {
   input.value = text;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("assistant")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (!hasKey()) { document.querySelector<HTMLButtonElement>("#assistant-status button")?.click(); return false; }
+  if (!hasKey()) {
+    try { sessionStorage.setItem(UNSENT, JSON.stringify([location.pathname, text])); } catch { /* It stays in the box until then. */ }
+    document.querySelector<HTMLButtonElement>("#assistant-status button")?.click();
+    return false;
+  }
   send.click();
   return true;
+}
+
+function keepUnsent() {
+  try {
+    const [path, text] = JSON.parse(sessionStorage.getItem(UNSENT) || "[]"), input = document.querySelector<HTMLInputElement>("#ns-input");
+    sessionStorage.removeItem(UNSENT);
+    if (path !== location.pathname || typeof text !== "string" || !input || input.value) return;
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  } catch { /* Then the visitor asks again. */ }
 }
 
 function dialog(review: Review): Promise<boolean> {
@@ -153,6 +169,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
     window.open = (url, ...rest) => open(url && String(url).endsWith("/bridge/action-bridge.html") ? inLang(String(url), lang) : url, ...rest);
     sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
+    if (hasKey()) keepUnsent();
     if (early) { const text = early; early = undefined; ask(text); }
     return booted;
   } catch (error) {

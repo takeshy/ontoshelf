@@ -47,17 +47,23 @@ function footer({ board, lang }: GroupView) {
 /** Where the board lets people ask this one gathering, with the AI they connected there. */
 export const askLink = (board: string, id: string) => `${board}/ask/${id}/`;
 
+/** What stands in the chat's place when the organizer wants none on the site. */
+function askElsewhere({ group, ask, lang }: GroupView) {
+  const say = pick(lang);
+  return ask ? `<section class="assistant ask-away"><div class="assistant-head"><h2>${say(`Ask ${escape(group.name)}`, `${escape(group.name)}に質問する`)}</h2><p>${say("Ask with your own AI: what past sessions covered, public minutes and seats.", "過去の回の内容、公開されている議事録、参加の状況を、自分のAIで質問できます。")}</p></div><p><a class="button" href="${escape(inLang(ask, lang))}">${say("Ask with AI", "AIで質問する")}</a> <small>${say(`Opens ${escape(new URL(ask).host)}`, `${escape(new URL(ask).host)}が開きます`)}</small></p></section>` : "";
+}
+
 export function groupPage(view: GroupView, coming: EventFacts[], past: EventFacts[]) {
-  const { group, lang, origin } = view, say = pick(lang);
+  const { group, lang, origin } = view, say = pick(lang), aside = group.noChat ? askElsewhere(view) : undefined;
   return shell({
     lang, kind: "group", tone: toneOf(group.id), script: "group", title: group.name, description: plainText(group.description), canonical: `${origin}/`, origin, page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board },
     body: `${groupBar(group, lang)}
 <main class="wide"><div class="hero"><h1>${escape(group.name)}</h1>${group.demo ? `<p>${say("A fictional gathering for this demo.", "デモ用の架空のコミュニティです。")}</p>` : ""}</div>
-<div class="split"><div>
+<div class="split${aside === "" ? " one" : ""}"><div>
 ${group.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(group.description)}</div></section>` : ""}
 <section><h2>${say("Coming sessions", "これからの回")}</h2>${coming.length ? `<p>${say("Choose a session to see it and apply.", "回を選ぶと、内容を見て申し込めます。")}</p><ul class="sessions">${coming.map((e) => eventRow(e, view)).join("")}</ul>` : `<p>${say("No session is planned yet.", "予定されている回はありません。")}</p>`}</section>
 ${past.length ? `<section><h2>${say("Past sessions", "これまでの回")}</h2><ul class="sessions past">${past.map((e) => eventRow(e, view, true)).join("")}</ul></section>` : ""}</div>
-${assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), say("Dates, seats, what each session covered, and applying.", "日時、残席、各回で扱った話題、申し込みについて答えます。"), view.ask ? `<p class="note" id="ask-board"><a href="${escape(inLang(view.ask, lang))}">${say(`Ask on ${escape(new URL(view.ask).host)} instead`, `${escape(new URL(view.ask).host)}で質問する`)}</a> ${say("One AI connection there works for every gathering on the board. Minutes for members are only here.", "そこでAIを一度つなげば、掲示板のどのコミュニティにも質問できます。会員向けの議事録は、このサイトだけで見られます。")}</p>` : "")}
+${aside ?? assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), say("Dates, seats, what each session covered, and applying.", "日時、残席、各回で扱った話題、申し込みについて答えます。"), view.ask ? `<p class="note" id="ask-board"><a href="${escape(inLang(view.ask, lang))}">${say(`Ask on ${escape(new URL(view.ask).host)} instead`, `${escape(new URL(view.ask).host)}で質問する`)}</a> ${say("One AI connection there works for every gathering on the board. Minutes for members are only here.", "そこでAIを一度つなげば、掲示板のどのコミュニティにも質問できます。会員向けの議事録は、このサイトだけで見られます。")}</p>` : "")}
 </div></main>${footer(view)}`,
   });
 }

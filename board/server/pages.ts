@@ -11,11 +11,12 @@ export interface Finder { words: string; language?: string; held: string[]; resu
 function finder(lang: Lang, { words, language, held, result }: Finder) {
   const say = pick(lang), { groups, status } = result;
   const again = (q: string) => `/?${new URLSearchParams({ q, ...(language ? { in: language } : {}) })}`;
+  const ask = (group: string, name: string) => `<p><a class="ask" href="/ask/${escape(group)}/" aria-label="${escape(say(`Ask ${name}`, `${name}に質問する`))}">${say("Ask with AI", "AIで質問する")}</a></p>`;
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
-    if (!event) return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p></div></li>`;
+    if (!event) return `<li style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${ask(group, name)}</div></li>`;
     const left = event.capacity === undefined ? undefined : Math.max(0, event.capacity - (event.registered || 0));
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && !isFull(event) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${ask(group, name)}</div>${left === undefined && !isFull(event) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
   };
   const heading = !words ? say("Sessions you can join", "参加できるコミュニティ") : say(`Results for “${words}”`, `「${words}」の検索結果`);
   const note = status === "widened" ? say(`Nothing on ${result.widenedFrom!.name} right now. These are on ${result.subject!.name}, which is close.`, `「${result.widenedFrom!.name}」の回は今ありません。近い分野の「${result.subject!.name}」を表示しています。`)
@@ -27,7 +28,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
 ${groups.length ? `<ul class="sessions">${groups.map(row).join("")}</ul>` : ""}${words || language ? `<p><a href="/">${say("Show all", "すべて表示")}</a></p>` : ""}</section>`;
 }
 
-export function topPage(lang: Lang, found: Finder, example?: string, origin?: string) {
+export function topPage(lang: Lang, found: Finder, origin?: string) {
   const say = pick(lang), samples = SAMPLES[lang];
   return shell({
     lang, kind: "service", script: "top", title: say("OntoShelf: find a gathering", "OntoShelf：コミュニティを探す"),
@@ -38,10 +39,9 @@ export function topPage(lang: Lang, found: Finder, example?: string, origin?: st
 <h1>${say("What do you want to <mark>learn</mark>?", "何を<mark>学び</mark>たいですか？")}</h1>
 <p class="lead">${say("Online study groups, seminars and other gatherings that meet more than once. Find one, apply, and join from your browser.", "勉強会やセミナーなど、くり返し開くオンラインのコミュニティを探せます。申し込みも参加も、ブラウザからできます。")}</p>
 ${finder(lang, found)}</div>
-<div>${assistant(lang, say("Not sure? Ask the AI guide", "迷ったら、AIの案内役に相談"), say("Tell it what you want. It lists the gatherings that match. Apply, or pick some and ask them.", "希望を伝えると、合うコミュニティを並べます。申し込んだり、気になるものを選んで質問したりできます。"))}
+<div>${assistant(lang, say("Not sure? Ask the AI guide", "迷ったら、AIの案内役に相談"), say("Tell it what you want. It lists the gatherings that match. Apply, or choose one and ask it.", "希望を伝えると、合うコミュニティを並べます。申し込んだり、気になる1つに質問したりできます。"))}
 <section class="samples" aria-label="${say("Sample questions", "質問の例")}"><h2>${say("For example", "たとえば")}</h2>
-<ul>${samples.map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul>
-${example ? `<p><a href="${escape(example)}">${say("See an example: ask two gatherings", "例を見る：2つのコミュニティに質問する")}</a></p>` : ""}</section></div>
+<ul>${samples.map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul></section></div>
 </div></main>`,
   });
 }
@@ -54,18 +54,18 @@ export const visitPage = (lang: Lang, site: { name: string }, origin?: string) =
   body: `<noscript>${pick(lang)("This page needs JavaScript.", "このページにはJavaScriptが必要です。")}</noscript>`,
 });
 
-export interface AskedGroup { id: string; name: string; origin: string; details: string; ask: string }
-export function askPage(lang: Lang, base: string, groups: AskedGroup[]) {
-  const say = pick(lang), names = groups.map((g) => g.name).join(say(" and ", "と"));
+export interface AskedGroup { id: string; name: string; origin: string }
+export function askPage(lang: Lang, base: string, group: AskedGroup) {
+  const say = pick(lang), title = say(`Ask ${group.name}`, `${group.name}に質問する`);
   return shell({
-    lang, kind: "service", script: "ask", title: say(`Ask ${names}`, `${names}に質問する`), origin: new URL(base).origin,
-    description: say("Ask what they covered before and who takes part, see whether the next session suits you, and apply.", "過去に扱った内容や参加の状況を質問し、次の回が合うかを確かめて、申し込めます。"), page: { lang, base, groups },
+    lang, kind: "service", script: "ask", title: `${title} · OntoShelf`, origin: new URL(base).origin,
+    description: say("Ask what it covered before and how full it is, see whether the next session suits you, and apply.", "過去に扱った内容や参加の状況を質問し、次の回が合うかを確かめて、申し込めます。"), page: { lang, base, group },
     body: `<header class="bar">${BRAND}<nav><a href="/">${say("New search", "探し直す")}</a>${langLink(lang)}</nav></header>
 <main class="wide"><div class="split"><div>
-<h1>${say("Ask the gatherings", "コミュニティに質問する")}</h1>
+<h1>${escape(title)}</h1>
 <section class="samples" aria-label="${say("Sample questions", "質問の例")}"><ul>${ASKED[lang].map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul></section>
-<section id="results" aria-live="polite"><h2>${say("Next sessions", "次の回")}</h2><div id="conditions"></div><div class="cards asked">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Checking…", "確かめています…")}</p><p><a href="${escape(visitPath(g.id))}">${say("Open this gathering's site", "このコミュニティのサイトを開く")}</a></p></article>`).join("")}</div></section></div>
-${assistant(lang, say("Your question", "質問する"), say("The AI asks these gatherings' own assistants, with your permission.", "あなたの許可を得て、AIがそれぞれのコミュニティのアシスタントに聞きます。"))}
+<section id="results" aria-live="polite"><h2>${say("Next session", "次の回")}</h2><div id="conditions"></div><div class="asked"><article class="card" id="group" style="--tone:${toneOf(group.id)}"><h3>${escape(group.name)}</h3><p class="verdict">${say("Checking…", "確かめています…")}</p><p><a href="${escape(visitPath(group.id))}">${say("Open this gathering's site", "このコミュニティのサイトを開く")}</a></p></article></div></section></div>
+${assistant(lang, say("Your question", "質問する"), say("The AI asks this gathering's own assistant, with your permission.", "あなたの許可を得て、AIがこのコミュニティのアシスタントに聞きます。"))}
 </div></main>`,
   });
 }

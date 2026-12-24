@@ -34,14 +34,14 @@ async function apply({ group, facts }: Candidate) {
   set("open"); set(await answer);
 }
 
-/** The two things to do with a session: read about it on the group's site, inside this page, or apply in the group's window. */
-export function choices(candidate: Candidate): HTMLElement[] {
+/** What to do with a session: read about it on the group's site, inside this page, apply in the group's window, or ask the group. */
+export function choices(candidate: Candidate, ask?: HTMLElement): HTMLElement[] {
   const { group, facts } = candidate, outcome = outcomes.get(`${group.id}/${facts.event_id}`), settled = outcome === "open" || outcome?.kind === "applied" || outcome?.kind === "waiting";
   const can = coming(facts) && !refused(facts) && !settled, full = isFull(facts);
   return [
     el("div", { className: "actions" },
       el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id, facts.source)) }, say("Details", "詳しく")),
-      can ? el("button", { type: "button", onclick: () => void apply(candidate) }, full ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")) : ""),
+      can ? el("button", { type: "button", onclick: () => void apply(candidate) }, full ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")) : "", ask || ""),
     ...(outcome ? [el("p", { role: "status", className: "outcome" }, outcomeText(outcome))] : []),
   ];
 }
@@ -52,18 +52,18 @@ const about = (f: EventFacts) => [f.languages?.map((l) => languageName(l, lang))
   f.requires?.length ? say(`Bring: ${f.requires.join(", ")}`, `持ち物：${f.requires.join("、")}`) : ""].filter(Boolean).join(" · ");
 
 /** Puts the candidates under the answer in the chat, whatever the AI wrote. Only the latest ones stay. */
-export function offerInChat(candidates: Offer[], pick?: (id: string, name: string) => HTMLElement) {
+export function offerInChat(candidates: Offer[], ask?: (id: string) => void) {
   whenAnswered(() => {
     const messages = document.querySelector("#ns-msgs");
     document.querySelector("#ns-msgs .candidates")?.remove();
     if (!messages || !candidates.length) return;
     const box = el("div", { className: "ns-msg bot candidates" });
-    const picks = new Map(pick ? candidates.map(({ group }) => [group.id, pick(group.id, group.name)]) : []), picker = (group: Group) => picks.get(group.id) || "";
+    const asking = ({ id }: Group) => (ask ? el("button", { type: "button", className: "secondary", onclick: () => ask(id) }, say("Ask with AI", "AIで質問する")) : undefined);
     const draw = () => box.replaceChildren(
       ...candidates.map(({ group, facts }) => (facts
-        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }), picker(group))
+        ? el("section", {}, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }, asking(group)))
         : el("section", {}, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
-          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく"))), picker(group)))));
+          el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")), asking(group) || "")))));
     draw(); redraw.chat = draw;
     messages.append(box);
     // From the start of the answer, not only its last button.

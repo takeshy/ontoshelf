@@ -8,8 +8,8 @@ interface Part { id: string; title: string; text: string[]; points?: string[]; s
 
 /** The pictures only these pages have. The others come from the manual. */
 const OWN: Sizes = {
-  find: { en: [616, 798], ja: [616, 786] },
-  ask: { en: [396, 519], ja: [396, 485] },
+  find: { en: [616, 690], ja: [616, 840] },
+  ask: { en: [396, 315], ja: [396, 220] },
   apply: { en: [700, 560], ja: [700, 560] },
   now: { en: [800, 596], ja: [800, 596] },
   minutes: { en: [800, 688], ja: [800, 688] },
@@ -48,8 +48,8 @@ export function joinPage(lang: Lang, origin?: string) {
         text: [say("Type a subject into the search box, or tell the AI guide in your own words. It lists the gatherings that match, with their next session.", "検索欄に分野を入れるか、AIの案内役にふつうの言葉で相談します。合うコミュニティを、次の回と一緒に並べます。"),
           say("The search works without an AI and without an account.", "検索だけなら、AIもアカウントも要りません。")],
         shot: { file: "find", alt: say("The AI guide lists the gatherings that match. Each has a Details and an Apply button, and a box to pick it.", "AIの案内役が、合うコミュニティを並べた画面。それぞれに「詳しく」と「申し込む」、選ぶための欄がある。") } },
-      { id: "ask", title: say("Pick some and ask them", "気になるものを選んで、質問する"),
-        text: [say("What did they cover before? What do the public minutes say? How full is the next session? Pick up to three gatherings, and the AI asks each one's own assistant once you allow it.", "過去の回で何を扱ったか。公開されている議事録の要約は。次の回はどれくらい埋まっているか。3つまで選ぶと、あなたの許可を得て、AIがそれぞれのコミュニティのアシスタントに聞きます。"),
+      { id: "ask", title: say("Choose one and ask it", "気になるコミュニティに質問する"),
+        text: [say("What did it cover before? What do the public minutes say? How full is the next session? Press “Ask with AI” on a gathering, and the AI asks its own assistant once you allow it.", "過去の回で何を扱ったか。公開されている議事録の要約は。次の回はどれくらい埋まっているか。「AIで質問する」を押すと、あなたの許可を得て、AIがそのコミュニティのアシスタントに聞きます。"),
           say("The page also shows whether the next session suits you, with the reasons. What a gathering has not written stays “unknown”.", "次の回が自分に合うかも、理由と一緒に出ます。コミュニティが書いていないことは「分からない」のまま示します。")],
         shot: { file: "ask", alt: say("The answer from a gathering: its past sessions, the topics covered and a public summary.", "コミュニティからの答え。過去の回、扱った話題、公開されている要約が並ぶ。") } },
       { id: "applying", title: say("Apply in a small window", "申し込みは小さな窓で"),

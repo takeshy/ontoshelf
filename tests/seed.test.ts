@@ -63,6 +63,15 @@ test("while the judges look, a meeting is open at every hour, and every demo pag
   assert.ok(left.includes(id)); assert.ok(!left.includes("open-room-2027-01-20"));
 });
 
+test("some demo sites have no chat, also ones made before, and the organizer's choice stays", async () => {
+  const store = new MemoryStore(), now = Date.UTC(2026, 11, 23, 2), without = async () => (await store.list("group")).filter((g) => g.noChat).map((g) => g.id).sort(), three = ["jazz-kenban", "nihongo-n2", "rust-evenings"];
+  await run(store, now); assert.deepEqual(await without(), three);
+  for (const { noChat: _, ...g } of await store.list("group")) await store.put("group", g.id, g);
+  await run(store, now); assert.deepEqual(await without(), three);
+  await store.put("group", "rust-evenings", { ...(await store.get("group", "rust-evenings"))!, noChat: false });
+  await run(store, now); assert.deepEqual(await without(), three.slice(0, 2));
+});
+
 test("a demo that is already in use gets the new texts once, and keeps what real people changed", async () => {
   const store = new MemoryStore(), now = Date.UTC(2026, 11, 23, 2); await run(store, now);
   for (const { demoText: _, ...g } of await store.list("group")) await store.put("group", g.id, { ...g, description: "old" });

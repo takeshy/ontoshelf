@@ -204,7 +204,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
     if (meetingUrl && !(URL.canParse(meetingUrl) && new URL(meetingUrl).protocol === "https:")) throw new HttpError(400, "The meeting address must start with https://.", "会議のアドレスは https:// で始めてください。");
     const basic = input.basic === true;
     if (!meetingUrl && (basic || !this.meetings.offers.rooms)) throw new HttpError(400, "Give the address where you meet, such as a Zoom link. This site does not hold the meeting.", "会議のURLを入力してください。このサイトでは会議を開かないので、Zoomなどのリンクが必要です。");
-    return { name, description: prose(input.description, 10_000), languages, subjects, timeZone, listed: input.listed !== false, ...(basic ? { basic } : {}), ...(meetingUrl ? { meetingUrl } : {}) };
+    return { name, description: prose(input.description, 10_000), languages, subjects, timeZone, listed: input.listed !== false, noChat: input.chat === false, ...(basic ? { basic } : {}), ...(meetingUrl ? { meetingUrl } : {}) };
   }
   private readonly drafts = new Allowance(DRAFTS_EACH, DRAFTS_ALL);
   private async draft(context: Context, whole: boolean) {

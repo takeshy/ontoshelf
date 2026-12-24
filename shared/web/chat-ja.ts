@@ -53,7 +53,7 @@ export const WORDS: Record<string, string> = {
 
 /** What the site's own agents and actions do, for the lines that name them. */
 const DOES: Record<string, string> = {
-  "search groups": "コミュニティを探す", "open groups": "コミュニティを開く", "prepare question": "質問を用意する", "show answers": "答えを出す", "judge candidates": "条件に合うか調べる", "get event facts": "回の情報を読む",
+  "search groups": "コミュニティを探す", "open groups": "コミュニティを開く", "prepare question": "質問を用意する", "show answer": "答えを出す", "judge sessions": "条件に合うか調べる", "get event facts": "回の情報を読む",
   "check application": "申し込めるか調べる", "check match": "希望に合うか調べる", "get minutes": "議事録を読む", "apply to event": "申し込む", "guide": "案内役", "asker": "質問役", "group assistant": "コミュニティの案内役", "an agent": "アシスタント", "a service": "サービス",
 };
 const does = (name: string) => (/^ask[ _]\d+$/i.test(name) ? "コミュニティへの問い合わせ" : undefined) || DOES[name.toLowerCase().replace(/^website[ _]/, "").replaceAll("_", " ")] || name;

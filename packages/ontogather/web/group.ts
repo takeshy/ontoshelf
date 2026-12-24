@@ -304,6 +304,8 @@ if (typeof document !== "undefined") {
     document.body.classList.add("framed");
     // The assistant uses the board's AI here already.
     document.getElementById("ask-board")?.remove();
+    const away = document.querySelector(".ask-away");
+    away?.parentElement!.classList.add("one"); away?.remove();
     for (const link of document.querySelectorAll<HTMLAnchorElement>("a[href^='/manage']")) link.target = "_blank";
   }
   void showAccount(); void showApply(); void showMinutes();

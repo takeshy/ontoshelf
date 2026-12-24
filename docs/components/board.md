@@ -40,7 +40,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `server/catalog.ts` | `llms.txt`、`/vocab/`、`/catalog/` のファイル |
 | `server/agentic.ts` | 案内役と質問役の指示文（[操作](../interfaces/agent-actions.md)） |
 | `server/pages.ts`、`lp.ts` | HTML。`lp.ts` は参加する人と開く人への説明ページ |
-| `web/top.ts`、`ask.ts`、`pick.ts`、`visit.ts` | トップ、[質問](../flows/ask.md)、[訪問](../flows/visit.md)の画面 |
+| `web/top.ts`、`ask.ts`、`visit.ts` | トップ、[質問](../flows/ask.md)、[訪問](../flows/visit.md)の画面 |
 | `web/on-device-*.ts`、`reading.ts` | 内蔵のモデルで答えるときの代わり |
 | `web/ai-for-sites.ts` | 開いたコミュニティにAIを使わせる側 |
 

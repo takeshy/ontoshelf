@@ -32,7 +32,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `/vocab/<分野>.json` | 1つの分野と、上位、下位、カタログへのリンク |
 | `/catalog/<言語>/<分野>[/<ページ>].json` | 終わっていない回 |
 | `/agent-manifest.json`、`/ontoshelf_guide.network.json` | 案内役の定義 |
-| `/ask/<id>,<id>/agent-manifest.json`、`…/ontoshelf_ask.network.json` | その組み合わせの質問役の定義 |
+| `/ask/<id>/agent-manifest.json`、`…/ontoshelf_ask.network.json` | そのコミュニティの質問役の定義 |
 
 それぞれの場所に `links.json` と `agent-mcp.json` もある。公開のMCPサーバーはなく、`agent-mcp.json` はそのことを示す。
 
@@ -41,7 +41,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | 経路 | 内容 |
 | --- | --- |
 | `/?q=&in=` | トップ。[検索](../flows/search.md)と案内役 |
-| `/ask/<id>,<id>/` | [質問](../flows/ask.md)。3つまで。以前の `/compare/…` はここへ転送する |
+| `/ask/<id>/` | [質問](../flows/ask.md)。以前の `/compare/…` と、複数のIDが並ぶ `/ask/…` は、先頭の1つへ転送する |
 | `/visit/<id>/?at=` | [訪問](../flows/visit.md) |
 | `/join`、`/host` | 参加する人、開く人への紹介 |
 | `/manual`、`/manual/host` | 参加する人、開く人のマニュアル |

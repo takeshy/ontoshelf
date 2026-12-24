@@ -51,7 +51,6 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | --- | --- |
 | `ADMIN_EMAILS` | 運営のメールアドレス。カンマ区切り |
 | `HOSTED` | コミュニティを作れるサーバーのアドレス。`/run` と `/host` から案内する |
-| `EXAMPLE` | トップで紹介する質問のページの例。IDをカンマ区切りで |
 
 決まりは掲示板の `loadConfig` にある。[^board]
 
