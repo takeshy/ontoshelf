@@ -120,7 +120,7 @@ async function judgeCandidates(input: { subject?: string; language?: string; lev
     const verdict = judge(group), against = verdict?.judgement.conditions.filter((c) => c.status === "refuted" && c.key !== "seats");
     return verdict && !against?.length ? [{ group, facts: verdict.facts }] : [];
   }));
-  return { ok: true, results, note: "The page shows this with reasons and links, and puts Details and Apply buttons for each candidate under your answer." };
+  return { ok: true, results, seats: "The board does not know them. If the visitor asked about seats or how full a session is, do not answer yet: call website_prepare_question without fields, then the agents it names.", note: "The page shows this with reasons and links, and puts Details and Apply buttons for each candidate under your answer." };
 }
 
 const ready = loadSubjects().then((data) => { subjects = new Subjects(data); });
@@ -128,7 +128,7 @@ const ready = loadSubjects().then((data) => { subjects = new Subjects(data); });
 export function registerActions(actions: Actions) {
   actions.register({
     name: "judge_candidates", effect: "read", availability: "local-only",
-    description: "Check the coming sessions, as the gatherings publish them, against the visitor's conditions, and show the result on the page's cards. Pass a field only when the visitor named or changed that condition in this chat.",
+    description: "Check the coming sessions, as the gatherings publish them, against the visitor's conditions, and show the result on the page's cards. It does not know seats or how full a session is: website_prepare_question does. Pass a field only when the visitor named or changed that condition in this chat.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -141,7 +141,7 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "prepare_question", effect: "read", availability: "local-only",
-    description: "Get the agents and the exact request that ask the gatherings about past sessions, a topic, public minutes, seats or talks. Give one of topic, past and session, or none for the coming sessions.",
+    description: "Get the agents and the exact request that ask the gatherings about past sessions, a topic, public minutes, seats or talks. Give one of topic, past and session, or none for the coming sessions, such as whether they still have seats.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
