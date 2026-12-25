@@ -5,6 +5,7 @@ import { arrangeSettings } from "./ai-settings.ts";
 import { chosen, filler, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
 import { steady } from "./steady.ts";
+import { preferLuna, viaResponses } from "./responses.ts";
 import { waitForPartnerWindows } from "./partner-window.ts";
 
 // Mounts the agent runtime in the page. The runtime is the reference implementation, unchanged,
@@ -100,8 +101,10 @@ export const confirmDialog = dialog;
 
 export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: OnDevice }) {
   const status = document.getElementById("assistant-status")!;
+  window.fetch = viaResponses(window.fetch.bind(window));
   try {
-    const [{ boot }, { providerForApiKey }, model] = await Promise.all([import("/runtime/index.js" as string), import("/runtime/ui.js" as string), options.onDevice ? state() : undefined]);
+    const [{ boot }, { API_KEY_PROVIDERS, providerForApiKey }, model] = await Promise.all([import("/runtime/index.js" as string), import("/runtime/ui.js" as string), options.onDevice ? state() : undefined]);
+    preferLuna(API_KEY_PROVIDERS);
     // Inside the board, the AI connected there answers. The key stays there.
     const board = framed ? await boardsAi() : undefined, onBoard = board?.kind === "model";
     const computer = board?.kind === "on-device" && options.onDevice ? { state: "available" as const, inUse: true } : board && board.kind !== "none" ? undefined : model && { state: model, inUse: model === "available" && chosen() };

@@ -34,6 +34,12 @@ sources:
   - id: remote
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/server/remote.ts"
     title: "shared/server/remote.ts"
+  - id: responses
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/responses.ts"
+    title: "shared/web/responses.ts"
+  - id: responsestest
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/responses.test.ts"
+    title: "tests/responses.test.ts"
   - id: assistant
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts"
     title: "shared/web/assistant.ts"
@@ -67,7 +73,7 @@ sources:
   - id: storetest
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts"
     title: "tests/store.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T07:58:13Z" }
 ---
 
 # 実装ポイント
@@ -115,17 +121,18 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 ## 参照実装の差し替え
 
-`vendor/agentic/runtime` は変更せず、公開されていない部分を外側から差し替えている。更新で壊れやすいのは次の3か所。
+`vendor/agentic/runtime` は変更せず、公開されていない部分を外側から差し替えている。更新で壊れやすいのは次の4か所。
 
 | 触れている部分 | 目的 | 場所 |
 | --- | --- | --- |
 | `engine._compile`、`engine.top.llm.chat` | つなぎ直し、内蔵のモデル、掲示板のAI | `assistant.ts`[^assistant] |
+| `/chat/completions` への `fetch`、`API_KEY_PROVIDERS` | OpenAIにだけ、新しい送り先の形で送る。既定のモデルを替える | `responses.ts`[^responses] |
 | `engine._makeCtx`、`engine.actions` | 相手の窓を待つあいだ時計を止める | `partner-window.ts`[^partner] |
 | `#ns-input`、`#ns-msgs` などの要素 | 二重送信の防止、文言、設定欄の整理 | `once.ts`、`ai-settings.ts` ほか[^once] |
 
 `_compile` も差し替えるのは、質問のページで動く相手のエージェントが別の `llm` を持つため。片方だけ直すと、質問のページでだけ効かない。
 
-`npm test` が参照実装と突き合わせるのは、日本語に訳す原文だけ。[^chattest] 上の3か所は、`npm run check:site` とブラウザでの操作で確かめる。
+`npm test` が参照実装と突き合わせるのは、日本語に訳す原文と、OpenAIとの送受信だけ。[^chattest] [^responsestest] ほかの3か所は、`npm run check:site` とブラウザでの操作で確かめる。
 
 ## モデルに渡すもの
 
@@ -151,6 +158,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^catalog]: [board/server/catalog.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/catalog.ts)
 [^remote]: [shared/server/remote.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/remote.ts)
+[^responses]: [shared/web/responses.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/responses.ts)
+[^responsestest]: [tests/responses.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/responses.test.ts)
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)
 [^partner]: [shared/web/partner-window.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/partner-window.ts)
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)

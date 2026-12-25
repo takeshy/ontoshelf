@@ -53,6 +53,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `relay.test.ts` | [訪問](../flows/visit.md)でのAIの中継 |
 | `on-device.test.ts`、`reading.test.ts` | 内蔵のモデルの代役 |
 | `steady.test.ts` | AIへのつなぎ直し |
+| `responses.test.ts` | OpenAIの新しい送り先への変換。参照実装の送受信の部分と組み合わせて確かめる |
 | `chat.test.ts` | チャット枠の訳が、今のランタイムの文と合うか |
 | `meeting-view.test.ts` | 会議の画面の並びと、チャットの表示 |
 | `seed.test.ts` | デモのコミュニティ |

@@ -16,6 +16,9 @@ sources:
   - id: steady
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/steady.ts"
     title: "shared/web/steady.ts"
+  - id: responses
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/responses.ts"
+    title: "shared/web/responses.ts"
   - id: once
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts"
     title: "shared/web/once.ts"
@@ -34,7 +37,7 @@ sources:
   - id: chatja
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/chat-ja.ts"
     title: "shared/web/chat-ja.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T07:58:01Z" }
 ---
 
 # アシスタント（ブラウザ内のエージェント）
@@ -65,6 +68,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 - **確認の画面:** 取り消せない操作の前に、申し込みの内容を出して確かめる。[^assistant]
 - **つなぎ直し:** 訪問者のキーで動かしていて、通信が切れたときと、提供元が混んでいるときに聞き直す。答えが揃うまでページは動かないので、二重に実行されない。[^steady]
+- **OpenAIの新しい送り先:** GPT-6以降には、参照実装が使う `/chat/completions` では道具を受け付けないモデルがある。宛先が `api.openai.com` のときだけ、要求を `/responses` の形に直して送り、返事を元の形に戻す。ほかの提供元には手を加えない。OpenAIに会話を保存させない（`store: false`）ので、道具を呼ぶ前に考えた内容は暗号化されたまま受け取り、結果と一緒に送り返す。OpenAIのキーの既定のモデルも、費用を抑えるため参照実装の `gpt-5.5` から `gpt-6-luna` に替える。Lunaには考える深さを `low` で頼む。既定の深さでは、道具の引数に空白を書き続けて時間切れになることがある。[^responses]
 - **二重送信の防止:** 送った発言をすぐ画面に出し、続けて押されたEnterを止める。[^once]
 - **時間の延長:** 1つの発言には90秒の制限がある。相手の窓で訪問者がログインと確認をしているあいだは、その時計を止める。[^partner]
 - **日本語:** チャット枠の英語を、外側から置き換える。[^chatja]
@@ -73,6 +77,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^steps]: [shared/web/steps.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steps.ts)
 [^steady]: [shared/web/steady.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steady.ts)
+[^responses]: [shared/web/responses.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/responses.ts)
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)
 [^partner]: [shared/web/partner-window.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/partner-window.ts)
 [^settings]: [shared/web/ai-settings.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/ai-settings.ts)

@@ -1,5 +1,10 @@
 # 更新の記録
 
+## 2026-12-25
+
+* **Addition**: OpenAIのキーのとき、[アシスタント](components/assistant.md)が `/responses` に送るようにした。`gpt-6-luna` と `gpt-6.2-sol` は、それまで道具を使えずエラーになっていた。
+* **Update**: OpenAIのキーの既定のモデルを `gpt-6-luna` に変更。考える深さは `low`。
+
 ## 2026-12-24
 
 * **Update**: 日本語の呼び名を「集まり」から「コミュニティ」に変更。英語はgatheringのまま。
