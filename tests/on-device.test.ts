@@ -86,8 +86,8 @@ test("answers on a group's site repeat what the rules said", async () => {
 });
 
 test("the board checks coming sessions on its own, and asks no gathering", async () => {
-  const fill = async ({ schema }: any) => (schema.properties.topic ? { wants: "compare_or_change_conditions", topic: "", coming: true } : { wants: "find_groups", level: "beginner" }), offers = ["website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2"];
-  const chat = onDeviceAsk(fill as never, vocabulary, ["A", "B"]), start = user("Which one suits a beginner?", ...offers);
+  const fill = async ({ schema }: any) => ({ about: "which_one_suits", topic: "", level: "beginner", held_in: "not_said" }), offers = ["website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2"];
+  const chat = onDeviceAsk(fill as never, vocabulary), start = user("Which one suits a beginner?", ...offers);
   assert.deepEqual(asked(await chat(start)), [["website_judge_candidates", { level: "beginner" }]]);
   const answer = await chat(after(start, "website_judge_candidates", { ok: true, results: [{ name: "A", status: "entailed" }, { name: "B", status: "refuted", not_met: ["level"] }] }));
   assert.match(answer.content, /A — fits your conditions\n- B — does not fit \(Level\)/);
@@ -95,7 +95,7 @@ test("the board checks coming sessions on its own, and asks no gathering", async
 
 test("past sessions are asked of every gathering's own agent, in one fixed sentence", async () => {
   const offers = ["website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2"], request = "Details of the sessions about type-guards, please.";
-  const chat = onDeviceAsk(async () => ({ wants: "ask_about_sessions", topic: "型ガード", coming: false }), vocabulary, ["A", "B"]), start = user("型ガードはもう扱った？", ...offers);
+  const chat = onDeviceAsk(async () => ({ about: "one_topic", topic: "型ガード" }), vocabulary), start = user("型ガードはもう扱った？", ...offers);
   assert.deepEqual(asked(await chat(start)), [["website_prepare_question", { topic: "type-guards" }]]);
   const plan = after(start, "website_prepare_question", { ok: true, groups: [{ ask: "ask_1", request }, { ask: "ask_2", request }] });
   assert.deepEqual(asked(await chat(plan)), [["ask_1", { request }], ["ask_2", { request }]]);
@@ -107,6 +107,16 @@ test("past sessions are asked of every gathering's own agent, in one fixed sente
   for (const question of [{ event_id: "a-3" }, { topic: "css" }, { past: true }, {}]) assert.deepEqual(questionIn(askFor(question)), question);
 });
 
+test("seats, past sessions and things to bring need no topic, and a topic that nobody named is dropped", async () => {
+  const first = async (form: object, message: string) => asked(await onDeviceAsk(async () => form, vocabulary)(user(message, "website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1")));
+  assert.deepEqual(await first({ about: "seats_or_applicants", topic: "coming sessions" }, "How full are the coming sessions?"), [["website_prepare_question", {}]]);
+  assert.deepEqual(await first({ about: "past_sessions", topic: "" }, "What did they cover?"), [["website_prepare_question", { past: true }]]);
+  assert.deepEqual(await first({ about: "one_topic", topic: "CSS" }, "What have you all done?"), [["website_prepare_question", { past: true }]]);
+  assert.deepEqual(await first({ about: "one_topic", topic: "type guards" }, "型ガードはもう扱った？"), [["website_prepare_question", { topic: "type-guards" }]], "the topic in another language");
+  assert.deepEqual(await first({ about: "which_one_suits", topic: "Python", level: "intermediate", held_in: "en" }, "Which one can a beginner join in English?"), [["website_judge_candidates", { language: "en", level: "beginner" }]]);
+  assert.deepEqual(await first({ about: "things_to_bring", topic: "" }, "Do I need a laptop?"), [["website_judge_candidates", {}]]);
+});
+
 test("an answer from a gathering counts only for this question and its own site", () => {
   const origin = "https://g.example", asked = { past: true }, sessions = [session(1, -20), { ...session(2, -5), source: "https://evil.example/" }], notes = { "g-1": { summary: "We read\u202e code.\n\nTwice.", talks: ["One", 7] }, "g-2": { summary: "no" } };
   assert.deepEqual(readDetails({ asked, sessions, notes }, asked, origin), { asked, sessions: [sessions[0]], notes: { "g-1": { summary: "We read code. Twice.", talks: ["One"] } } });
@@ -115,6 +125,6 @@ test("an answer from a gathering counts only for this question and its own site"
 });
 
 test("the comparison never applies: it points to the button", async () => {
-  const chat = onDeviceAsk(async () => ({ wants: "apply" }), vocabulary, ["A", "B"]), answer = await chat(user("Apply to session 3 of B", "website_judge_candidates", "ask_1", "ask_2"));
+  const chat = onDeviceAsk(async () => ({ about: "sign_me_up", topic: "" }), vocabulary), answer = await chat(user("Apply to session 3 of B", "website_judge_candidates", "ask_1", "ask_2"));
   assert.deepEqual(asked(answer), []); assert.match(answer.content!, /Press Apply/);
 });

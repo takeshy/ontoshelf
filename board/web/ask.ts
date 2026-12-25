@@ -172,7 +172,7 @@ async function start() {
   void reading.then(() => showResults());
   await mount({
     base: page.base,
-    onDevice: { can: say("It can ask these gatherings about past sessions and seats, and check their coming sessions against your conditions.", "できるのは、過去の回や参加の状況をたずねることと、これからの回が条件に合うかを確かめることです。"), chat: (fill) => onDeviceAsk(fill, ready.then(() => subjects), groups.map((g) => g.name)) },
+    onDevice: { can: say("It can ask these gatherings about past sessions and seats, and check their coming sessions against your conditions.", "できるのは、過去の回や参加の状況をたずねることと、これからの回が条件に合うかを確かめることです。"), chat: (fill) => onDeviceAsk(fill, ready.then(() => subjects)) },
     greeting: say("Ask me about past sessions, public summaries, seats and talks: I ask each gathering's own assistant, once you allow it.", "このコミュニティについて聞いてください。過去の回、公開されている要約、参加の状況は、あなたの許可を得て、それぞれのアシスタントに聞きます。"),
   });
 }

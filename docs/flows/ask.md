@@ -25,7 +25,7 @@ sources:
   - id: ondevice
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/on-device-ask.ts"
     title: "board/web/on-device-ask.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code/2.1.357", at: "2026-12-25T09:54:27Z" }
 ---
 
 # 質問
@@ -75,6 +75,7 @@ sequenceDiagram
 - 訪問者が質問するまで、AIは動かない。[^ask]
 - コミュニティのサイトにチャットの画面があるかどうかは、この流れに関係しない。画面は主催が設定で外せる（`noChat`）。外したサイトは、チャットの場所に質問ページへのボタンを出す。定義と窓口は残るので、答えられる。
 - 内蔵のモデルでは、質問役も `ask_n` も相手のエージェントも、同じ代役が決まった順で動かす。[^ondevice]
+- 内蔵のモデルは、質問の種類、話題、レベル、言語の欄を1回で埋めるだけ。答え方の例を指示と一緒に渡す。質問の文にない話題は捨て、「初心者」などの語があればモデルの答えより優先する。[^ondevice]
 
 [^app]: [board/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts)
 [^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)

@@ -5,6 +5,7 @@
 * **Addition**: OpenAIのキーのとき、[アシスタント](components/assistant.md)が `/responses` に送るようにした。`gpt-6-luna` と `gpt-6.2-sol` は、それまで道具を使えずエラーになっていた。
 * **Update**: OpenAIのキーの既定のモデルを `gpt-6-luna` に変更。考える深さは `low`。
 * **Update**: [質問](flows/ask.md)で残席を聞かれたとき、掲示板の判定で答えずコミュニティに聞くよう、質問役の指示と操作の説明を修正。
+* **Update**: Chrome内蔵のモデルが[質問](flows/ask.md)を読み違えにくいように、欄を分けなおし、答え方の例を持たせた。
 
 ## 2026-12-24
 
