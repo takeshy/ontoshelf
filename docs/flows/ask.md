@@ -25,7 +25,7 @@ sources:
   - id: ondevice
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/on-device-ask.ts"
     title: "board/web/on-device-ask.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-25T09:54:27Z" }
+generated: { by: "claude-code/2.1.358", at: "2026-12-25T09:54:27Z" }
 ---
 
 # 質問
