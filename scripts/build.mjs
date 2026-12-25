@@ -1,8 +1,12 @@
 // Builds the browser files of the board and of the gathering package, and the package's server.
 //   node scripts/build.mjs [board] [ontogather] [stories]     without names: the board and the package
 import { cp, readFile, rm } from "node:fs/promises";
-import { build } from "esbuild";
+import { build as bundle } from "esbuild";
+import { readRules } from "../shared/rules.ts";
 
+// The rules are a Markdown file. What runs in a browser or from npm carries them inside.
+const define = { SESSION_RULES: JSON.stringify(JSON.stringify(readRules(await readFile("shared/rules/session.md", "utf8")))) };
+const build = (options) => bundle({ define, ...options });
 const wanted = process.argv.slice(2), pick = (name) => !wanted.length || wanted.includes(name);
 const site = async (root, pages) => {
   await rm(`${root}/dist`, { recursive: true, force: true });

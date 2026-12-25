@@ -21,7 +21,7 @@ Search and browsing on the start page require no AI key and no sign-in. Ask the 
 ### 2. Pick Some and Ask Them
 Ask one of the candidates, or remove the ones you do not want and ask up to four at once: what they covered before, what their public minutes say, how full the next session is. With the visitor's permission, the board's agent asks each gathering's own agent, and the page shows each answer as that gathering gave it.
 
-The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell.
+The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell. The rules and their tests are one Markdown file, [shared/rules/session.md](shared/rules/session.md), which you can open in [onto-ts Studio](https://www.npmjs.com/package/onto-ts-studio).
 
 <img src="board/web/static/lp/ask-en.webp" width="396" alt="A gathering's answer: past sessions, topics covered and a public summary">
 

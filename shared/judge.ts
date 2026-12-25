@@ -1,10 +1,8 @@
-import {
-  allValuesFrom, dataSomeValuesFrom, define, hasValue, intersectionOf, someValuesFrom,
-  type Schema, type Snapshot, type World,
-} from "onto-ts-core";
+import { define, schemaFromJSON, schemaToJSON, type ConceptJSON, type FillerJSON, type Schema, type Snapshot, type World } from "onto-ts-core";
 import { compute, fold } from "./facts.ts";
+import { RULES } from "./rules.ts";
 import { LEVELS, type EventFacts, type MatchRequest, type Status } from "./types.ts";
-import { addVocabulary, PREFIX, VOCABULARY, type SubjectData } from "./vocab.ts";
+import { addVocabulary, PREFIX, type SubjectData } from "./vocab.ts";
 
 export type ConditionKey = "seats" | "deadline" | "duplicate" | "subject" | "language" | "level" | "requires" | "schedule";
 export interface Condition {
@@ -31,11 +29,10 @@ export interface Judgement {
 /** `onBoard`: a board has no seats, so without them nothing is said about them. On the gathering's own site they are a fact the organizer has not given. */
 export interface JudgeOptions { now?: number; lang?: "en" | "ja"; onBoard?: boolean }
 
-type Rule = ReturnType<typeof hasValue> | ReturnType<typeof allValuesFrom>;
 const EVENT = "event", APPLICATION = "application";
 const languageNode = (code: string) => `lang_${code.toLowerCase()}`;
 const levelNode = (level: string) => `level_${level}`;
-// Each condition also has a concept of its own, so a result can say which one decided it.
+// The concept of each condition in rules/session.md, so a result can say which one decided it.
 const PART: Record<ConditionKey, string> = {
   seats: "HasSeats", deadline: "BeforeDeadline", duplicate: "FirstApplication", subject: "SubjectFits",
   language: "LanguageFits", level: "LevelFits", requires: "RequirementsMet", schedule: "FitsSchedule",
@@ -45,49 +42,43 @@ const PROPERTY: Record<string, ConditionKey> = {
   language: "language", level: "level", requires: "requires", scheduleClash: "schedule",
 };
 
-/** The rules of the plan. An axis the visitor did not name is left out of MatchesRequest. `seen` is what is known of the seats: how many are left, only whether any are, or nothing, on a board. */
+/** The rules of rules/session.md for this visitor. An axis they did not name is left out of MatchesRequest. `seen` is what is known of the seats: how many are left, only whether any are, or nothing, on a board. */
 function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], seen: Seats): { schema: Schema; matching: ConditionKey[] } {
-  const matching: ConditionKey[] = seen === "elsewhere" ? ["deadline"] : ["seats", "deadline"];
-  const schema = define({ prefix: PREFIX }, (s) => {
-    if (request.subject) addVocabulary(s, subjects);
-    s.concept("Event", (c) => {
-      c.property("seatsLeft", { type: "integer", functional: true });
-      c.property("full", { type: "boolean", functional: true });
-      c.property("deadlinePassed", { type: "boolean", functional: true });
-      if (request.subject) c.property("subject", { vocabulary: VOCABULARY, multiple: true });
-      c.property("language", { multiple: true });
-      c.property("level", { multiple: true });
-      c.property("requires", { multiple: true });
-      c.property("scheduleClash", { type: "boolean", functional: true });
-    });
-    s.concept("Application", (c) => {
-      c.property("event", { multiple: true });
-      c.property("duplicate", { type: "boolean", functional: true });
-    });
-    s.concept("OwnedItem", () => {});
+  const wanted: Partial<Record<ConditionKey, string>> = {
+    subject: request.subject, language: request.language && languageNode(request.language), level: request.level && levelNode(request.level),
+  };
+  const unused = new Set<ConditionKey>((["subject", "language", "level"] as const).filter((key) => !wanted[key]));
+  if (!request.busy) unused.add("schedule");
+  if (seen === "elsewhere") unused.add("seats");
 
-    const seats = seen === "whether" ? hasValue("full", false) : dataSomeValuesFrom("seatsLeft", { gte: 1 });
-    const deadline = hasValue("deadlinePassed", false);
-    const first = hasValue("duplicate", false);
-    s.concept("OpenEvent", (c) => c.equivalentTo(seen === "elsewhere" ? deadline : intersectionOf(seats, deadline)));
-    s.concept("AcceptedApplication", (c) => c.equivalentTo(intersectionOf(someValuesFrom("event", { isA: "OpenEvent" }), first)));
-    s.concept(PART.seats, (c) => c.equivalentTo(seats));
-    s.concept(PART.deadline, (c) => c.equivalentTo(deadline));
-    s.concept(PART.duplicate, (c) => c.equivalentTo(first));
-
-    const parts: Rule[] = [];
-    const add = (key: ConditionKey, rule: Rule) => {
-      parts.push(rule); matching.push(key);
-      s.concept(PART[key], (c) => c.equivalentTo(rule));
-    };
-    if (request.subject) add("subject", hasValue("subject", request.subject, { includeNarrower: true }));
-    if (request.language) add("language", hasValue("language", languageNode(request.language)));
-    if (request.level) add("level", hasValue("level", levelNode(request.level)));
-    add("requires", allValuesFrom("requires", { isA: "OwnedItem" }));
-    if (request.busy) add("schedule", hasValue("scheduleClash", false));
-    s.concept("MatchesRequest", (c) => c.equivalentTo(intersectionOf("OpenEvent", ...parts)));
-  });
-  return { schema, matching };
+  const concepts: Record<string, ConceptJSON> = { ...RULES.concepts }, properties = { ...RULES.properties };
+  // The conditions of a concept, which all have to hold.
+  const parts = (name: string) => {
+    const rules = concepts[name]?.equivalentTo;
+    if (!rules?.length) throw new Error(`rules/session.md does not define ${name}.`);
+    return rules;
+  };
+  for (const key of ["subject", "language", "level"] as const) {
+    const [rule, ...more] = parts(PART[key]), value = wanted[key];
+    if (typeof rule === "string" || rule.op !== "hasValue" || more.length) throw new Error(`${PART[key]} in rules/session.md must ask for one value.`);
+    if (value) concepts[PART[key]] = { ...concepts[PART[key]], equivalentTo: [{ ...rule, value }] };
+  }
+  if (seen === "whether") concepts[PART.seats] = concepts.NotFull;
+  // Each condition is written out where it is used: onto-ts then names the missing fact itself, not only the condition.
+  const left = new Set<FillerJSON>([...unused].map((key) => PART[key])), named = new Set<FillerJSON>(Object.values(PART));
+  for (const name of ["OpenEvent", "AcceptedApplication", "MatchesRequest"]) {
+    const rules = parts(name).filter((part) => !left.has(part)).flatMap((part) => (typeof part === "string" && named.has(part) ? parts(part) : part));
+    concepts[name] = { ...concepts[name], equivalentTo: rules };
+  }
+  for (const key of unused) delete concepts[PART[key]];
+  // The file has a few subjects as an example. The real ones take their place, or none when nobody asked for a subject.
+  if (!wanted.subject) {
+    delete properties.subject;
+    concepts.Event = { ...concepts.Event, properties: concepts.Event.properties?.filter((name) => name !== "subject") };
+  }
+  const vocabularies = wanted.subject ? schemaToJSON(define({ prefix: PREFIX }, (s) => addVocabulary(s, subjects))).vocabularies : {};
+  const matching = (["seats", "deadline", "subject", "language", "level", "requires", "schedule"] as const).filter((key) => !unused.has(key));
+  return { schema: schemaFromJSON({ ...RULES, vocabularies, properties, concepts }), matching };
 }
 
 type Seats = "count" | "whether" | "elsewhere";

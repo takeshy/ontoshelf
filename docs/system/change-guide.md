@@ -25,6 +25,9 @@ sources:
   - id: manage
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/manage.ts"
     title: "packages/ontogather/web/manage.ts"
+  - id: rules
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/rules/session.md"
+    title: "shared/rules/session.md"
   - id: judge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
     title: "shared/judge.ts"
@@ -81,7 +84,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 出した項目は、掲示板のカタログにも自動で載る。公開してよいものだけを足す。
 
-**判定に使う場合:** `judge.ts` に条件のキー、概念、プロパティ、事実の渡し方を足し、`shared/web/judgement.ts` に条件の名前を足す。計算が要るなら `compute` で済ませ、結果だけを渡す。[^judge] [^judgement] `judge.test.ts` には、満たす、満たさない、分からないの3つを書く。
+**判定に使う場合:** `shared/rules/session.md` に概念、プロパティ、テストを足す。[^rules] `judge.ts` には条件のキーと事実の渡し方を足し、`shared/web/judgement.ts` に条件の名前を足す。計算が要るなら `compute` で済ませ、結果だけを渡す。[^judge] [^judgement] `judge.test.ts` には、満たす、満たさない、分からないの3つを書く。
 
 **検索で絞る場合:** `search.ts` の `SearchQuery`、`readQuery`、`search` と、`web/top.ts` の `search_groups` の入力を直す。登録がない回を外すか残すかを決める。今は、レベルがない回は残し、形式がない回は外す。[^search] [^top]
 
@@ -124,6 +127,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^service]: [packages/ontogather/server/service.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/service.ts)
 [^gpages]: [packages/ontogather/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/pages.ts)
 [^manage]: [packages/ontogather/web/manage.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/manage.ts)
+[^rules]: [shared/rules/session.md](https://github.com/takeshy/ontoshelf/blob/main/shared/rules/session.md)
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^judgement]: [shared/web/judgement.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts)
 [^search]: [board/server/search.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/search.ts)

@@ -4,6 +4,9 @@ title: "判定の規則"
 description: "申し込めるか、条件に合うかをonto-tsで決める規則。「合う・合わない・未確定」の3つの結果と、その根拠の出し方。"
 tags: [rules, onto-ts]
 sources:
+  - id: rules
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/rules/session.md"
+    title: "shared/rules/session.md"
   - id: judge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
     title: "shared/judge.ts"
@@ -24,7 +27,19 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 # 判定の規則
 
-合うかどうかを決めるのは、AIでも画面のコードでもなく、`shared/judge.ts` の1か所。同じ規則を、コミュニティのサーバー、コミュニティの画面、掲示板の画面が使う。
+合うかどうかを決めるのは、AIでも画面のコードでもなく、`shared/rules/session.md` に書いた規則。[^rules] `shared/judge.ts` がそれを読み、訪問者の条件と回の事実を当てはめる。[^judge] 同じ規則を、コミュニティのサーバー、コミュニティの画面、掲示板の画面が使う。
+
+## 規則を変える
+
+規則の本体は `session.md` のJSON-LD。コードに写しはなく、このファイルを変えると判定が変わり、差分にもそのまま出る。手で書いても、onto-ts Studio（`npx onto-ts-studio`）で開いて保存してもよい。
+
+```sh
+npx onto-ts test shared/rules/session.md --coverage
+```
+
+同じファイルに、事実と期待する結果の組がテストとして入っている。`npm test` もこれを確かめる。規則は1人の訪問者の例（プログラミング、英語、初心者）で書いてあり、`judge.ts` が訪問者ごとに値を入れ替え、挙げなかった条件を外す。[^rules]
+
+ブラウザ用のファイルとnpmのパッケージには、ビルドのときに規則を埋め込む。変えたあとは `npm run build` が要る。
 
 ## 3つの結果
 
@@ -69,6 +84,7 @@ onto-tsは、書かれていないことを「偽」とせず「不明」とみ�
 
 サーバーは、結果が `entailed` のときだけ席を渡す。だから、定員か締め切りが未登録の回は申し込みを受け付けない。[^events]
 
+[^rules]: [shared/rules/session.md](https://github.com/takeshy/ontoshelf/blob/main/shared/rules/session.md)
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^tests]: [tests/judge.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts)

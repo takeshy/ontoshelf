@@ -13,7 +13,7 @@ function rebuild(): Plugin {
           .on("exit", (code) => { if (code === 0) server.ws.send({ type: "full-reload" }); done(); });
       });
       server.watcher.on("change", (file) => {
-        if (!/[\\/](shared|web)[\\/].*\.(ts|css)$|parts\.ts$/.test(file)) return;
+        if (!/[\\/](shared|web)[\\/].*\.(ts|css|md)$|parts\.ts$/.test(file)) return;
         clearTimeout(timer);
         timer = setTimeout(() => { last = last.then(build); }, 100);
       });

@@ -57,7 +57,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | 起動と定期処理 | `server/cli.ts`、`start.ts` | `server/index.ts` | |
 | HTTPの入口 | `server/app.ts` | `server/app.ts` | `server/web.ts`、`auth.ts` |
 | 業務の処理 | `server/service.ts`、`events.ts`、`meeting.ts`、`mail.ts`、`files.ts` | `server/board.ts`、`search.ts`、`catalog.ts` | |
-| 規則と型 | | | `judge.ts`、`facts.ts`、`vocab.ts`、`types.ts` |
+| 規則と型 | | | `rules/session.md`、`rules.ts`、`judge.ts`、`facts.ts`、`vocab.ts`、`types.ts` |
 | 保存と外部 | `server/openai.ts`、`meeting.ts` の `Rooms` | | `server/store.ts`、`remote.ts` |
 | HTML | `server/pages.ts` | `server/pages.ts`、`lp.ts` | `server/pages.ts`、`manual.ts` |
 | ブラウザ | `web/` | `web/` | `web/` |
