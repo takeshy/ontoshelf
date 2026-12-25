@@ -12,6 +12,8 @@ This file is where the rules live. `shared/judge.ts` reads the `jsonld` block be
 - **MatchesRequest**: does this session fit what the visitor asked for?
 - **AcceptedApplication**: can this application be accepted?
 
+`Level` lists every level a session can have. A test with any other level is an error.
+
 Every result is entailed (fits), refuted (does not fit) or unknown (a fact is missing).
 
 ## What the code puts in
@@ -125,6 +127,9 @@ The `json` blocks are tests: facts, and the results expected from them.
     {
       "@id": "ex:level",
       "@type": "owl:ObjectProperty",
+      "rdfs:range": {
+        "@id": "ex:Level"
+      },
       "onto:multiple": true
     },
     {
@@ -387,6 +392,54 @@ The `json` blocks are tests: facts, and the results expected from them.
             },
             {
               "@id": "ex:FitsSchedule"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "@id": "ex:level_beginner",
+      "@type": "owl:NamedIndividual"
+    },
+    {
+      "@id": "ex:level_intermediate",
+      "@type": "owl:NamedIndividual"
+    },
+    {
+      "@id": "ex:level_advanced",
+      "@type": "owl:NamedIndividual"
+    },
+    {
+      "@type": "owl:AllDifferent",
+      "owl:distinctMembers": {
+        "@list": [
+          {
+            "@id": "ex:level_beginner"
+          },
+          {
+            "@id": "ex:level_intermediate"
+          },
+          {
+            "@id": "ex:level_advanced"
+          }
+        ]
+      }
+    },
+    {
+      "@id": "ex:Level",
+      "@type": "owl:Class",
+      "owl:equivalentClass": {
+        "@type": "owl:Class",
+        "owl:oneOf": {
+          "@list": [
+            {
+              "@id": "ex:level_beginner"
+            },
+            {
+              "@id": "ex:level_intermediate"
+            },
+            {
+              "@id": "ex:level_advanced"
             }
           ]
         }
@@ -828,27 +881,12 @@ The `json` blocks are tests: facts, and the results expected from them.
     },
     "notebook": {},
     "lang_en": {},
-    "lang_ja": {},
-    "level_beginner": {},
-    "level_intermediate": {},
-    "level_advanced": {}
+    "lang_ja": {}
   },
   "different": [
     [
       "lang_en",
       "lang_ja"
-    ],
-    [
-      "level_beginner",
-      "level_intermediate"
-    ],
-    [
-      "level_beginner",
-      "level_advanced"
-    ],
-    [
-      "level_intermediate",
-      "level_advanced"
     ]
   ],
   "expected": {

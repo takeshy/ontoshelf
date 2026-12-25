@@ -1,7 +1,7 @@
 import { define, schemaFromJSON, schemaToJSON, type ConceptJSON, type FillerJSON, type Schema, type Snapshot, type World } from "onto-ts-core";
 import { compute, fold } from "./facts.ts";
 import { RULES } from "./rules.ts";
-import { LEVELS, type EventFacts, type MatchRequest, type Status } from "./types.ts";
+import type { EventFacts, MatchRequest, Status } from "./types.ts";
 import { addVocabulary, PREFIX, type SubjectData } from "./vocab.ts";
 
 export type ConditionKey = "seats" | "deadline" | "duplicate" | "subject" | "language" | "level" | "requires" | "schedule";
@@ -98,15 +98,14 @@ function setEvent(world: World, facts: EventFacts, request: MatchRequest, now: n
     if (ids.length) event.set("subject", ids, source);
   }
 
-  // Different codes are different languages, and so with levels. Without this, onto-ts would
-  // allow "English" and "Japanese" to be two names for one thing.
+  // Different codes are different languages. Without this, onto-ts would allow "English" and
+  // "Japanese" to be two names for one thing. The rules file says the same of the levels.
   const node = (ids: string[]) => {
     for (const id of new Set(ids)) if (!world.has(id)) world.individual(id);
     const all = [...new Set(ids)];
     all.forEach((a, i) => all.slice(i + 1).forEach((b) => world.assertDifferent(a, b)));
   };
   node([...(facts.languages || []), ...(request.language ? [request.language] : [])].map(languageNode));
-  node(LEVELS.map(levelNode));
   // A registered list is complete, so the session can be ruled out. A list nobody registered stays open.
   if (facts.languages) event.set("language", facts.languages.map(languageNode), source).closeProperty("language", source);
   if (facts.level) event.set("level", facts.level.map(levelNode), source).closeProperty("level", source);

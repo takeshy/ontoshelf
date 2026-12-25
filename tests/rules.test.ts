@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { evaluateOntologySuite, extractOntologyTests, lintSchema, schemaFromJSON } from "onto-ts-core";
 import { readRules, RULES } from "../shared/rules.ts";
+import { LEVELS } from "../shared/types.ts";
 
 const markdown = readFileSync(new URL("../shared/rules/session.md", import.meta.url), "utf8");
 
@@ -25,4 +26,9 @@ test("the site can name every condition in the rules file", () => {
   assert.deepEqual(RULES.concepts.OpenEvent.equivalentTo, ["HasSeats", "BeforeDeadline"]);
   assert.deepEqual(RULES.concepts.MatchesRequest.equivalentTo, ["OpenEvent", "SubjectFits", "LanguageFits", "LevelFits", "RequirementsMet", "FitsSchedule"]);
   assert.deepEqual(RULES.concepts.AcceptedApplication.equivalentTo, [{ op: "some", property: "event", isA: "OpenEvent" }, "FirstApplication"]);
+});
+
+test("the levels an organizer can choose are the levels in the rules file", () => {
+  assert.deepEqual(RULES.concepts.Level.oneOf, LEVELS.map((level) => `level_${level}`));
+  assert.equal(RULES.properties?.level.range, "Level");
 });

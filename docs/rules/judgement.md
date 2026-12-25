@@ -39,6 +39,8 @@ npx onto-ts test shared/rules/session.md --coverage
 
 同じファイルに、事実と期待する結果の組がテストとして入っている。`npm test` もこれを確かめる。規則は1人の訪問者の例（プログラミング、英語、初心者）で書いてあり、`judge.ts` が訪問者ごとに値を入れ替え、挙げなかった条件を外す。[^rules]
 
+登録できるレベルは、`session.md` の `Level` に3つ列挙してある（`owl:oneOf`）。それ以外の値を事実に書くと、`onto-ts test` が誤りにする。画面とサーバーは `types.ts` の `LEVELS` を使い、両者がずれると `npm test` が失敗する。[^rules]
+
 ブラウザ用のファイルとnpmのパッケージには、ビルドのときに規則を埋め込む。変えたあとは `npm run build` が要る。
 
 ## 3つの結果
