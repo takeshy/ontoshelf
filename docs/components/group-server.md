@@ -33,7 +33,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 # コミュニティサーバー
 
-コミュニティの正本を持つサーバー。npmパッケージ `ontogather` として配る前提の作りで、`npx ontogather` で単独でも動く。`package.json` は今 `private: true`。[^package]
+コミュニティの正本を持つサーバー。npmパッケージ `ontogather` として公開していて（2026-12-25に0.1.0）、`npx ontogather` で単独でも動く。[^package]
 
 ## 2つの動かし方
 
