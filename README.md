@@ -8,8 +8,8 @@ Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/ag
 
 > **Key idea — No AI cost for organizers to answer visitors, your choice of AI (or free built-in Nano) for visitors**
 > - **For organizers:** Every gathering gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**. (Drafting minutes from a recording is optional. It uses an OpenAI key on the server, and whoever runs the server pays for it.)
-> - **For visitors:** Bring your own preferred AI (API key / OpenRouter, etc.) to search and to ask questions across gatherings—or **pay nothing by using Gemini Nano**, the model built right into desktop Chrome (no key required).
-> - **Keys stay in your browser:** All agents run client-side in the visitor's browser, so API keys never reach any server.
+> - **For visitors** Choose a provider, connect an OpenAI-compatible model server, or use Gemini Nano for free in supported versions of desktop Chrome.
+> - **Who gets your key?** Agents run in your browser. It sends your AI key directly to the provider you select. OntoShelf and the gatherings you ask never receive it.
 
 ## What It Does
 
@@ -98,7 +98,24 @@ npm run dev
 
 Data is stored in memory and cleared on stop. Sign-in lets you pick from fictional users, and a stand-in replaces the meeting room (entry eligibility and timing checks are the real ones). To try real meetings and minutes, copy `.env.example` to `.env` and fill it in.
 
-### Try Agents Without an AI Key
+### Try a local LLM with an OpenAI-compatible API
+
+Start a single model in another terminal. In Windows PowerShell, run this from the directory containing the executable.
+
+```powershell
+.\llama-server.exe -hf "empero-ai/Qwen3.8-4B-Distill-GGUF:Q4_K_M" -c 16384 --host 127.0.0.1 --port 8082
+```
+
+Under **Connect an AI → Local LLM**, enter the base URL. Select **Test and list models** to find a model or enter its ID directly. Select **Use this model** to connect.
+
+- HTTPS and an API key are required by default. The key stays in page memory. Re-enter it after a reload. Allow CORS from the site origin on your server so the browser can connect directly.
+- `npm run dev` sets `NODE_ENV=development`. Only this environment accepts HTTP and an empty key, including for servers on other machines. The example above uses the default development URL `http://127.0.0.1:8082/v1`.
+- **Prefer ontology rules** starts checked. The model fills a JSON Schema form and the [assistant ontology](shared/rules/assistant.md) selects tools and coordinates requests. Uncheck it to send the conversation and tool results to a model that supports tool calls and let it choose tools and write answers.
+
+- If port 3000 is busy, run `npm run dev -- 3200` and try “How full are the coming sessions?” on the [demo question page](http://localhost:3200/ask/ts-circle,type-night/#ai).
+- Run `npm run check:local-llm` to check the real model's interpretation, tool selection and handoffs through the display step. The check simulates tool results and needs no demo sites. The regular `npm test` suite runs offline.
+
+### Try agents with a stub
 Run the stub model in another terminal, then enter `http://localhost:3999/v1` as the router in **AI model settings** (it calls tools in a fixed order rather than running a real LLM):
 
 ```sh

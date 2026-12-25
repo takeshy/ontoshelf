@@ -1,6 +1,5 @@
-// The model that desktop Chrome can run by itself (Gemini Nano). It needs no key and no account,
-// and nothing the visitor writes leaves the computer. It is small, so it only fills in forms:
-// the search and the ontology decide everything else.
+// Small models only fill in forms. The search and the ontology decide everything else.
+import { localServer, type LocalModel } from "./local-llm.ts";
 
 type State = "unavailable" | "downloadable" | "downloading" | "available";
 interface Session { prompt(text: string, options: object): Promise<string>; clone(options?: object): Promise<Session>; destroy(): void }
@@ -11,10 +10,47 @@ const LANGUAGES = ["en", "ja"];
 // Chrome asks for the same options when it is asked about the model and when it opens one.
 const OPTIONS = { expectedInputs: [{ type: "text", languages: LANGUAGES }], expectedOutputs: [{ type: "text", languages: LANGUAGES }] };
 
-const CHOICE = "ontoshelf:on-device";
-/** Whether the visitor chose this computer's AI on this site. */
-export const chosen = () => { try { return localStorage.getItem(CHOICE) === "yes"; } catch { return false; } };
-export const choose = (yes: boolean) => { try { if (yes) localStorage.setItem(CHOICE, "yes"); else localStorage.removeItem(CHOICE); } catch { /* storage is off */ } };
+const CHOICE = "ontoshelf:on-device", PROFILE = "ontoshelf:local-llm";
+export type ComputerModel = "chrome" | "local";
+export const development = () => globalThis.document?.getElementById("page-data")?.dataset?.development === "true";
+let active: LocalModel | undefined;
+
+/** Only a keyless development connection can be resumed without re-entering a key. */
+export function localModel(): LocalModel | undefined {
+  if (window.parent !== window) return;
+  if (active) return active;
+  try {
+    if (!development() || localStorage.getItem(CHOICE) !== "local") return;
+    const saved = JSON.parse(localStorage.getItem(PROFILE) || "null");
+    if (saved?.keyless === true) return active = localServer(saved.url, "", true).use(saved.model, saved.ontology !== false);
+  } catch { /* Invalid or inaccessible storage leaves the model disconnected. */ }
+}
+export function useLocal(next: LocalModel) {
+  active = next;
+  try {
+    localStorage.removeItem(CHOICE);
+    localStorage.removeItem(PROFILE);
+    if (!next.server.authenticated && development()) {
+      localStorage.setItem(PROFILE, JSON.stringify({ url: next.server.url, model: next.model, ontology: next.ontology, keyless: true }));
+      localStorage.setItem(CHOICE, "local");
+    }
+  } catch { /* The connection still works on the current page. */ }
+}
+export function chosen(): ComputerModel | undefined {
+  if (localModel()) return "local";
+  try {
+    const saved = localStorage.getItem(CHOICE);
+    if (saved === "yes") return "chrome";
+  } catch { /* storage is off */ }
+}
+export function choose(next?: "chrome") {
+  active = undefined;
+  try {
+    localStorage.removeItem(PROFILE);
+    if (next) localStorage.setItem(CHOICE, "yes");
+    else localStorage.removeItem(CHOICE);
+  } catch { /* storage is off */ }
+}
 
 export async function state(): Promise<State> {
   try { return (await model()?.availability(OPTIONS)) || "unavailable"; } catch { return "unavailable"; }

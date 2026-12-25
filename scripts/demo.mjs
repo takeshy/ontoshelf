@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-const LOCAL = { DEV_LOGIN: "true", DATA_FILE: ":memory:", GOOGLE_CLOUD_PROJECT: "", HOST: "", NODE_ENV: "" };
+const LOCAL = { DEV_LOGIN: "true", DATA_FILE: ":memory:", GOOGLE_CLOUD_PROJECT: "", HOST: "", NODE_ENV: "development" };
 /** Runs the board and a server with the demo groups on this machine, from `port` on. Data stays in memory. */
 export function runDemo(port, extra = {}, stdio = "inherit") {
   const board = `http://localhost:${port}`, home = `http://localhost:${port + 10}`;

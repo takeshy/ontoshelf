@@ -4,7 +4,7 @@ import type { ChatReply, ChatRequest } from "./assistant.ts";
 import { page } from "./common.ts";
 import type { Fill } from "./on-device.ts";
 
-export type Kind = "model" | "on-device" | "none";
+export type Kind = "model" | "on-device" | "local" | "none";
 /** What a framed site may tell the board. */
 export type FromSite = { ontoshelf: "ai" } | { ontoshelf: "connect" } | { ontoshelf: "sign-in"; at: string };
 export type Work = { chat: Pick<ChatRequest, "messages" | "tools"> } | { fill: Omit<Parameters<Fill>[0], "signal"> };

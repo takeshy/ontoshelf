@@ -52,7 +52,7 @@ export abstract class WebServer {
   server() { return createServer((req, res) => void this.handle(req, res)); }
 
   async handle(req: IncomingMessage, res: ServerResponse) {
-    const lang: Lang = cookie(req, LANG) === "ja" ? "ja" : "en";
+    let lang: Lang = cookie(req, LANG) === "ja" ? "ja" : "en";
     try {
       // For the machine itself, whatever name it uses: is the server up, and may the proxy get a certificate for this host?
       if (req.url === "/healthz") return json(res, { ok: true });
@@ -73,8 +73,12 @@ export abstract class WebServer {
       if (method === "GET" && wanted && !/^\/(api|auth|open)\//.test(at)) {
         // The language switch, or a link from another of these sites. The address stays without it.
         url.searchParams.delete("lang");
-        if (wanted === "en" || wanted === "ja") setCookie(res, LANG, wanted, 365 * 86400, this.web.secure);
-        return redirect(res, `${origin}${url.pathname}${url.search}`);
+        // A gathering inside the board may not receive third-party cookies after a redirect.
+        if (req.headers["sec-fetch-dest"] === "iframe" && (wanted === "en" || wanted === "ja")) lang = wanted;
+        else {
+          if (wanted === "en" || wanted === "ja") setCookie(res, LANG, wanted, 365 * 86400, this.web.secure);
+          return redirect(res, `${origin}${url.pathname}${url.search}`);
+        }
       }
       const context: Context = { req, res, url, path: at, method, origin, lang, user: /^\/(api|auth|meet)\/|^\/(manage|new|admin)$/.test(at) ? await this.auth.user(req) : undefined };
       if (method === "GET" && await this.assets(context)) return;

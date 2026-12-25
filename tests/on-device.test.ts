@@ -20,7 +20,8 @@ const past = [session(2, -7), session(1, -14)], coming = [session(3, 7), session
 const far = session(9, 90);
 const facts = async (input: { past?: boolean; event_id?: string }) => ({ ok: true, today: at(0), sessions: input.event_id ? [...past, ...coming, far].filter((s) => s.event_id === input.event_id) : input.past ? past : coming });
 const asked = (reply: ChatReply) => reply.toolCalls.map((c) => [c.function.name, JSON.parse(c.function.arguments)]);
-const user = (content: string, ...tools: string[]): ChatRequest => ({ messages: [{ role: "user", content }], tools: tools.map((name) => ({ function: { name } })) });
+const groupTools = ["website_get_event_facts", "website_get_minutes", "website_get_participation", "website_check_match", "website_check_application", "website_apply_to_event"];
+const user = (content: string, ...tools: string[]): ChatRequest => ({ messages: [{ role: "user", content }], tools: (tools.length ? tools : groupTools).map((name) => ({ function: { name } })) });
 const after = (request: ChatRequest, name: string, result: object): ChatRequest => ({ ...request, messages: [...request.messages, { role: "tool", name, content: JSON.stringify({ status: "succeeded", result }) }] });
 
 test("the number of a session", () => {
@@ -49,6 +50,14 @@ test("on a group's site, each wish leads to one of the page's actions", async ()
   for (const [form, action, input] of cases) assert.deepEqual(asked(await onDeviceGroup(async () => ({ ...blank, ...form }), vocabulary, facts)(user("?"))), [[action, input]], JSON.stringify(form));
   assert.deepEqual(Object.keys(blank).sort(), [...FORM.required].sort());
   assert.match((await onDeviceGroup(async () => ({ ...blank, wants: "apply", number: 9 }), vocabulary, facts)(user("?"))).content, /no such session/);
+});
+
+test("the next session skips a meeting already in progress", async () => {
+  const now = session(0, -0.05);
+  const next = (future: typeof coming) => onDeviceGroup(async () => ({ ...blank, session: "next" }), vocabulary,
+    async (input) => ({ ...await facts(input), sessions: input.past ? past : [now, ...future] }))(user("次の回はあと何人申し込める？"));
+  assert.deepEqual(asked(await next(coming)), [["website_get_event_facts", { event_id: "g-3" }]]);
+  assert.deepEqual(asked(await next([])), []);
 });
 
 test("it stays with the session the talk is about", async () => {
@@ -122,6 +131,40 @@ test("an answer from a gathering counts only for this question and its own site"
   assert.deepEqual(readDetails({ asked, sessions, notes }, asked, origin), { asked, sessions: [sessions[0]], notes: { "g-1": { summary: "We read code. Twice.", talks: ["One"] } } });
   assert.equal(readDetails({ asked: { topic: "css" }, sessions, notes }, asked, origin), undefined, "an earlier question's answer");
   for (const bad of [undefined, null, "x", {}, { asked, sessions: 1 }]) assert.equal(readDetails(bad, asked, origin), undefined);
+});
+
+test("the plan belongs to the turn, and a declined or failed peer is never asked again", async () => {
+  const chat = onDeviceAsk(async () => ({ about: "which_one_suits" }), vocabulary);
+  const start = user("Seats?", "website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2");
+  const groups = ["ask_1", "ask_2"].map((ask) => ({ ask, request: askFor({}) }));
+  const plan = after(start, "website_prepare_question", { ok: true, groups });
+  const unrelated = await chat({ ...plan, messages: [...plan.messages, { role: "user", content: "Which one suits me?" }] });
+  assert.deepEqual(asked(unrelated), [["website_judge_candidates", {}]]);
+  plan.messages.push({ role: "tool", name: "ask_2", content: '{"status":"declined"}' });
+  assert.deepEqual(asked(await chat(plan)), [["ask_1", { request: askFor({}) }]]);
+  plan.messages.push({ role: "tool", name: "ask_1", content: '{"status":"failed"}' });
+  assert.deepEqual(asked(await chat(plan)), [["website_show_answers", {}]]);
+  assert.deepEqual(asked(await chat(after(plan, "website_show_answers", { ok: true, answers: [] }))), []);
+});
+
+test("unavailable tools, failed preparations and malformed requests stop before a handoff", async () => {
+  const chat = onDeviceAsk(async () => ({ about: "seats_or_applicants" }), vocabulary);
+  const start = user("Seats?", "website_judge_candidates", "website_prepare_question", "website_show_answers", "ask_1", "ask_2");
+  const group = { ask: "ask_1", request: askFor({}) };
+  for (const groups of [[], [null], [group, group], [group, { ...group, ask: "ask_3" }], [{ ...group, ask: "website_show_answers" }],
+    [group, { ask: "ask_2", request: askFor({ past: true }) }], [{ ...group, request: group.request + " Extra text." }]]) {
+    assert.deepEqual(asked(await chat(after(start, "website_prepare_question", { ok: true, groups }))), []);
+  }
+  const failed = after(start, "website_prepare_question", { ok: true, groups: [group] });
+  failed.messages[1].content = JSON.stringify({ status: "cancelled", result: { ok: true, groups: [group] } });
+  assert.deepEqual(asked(await chat(failed)), []);
+  for (const name of ["study_group", "website_get_event_facts"]) {
+    assert.deepEqual(asked(await chat(user(group.request + " More instructions.", name))), []);
+  }
+  assert.deepEqual(asked(await chat(user(group.request, "study_group", "https://b.example/study_group"))), []);
+  assert.deepEqual(asked(await chat(user("Seats?", "website_judge_candidates"))), []);
+  const apply = onDeviceGroup(async () => ({ ...blank, wants: "apply", number: 3 }), vocabulary, facts);
+  assert.deepEqual(asked(await apply(user("Apply to 3", "website_get_event_facts"))), []);
 });
 
 test("the comparison never applies: it points to the button", async () => {

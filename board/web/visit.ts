@@ -1,6 +1,7 @@
 // Shows a group's own site inside the board, under a thin bar. The page below stays as it was.
 import { api, el, lang, page, say } from "../../shared/web/common.ts";
-import { chosen, filler, state } from "../../shared/web/on-device.ts";
+import { chosen, filler, localModel, state } from "../../shared/web/on-device.ts";
+import type { ChatRequest } from "../../shared/web/assistant.ts";
 import type { FromSite, Kind } from "../../shared/web/relay.ts";
 import { type Ai, Permission, serve } from "./ai-for-sites.ts";
 
@@ -10,7 +11,10 @@ const localPath = (path: unknown) => (typeof path === "string" && /^\/(?![/\\])[
 
 /** The AI connected on this board, in this tab. */
 async function connected(site: Site): Promise<Ai & { kind: Kind }> {
-  if (chosen() && (await state()) === "available") return { kind: "on-device", fill: filler() };
+  const local = localModel();
+  if (local) return local.ontology ? { kind: "local", fill: local.fill }
+    : { kind: "model", chat: (request) => local.chat(request as ChatRequest) };
+  if (chosen() === "chrome" && await state() === "available") return { kind: "on-device", fill: filler() };
   const [{ loadTabByokSetup }, { LlmClient }] = await Promise.all([import("/runtime/byok.js" as string), import("/runtime/llm.js" as string)]);
   const { key, router, model } = loadTabByokSetup() as { key: string; router: string; model: string };
   if (!key || key === "demo") return { kind: "none" };
@@ -55,9 +59,9 @@ export function visit(site: Site, at: string, before?: string) {
       stop?.(); stop = undefined;
       const channel = ai.kind === "none" ? undefined : new MessageChannel();
       if (channel) {
-        // This computer's AI costs nothing, so there is nothing to ask.
+        // A user-supplied endpoint can be remote or metered, including in ontology mode.
         const permission = ai.kind === "on-device" ? new Permission(async () => true) : permissions.get(site.id) || new Permission(() => ask());
-        if (ai.kind === "model") permissions.set(site.id, permission);
+        if (ai.kind !== "on-device") permissions.set(site.id, permission);
         stop = serve(channel.port1, ai, permission, { declined: say("You did not allow this site to use your AI.", "このサイトにAIを使わせることを許可しませんでした。"), bad: say("The AI could not take this request.", "この依頼はAIに渡せませんでした。") });
       }
       frame.contentWindow!.postMessage({ ontoshelf: "ai", kind: ai.kind }, site.origin, channel ? [channel.port2] : []);

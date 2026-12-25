@@ -1,4 +1,5 @@
 import { levelName } from "../../../shared/lang.ts";
+import { route } from "../../../shared/routing.ts";
 import { LEVELS, type EventFacts, type Level } from "../../../shared/types.ts";
 import type { Subjects } from "../../../shared/vocab.ts";
 import { ANOTHER_AI, type ChatRequest } from "../../../shared/web/assistant.ts";
@@ -36,7 +37,7 @@ const EXAMPLES = [
   { from: "答えがおかしい", to: { ...blank, wants: "answer_was_wrong" } },
   { from: "What's the weather?", to: { ...blank, wants: "something_else" } },
 ];
-const OTHER = say("This computer's AI can tell when sessions are, find the one that covered a topic, check whether you can join, show a summary, tell which sessions you applied to and how many people come, and start an application. For other questions, use another AI, such as Otari.", "このパソコンのAIにできるのは、回の日時や空きを調べる、話題を扱った回を探す、参加できるか確かめる、要約を見せる、自分の申し込みや参加の人数を調べる、申し込みを始める、の6つです。ほかの質問には、Otariなど別のAIをお使いください。");
+const OTHER = say("In this mode I can tell when sessions are, find the one that covered a topic, check whether you can join, show a summary, tell which sessions you applied to and how many people come, and start an application. For other questions, use another AI, such as Otari.", "この設定でできるのは、回の日時や空きを調べる、話題を扱った回を探す、参加できるか確かめる、要約を見せる、自分の申し込みや参加の人数を調べる、申し込みを始める、の6つです。ほかの質問には、Otariなど別のAIをお使いください。");
 const NONE = say("There is no such session.", "その回は見つかりません。");
 
 type Shown = Omit<EventFacts, "subjects"> & { when: string; apply_by?: string; seats_left?: number };
@@ -90,34 +91,38 @@ export function onDeviceGroup(fill: Fill, vocabulary: Promise<Subjects>, facts: 
       return answered(refused(now.text(last)) || (/cancelled/i.test(now.text(last)) ? say("Nothing was applied.", "申し込みませんでした。") : say("I do not know whether it went through. Please check the session's page.", "申し込めたかどうか分かりません。回のページで確かめてください。")));
     }
 
+    if (last) return answered(OTHER);
     const form = await fill({ system: SYSTEM, examples: EXAMPLES, text: now.message.slice(0, 600), schema: FORM, signal: request.signal }) as Record<string, any>;
     const wants = one(form.wants, WANTS), which = one(form.session, WHICH), number = Number.isInteger(form.number) && form.number > 0 ? form.number as number : 0;
     if (wants === "answer_was_wrong") return answered(ANOTHER_AI);
     if (!wants || wants === "something_else") return answered(OTHER);
+    const send = (args: object, conditions?: boolean) => {
+      const step = route("Gathering", now, { intent: wants, conditions });
+      return step ? call([step.action, args]) : answered(OTHER);
+    };
     const subjects = await vocabulary, said = typeof form.topic === "string" ? form.topic.trim().slice(0, 80) : "";
     const topic = said ? await subjectOf(said, subjects, fill, lang, request.signal) : undefined;
-    if (wants === "which_session_covered_a_topic" && topic) return call(["website_get_event_facts", { topic }]);
+    if (wants === "which_session_covered_a_topic" && topic) return send({ topic });
     const past = wants === "what_happened_in_it" || which === "last";
-    if (wants === "dates_or_details" && !number && (topic || !which)) return call(["website_get_event_facts", topic ? { topic } : {}]);
+    if (wants === "dates_or_details" && !number && (topic || !which)) return send(topic ? { topic } : {});
     if (wants === "cancel_application") {
       // Each one is read on its own: the list of coming sessions stops after a few.
       const mine = (await Promise.all((await applied()).slice(-20).map((event_id) => facts({ event_id })))).flatMap((a) => a.sessions || []), open = mine.filter((s) => Date.parse(s.starts_at || "") > Date.now());
       return answered(open.length ? say(`You can cancel with the button on the session's page: ${open.map(link).join(", ")}`, `取り消しは、回のページのボタンからできます。申し込み済みの回: ${open.map(link).join("、")}`)
         : say("I see no application you can cancel. If you are not signed in, sign in and open the session's page.", "取り消せる申し込みが見つかりません。ログインしていないときは、ログインして回のページを開いてください。"));
     }
-    if (wants === "who_takes_part" && !number && !which) return call(["website_get_participation", {}]);
+    if (wants === "who_takes_part" && !number && !which) return send({});
     const [coming, over] = await Promise.all([facts({}), facts({ past: true })]), sessions = [...(coming.sessions || []), ...(over.sessions || [])];
-    const id = number ? numbered(sessions, number)?.event_id : (which === "same_as_before" || !which) && current && sessions.some((s) => s.event_id === current) ? current : (past ? over : coming).sessions?.[0]?.event_id;
+    // The list also contains sessions in progress. "Next" means one that has yet to start.
+    const first = !past && which === "next" ? coming.sessions?.find((s) => Date.parse(s.starts_at || "") > Date.parse(coming.today)) : (past ? over : coming).sessions?.[0];
+    const id = number ? numbered(sessions, number)?.event_id : (which === "same_as_before" || !which) && current && sessions.some((s) => s.event_id === current) ? current : first?.event_id;
     if (!id) return answered(NONE);
     current = id;
-    if (wants === "what_happened_in_it") return call(["website_get_minutes", { event_id: id }]);
-    if (wants === "who_takes_part") return call(["website_get_participation", { event_id: id }]);
-    if (wants === "apply") return call(["website_apply_to_event", { event_id: id }]);
-    if (wants !== "can_i_join") return call(["website_get_event_facts", { event_id: id }]);
+    if (wants !== "can_i_join") return send({ event_id: id });
     const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && !!v.trim()).slice(0, 5).map((v) => v.trim().slice(0, 60)) : []);
     // The rules know a thing to bring by its registered name.
     const bring = sessions.find((s) => s.event_id === id)?.requires || [], fold = (t: string) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), things = (value: unknown) => bring.filter((item) => list(value).some((t) => fold(item).includes(fold(t)) || fold(t).includes(fold(item))));
     const wish = { ...(topic && subjects.current(topic) ? { subject: topic } : {}), ...(one(form.level, LEVELS) ? { level: form.level as Level } : {}), ...(one(form.held_in, SPOKEN) ? { language: form.held_in as string } : {}), ...(things(form.has).length ? { has: things(form.has) } : {}), ...(things(form.lacks).length ? { lacks: things(form.lacks) } : {}) };
-    return Object.keys(wish).length ? call(["website_check_match", { event_id: id, ...wish }]) : call(["website_check_application", { event_id: id }]);
+    return send({ event_id: id, ...wish }, Object.keys(wish).length > 0);
   };
 }

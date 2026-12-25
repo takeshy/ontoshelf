@@ -1,15 +1,17 @@
 import { el, say } from "./common.ts";
-import { choose, prepare, type state } from "./on-device.ts";
+import { choose, development, prepare, type ComputerModel, type state } from "./on-device.ts";
+import { localSettings } from "./local-settings.ts";
+import { endpoint, type LocalModel } from "./local-llm.ts";
 
 interface Provider { name: string; router: string; model: string }
-export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse: boolean; can: string }
+export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse?: ComputerModel | "board"; can: string }
 
 /**
  * Puts the runtime's AI settings in the order a visitor decides: how to connect first, then whose
  * key it is, then the key. The fields and buttons stay the runtime's own. A key whose provider
  * nobody named is held back, because the runtime would send it to the site's default provider.
  */
-export function arrangeSettings(root: HTMLElement, providerOf: (key: string) => Provider | undefined, computer?: Computer) {
+export function arrangeSettings(root: HTMLElement, providerOf: (key: string) => Provider | undefined, computer?: Computer, connect?: (next: LocalModel) => void) {
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector);
   const body = get(".ns-settings-body"), key = get<HTMLInputElement>("#ns-key"), router = get<HTMLInputElement>("#ns-router"), apply = get<HTMLButtonElement>("#ns-apply"), hint = get("#ns-profile-hint"), advanced = get<HTMLDetailsElement>(".ns-settings-advanced"), help = get(".ns-key-help"), actions = get(".ns-start-actions");
   if (!body || !key || !router || !apply || !hint || !advanced || !help || !actions) return;
@@ -24,18 +26,20 @@ export function arrangeSettings(root: HTMLElement, providerOf: (key: string) => 
   const way = (title: string, ...parts: (Node | string)[]) => el("section", { className: "ai-way" }, el("h3", {}, title), ...parts);
   const ways: HTMLElement[] = [];
   // Another AI takes over once the page leaves with it.
-  const leaveComputer = () => addEventListener("pagehide", () => choose(false), { once: true });
+  const leaveComputer = () => addEventListener("pagehide", () => choose(), { once: true });
+
+  if (computer && connect) ways.push(localSettings(connect));
 
   if (computer && computer.state !== "unavailable") {
     const note = el("p", { className: "ns-hint", role: "status" });
-    const button = el("button", { type: "button", id: "ai-computer" }, computer.inUse ? say("Stop using it", "使うのをやめる") : computer.state === "available" ? say("Use this computer's AI", "このパソコンのAIを使う") : say("Download and use it", "ダウンロードして使う"));
+    const button = el("button", { type: "button", id: "ai-computer" }, computer.inUse === "chrome" ? say("Stop using it", "使うのをやめる") : computer.state === "available" ? say("Use this computer's AI", "このパソコンのAIを使う") : say("Download and use it", "ダウンロードして使う"));
     button.addEventListener("click", async () => {
-      if (computer.inUse) { choose(false); return location.reload(); }
+      if (computer.inUse === "chrome") { choose(); return location.reload(); }
       button.disabled = true;
       note.textContent = say("Preparing…", "準備しています…");
       try {
         await prepare((part) => { note.textContent = say(`Downloading: ${Math.floor(part * 100)}%`, `ダウンロード中: ${Math.floor(part * 100)}%`); });
-        choose(true); location.reload();
+        choose("chrome"); location.reload();
       } catch (error) {
         button.disabled = false;
         note.textContent = say("It did not start. Check the free disk space, or use another way below.", "始められませんでした。空き容量を確かめるか、下のほかの方法を使ってください。");
@@ -86,6 +90,15 @@ export function arrangeSettings(root: HTMLElement, providerOf: (key: string) => 
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest?.("button");
     if (button === apply && unknown()) { event.preventDefault(); event.stopImmediatePropagation(); refresh(); radios[0]?.focus(); return; }
+    if (button === apply && router.value.trim() && !development()) {
+      try { endpoint(router.value); } catch {
+        event.preventDefault(); event.stopImmediatePropagation();
+        advanced.open = true;
+        sendTo.textContent = say("Enter an HTTPS URL.", "HTTPSのURLを入力してください。");
+        router.focus();
+        return;
+      }
+    }
     if (button === apply && key.value.trim()) router.value = address();
     if (button && (button === apply || button === openRouter || otari.includes(button))) leaveComputer();
   }, true);

@@ -2,7 +2,8 @@ import { inLang } from "../lang.ts";
 import { el, framed, lang, say } from "./common.ts";
 import { boardsAi, tellBoard } from "./relay.ts";
 import { arrangeSettings } from "./ai-settings.ts";
-import { chosen, filler, state, type Fill } from "./on-device.ts";
+import type { LocalModel } from "./local-llm.ts";
+import { chosen, filler, localModel, state, useLocal, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
 import { steady } from "./steady.ts";
 import { preferLuna, viaResponses } from "./responses.ts";
@@ -27,20 +28,21 @@ export interface ChatReply { content: string; toolCalls: { id: string; type: "fu
 type Chat = (request: ChatRequest) => Promise<ChatReply>;
 /** How this computer's AI stands in for the chat model on a page, and what it can do there. */
 export interface OnDevice { can: string; chat(fill: Fill): Chat }
-export const ANOTHER_AI = say("I am sorry. This computer's AI is small and can misread you. Another AI, such as Otari, answers better. Use “Connect another AI” below.", "すみません。このパソコンのAIは小さいため、読み違えることがあります。Otariなど別のAIなら、もっと正確に答えられます。下の「別のAIをつなぐ」から切り替えられます。");
+export const ANOTHER_AI = say("I may have misunderstood. Try rephrasing your question or switching models in AI settings.", "質問を読み違えた可能性があります。言い方を変えるか、AIモデル設定でモデルを切り替えてみてください。");
 const ADVICE = say("Answered by this computer's AI. If something looks wrong, try another AI, such as Otari.", "このパソコンのAIの回答です。内容がおかしいと思ったら、Otariなど別のAIをお試しください。");
 const FAILED = say("This computer's AI could not read that. Try other words, or use another AI, such as Otari.", "このパソコンのAIでは読み取れませんでした。言い方を変えるか、Otariなど別のAIをお試しください。");
 /** Ends each answer with the way out for a visitor who finds it odd. */
-const withAdvice = (chat: Chat): Chat => async (request) => {
+const withAdvice = (chat: Chat, model: string, local = false): Chat => async (request) => {
   let reply: ChatReply;
   try { reply = await chat(request); } catch (error) {
     if (request.signal?.aborted) throw error;
     console.warn("On-device AI", error);
-    reply = { content: FAILED, toolCalls: [], finishReason: "stop", usage: null, model: "Gemini Nano" };
+    const failure = local ? say("Check the LLM connection, model and JSON Schema support.", "LLMの接続設定、モデル名、JSON Schema対応を確認してください。") : FAILED;
+    reply = { content: failure, toolCalls: [], finishReason: "stop", usage: null, model };
   }
-  const { toVisitor, ...rest } = reply, content = toVisitor && reply.content !== ANOTHER_AI ? `${reply.content}\n\n*${ADVICE}*` : reply.content;
+  const { toVisitor, ...rest } = reply, content = toVisitor && reply.content !== ANOTHER_AI && !local ? `${reply.content}\n\n*${ADVICE}*` : reply.content;
   if (content) request.onContentDelta?.(content);
-  return { ...rest, content };
+  return { ...rest, content, model };
 };
 /** What the dialog says before an irreversible action. A refusal opens no dialog. */
 export interface Review { title: string; sentence: string; confirm: string; decline?: string; details: [string, string][]; fields?: HTMLElement }
@@ -59,7 +61,7 @@ let early: string | undefined;
 const UNSENT = "ontoshelf:unsent";
 /** Puts a question in the chat and sends it, as if the visitor typed it. */
 export function ask(text: string): boolean {
-  const input = document.querySelector<HTMLInputElement>("#ns-input"), send = document.querySelector<HTMLButtonElement>("#ns-send");
+  const input = document.querySelector<HTMLTextAreaElement>("#ns-input"), send = document.querySelector<HTMLButtonElement>("#ns-send");
   if (!engine) { early = text; document.getElementById("assistant")?.scrollIntoView({ behavior: "smooth", block: "start" }); return true; }
   if (!input || !send) return false;
   input.value = text;
@@ -76,7 +78,7 @@ export function ask(text: string): boolean {
 
 function keepUnsent() {
   try {
-    const [path, text] = JSON.parse(sessionStorage.getItem(UNSENT) || "[]"), input = document.querySelector<HTMLInputElement>("#ns-input");
+    const [path, text] = JSON.parse(sessionStorage.getItem(UNSENT) || "[]"), input = document.querySelector<HTMLTextAreaElement>("#ns-input");
     sessionStorage.removeItem(UNSENT);
     if (path !== location.pathname || typeof text !== "string" || !input || input.value) return;
     input.value = text;
@@ -107,25 +109,33 @@ export async function mount(options: { base: string; greeting: string; review?: 
     preferLuna(API_KEY_PROVIDERS);
     // Inside the board, the AI connected there answers. The key stays there.
     const board = framed ? await boardsAi() : undefined, onBoard = board?.kind === "model";
-    const computer = board?.kind === "on-device" && options.onDevice ? { state: "available" as const, inUse: true } : board && board.kind !== "none" ? undefined : model && { state: model, inUse: model === "available" && chosen() };
+    const selected = chosen();
+    const relayed = board?.kind === "on-device" || board?.kind === "local";
+    const computer = relayed && options.onDevice ? { state: "available" as const, inUse: "board" as const }
+      : board && board.kind !== "none" ? undefined : model && { state: model, inUse: selected === "local" || model === "available" ? selected : undefined };
     const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href,
       // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
       // The model below answers in its place.
       ...(computer?.inUse || onBoard ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
     waitForPartnerWindows(booted.engine);
-    if (onBoard) booted.engine.top.llm.chat = board.chat;
-    else if (!computer?.inUse) {
-      const { engine } = booted, compile = engine._compile.bind(engine), kept = (llm: { chat: Chat }) => { llm.chat = steady(llm.chat.bind(llm)); };
-      kept(engine.top.llm);
-      engine._compile = async (...args: unknown[]) => { const made = await compile(...args); kept(made.llm); return made; };
+    // A live switch also affects already compiled peers. The runtime never receives the local key.
+    const runtime = booted.engine, compile = runtime._compile.bind(runtime);
+    const localChat = (ai: LocalModel) => ai.ontology ? withAdvice(options.onDevice!.chat(ai.fill), ai.model, true) : steady(ai.chat);
+    let override: Chat | undefined;
+    if (onBoard) override = board.chat;
+    else if (computer?.inUse === "local") override = localChat(localModel()!);
+    else if (computer?.inUse) {
+      const fill = relayed ? board.fill : filler();
+      override = withAdvice(options.onDevice!.chat(fill), relayed ? "OntoShelf" : "Gemini Nano", board?.kind === "local");
     }
-    if (computer?.inUse) {
-      const { engine } = booted, chat = withAdvice(options.onDevice!.chat(board?.kind === "on-device" ? board.fill : filler())), compile = engine._compile.bind(engine);
-      engine.top.llm.chat = chat;
-      // The groups this page asks run here too, with the same AI.
-      engine._compile = async (...args: unknown[]) => { const made = await compile(...args); made.llm.chat = chat; return made; };
-    }
-    engine = booted.engine as Engine;
+    const bind = (llm: { chat: Chat }) => {
+      const normal = steady(llm.chat.bind(llm));
+      llm.chat = (request) => (override || normal)(request);
+    };
+    bind(runtime.top.llm);
+    runtime._compile = async (...args: unknown[]) => { const made = await compile(...args); bind(made.llm); return made; };
+    if (override) runtime.agentRunner = null;
+    engine = runtime as Engine;
     const ja = lang === "ja" ? await import("./chat-ja.ts") : undefined;
     const current = engine, defaultReview = current.onActionConfirm, runTurn = current.runTurn.bind(current);
     current.onActionConfirm = async (items) => {
@@ -142,13 +152,48 @@ export async function mount(options: { base: string; greeting: string; review?: 
       }
     };
     const assistant = document.getElementById("assistant")!;
+    function showLocal(ai: LocalModel) {
+      assistant.classList.remove("no-key");
+      assistant.classList.add("on-device");
+      const mode = ai.ontology ? say("Ontology rules", "オントロジー優先") : say("Model chooses tools", "モデルがツールを選択");
+      status.textContent = say(`Using ${ai.model} (${mode}).`, `${ai.model} を使用中です（${mode}）。`) + (ai.ontology ? " " + options.onDevice!.can : "");
+      const note = assistant.querySelector(":scope > .note");
+      if (note) note.textContent = ai.ontology
+        ? say(`Questions go directly to ${ai.server.url} for interpretation.`, `質問の読み取りのため、${ai.server.url} に直接送ります。`)
+        : say(`Conversation and tool results go directly to ${ai.server.url}.`, `会話とツールの結果を ${ai.server.url} に直接送ります。`);
+    }
+    function connectLocal(next: LocalModel) {
+      if (turns) throw new Error("busy");
+      override = localChat(next);
+      runtime.resetHistory();
+      runtime.consent.clear();
+      runtime.agentRunner = null;
+      runtime.byokKey = "on-device";
+      runtime.routerOverride = "https://[on-device]";
+      runtime.modelOverride = next.model;
+      useLocal(next);
+      for (const id of ["ns-key", "ns-router", "ns-model"]) {
+        const input = document.getElementById(id) as HTMLInputElement | null;
+        if (input) input.value = "";
+      }
+      showLocal(next);
+      const settings = assistant.querySelector<HTMLDetailsElement>(".ns-settings");
+      if (settings) settings.open = false;
+      keepUnsent();
+      assistant.querySelector<HTMLTextAreaElement>("#ns-input")?.focus();
+    }
     if (hasKey()) {
-      assistant.classList.toggle("on-board", onBoard || board?.kind === "on-device");
-      status.textContent = onBoard ? say("The assistant is ready. It uses the AI you connected on OntoShelf.", "アシスタントを使えます。OntoShelfでつないだAIを使います。") : computer?.inUse ? `${say("The assistant is ready. This computer's AI answers.", "アシスタントを使えます。このパソコンのAIが答えます。")}${lang === "ja" ? "" : " "}${options.onDevice!.can}` : say("The assistant is ready.", "アシスタントを使えます。");
-      document.getElementById("assistant")!.classList.toggle("on-device", !!computer?.inUse);
-      const note = document.querySelector("#assistant > .note");
-      if (computer?.inUse && note) note.textContent = say("Your messages are read by the AI on this computer. Only what it looks up, such as a subject or a session, goes to our server.", "あなたの発言は、このパソコンのAIが読みます。当サービスのサーバーへ送るのは、分野や回など、調べるための条件だけです。");
-      if (onBoard && note) note.textContent = say("Your messages go to the AI provider you chose on OntoShelf. This site never gets your key.", "あなたの発言は、OntoShelfで選んだAIの提供元へ送られます。このサイトにキーは渡りません。");
+      assistant.classList.toggle("on-board", onBoard || relayed);
+      assistant.classList.toggle("on-device", !!computer?.inUse);
+      const note = assistant.querySelector(":scope > .note");
+      if (computer?.inUse === "local") showLocal(localModel()!);
+      else if (onBoard || relayed) {
+        status.textContent = say("The assistant uses the AI you connected on OntoShelf.", "OntoShelfでつないだAIを使います。");
+        if (note) note.textContent = say("This site never gets your key.", "このサイトにキーは渡りません。");
+      } else if (computer?.inUse) {
+        status.textContent = say("This computer's AI is ready. ", "このパソコンのAIを使えます。") + options.onDevice!.can;
+        if (note) note.textContent = say("Your messages are read by the AI on this computer.", "あなたの発言は、このパソコンのAIが読みます。");
+      } else status.textContent = say("The assistant is ready.", "アシスタントを使えます。");
       const first = document.querySelector("#ns-msgs .ns-msg.bot");
       if (first) first.textContent = options.greeting;
     } else {
@@ -163,7 +208,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
         : say("To talk to it, connect an AI first. You can start for free with an OpenRouter account.", "相談するには、先にAIをつなぎます。OpenRouterのアカウントがあれば、無料で始められます。"), " ",
         el("button", { type: "button", className: "secondary", onclick: () => { if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, framed ? say("Connect an AI on OntoShelf", "OntoShelfでAIをつなぐ") : say("Connect an AI", "AIをつなぐ")));
     }
-    arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer && { ...computer, can: options.onDevice!.can });
+    arrangeSettings(document.getElementById("agent-app")!, providerForApiKey, computer && { ...computer, can: options.onDevice!.can }, window.parent === window ? connectLocal : undefined);
     if (computer?.inUse) document.querySelector("#agent-app .assistant-panels")!.after(el("p", { className: "another-ai" }, say("Does an answer look wrong?", "回答がおかしいと思ったら"), " ",
       el("button", { type: "button", className: "secondary", onclick: () => { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect another AI", "別のAIをつなぐ"))));
     if (location.hash === "#ai") { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (form) { form.open = true; form.scrollIntoView({ block: "start" }); } }
@@ -172,6 +217,14 @@ export async function mount(options: { base: string; greeting: string; review?: 
     window.open = (url, ...rest) => open(url && String(url).endsWith("/bridge/action-bridge.html") ? inLang(String(url), lang) : url, ...rest);
     sendOnce(document.getElementById("agent-app")!);
     if (ja) ja.speakJapanese(document.getElementById("agent-app")!);
+    // Move the translated runtime button so it keeps its reset handler and busy state.
+    const newChat = assistant.querySelector<HTMLButtonElement>("#ns-newchat");
+    const heading = assistant.querySelector("#assistant-heading");
+    if (newChat && heading) {
+      newChat.removeAttribute("style");
+      newChat.prepend(el("span", { ariaHidden: "true" }, "+"));
+      heading.after(newChat);
+    }
     if (hasKey()) keepUnsent();
     if (early) { const text = early; early = undefined; ask(text); }
     return booted;

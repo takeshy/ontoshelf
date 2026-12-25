@@ -1,11 +1,12 @@
 import { formatName, languageName, levelName } from "../../shared/lang.ts";
+import { route } from "../../shared/routing.ts";
 import { FORMATS, LEVELS } from "../../shared/types.ts";
 import { Subjects } from "../../shared/vocab.ts";
 import { ANOTHER_AI, ask, type ChatRequest } from "../../shared/web/assistant.ts";
 import { el, lang, loadSubjects, say, when } from "../../shared/web/common.ts";
 import type { Fill } from "../../shared/web/on-device.ts";
 import type { SearchResult } from "../server/search.ts";
-import { answered, call, SPOKEN } from "../../shared/web/steps.ts";
+import { answered, call, SPOKEN, turn } from "../../shared/web/steps.ts";
 import { visitPath } from "./visit.ts";
 import { answer, read, TIMES, toSearch, type Time, type Wish } from "./reading.ts";
 
@@ -13,7 +14,7 @@ const TIME: Record<Time, string> = {
   this_week: say("This week", "今週"), weekend: say("This weekend", "今度の週末"), next_week: say("Next week", "来週"), this_month: say("This month", "今月"), next_month: say("Next month", "来月"),
 };
 const HOW = say("Each gathering has its own site and its own assistant. Press Details to see it, or Apply to sign up in the gathering's own window or form.", "コミュニティごとに、自分のサイトとアシスタントがあります。「詳しく」で中身を見られます。「申し込む」を押すと、コミュニティの窓かフォームが開き、そこで申し込めます。");
-const OTHER = say("This computer's AI can only search for gatherings. Tell me what you want to learn. For other questions, connect an AI such as Otari in the settings below.", "このパソコンのAIにできるのは、コミュニティを探すことだけです。学びたいことを教えてください。ほかの質問には、下の設定でOtariなどのAIをつないでください。");
+const OTHER = say("In this mode I can only search for gatherings. Tell me what you want to learn. For other questions, connect an AI such as Otari in the settings below.", "この設定でできるのは、コミュニティを探すことだけです。学びたいことを教えてください。ほかの質問には、下の設定でOtariなどのAIをつないでください。");
 
 /** Takes the model's place in the guide: one form to read, one search, one answer in fixed words. */
 export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined) {
@@ -45,21 +46,22 @@ export function onDeviceGuide(fill: Fill, found: () => SearchResult | undefined)
     document.querySelector("#agent-app .assistant-panels")!.after(form);
   }
 
-  return async ({ messages, signal }: ChatRequest) => {
-    const subjects = await vocabulary, last = messages.at(-1);
+  return async (request: ChatRequest) => {
+    const subjects = await vocabulary, last = request.messages.at(-1);
     if (last?.role === "tool") {
       show(subjects);
       const result = found();
       return answered(result ? answer(result, wish!, subjects, { lang, when, link: (id) => location.origin + visitPath(id) }) : say("The search did not work. Please try again.", "検索できませんでした。もう一度試してください。"));
     }
-    const message = String(messages.findLast((m) => m.role === "user")?.content || "");
+    const now = turn(request), message = now.message;
     if (corrected?.text === message) wish = corrected.wish;
     else {
-      const reading = await read(message, wish, subjects, fill, lang, signal);
+      const reading = await read(message, wish, subjects, fill, lang, request.signal);
       if (reading.kind !== "search") return answered(reading.kind === "how" ? HOW : reading.kind === "wrong" ? ANOTHER_AI : OTHER);
       wish = reading.wish;
     }
     corrected = undefined;
-    return call(["website_search_groups", toSearch(wish)]);
+    const step = route("Guide", now, { intent: "search" });
+    return step ? call([step.action, toSearch(wish)]) : answered(OTHER);
   };
 }

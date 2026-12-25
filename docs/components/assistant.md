@@ -13,6 +13,9 @@ sources:
   - id: steps
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/steps.ts"
     title: "shared/web/steps.ts"
+  - id: routing
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts"
+    title: "shared/routing.ts"
   - id: steady
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/steady.ts"
     title: "shared/web/steady.ts"
@@ -56,26 +59,46 @@ generated: { by: "claude-code", at: "2026-12-25T07:58:01Z" }
 | --- | --- |
 | 訪問者のキー | ブラウザから提供元へ直接送る。既定の接続先はOtari |
 | このパソコンのAI | Chrome内蔵のGemini Nano。キー不要 |
+| ローカルLLM | OpenAI互換APIの接続先URL、キー、モデルを指定し、ブラウザから直接接続する。[試し方と結果](../operations/llm-trials.md) |
 | 掲示板でつないだAI | 掲示板の中でコミュニティを開いたとき。依頼だけを掲示板に渡す（[訪問](../flows/visit.md)） |
 
 どこのキーか分からないものは、訪問者が選ぶまでどこにも送らない。[^settings]
 
-## 内蔵のモデル
+## ローカルLLMの接続設定
 
-小さいモデルなので、答えを書かせない。発言をJSON Schemaの用紙に直させ、あとは決まった順にページの操作を呼び、決まった文で答える。モデルが分野を選ぶときも、語彙にあるIDの中からだけ。[^ondevice] [^steps] ランタイムのチャット関数をこの代役に差し替えるので、操作と規則は訪問者のキーのときと同じものが動く。[^assistant]
+接続先は通常HTTPSで、APIキーが必要。`NODE_ENV=development` のときだけ、ホスト名にかかわらずHTTPとキーなしを許可する。APIキーは接続先ごとにページのメモリだけに置く。開発時にキーなしで選んだ設定だけは次のページでも使える。
+
+「オントロジーを優先する」を外すと、モデルに会話と操作結果を渡し、使う道具と回答を決めてもらう。どちらのモードでも問い合わせの許可と申し込みの確認を行う。
+
+## Chrome内蔵モデルとオントロジー優先時の動き
+
+モデルは質問の種類、分野、言語、レベルなどをJSON Schemaに沿って読み取る。分野の候補は登録された語彙から選ぶ。ページが操作の結果を定型文とカードで表示する。[^ondevice] [^steps]
+
+次に使う道具と問い合わせの順序は、[アシスタントのオントロジー](../../shared/rules/assistant.md)に書いてある。ブラウザは発言ごとに、エージェントの役割、質問の種類、今回の操作結果を事実として `onto-ts-core` に渡す。結果が返るたびに推論し、次の操作を一つに決められ、実行環境で許された場合にだけ呼ぶ。[^routing]
+
+| 訪問者の質問 | 規則から決まる操作 |
+| --- | --- |
+| 初心者が英語で参加できるのはどっち？ | 掲示板の掲載情報を `website_judge_candidates` で判定する |
+| まだ空きはある？ | `website_prepare_question` が質問文と宛先を用意する。各 `ask_n` が許可を得て定型文を渡し、コミュニティが `website_get_event_facts` で公開情報を取得する |
+| この回に参加できる？ | 会のページで、確認できる条件があれば `website_check_match`、なければ `website_check_application` を使う |
+
+問い合わせ先は準備に成功したときに確定する。拒否や失敗もその相手への問い合わせの終了として扱い、再送しない。宛先が1件以上あり、すべての処理が終わると `website_show_answers` で結果を表示する。
+
+TypeScriptは使える道具、引数、宛先、定型文を検査する。問い合わせの許可と申し込みの最終確認は利用者が行う。自分のAPIキーを使うモードでは、接続先のモデルが道具を選ぶ。[^assistant]
 
 ## 外側から足しているもの
 
 - **確認の画面:** 取り消せない操作の前に、申し込みの内容を出して確かめる。[^assistant]
 - **つなぎ直し:** 訪問者のキーで動かしていて、通信が切れたときと、提供元が混んでいるときに聞き直す。答えが揃うまでページは動かないので、二重に実行されない。[^steady]
 - **OpenAIの新しい送り先:** GPT-6以降には、参照実装が使う `/chat/completions` では道具を受け付けないモデルがある。宛先が `api.openai.com` のときだけ、要求を `/responses` の形に直して送り、返事を元の形に戻す。ほかの提供元には手を加えない。OpenAIに会話を保存させない（`store: false`）ので、道具を呼ぶ前に考えた内容は暗号化されたまま受け取り、結果と一緒に送り返す。OpenAIのキーの既定のモデルも、費用を抑えるため参照実装の `gpt-5.5` から `gpt-6-luna` に替える。Lunaには考える深さを `low` で頼む。既定の深さでは、道具の引数に空白を書き続けて時間切れになることがある。[^responses]
-- **二重送信の防止:** 送った発言をすぐ画面に出し、続けて押されたEnterを止める。[^once]
+- **メッセージの入力と送信**　入力欄は文章に合わせて広がる。Enterで改行し、Ctrl＋Enter、Macの⌘＋Enter、または送信ボタンで送る。送信直後は発言をすぐ画面に出し、二重送信を防ぐ。[^once]
 - **時間の延長:** 1つの発言には90秒の制限がある。相手の窓で訪問者がログインと確認をしているあいだは、その時計を止める。[^partner]
 - **日本語:** チャット枠の英語を、外側から置き換える。[^chatja]
 
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)
 [^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^steps]: [shared/web/steps.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steps.ts)
+[^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)
 [^steady]: [shared/web/steady.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steady.ts)
 [^responses]: [shared/web/responses.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/responses.ts)
 [^once]: [shared/web/once.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/once.ts)

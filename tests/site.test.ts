@@ -396,6 +396,9 @@ test("English is the default, and the visitor's choice of Japanese is kept", asy
   const chosen = await run.call(`${home}events/ts-circle-3?x=1&lang=ja`), cookie = String(chosen.headers["set-cookie"]).split(";")[0];
   assert.equal(chosen.headers.location, `${home}events/ts-circle-3?x=1`);
   assert.ok((await run.call(home, { cookie })).text.includes("これからの回"));
+  const framed = await run.call(`${home}?lang=ja`, { headers: { "Sec-Fetch-Dest": "iframe" } });
+  assert.equal(framed.status, 200);
+  assert.ok(framed.text.includes('<html lang="ja">'), "the assistant inside the board keeps the page language without cookies");
   assert.ok(String((await run.call(`${run.site("ts-circle")}//evil.example/?lang=ja`)).headers.location).startsWith(home), "the switch stays on this site");
   // A link from a page in English brings back English, even where Japanese was chosen before.
   const link = /href="([^"]*\/\?lang=en)"/.exec((await run.call(home)).text)?.[1].replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));

@@ -29,7 +29,7 @@ ${canonical ? `<link rel="canonical" href="${escape(canonical)}">` : ""}
 ${card(options)}
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/styles.css">
-<script type="application/json" id="page-data">${data(page ?? {})}</script>
+<script type="application/json" id="page-data"${process.env.NODE_ENV === "development" ? ' data-development="true"' : ""}>${data(page ?? {})}</script>
 ${head || ""}
 <script type="module" src="/assets/${script}.js"></script>
 </head>

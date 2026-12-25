@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "check:site": "node scripts/check-site.mjs",
+    "check:local-llm": "node scripts/check-local-llm.mjs",
     "check:package": "node scripts/check-package.mjs",
     "vocab:wikidata": "node scripts/import-wikidata.mjs"
   },

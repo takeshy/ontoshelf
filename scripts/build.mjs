@@ -4,8 +4,12 @@ import { cp, readFile, rm } from "node:fs/promises";
 import { build as bundle } from "esbuild";
 import { readRules } from "../shared/rules.ts";
 
-// The rules are a Markdown file. What runs in a browser or from npm carries them inside.
-const define = { SESSION_RULES: JSON.stringify(JSON.stringify(readRules(await readFile("shared/rules/session.md", "utf8")))) };
+// Browser and npm builds carry the same rules as the Markdown documents.
+const rules = async (file) => JSON.stringify(JSON.stringify(readRules(await readFile(file, "utf8"))));
+const define = {
+  SESSION_RULES: await rules("shared/rules/session.md"),
+  ASSISTANT_RULES: await rules("shared/rules/assistant.md"),
+};
 const build = (options) => bundle({ define, ...options });
 const wanted = process.argv.slice(2), pick = (name) => !wanted.length || wanted.includes(name);
 const site = async (root, pages) => {

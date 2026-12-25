@@ -3,17 +3,59 @@ import { el, say } from "./common.ts";
 /** How long a message may take to leave the box before Enter works again, whatever happened to it. */
 const LONGEST_MS = 20_000;
 
+/** The runtime keeps a reference to its one-line input. Forward its reads and resets
+ * to the editor so that even pasted line breaks reach the existing Send handler. */
+function multiline(original: HTMLInputElement, send: HTMLButtonElement) {
+  const input = el("textarea", {
+    id: original.id, className: original.className, rows: 1, value: original.value,
+    placeholder: original.placeholder, disabled: original.disabled, enterKeyHint: "enter",
+    "aria-label": say("Message to the assistant", "アシスタントへのメッセージ"),
+  });
+  original.replaceWith(input);
+  const shortcut = navigator.platform.startsWith("Mac") ? "⌘+Enter" : "Ctrl+Enter";
+  const hint = el("small", { className: "message-keys", id: "message-keys" },
+    say(`Enter for a new line · ${shortcut} to send`, `Enter で改行 ・ ${shortcut} で送信`));
+  input.setAttribute("aria-describedby", hint.id);
+  input.parentElement!.after(hint);
+  send.setAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat) send.click();
+  });
+
+  // Browsers with field-sizing grow and shrink automatically, including on resize.
+  const native = CSS.supports("field-sizing", "content");
+  function fit() {
+    if (native) return;
+    input.style.height = "";
+    if (input.value) input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+  }
+  if (!native) {
+    input.addEventListener("input", fit);
+    let width = 0;
+    new ResizeObserver(() => {
+      if (width !== input.offsetWidth) { width = input.offsetWidth; fit(); }
+    }).observe(input);
+  }
+  Object.defineProperties(original, {
+    value: { get: () => input.value, set: (value: string) => { input.value = value; fit(); } },
+    disabled: { get: () => input.disabled, set: (disabled: boolean) => { input.disabled = disabled; } },
+    placeholder: { get: () => input.placeholder, set: (text: string) => { input.placeholder = text; } },
+  });
+  return input;
+}
+
 /**
- * Shows at once that a message was taken, and keeps an impatient Enter or click from sending it twice.
+ * Shows at once that a message was taken, and keeps a second click from sending it twice.
  * The runtime first asks the provider for its models, and until then changes nothing on the screen.
  * Only then does it take a turn. Either a new message in the chat or a hint in the settings says that
  * this wait is over. If nothing was sent, the words go back in the box.
  */
 export function sendOnce(root: HTMLElement) {
-  const input = root.querySelector<HTMLInputElement>("#ns-input"), send = root.querySelector<HTMLButtonElement>("#ns-send"), messages = root.querySelector("#ns-msgs"), hint = root.querySelector("#ns-profile-hint"), bar = root.querySelector<HTMLElement>(".ns-inputbar");
-  if (!input || !send || !messages || !bar) return;
-  // The runtime gives the box a placeholder only, which is not a name for a screen reader.
-  input.setAttribute("aria-label", say("Message to the assistant", "アシスタントへのメッセージ"));
+  const original = root.querySelector<HTMLInputElement>("input#ns-input"), send = root.querySelector<HTMLButtonElement>("#ns-send"), messages = root.querySelector("#ns-msgs"), hint = root.querySelector("#ns-profile-hint"), bar = root.querySelector<HTMLElement>(".ns-inputbar");
+  if (!original || !send || !messages || !bar) return;
+  const input = multiline(original, send);
   let waiting: { text: string; draft: string; shown: HTMLElement[]; timer: ReturnType<typeof setTimeout> } | undefined;
   const over = (sent: boolean) => {
     if (!waiting) return;
@@ -23,8 +65,8 @@ export function sendOnce(root: HTMLElement) {
     for (const node of shown) node.remove();
     send.removeAttribute("aria-busy");
     // What the visitor typed meanwhile stays, though the runtime empties the box when it sends.
-    if (sent) { if (!input.value) input.value = draft; }
-    else input.value = [text, input.value === text ? "" : input.value].filter(Boolean).join(" ");
+    if (sent) { if (!input.value) original.value = draft; }
+    else original.value = [text, input.value === text ? "" : input.value].filter(Boolean).join("\n");
   };
   new MutationObserver((changes) => {
     const added = changes.flatMap((c) => [...c.addedNodes]).filter((n): n is HTMLElement => n instanceof HTMLElement && !n.dataset.waiting && !n.classList.contains("candidates"));
@@ -45,9 +87,8 @@ export function sendOnce(root: HTMLElement) {
     messages.append(...shown);
     messages.scrollTop = messages.scrollHeight;
     // The runtime reads the box in its own listener, right after this one.
-    setTimeout(() => { if (waiting && !waiting.draft) input.value = ""; }, 0);
+    setTimeout(() => { if (waiting && !waiting.draft) original.value = ""; }, 0);
   };
   // Before the runtime's own listeners.
-  root.addEventListener("keydown", (e) => { if (e.target === input && e.key === "Enter" && !e.isComposing && e.keyCode !== 229) guard(e); }, true);
   root.addEventListener("click", (e) => { if ((e.target as Element).closest?.("#ns-send")) guard(e); }, true);
 }

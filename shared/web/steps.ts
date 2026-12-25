@@ -1,5 +1,4 @@
-// What the pages share when this computer's small AI stands in for a chat model: it fills in one
-// form, the page's own actions do the work in a fixed order, and the answer comes in fixed words.
+// Local models fill a form. The assistant ontology selects actions from the current turn.
 import type { Lang } from "../lang.ts";
 import type { EventFacts } from "../types.ts";
 import type { Subjects } from "../vocab.ts";
@@ -42,7 +41,12 @@ export function turn({ messages, tools }: ChatRequest) {
   return {
     message: String(messages[from]?.content || ""), offers: (name: string) => !!tools?.some((t) => t.function.name === name), names: (tools || []).map((t) => t.function.name), called: back.map((m) => m.name || ""), text,
     /** What an action of the page returned. */
-    result: (name: string): any => { try { return JSON.parse(text(name)).result; } catch { return undefined; } },
+    result: (name: string): any => {
+      try {
+        const reply = JSON.parse(text(name));
+        return reply.status === undefined || reply.status === "succeeded" ? reply.result : undefined;
+      } catch { return undefined; }
+    },
   };
 }
 
