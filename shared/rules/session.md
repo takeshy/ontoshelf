@@ -18,9 +18,9 @@ Every result is entailed (fits), refuted (does not fit) or unknown (a fact is mi
 
 ## What the code puts in
 
-The rules are written for one example visitor, who wants programming, in English, at beginner level. For each visitor, the code
+What a visitor wants and has are facts, not rules: the languages and levels they want are `WantedLanguage` and `WantedLevel`, and the items they have are `OwnedItem`. The subject is the exception, because subjects are a vocabulary with broader and narrower terms. `programming` in `SubjectFits` is an example. For each visitor, the code
 
-- puts their own subject, language and level in `SubjectFits`, `LanguageFits` and `LevelFits`, and the full list of subjects in place of the three here
+- puts their own subject in `SubjectFits`, and the full list of subjects in place of the three here
 - leaves out of `MatchesRequest` each condition they did not name
 - uses `NotFull` as `HasSeats` when the organizer shows only whether a session is full, and leaves the seats out on the board, which does not know them.
 
@@ -205,6 +205,10 @@ The `json` blocks are tests: facts, and the results expected from them.
       ]
     },
     {
+      "@id": "ex:WantedLanguage",
+      "@type": "owl:Class"
+    },
+    {
       "@id": "ex:OwnedItem",
       "@type": "owl:Class"
     },
@@ -286,8 +290,8 @@ The `json` blocks are tests: facts, and the results expected from them.
         "owl:onProperty": {
           "@id": "ex:language"
         },
-        "owl:hasValue": {
-          "@id": "ex:lang_en"
+        "owl:someValuesFrom": {
+          "@id": "ex:WantedLanguage"
         }
       }
     },
@@ -299,8 +303,8 @@ The `json` blocks are tests: facts, and the results expected from them.
         "owl:onProperty": {
           "@id": "ex:level"
         },
-        "owl:hasValue": {
-          "@id": "ex:level_beginner"
+        "owl:someValuesFrom": {
+          "@id": "ex:WantedLevel"
         }
       }
     },
@@ -444,6 +448,15 @@ The `json` blocks are tests: facts, and the results expected from them.
           ]
         }
       }
+    },
+    {
+      "@id": "ex:WantedLevel",
+      "@type": "owl:Class",
+      "rdfs:subClassOf": [
+        {
+          "@id": "ex:Level"
+        }
+      ]
     }
   ]
 }
@@ -880,15 +893,32 @@ The `json` blocks are tests: facts, and the results expected from them.
       ]
     },
     "notebook": {},
-    "lang_en": {},
-    "lang_ja": {}
+    "lang_en": {
+      "types": [
+        "WantedLanguage"
+      ]
+    },
+    "lang_ja": {
+      "notTypes": [
+        "WantedLanguage"
+      ]
+    },
+    "level_beginner": {
+      "types": [
+        "WantedLevel"
+      ]
+    },
+    "level_intermediate": {
+      "notTypes": [
+        "WantedLevel"
+      ]
+    },
+    "level_advanced": {
+      "notTypes": [
+        "WantedLevel"
+      ]
+    }
   },
-  "different": [
-    [
-      "lang_en",
-      "lang_ja"
-    ]
-  ],
   "expected": {
     "all_fit": {
       "MatchesRequest": "entailed"

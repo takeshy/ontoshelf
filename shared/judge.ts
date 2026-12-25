@@ -1,7 +1,7 @@
 import { define, schemaFromJSON, schemaToJSON, type ConceptJSON, type FillerJSON, type Schema, type Snapshot, type World } from "onto-ts-core";
 import { compute, fold } from "./facts.ts";
 import { RULES } from "./rules.ts";
-import type { EventFacts, MatchRequest, Status } from "./types.ts";
+import { LEVELS, type EventFacts, type MatchRequest, type Status } from "./types.ts";
 import { addVocabulary, PREFIX, type SubjectData } from "./vocab.ts";
 
 export type ConditionKey = "seats" | "deadline" | "duplicate" | "subject" | "language" | "level" | "requires" | "schedule";
@@ -44,10 +44,7 @@ const PROPERTY: Record<string, ConditionKey> = {
 
 /** The rules of rules/session.md for this visitor. An axis they did not name is left out of MatchesRequest. `seen` is what is known of the seats: how many are left, only whether any are, or nothing, on a board. */
 function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], seen: Seats): { schema: Schema; matching: ConditionKey[] } {
-  const wanted: Partial<Record<ConditionKey, string>> = {
-    subject: request.subject, language: request.language && languageNode(request.language), level: request.level && levelNode(request.level),
-  };
-  const unused = new Set<ConditionKey>((["subject", "language", "level"] as const).filter((key) => !wanted[key]));
+  const unused = new Set<ConditionKey>((["subject", "language", "level"] as const).filter((key) => !request[key]));
   if (!request.busy) unused.add("schedule");
   if (seen === "elsewhere") unused.add("seats");
 
@@ -58,11 +55,10 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], se
     if (!rules?.length) throw new Error(`rules/session.md does not define ${name}.`);
     return rules;
   };
-  for (const key of ["subject", "language", "level"] as const) {
-    const [rule, ...more] = parts(PART[key]), value = wanted[key];
-    if (typeof rule === "string" || rule.op !== "hasValue" || more.length) throw new Error(`${PART[key]} in rules/session.md must ask for one value.`);
-    if (value) concepts[PART[key]] = { ...concepts[PART[key]], equivalentTo: [{ ...rule, value }] };
-  }
+  // A subject has broader and narrower ones, so onto-ts can match it only in the rule. The other wishes are facts, in setEvent.
+  const [rule, ...more] = parts(PART.subject);
+  if (typeof rule === "string" || rule.op !== "hasValue" || more.length) throw new Error(`${PART.subject} in rules/session.md must ask for one value.`);
+  if (request.subject) concepts[PART.subject] = { ...concepts[PART.subject], equivalentTo: [{ ...rule, value: request.subject }] };
   if (seen === "whether") concepts[PART.seats] = concepts.NotFull;
   // Each condition is written out where it is used: onto-ts then names the missing fact itself, not only the condition.
   const left = new Set<FillerJSON>([...unused].map((key) => PART[key])), named = new Set<FillerJSON>(Object.values(PART));
@@ -72,11 +68,11 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], se
   }
   for (const key of unused) delete concepts[PART[key]];
   // The file has a few subjects as an example. The real ones take their place, or none when nobody asked for a subject.
-  if (!wanted.subject) {
+  if (!request.subject) {
     delete properties.subject;
     concepts.Event = { ...concepts.Event, properties: concepts.Event.properties?.filter((name) => name !== "subject") };
   }
-  const vocabularies = wanted.subject ? schemaToJSON(define({ prefix: PREFIX }, (s) => addVocabulary(s, subjects))).vocabularies : {};
+  const vocabularies = request.subject ? schemaToJSON(define({ prefix: PREFIX }, (s) => addVocabulary(s, subjects))).vocabularies : {};
   const matching = (["seats", "deadline", "subject", "language", "level", "requires", "schedule"] as const).filter((key) => !unused.has(key));
   return { schema: schemaFromJSON({ ...RULES, vocabularies, properties, concepts }), matching };
 }
@@ -98,14 +94,12 @@ function setEvent(world: World, facts: EventFacts, request: MatchRequest, now: n
     if (ids.length) event.set("subject", ids, source);
   }
 
-  // Different codes are different languages. Without this, onto-ts would allow "English" and
-  // "Japanese" to be two names for one thing. The rules file says the same of the levels.
-  const node = (ids: string[]) => {
-    for (const id of new Set(ids)) if (!world.has(id)) world.individual(id);
-    const all = [...new Set(ids)];
-    all.forEach((a, i) => all.slice(i + 1).forEach((b) => world.assertDifferent(a, b)));
+  // What the visitor wants is a fact about each language and level, as what they have is about each item.
+  const want = (ids: string[], wanted: string, concept: string) => {
+    for (const id of new Set([...ids, wanted])) if (id === wanted) world.individual(id).assertType(concept); else world.individual(id).assertNotType(concept);
   };
-  node([...(facts.languages || []), ...(request.language ? [request.language] : [])].map(languageNode));
+  if (request.language) want((facts.languages || []).map(languageNode), languageNode(request.language), "WantedLanguage");
+  if (request.level) want(LEVELS.map(levelNode), levelNode(request.level), "WantedLevel");
   // A registered list is complete, so the session can be ruled out. A list nobody registered stays open.
   if (facts.languages) event.set("language", facts.languages.map(languageNode), source).closeProperty("language", source);
   if (facts.level) event.set("level", facts.level.map(levelNode), source).closeProperty("level", source);

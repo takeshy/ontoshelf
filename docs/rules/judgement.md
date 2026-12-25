@@ -37,7 +37,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 npx onto-ts test shared/rules/session.md --coverage
 ```
 
-同じファイルに、事実と期待する結果の組がテストとして入っている。`npm test` もこれを確かめる。規則は1人の訪問者の例（プログラミング、英語、初心者）で書いてあり、`judge.ts` が訪問者ごとに値を入れ替え、挙げなかった条件を外す。[^rules]
+同じファイルに、事実と期待する結果の組がテストとして入っている。`npm test` もこれを確かめる。訪問者の希望の言語とレベル、持っている物は、規則ではなく事実として渡す（`WantedLanguage`、`WantedLevel`、`OwnedItem`）。分野だけは上位・下位をたどるため規則の中に書き、`SubjectFits` の `programming` を `judge.ts` が訪問者ごとに入れ替える。挙げなかった条件は外す。[^rules]
 
 登録できるレベルは、`session.md` の `Level` に3つ列挙してある（`owl:oneOf`）。それ以外の値を事実に書くと、`onto-ts test` が誤りにする。画面とサーバーは `types.ts` の `LEVELS` を使い、両者がずれると `npm test` が失敗する。[^rules]
 
