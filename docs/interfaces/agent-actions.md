@@ -28,7 +28,10 @@ sources:
   - id: assistant
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts"
     title: "shared/web/assistant.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+  - id: routing
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts"
+    title: "shared/routing.ts"
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # エージェントの操作
@@ -44,7 +47,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | 質問 | `prepare_question` | read | 聞く相手と、そのまま送る依頼文[^ask] |
 | 質問 | `show_answers` | read | 届いた答えをチャットの下に出し、日時、話題、人数だけをモデルに返す[^ask] |
 
-質問役の下に、相手ごとの `ask_1`〜`ask_3` がいる。[^boardagents]
+質問役の下に、相手ごとの `ask_1`〜`ask_4` がいる。[^boardagents]
 
 ## コミュニティ
 
@@ -74,7 +77,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 2. `server/agentic.ts` の `actions` と、使うエージェントの `tools` に名前を足す。
 3. 指示文に、いつ使うかを書く。
 4. `irreversible` なら、確認画面（`review`）に対応を足す。コミュニティのページでは、対応のない操作はエラーになる。[^group] [^assistant]
-5. 内蔵のモデルでも使うなら、`on-device-*.ts` に足す。
+5. 内蔵のモデルと、オントロジー優先のローカルLLMでも使うなら、`on-device-*.ts`、`shared/rules/assistant.md`、`shared/routing.ts` に足す。[^routing]
 
 [^top]: [board/web/top.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/top.ts)
 [^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
@@ -84,3 +87,4 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^groupagents]: [packages/ontogather/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/agentic.ts)
 [^runtime]: [vendor/agentic/runtime/README.md](https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/runtime/README.md)
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)
+[^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)

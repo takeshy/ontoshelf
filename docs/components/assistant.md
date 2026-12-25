@@ -1,7 +1,7 @@
 ---
 type: "Component"
 title: "アシスタント（ブラウザ内のエージェント）"
-description: "参照実装のランタイムを変えずに組み込み、訪問者のキーかChrome内蔵のモデルで動かす仕組み。"
+description: "参照実装のランタイムを変えずに組み込み、訪問者のキー、Chrome内蔵のモデル、ローカルLLMのどれかで動かす仕組み。"
 tags: [agent, browser, ai]
 sources:
   - id: assistant
@@ -40,7 +40,7 @@ sources:
   - id: chatja
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/chat-ja.ts"
     title: "shared/web/chat-ja.ts"
-generated: { by: "claude-code", at: "2026-12-25T07:58:01Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # アシスタント（ブラウザ内のエージェント）
@@ -74,7 +74,7 @@ generated: { by: "claude-code", at: "2026-12-25T07:58:01Z" }
 
 モデルは質問の種類、分野、言語、レベルなどをJSON Schemaに沿って読み取る。分野の候補は登録された語彙から選ぶ。ページが操作の結果を定型文とカードで表示する。[^ondevice] [^steps]
 
-次に使う道具と問い合わせの順序は、[アシスタントのオントロジー](../../shared/rules/assistant.md)に書いてある。ブラウザは発言ごとに、エージェントの役割、質問の種類、今回の操作結果を事実として `onto-ts-core` に渡す。結果が返るたびに推論し、次の操作を一つに決められ、実行環境で許された場合にだけ呼ぶ。[^routing]
+次に使う道具と問い合わせの順序は、[アシスタントのオントロジー](https://github.com/takeshy/ontoshelf/blob/main/shared/rules/assistant.md)に書いてある。ブラウザは発言ごとに、エージェントの役割、質問の種類、今回の操作結果を事実として `onto-ts-core` に渡す。結果が返るたびに推論し、次の操作を一つに決められ、実行環境で許された場合にだけ呼ぶ。[^routing]
 
 | 訪問者の質問 | 規則から決まる操作 |
 | --- | --- |

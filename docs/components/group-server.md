@@ -28,7 +28,7 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/package.json"
     title: "packages/ontogather/package.json"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # コミュニティサーバー
@@ -50,9 +50,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 - `ontogather demo`: 架空のコミュニティで試す。何も残らない
 - `ontogather init`: `.env` のひな形を書く
 - `ontogather`: `.env` の設定で動かす
+- `ontogather static`: `gathering.json` から、[静的ファイルだけのサイト](../flows/static-site.md)を書き出す
 - `ontogather livekit`: [会議サーバー](meeting-server.md)のフォルダーを、新しいキーつきで書き出す
 
-`init` と `livekit` は、既にあるファイルを上書きしない。[^cli]
+`init` と `livekit` は、既にあるファイルを上書きしない。`static` は、`gathering.json` がなければ見本を書いて止まる。[^cli]
 
 ## 構成
 

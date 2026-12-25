@@ -22,6 +22,12 @@ sources:
   - id: aiforsites
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts"
     title: "board/web/ai-for-sites.ts"
+  - id: localllm
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts"
+    title: "shared/web/local-llm.ts"
+  - id: ondevice
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts"
+    title: "shared/web/on-device.ts"
   - id: ask
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
     title: "board/web/ask.ts"
@@ -43,7 +49,7 @@ sources:
   - id: mail
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
     title: "packages/ontogather/server/mail.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 信頼の境界
@@ -54,6 +60,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 - 訪問者のキーは、訪問者のブラウザから出ない。どのサーバーにも届かない。[^readme]
 - 掲示板の中で開いたコミュニティにも渡さない。コミュニティが渡すのは依頼だけで、提供元もモデルも選べない。提供元のエラー文にキーが含まれていれば伏せる。[^aiforsites]
+- ローカルLLMのキーは、開いているページのメモリにだけ置き、指定した接続先にだけ送る。掲示板の中で開いたコミュニティにも渡さない。接続先はHTTPSでキーが必須。HTTPとキーなしは `NODE_ENV=development` のときだけ使える。[^localllm] [^ondevice]
 - サーバーのOpenAIのキーは、主催を手伝う機能（コミュニティの下書き、分野の提案、議事録）だけに使う。[^openai]
 
 ## 個人と議事録
@@ -88,6 +95,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^agentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^aiforsites]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)
+[^localllm]: [shared/web/local-llm.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts)
+[^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^markdown]: [packages/ontogather/server/markdown.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/markdown.ts)

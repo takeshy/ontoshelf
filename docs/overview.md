@@ -23,7 +23,7 @@ sources:
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # システム概要
@@ -67,7 +67,7 @@ flowchart LR
 
 ## 押さえておくこと
 
-- **エージェントはサーバーで動かない。** 訪問者のブラウザで、訪問者のAIのキーかChrome内蔵のモデルを使って動く。キーはどのサーバーにも届かない。詳しくは[アシスタント](components/assistant.md)。[^readme]
+- **エージェントはサーバーで動かない。** 訪問者のブラウザで、訪問者のAIのキー、Chrome内蔵のモデル、訪問者が指定したローカルLLMのどれかを使って動く。キーはどのサーバーにも届かない。詳しくは[アシスタント](components/assistant.md)。[^readme]
 - **判定はAIがしない。** 合うか、申し込めるかは、[判定の規則](rules/judgement.md)がonto-tsで決める。エージェントは結果を伝えるだけ。[^agentic]
 - **サイト間を渡るのは型の決まった事実だけ。** 形は[回の事実](data/event-facts.md)にある。会員、議事録、主催の説明文は渡らない。[^feed]
 - **それぞれ1台で動かす。** 読んだ内容、回数制限、処理中の印をプロセスのメモリに持つため、複数台に増やせない。[^readme]

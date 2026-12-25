@@ -22,7 +22,7 @@ sources:
   - id: vendor
     resource: "https://github.com/takeshy/ontoshelf/blob/main/vendor/agentic/README.md"
     title: "vendor/agentic/README.md"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 確認（テスト）
@@ -33,7 +33,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `npm test` | `tests/*.test.ts` をNode.jsのテスト機能で動かす |
 | `npm run check:local-llm` | 手元の8082番で動くllama-serverに日本語の10問を送り、検索条件、操作の引数、2つの会への問い合わせから表示までの手順を確認する。[実測結果](llm-trials.md) |
 | `npm run check:package` | パッケージを作り、空のフォルダーに入れて動かす。公開はしない[^checkpackage] |
-| `npm run build && npm run check:site -- <agentic-webの複製>` | 審査用チェックを4つのサイトに同時にかける。モデルは代役で費用なし[^checksite] |
+| `npm run build && npm run check:site -- <agentic-webの複製>` | 審査用チェックを5つのページ（トップ、質問ページ2つ、コミュニティ2つ）に同時にかける。モデルは代役で費用なし[^checksite] |
 
 [^package] [^readme]
 
@@ -53,7 +53,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | `openai.test.ts` | 録音の切り分けと、下書き |
 | `relay.test.ts` | [訪問](../flows/visit.md)でのAIの中継 |
 | `on-device.test.ts`、`reading.test.ts` | 内蔵のモデルの代役 |
-| `routing.test.ts` | [アシスタントの規則](../../shared/rules/assistant.md)の例、規則変更による操作の切り替え、応答が一部だけのときの判断 |
+| `routing.test.ts` | [アシスタントの規則](https://github.com/takeshy/ontoshelf/blob/main/shared/rules/assistant.md)の例、規則変更による操作の切り替え、応答が一部だけのときの判断 |
 | `local-llm.test.ts` | 開発環境だけの例外、送信先とキーの扱い、オントロジー優先とモデルによるツール選択、途中で切れた出力の扱い |
 | `steady.test.ts` | AIへのつなぎ直し |
 | `responses.test.ts` | OpenAIの新しい送り先への変換。参照実装の送受信の部分と組み合わせて確かめる |

@@ -25,7 +25,7 @@ OntoShelfの仕組みを、1ページ1対象でまとめたOKFバンドル。正
 * [コミュニティサーバー](components/group-server.md) - コミュニティのサイト、申し込み、会議、議事録、メールを受け持つサーバー（packages/ontogather）。1つのコミュニティでも、多数でも動く。
 * [掲示板サーバー](components/board.md) - コミュニティのサイトを読んで載せ、検索、コミュニティへの質問、公開カタログ、語彙を提供するサーバー（board/）。
 * [共通部品（shared/）](components/shared.md) - 掲示板とコミュニティの両方に組み込む部品。事実の型、判定、語彙、保存、ログイン、HTTPの土台、画面の土台。
-* [アシスタント（ブラウザ内のエージェント）](components/assistant.md) - 参照実装のランタイムを変えずに組み込み、訪問者のキーかChrome内蔵のモデルで動かす仕組み。
+* [アシスタント（ブラウザ内のエージェント）](components/assistant.md) - 参照実装のランタイムを変えずに組み込み、訪問者のキー、Chrome内蔵のモデル、ローカルLLMのどれかで動かす仕組み。
 * [会議サーバー（LiveKit）](components/meeting-server.md) - 会議と音声録音を受け持つLiveKit一式。自宅のパソコンでも動く構成で、録音はフォルダーかCloud Storageに置く。
 
 ## 規則と設計
@@ -44,6 +44,7 @@ OntoShelfの仕組みを、1ページ1対象でまとめたOKFバンドル。正
 ## 流れ
 
 * [掲載（コミュニティ → 掲示板）](flows/listing.md) - コミュニティのサイトが事実を公開し、掲示板が読んで載せるまで。載る条件、間隔、外れる条件。
+* [静的ファイルだけのコミュニティ](flows/static-site.md) - サーバーを持たず、GitHub Pagesなどに置いたファイルだけで掲示板に載り、AIの質問に答えるまで。
 * [検索と案内役](flows/search.md) - トップの検索、一覧、AIの案内役が使う検索の決まり。絞り込み、並び順、見つからないときの広げ方。
 * [質問](flows/ask.md) - 選んだコミュニティのエージェントに、過去の回や参加の状況を聞いて表示するまで。
 * [訪問（掲示板の中で開く）](flows/visit.md) - コミュニティのサイトを掲示板の枠の中に表示し、掲示板でつないだAIをキーを渡さずに使わせる仕組み。
@@ -64,7 +65,7 @@ OntoShelfの仕組みを、1ページ1対象でまとめたOKFバンドル。正
 * [手元で動かす](operations/local-development.md) - npm run dev での起動、架空の人物でのログイン、キーなしでエージェントを試す方法、Storybook。
 * [設定（環境変数）](operations/configuration.md) - 両サーバーの環境変数の一覧と、組み合わせの決まり。
 * [確認（テスト）](operations/checks.md) - 変更のあとに動かす確認の種類と、どのテストが何を守っているか。
-* [LLMの試行錯誤（2026年12月）](operations/llm-trials.md) - OpenAI、Gemini、Chrome内蔵のモデルを実際に動かして分かったこと。測った数、効いた直し方、効かなかった試み、まだ確かめていないこと。
+* [LLMの試行錯誤（2026年12月）](operations/llm-trials.md) - OpenAI、Gemini、Chrome内蔵のモデル、llama.cppで動かしたQwenを実際に試した記録。
 * [配備（Google Cloud）](operations/deploy.md) - ontoshelf.com を動かしている構成と、最初と更新のときの配備手順、つまずきやすい点。
 * [質問1回のAIの費用](operations/ai-cost.md) - 質問のページでコミュニティに聞いたときの、AIの呼び出し回数、トークン数、費用の実測。測り方と計算式も載せる。
 

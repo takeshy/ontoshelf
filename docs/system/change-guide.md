@@ -55,6 +55,12 @@ sources:
   - id: ondevice
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/on-device-group.ts"
     title: "packages/ontogather/web/on-device-group.ts"
+  - id: assistantrules
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/rules/assistant.md"
+    title: "shared/rules/assistant.md"
+  - id: routing
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts"
+    title: "shared/routing.ts"
   - id: build
     resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs"
     title: "scripts/build.mjs"
@@ -67,7 +73,7 @@ sources:
   - id: compose
     resource: "https://github.com/takeshy/ontoshelf/blob/main/infra/cloud/compose.yaml"
     title: "infra/cloud/compose.yaml"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 変更の当たりどころ
@@ -93,10 +99,13 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 1. ページのスクリプトの `registerActions` に登録する。読むだけなら `read`、戻せないなら `irreversible`。[^group]
 2. `server/agentic.ts` の `actions` に名前を足し、使う場面を指示文に書く。名前がないと、エージェントから見えない。[^gagentic] [^bagentic]
 3. `irreversible` なら、確認画面の内容を `reviewApplication` に足す。知らない操作はエラーになる。[^group]
-4. 内蔵のモデルでも使わせるなら、`on-device-group.ts` などに、用紙の選択肢と結果の文を足す。[^ondevice]
+4. 内蔵のモデルと、オントロジー優先のローカルLLMでも使わせるなら、次の3つを直す。どれかが抜けると、このモードでは呼ばれない。
+   - `on-device-group.ts` など: 用紙の選択肢と結果の文[^ondevice]
+   - `shared/rules/assistant.md`: 操作を選ぶ条件と、その例[^assistantrules]
+   - `shared/routing.ts`: `actions` の一覧[^routing]
 5. ほかのサイトに開くなら `web/bridge.ts` にも登録し、`callerOrigins` を渡す。窓で確認する操作は `confirmsInWindow` にする。[^bridge]
 
-確かめるのは `on-device.test.ts` と `npm run check:site`。[操作の一覧](../interfaces/agent-actions.md)も直す。
+確かめるのは `on-device.test.ts`、`routing.test.ts` と `npm run check:site`。[操作の一覧](../interfaces/agent-actions.md)も直す。
 
 ## 保存する記録を足す
 
@@ -137,6 +146,8 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
 [^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^ondevice]: [packages/ontogather/web/on-device-group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/on-device-group.ts)
+[^assistantrules]: [shared/rules/assistant.md](https://github.com/takeshy/ontoshelf/blob/main/shared/rules/assistant.md)
+[^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)
 [^build]: [scripts/build.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/build.mjs)
 [^web]: [shared/server/web.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/web.ts)
 [^gconfig]: [packages/ontogather/server/config.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/config.ts)

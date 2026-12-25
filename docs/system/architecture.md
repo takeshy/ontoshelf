@@ -34,6 +34,9 @@ sources:
   - id: judge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts"
     title: "shared/judge.ts"
+  - id: routing
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts"
+    title: "shared/routing.ts"
   - id: facts
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts"
     title: "shared/facts.ts"
@@ -43,7 +46,7 @@ sources:
   - id: helpers
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/helpers.ts"
     title: "tests/helpers.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # アーキテクチャ
@@ -57,7 +60,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | 起動と定期処理 | `server/cli.ts`、`start.ts` | `server/index.ts` | |
 | HTTPの入口 | `server/app.ts` | `server/app.ts` | `server/web.ts`、`auth.ts` |
 | 業務の処理 | `server/service.ts`、`events.ts`、`meeting.ts`、`mail.ts`、`files.ts` | `server/board.ts`、`search.ts`、`catalog.ts` | |
-| 規則と型 | | | `rules/session.md`、`rules.ts`、`judge.ts`、`facts.ts`、`vocab.ts`、`types.ts` |
+| 規則と型 | | | `rules/session.md`、`rules/assistant.md`、`rules.ts`、`judge.ts`、`routing.ts`、`facts.ts`、`vocab.ts`、`types.ts` |
 | 保存と外部 | `server/openai.ts`、`meeting.ts` の `Rooms` | | `server/store.ts`、`remote.ts` |
 | HTML | `server/pages.ts` | `server/pages.ts`、`lp.ts` | `server/pages.ts`、`manual.ts` |
 | ブラウザ | `web/` | `web/` | `web/` |
@@ -128,6 +131,8 @@ flowchart TB
 
 席を決めるのはサーバーだけで、ブラウザの判定は案内にすぎない。
 
+アシスタントが次に使う操作を選ぶ規則（`rules/assistant.md`）は別にあり、内蔵のモデルかオントロジー優先のローカルLLMを使うとき、ブラウザの中だけで動く。[^routing] 詳しくは[アシスタント](../components/assistant.md)。
+
 ## 再起動したとき
 
 正本は `Store` にある。メモリの状態は、消えてもよいか、作り直せるものに限っている。
@@ -152,6 +157,7 @@ flowchart TB
 [^boardindex]: [board/server/index.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/index.ts)
 [^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^judge]: [shared/judge.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/judge.ts)
+[^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^store]: [shared/server/store.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/store.ts)
 [^helpers]: [tests/helpers.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/helpers.ts)

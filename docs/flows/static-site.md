@@ -10,6 +10,7 @@ sources:
   - id: bridge
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/static-bridge.ts"
     title: "packages/ontogather/web/static-bridge.ts"
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 静的ファイルだけのコミュニティ

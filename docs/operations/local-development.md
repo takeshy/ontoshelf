@@ -16,6 +16,9 @@ sources:
   - id: devmodel
     resource: "https://github.com/takeshy/ontoshelf/blob/main/scripts/dev-model.mjs"
     title: "scripts/dev-model.mjs"
+  - id: localllm
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts"
+    title: "shared/web/local-llm.ts"
   - id: storybook
     resource: "https://github.com/takeshy/ontoshelf/blob/main/.storybook/main.ts"
     title: ".storybook/main.ts"
@@ -28,7 +31,7 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/package.json"
     title: "package.json"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 手元で動かす
@@ -66,6 +69,12 @@ npm run dev
 
 別の端末で `node scripts/dev-model.mjs` を動かし、AIモデル設定のルーターに `http://localhost:3999/v1` を入れる。キーとモデル名は何でもよい。決まった順に道具を呼ぶだけの代役で、言語モデルではない。[^devmodel]
 
+## ローカルLLMで試す
+
+OpenAI互換のAPIを持つサーバー（`llama-server` など）を手元で動かし、「AIをつなぐ」→「ローカルLLM」に接続先URLを入れる。[^readme] `npm run dev` では `NODE_ENV` が `development` になり、HTTPとキーなしの接続を使える。最初に入っている接続先は `http://127.0.0.1:8082/v1`。[^localllm]
+
+実際のモデルが質問を正しく読むかは、`npm run check:local-llm` で確かめる（[確認](checks.md)）。測った結果は[LLMの試行錯誤](llm-trials.md)にある。
+
 ## 会議と議事録
 
 既定では代わりの部屋になる。入れる人と時間の確認は本物。本物の会議や議事録を試すときは、`.env.example` を `.env` に写して埋める。[^dev] [^readme]
@@ -78,6 +87,7 @@ npm run dev
 [^demo]: [scripts/demo.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/demo.mjs)
 [^dev]: [scripts/dev.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/dev.mjs)
 [^devmodel]: [scripts/dev-model.mjs](https://github.com/takeshy/ontoshelf/blob/main/scripts/dev-model.mjs)
+[^localllm]: [shared/web/local-llm.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts)
 [^storybook]: [.storybook/main.ts](https://github.com/takeshy/ontoshelf/blob/main/.storybook/main.ts)
 [^seed]: [packages/ontogather/server/seed.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/seed.ts)
 [^boardapp]: [board/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/board/server/app.ts)

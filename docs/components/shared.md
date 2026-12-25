@@ -28,7 +28,7 @@ sources:
   - id: readme
     resource: "https://github.com/takeshy/ontoshelf/blob/main/README.ja.md"
     title: "README.ja.md"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 共通部品（shared/）
@@ -37,9 +37,10 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 | 場所 | 動く所 | 内容 |
 | --- | --- | --- |
-| `shared/*.ts` | 両方 | [事実の型と検証](../data/event-facts.md)、[判定](../rules/judgement.md)、[語彙](../rules/vocabulary.md)、公開ファイルの形、言語、時刻、色 |
+| `shared/*.ts` | 両方 | [事実の型と検証](../data/event-facts.md)、[判定](../rules/judgement.md)、[操作の選び方](assistant.md)、[語彙](../rules/vocabulary.md)、公開ファイルの形、言語、時刻、色 |
 | `shared/server/` | サーバー | HTTPの土台、[ログイン](../flows/sign-in.md)、[保存](../data/store.md)、外部サイトの読み取り、エージェントのファイル生成、ページの枠、使い方のマニュアル |
-| `shared/web/` | ブラウザ | [アシスタント](assistant.md)の組み込み、AI設定、内蔵のモデル、フォーム、スタイル |
+| `shared/web/` | ブラウザ | [アシスタント](assistant.md)の組み込み、AI設定、内蔵のモデル、ローカルLLM、フォーム、スタイル |
+| `shared/rules/` | データ | 規則とそのテスト。`session.md` は[判定](../rules/judgement.md)、`assistant.md` は[アシスタント](assistant.md)が次に使う操作 |
 | `shared/vocab/` | データ | 分野の語彙 |
 
 ## WebServer

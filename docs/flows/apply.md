@@ -16,9 +16,6 @@ sources:
   - id: window
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts"
     title: "board/web/apply-window.ts"
-  - id: ask
-    resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts"
-    title: "board/web/ask.ts"
   - id: app
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts"
     title: "packages/ontogather/server/app.ts"
@@ -87,6 +84,5 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 [^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
 [^bridge]: [packages/ontogather/web/bridge.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/bridge.ts)
 [^window]: [board/web/apply-window.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/apply-window.ts)
-[^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)
 [^app]: [packages/ontogather/server/app.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/app.ts)
 [^tests]: [tests/site.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/site.test.ts)

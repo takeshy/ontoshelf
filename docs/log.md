@@ -8,6 +8,8 @@
 * **Update**: Chrome内蔵のモデルが[質問](flows/ask.md)を読み違えにくいように、欄を分けなおし、答え方の例を持たせた。
 * **Addition**: モデルを実際に動かして測った結果を[LLMの試行錯誤](operations/llm-trials.md)にまとめた。
 * **Addition**: [質問1回のAIの費用](operations/ai-cost.md)の実測を追加。
+* **Addition**: [アシスタント](components/assistant.md)に、OpenAI互換のローカルLLMへの接続と、使う操作を規則で選ぶ「オントロジーを優先する」を追加。Chrome内蔵のモデルも同じ規則で動く。メッセージは改行でき、Ctrl＋Enterで送る。
+* **Update**: コミット [`a9910f9`](https://github.com/takeshy/ontoshelf/commit/a9910f9) のコードと照らし、[検索](flows/search.md)の並び順、[質問役の相手の数](interfaces/agent-actions.md)、[適合チェックの対象](operations/checks.md)の古い記述を修正。ローカルLLMと規則の説明を、[信頼の境界](rules/trust-boundaries.md)や[変更の当たりどころ](system/change-guide.md)などに追加。
 
 ## 2026-12-24
 

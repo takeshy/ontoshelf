@@ -22,7 +22,7 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/search.test.ts"
     title: "tests/search.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 検索と案内役
@@ -46,7 +46,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 
 ## 並び順
 
-締め切り前 → 空席あり → レベルが登録済み → 早い順。[^search]
+締め切り前 → 希望のレベルを挙げたときは、レベルが登録済み → 早い順。残席は、掲示板が知らないので使わない。[^search]
 
 ## 結果の状態
 

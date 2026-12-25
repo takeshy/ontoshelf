@@ -73,7 +73,7 @@ sources:
   - id: storetest
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/store.test.ts"
     title: "tests/store.test.ts"
-generated: { by: "claude-code", at: "2026-12-25T07:58:13Z" }
+generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 ---
 
 # 実装ポイント
@@ -125,7 +125,7 @@ generated: { by: "claude-code", at: "2026-12-25T07:58:13Z" }
 
 | 触れている部分 | 目的 | 場所 |
 | --- | --- | --- |
-| `engine._compile`、`engine.top.llm.chat` | つなぎ直し、内蔵のモデル、掲示板のAI | `assistant.ts`[^assistant] |
+| `engine._compile`、`engine.top.llm.chat` | つなぎ直し、内蔵のモデル、ローカルLLM、掲示板のAI | `assistant.ts`[^assistant] |
 | `/chat/completions` への `fetch`、`API_KEY_PROVIDERS` | OpenAIにだけ、新しい送り先の形で送る。既定のモデルを替える | `responses.ts`[^responses] |
 | `engine._makeCtx`、`engine.actions` | 相手の窓を待つあいだ時計を止める | `partner-window.ts`[^partner] |
 | `#ns-input`、`#ns-msgs` などの要素 | 二重送信の防止、文言、設定欄の整理 | `once.ts`、`ai-settings.ts` ほか[^once] |
