@@ -7,6 +7,7 @@
 * **Update**: [質問](flows/ask.md)で残席を聞かれたとき、掲示板の判定で答えずコミュニティに聞くよう、質問役の指示と操作の説明を修正。
 * **Update**: Chrome内蔵のモデルが[質問](flows/ask.md)を読み違えにくいように、欄を分けなおし、答え方の例を持たせた。
 * **Addition**: モデルを実際に動かして測った結果を[LLMの試行錯誤](operations/llm-trials.md)にまとめた。
+* **Addition**: [質問1回のAIの費用](operations/ai-cost.md)の実測を追加。
 
 ## 2026-12-24
 
