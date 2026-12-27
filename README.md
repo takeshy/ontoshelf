@@ -23,6 +23,8 @@ Ask one of the candidates, or remove the ones you do not want and ask up to four
 
 The page also checks each next session against the visitor's conditions. Rules in [onto-ts](https://www.npmjs.com/package/onto-ts-core) say **fits**, **does not fit**, or **undecided**, with reasons. What a gathering has not stated stays "unknown", and the page asks the visitor what only they can tell. The rules and their tests are one Markdown file, [shared/rules/session.md](shared/rules/session.md), which you can open in [onto-ts Studio](https://www.npmjs.com/package/onto-ts-studio).
 
+Select **See the decision diagram** on a card to see how each condition contributed to the result. On the session page, the diagram for a regular seat shows availability, the deadline and whether you have already applied. The browser draws the diagram locally. You can save it as Mermaid or SVG and download the rules and tests as Markdown.
+
 <img src="board/web/static/lp/ask-en.webp" width="396" alt="A gathering's answer: past sessions, topics covered and a public summary">
 
 ### 3. Apply Safely in Person

@@ -23,6 +23,8 @@
 
 次の回が条件に合うかも、同じページに出ます。[onto-ts](https://www.npmjs.com/package/onto-ts-core) の規則で **「合う・合わない・未確定」** を理由つきで判定します。コミュニティ側に記載がない条件は「分からない」のまま示し、訪問者にしか分からないことはその場で質問します。規則とそのテストは1つのMarkdownファイル [shared/rules/session.md](shared/rules/session.md) にあり、[onto-ts Studio](https://www.npmjs.com/package/onto-ts-studio) で開けます。
 
+候補カードの「判定の根拠を図で見る」から、各条件が結果にどうつながったかを確認できます。各回の申し込み欄では、一般枠の残席、締め切り、申し込み済みかどうかを図で確認できます。図はブラウザで作成し、Mermaid・SVG で保存できます。規則とテストをまとめた Markdown もダウンロードできます。
+
 <img src="board/web/static/lp/ask-ja.webp" width="396" alt="コミュニティからの答え。過去の回、扱った話題、公開されている要約が並ぶ画面">
 
 ### 3. 安心して申し込む

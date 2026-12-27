@@ -42,13 +42,20 @@ function showConditions() {
 const wish = (): MatchRequest => ({ ...(conditions.subject ? { subject: conditions.subject } : {}), ...(conditions.language ? { language: conditions.language } : {}), ...(conditions.level ? { level: conditions.level } : {}), has: [...has], lacks: [...lacks] });
 function judge(group: Group): Verdict | undefined {
   const next = (listed.get(group.id) || []).filter(coming), chosen = next.filter((f) => f.event_id === conditions.events?.[group.id]), list = chosen.length ? chosen : next;
-  const order = { entailed: 0, unknown: 1, refuted: 2 };
-  return list.map((facts) => ({ facts, judgement: judgeMatch(facts, wish(), subjects.data, { lang, onBoard: true }) }))
-    .sort((a, b) => order[a.judgement.status] - order[b.judgement.status] || (a.facts.starts_at || "").localeCompare(b.facts.starts_at || ""))[0];
+  const order = { entailed: 0, unknown: 1, refuted: 2 }, request = wish(), now = Date.now();
+  // Keep only the best snapshot. Once a session fits, no later one can beat it.
+  let best: Verdict | undefined;
+  for (const facts of list.sort((a, b) => (a.starts_at || "").localeCompare(b.starts_at || ""))) {
+    const judgement = judgeMatch(facts, request, subjects.data, { now, lang, onBoard: true, withDiagram: true });
+    if (!best || order[judgement.status] < order[best.judgement.status]) best = { facts, judgement };
+    if (judgement.status === "entailed") break;
+  }
+  return best;
 }
 
-function showResults(): object[] {
-  return groups.map((group, i) => {
+function showResults() {
+  const candidates: Candidate[] = [];
+  const results = groups.map((group, i) => {
     const card = document.querySelector<HTMLElement>(`[data-group="${group.id}"]`)!, verdict = judge(group), place = { place: i + 1, name: group.name };
     const open = fillCard(card, group, verdict, {
       choices: verdict && choices({ group, facts: verdict.facts }),
@@ -56,6 +63,8 @@ function showResults(): object[] {
     });
     if (!verdict) return { ...place, status: "no_session" };
     const { facts, judgement } = verdict;
+    // A full session may have a waiting list. Keep other mismatches on the cards.
+    if (!judgement.conditions.some((c) => c.status === "refuted" && c.key !== "seats")) candidates.push({ group, facts });
     // The model gets the statuses, not what the group wrote.
     return {
       ...place, session: facts.event_id, when: when(facts.starts_at), link: location.origin + visitPath(group.id, facts.source),
@@ -65,6 +74,7 @@ function showResults(): object[] {
       ...(open.length ? { asked_on_page: `${open.length} thing(s) to bring` } : {}),
     };
   });
+  return { results, candidates };
 }
 
 let reading: Promise<unknown> | undefined;
@@ -114,12 +124,8 @@ async function judgeCandidates(input: { subject?: string; language?: string; lev
   if (input.language) conditions = { ...conditions, language: input.language.toLowerCase() };
   if (input.level) conditions = { ...conditions, level: input.level };
   showConditions();
-  const results = showResults();
-  // Those that do not fit are on the cards, with the reason. A full session still has a waiting list.
-  offerInChat(groups.flatMap((group): Candidate[] => {
-    const verdict = judge(group), against = verdict?.judgement.conditions.filter((c) => c.status === "refuted" && c.key !== "seats");
-    return verdict && !against?.length ? [{ group, facts: verdict.facts }] : [];
-  }));
+  const { results, candidates } = showResults();
+  offerInChat(candidates);
   return { ok: true, results, seats: "The board does not know them. If the visitor asked about seats or how full a session is, do not answer yet: call website_prepare_question without fields, then the agents it names.", note: "The page shows this with reasons and links, and puts Details and Apply buttons for each candidate under your answer." };
 }
 

@@ -167,6 +167,14 @@ button.round.off { background: #ffd9d5; color: #8c1d18; border-radius: 16px; } b
 }
 @media (max-height: 480px) { .call > header { position: absolute; right: 0; top: 0; z-index: 3; background: #000a; border-radius: 0 0 0 8px; padding: 2px 10px; } .call > header h1 { display: none; } .call > footer { padding-block: 5px; } .call > footer button.round { width: 40px; height: 40px; } .floor { margin-top: 5px; } }
 .recording { color: var(--no); font-weight: 700; }
+dialog.decision { width: min(1050px, 95vw); max-height: 92dvh; color: var(--ink); }
+.decision header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.decision header h2 { margin: 0; } .decision header button { flex: none; }
+.decision .conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 4px 16px; overflow-wrap: anywhere; }
+.decision .actions, .decision button.link { font-size: 15px; }
+.diagram-view > div { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.diagram-view > div:has(img.actual) { max-height: 54dvh; }
+.diagram-view img { display: block; max-width: 100%; margin: auto; } .diagram-view img.actual { max-width: none; }
 dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 92vw); box-shadow: 0 24px 80px #15171c55; } dialog h2 { margin: 0 0 12px; font-size: 28px; } dialog h2:focus-visible { outline: 0; box-shadow: none; } dialog::backdrop { background: #15171c99; }
 
 /* The assistant. The chat itself is the agent runtime's own, dressed here. */

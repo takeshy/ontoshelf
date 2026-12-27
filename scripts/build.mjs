@@ -20,6 +20,8 @@ const site = async (root, pages) => {
     external: ["/runtime/*"], chunkNames: "chunks/[name]-[hash]", logLevel: "warning",
   });
   await cp("shared/web/static", `${root}/dist/assets`, { recursive: true });
+  await cp("shared/rules/session.md", `${root}/dist/assets/session.md`);
+  await cp("node_modules/pele/LICENSE", `${root}/dist/assets/pele.LICENSE.txt`);
   for (const font of ["gabarito", "hanken-grotesk"]) {
     const from = `node_modules/@fontsource-variable/${font}`, to = `${root}/dist/assets/fonts/${font}`;
     await cp(`${from}/files/${font}-latin-wght-normal.woff2`, `${to}.woff2`);

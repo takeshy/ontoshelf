@@ -129,3 +129,46 @@ test("a session that hides its seats is open or full, never undecided", () => {
   assert.equal("full" in hidden("no"), false);
   assert.equal(judgeApplication({ ...facts(), full: true }, false, { now }).status, "entailed", "the numbers come first");
 });
+
+test("the diagram keeps the original wish, named checks and outcomes, with no unasked conditions", () => {
+  const event = withoutSeats(facts()), request: MatchRequest = { level: "beginner", language: "en", subject: "programming" };
+  const result = judgeMatch(event, request, subjects, { now, onBoard: true, lang: "ja", withDiagram: true });
+  request.level = "advanced";
+  request.language = "ja";
+  const source = result.diagram!();
+  assert.match(source, /希望に合う · 未確定/);
+  assert.match(source, /持ち物がそろう · 未確定/);
+  assert.match(source, /分野が合う · 成立/);
+  assert.match(source, /分野は programming またはその下位/);
+  assert.match(source, /"英語"/);
+  assert.match(source, /"初級"/);
+  assert.match(source, /初級・中級・上級/);
+  assert.doesNotMatch(source, /残席|空席|満席|予定|申し込み|Laptop|Node\.js|ts\.example/);
+  assert.deepEqual(result.missing.map((m) => m.item), ["Laptop", "Node.js 24"]);
+  assert.equal(judgeMatch(event, {}, subjects, { now }).diagram, undefined);
+});
+
+test("a diagram distinguishes an unconfirmed application history from a known full session", () => {
+  const event = { ...withoutSeats(facts()), full: true };
+  const result = judgeApplication(event, undefined, { now, withDiagram: true });
+  const source = result.diagram!();
+  assert.match(source, /Can take a seat · Not met/);
+  assert.match(source, /Seats available · Not met/);
+  assert.match(source, /Before deadline · Met/);
+  assert.match(source, /First application · Unknown/);
+  assert.match(source, /Full = false/);
+  assert.doesNotMatch(source, /Seats left|Matches your request/);
+  assert.equal(onlyFull(result), true);
+  assert.equal(judgeApplication(event, false, { now }).diagram, undefined);
+});
+
+test("missing facts for separate named checks stay distinct on the event and the application", () => {
+  const event = withoutSeats(facts({ deadline: undefined }));
+  const result = judgeApplication(event, undefined, { now, withDiagram: true });
+  assert.deepEqual(result.missing.map((m) => m.condition), ["seats", "deadline", "duplicate"]);
+  assert.match(result.diagram!(), /Seats available · Unknown/);
+  const match = judgeMatch(event, { language: "en", level: "advanced" }, subjects, { now, withDiagram: true });
+  assert.equal(match.status, "refuted");
+  assert.deepEqual(match.missing, []);
+  assert.match(match.diagram!(), /Level matches · Not met/);
+});

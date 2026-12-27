@@ -1,4 +1,5 @@
-import { define, schemaFromJSON, schemaToJSON, type ConceptJSON, type FillerJSON, type Schema, type Snapshot, type World } from "onto-ts-core";
+import { define, schemaFromJSON, schemaToJSON, type ConceptJSON, type Schema, type Snapshot, type World } from "onto-ts-core";
+import { sessionDiagram } from "./diagram.ts";
 import { compute, fold } from "./facts.ts";
 import { RULES } from "./rules.ts";
 import { LEVELS, type EventFacts, type MatchRequest, type Status } from "./types.ts";
@@ -25,9 +26,11 @@ export interface Judgement {
   sources: string[];
   /** The organizer takes no waiting list. */
   noWaiting?: true;
+  /** Only the interactive page retains a snapshot, until the card is replaced. */
+  diagram?: () => string;
 }
 /** `onBoard`: a board has no seats, so without them nothing is said about them. On the gathering's own site they are a fact the organizer has not given. */
-export interface JudgeOptions { now?: number; lang?: "en" | "ja"; onBoard?: boolean }
+export interface JudgeOptions { now?: number; lang?: "en" | "ja"; onBoard?: boolean; withDiagram?: boolean }
 
 const EVENT = "event", APPLICATION = "application";
 const languageNode = (code: string) => `lang_${code.toLowerCase()}`;
@@ -36,10 +39,6 @@ const levelNode = (level: string) => `level_${level}`;
 const PART: Record<ConditionKey, string> = {
   seats: "HasSeats", deadline: "BeforeDeadline", duplicate: "FirstApplication", subject: "SubjectFits",
   language: "LanguageFits", level: "LevelFits", requires: "RequirementsMet", schedule: "FitsSchedule",
-};
-const PROPERTY: Record<string, ConditionKey> = {
-  seatsLeft: "seats", full: "seats", deadlinePassed: "deadline", duplicate: "duplicate", subject: "subject",
-  language: "language", level: "level", requires: "requires", scheduleClash: "schedule",
 };
 
 /** The rules of rules/session.md for this visitor. An axis they did not name is left out of MatchesRequest. `seen` is what is known of the seats: how many are left, only whether any are, or nothing, on a board. */
@@ -60,11 +59,10 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], se
   if (typeof rule === "string" || rule.op !== "hasValue" || more.length) throw new Error(`${PART.subject} in rules/session.md must ask for one value.`);
   if (request.subject) concepts[PART.subject] = { ...concepts[PART.subject], equivalentTo: [{ ...rule, value: request.subject }] };
   if (seen === "whether") concepts[PART.seats] = concepts.NotFull;
-  // Each condition is written out where it is used: onto-ts then names the missing fact itself, not only the condition.
-  const left = new Set<FillerJSON>([...unused].map((key) => PART[key])), named = new Set<FillerJSON>(Object.values(PART));
-  for (const name of ["OpenEvent", "AcceptedApplication", "MatchesRequest"]) {
-    const rules = parts(name).filter((part) => !left.has(part)).flatMap((part) => (typeof part === "string" && named.has(part) ? parts(part) : part));
-    concepts[name] = { ...concepts[name], equivalentTo: rules };
+  // Keep the named conditions in the graph so the diagram and the report use the same classifications.
+  const left = new Set([...unused].map((key) => PART[key]));
+  for (const name of ["OpenEvent", "MatchesRequest"]) {
+    concepts[name] = { ...concepts[name], equivalentTo: parts(name).filter((part) => typeof part !== "string" || !left.has(part)) };
   }
   for (const key of unused) delete concepts[PART[key]];
   // The file has a few subjects as an example. The real ones take their place, or none when nobody asked for a subject.
@@ -120,10 +118,10 @@ function setEvent(world: World, facts: EventFacts, request: MatchRequest, now: n
   return items;
 }
 
-function report(snapshot: Snapshot, target: string, concept: string, keys: ConditionKey[], items: Map<string, string>, lang: "en" | "ja"): Judgement {
+function report(snapshot: Snapshot, target: string, concept: string, keys: ConditionKey[], items: Map<string, string>, { lang = "en", withDiagram }: JudgeOptions, request?: MatchRequest): Judgement {
   const status = snapshot.status(target, concept);
+  const { language, level } = request ?? {};
   const owner = (key: ConditionKey) => (key === "duplicate" ? APPLICATION : EVENT);
-  const needs = status === "unknown" ? snapshot.missingFacts(target, concept, { recursive: true, lang }) : [];
   const name = (text: string) => [...items].reduce((out, [id, label]) => out.replaceAll(`:${id}`, label), text);
 
   const conditions = keys.map((key): Condition => {
@@ -132,10 +130,13 @@ function report(snapshot: Snapshot, target: string, concept: string, keys: Condi
     const deciding = [...items].filter(([id]) => snapshot.status(id, "OwnedItem") === part).map(([, label]) => label);
     return { key, status: part, ...(deciding.length ? { items: deciding } : {}) };
   });
-  const missing = needs.flatMap((need) => {
-    const item = need.individual ? items.get(need.individual) : undefined;
-    const condition = item !== undefined ? "requires" : PROPERTY[need.property || need.path?.at(-1) || ""];
-    return condition ? [{ condition, ...(item === undefined ? {} : { item }), message: name(need.message) }] : [];
+  // Ask each undecided condition for the underlying fact, including items on the related event.
+  const missing = status !== "unknown" ? [] : conditions.flatMap(({ key, status: part }) => {
+    if (part !== "unknown") return [];
+    return snapshot.missingFacts(owner(key), PART[key], { recursive: true, lang }).map((need) => {
+      const item = need.individual ? items.get(need.individual) : undefined;
+      return { condition: key, ...(item === undefined ? {} : { item }), message: name(need.message) };
+    });
   });
   const explanation = status === "entailed"
     ? snapshot.explain(target, concept, { lang }) : snapshot.explainNot(target, concept, { lang });
@@ -143,30 +144,33 @@ function report(snapshot: Snapshot, target: string, concept: string, keys: Condi
   const sources = snapshot.report(target, { concepts: [concept], lang }).concepts[0]?.factSources || [];
   return {
     status, conditions, missing, explanation: name(explanation),
+    ...(withDiagram ? { diagram: () => sessionDiagram(snapshot, target, concept, lang, { language, level }) } : {}),
     ...(closed ? { eventExplanation: name(snapshot.explainNot(EVENT, "OpenEvent", { lang })) } : {}),
     sources: sources.map((s) => s.url).filter((url): url is string => !!url),
   };
 }
 
 /** 申し込めるか. `duplicate` is left out when nobody knows whether the visitor applied before. */
-export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, { now = Date.now(), lang = "en", onBoard = false }: JudgeOptions = {}): Judgement {
+export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, options: JudgeOptions = {}): Judgement {
+  const { now = Date.now(), onBoard = false } = options;
   const { schema, matching } = buildSchema({}, [], seatsSeen(facts, onBoard));
   const world = schema.newWorld();
   const items = setEvent(world, facts, {}, now, () => false);
   const application = world.individual(APPLICATION, { type: "Application" });
   application.set("event", [EVENT]).closeProperty("event");
   if (duplicate !== undefined) application.set("duplicate", duplicate);
-  return { ...report(world.reason(), APPLICATION, "AcceptedApplication", [...matching.filter((k) => k !== "requires"), "duplicate"], items, lang), ...(facts.no_waiting ? { noWaiting: true as const } : {}) };
+  return { ...report(world.reason(), APPLICATION, "AcceptedApplication", [...matching.filter((k) => k !== "requires"), "duplicate"], items, options), ...(facts.no_waiting ? { noWaiting: true as const } : {}) };
 }
 
 /** 条件に合うか. */
-export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: readonly SubjectData[], { now = Date.now(), lang = "en", onBoard = false }: JudgeOptions = {}): Judgement {
+export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: readonly SubjectData[], options: JudgeOptions = {}): Judgement {
+  const { now = Date.now(), onBoard = false } = options;
   const ids = new Set(subjects.map((s) => s.id));
   if (request.subject && !ids.has(request.subject)) throw new Error(`Unknown subject: ${request.subject}`);
   const { schema, matching } = buildSchema(request, subjects, seatsSeen(facts, onBoard));
   const world = schema.newWorld();
   const items = setEvent(world, facts, request, now, (id) => ids.has(id));
-  return report(world.reason(), EVENT, "MatchesRequest", matching, items, lang);
+  return report(world.reason(), EVENT, "MatchesRequest", matching, items, options, request);
 }
 
 /** Whether a full session is all that stands in the way, so the visitor can join its waiting list, if it has one. */
