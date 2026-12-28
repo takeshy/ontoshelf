@@ -64,6 +64,9 @@ p.panel { max-width: none; } .panel ul:has(button) { list-style: none; padding: 
 .sessions li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
 .sessions h3 { font-size: 21px; margin: 0; } .sessions h3 a { text-decoration: none; } .sessions h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--tone); }
 .sessions .ask { color: var(--ink); font-weight: 600; } .sessions p { margin: 2px 0 0; color: var(--soft); font-size: 16px; }
+.sample { margin: -16px 0 36px; padding: 14px 18px; border-radius: 12px; background: var(--ground); } .sample p { margin: 0; font-size: 16px; } .sample strong { margin-right: .3em; }
+.sample > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 10px 0 6px; } .sample .conditions { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 15px; } .sample .conditions li { display: block; }
+.fits { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 0; padding: 0; font-size: 15px; font-weight: 600; color: var(--yes); } .fits .close { color: var(--soft); } .sessions .fits li { display: block; padding: 0; border: 0; }
 .sessions .seats { color: var(--ink); font-weight: 600; white-space: nowrap; } .sessions .seats.full { color: var(--soft); font-weight: 400; }
 .day { display: grid; justify-items: center; align-content: center; width: 72px; min-height: 76px; padding: 6px 4px; border-radius: 10px; background: var(--tone); font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; }
 .day b { font-size: 32px; font-weight: 800; line-height: 1; }
@@ -172,6 +175,13 @@ dialog.decision { width: min(1050px, 95vw); max-height: 92dvh; color: var(--ink)
 .decision header h2 { margin: 0; } .decision header button { flex: none; }
 .decision .conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 4px 16px; overflow-wrap: anywhere; }
 .decision .actions, .decision button.link { font-size: 15px; }
+.conclusion { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 16px; padding: 14px 16px; border-left: 5px solid var(--open); border-radius: 4px 12px 12px 4px; background: var(--ground); }
+.conclusion.entailed { border-color: var(--yes); } .conclusion.refuted { border-color: var(--no); }
+.conclusion p { flex: 1 1 320px; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.45; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; padding: 0; font-size: 15px; }
+.legend li { display: flex; align-items: center; gap: 7px; } .legend li::before { content: ""; width: 18px; height: 13px; border: 1.5px solid #9a9da6; border-radius: 3px; background: #f0f0f1; }
+/* The colors of onto-ts's diagrams. */
+.legend .entailed::before { background: #dcfce7; border-color: #15803d; } .legend .unknown::before { background: #fef3c7; border-color: #b45309; } .legend .refuted::before { background: #ffe4e6; border-color: #be123c; }
 .diagram-view > div { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
 .diagram-view > div:has(img.actual) { max-height: 54dvh; }
 .diagram-view img { display: block; max-width: 100%; margin: auto; } .diagram-view img.actual { max-width: none; }
@@ -264,7 +274,8 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 .visit { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--paper, #fff); }
 .visit-bar { display: flex; align-items: center; gap: 16px; padding: 7px 16px; font-size: 15px; line-height: 1.4; background: #15171c; color: #fff; }
 .visit-bar a { color: #fff; white-space: nowrap; } .visit-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
-.visit iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.visit-frame { flex: 1; min-height: 0; position: relative; } .visit-frame > p { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 0 24px; color: var(--soft); }
+.visit iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; } .visit-frame.loading iframe { background: transparent; }
 .visit-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: #ffe14a; color: var(--ink); } .visit-ask[hidden] { display: none; } .visit-ask p { margin: 0; color: var(--ink); flex: 1 1 420px; font-size: 15px; } .visit-ask button { font-size: 15px; }
 .ask-away > p { margin: 0; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 @media (max-width: 960px) { .ask-away { order: -1; } }

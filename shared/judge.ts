@@ -177,6 +177,20 @@ export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: r
 export const onlyFull = ({ conditions, noWaiting }: Judgement) => !noWaiting && conditions.some((c) => c.key === "seats" && c.status === "refuted")
   && conditions.every((c) => c.key === "seats" || (c.key === "deadline" ? c.status === "entailed" : c.status !== "refuted"));
 
+/** What the result comes to, in one or two sentences. An undecided one says what is settled, so that it does not read as a refusal. */
+export function conclusion(judgement: Judgement, lang: "en" | "ja"): string {
+  const say = (en: string, ja: string) => (lang === "ja" ? ja : en), { status, conditions } = judgement;
+  if (!conditions.some((c) => c.key === "duplicate")) {
+    return status === "entailed" ? say("This session fits. Every condition below is met.", "この回は合います。下の条件をすべて満たしています。")
+      : status === "refuted" ? say("This session does not fit. A condition below is not met.", "この回は合いません。下に、満たさない条件があります。")
+      : say("Nothing rules this session out, but a condition below is not known yet.", "合わない条件はありません。ただし、まだ分からない条件が下にあります。");
+  }
+  const refused = refusal(judgement, lang);
+  if (refused) return onlyFull(judgement) ? refused + say(" You can join the waiting list.", "キャンセル待ちに申し込めます。") : refused;
+  const open = say("Seats are left, and the deadline has not passed.", "席は空いていて、締め切り前です。");
+  return open + (status === "entailed" ? say(" You can apply.", "申し込めます。") : say(" Sign in to check whether you have already applied.", "申し込み済みかどうかは、ログインすると確かめられます。"));
+}
+
 /** Why a session does not accept an application, in words for people. Empty when nothing stands in the way. */
 export function refusal(judgement: Judgement, lang: "en" | "ja"): string {
   const say = (en: string, ja: string) => (lang === "ja" ? ja : en);

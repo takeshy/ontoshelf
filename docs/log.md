@@ -1,5 +1,12 @@
 # 更新の記録
 
+## 2026-12-28
+
+* **Update**: [判定の図](rules/judgement.md)で、満たした条件を緑にし、凡例と結論の文を付けた。
+* **Addition**: トップの[検索結果](flows/search.md)に一致した条件を出し、検索した条件を質問ページに引き継ぐようにした。
+* **Addition**: 検索していない[トップ](flows/search.md)に、判定の見本を1つ置いた。
+* **Addition**: [訪問](flows/visit.md)の枠に、読み込み中の表示を付けた。
+
 ## 2026-12-25
 
 * **Addition**: OpenAIのキーのとき、[アシスタント](components/assistant.md)が `/responses` に送るようにした。`gpt-6-luna` と `gpt-6.2-sol` は、それまで道具を使えずエラーになっていた。

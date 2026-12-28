@@ -1,6 +1,6 @@
-import type { Condition, Judgement } from "../judge.ts";
+import { conclusion, type Condition, type Judgement } from "../judge.ts";
 import type { Status } from "../types.ts";
-import { el, say } from "./common.ts";
+import { el, lang, say } from "./common.ts";
 
 export const statusText = (status: Status) => ({
   entailed: say("Fits", "合う"), refuted: say("Does not fit", "合わない"), unknown: say("Undecided", "未確定"),
@@ -19,8 +19,14 @@ export function conditionList(judgement: Judgement) {
       c.items?.length ? ` (${c.items.join(", ")})` : "")));
 }
 
-/** The diagram is a record of the displayed decision, even if a deadline has since passed. */
-export function diagramButton(judgement: Judgement, title: string) {
+/** What the colors mean. The gray boxes only spell out a rule, so gray is no result. */
+const legend = () => el("ul", { className: "legend", "aria-label": say("Colors", "色の意味") }, ...[
+  ["entailed", say("Met", "成立（満たす）")], ["unknown", say("Unknown (a fact is missing)", "未確定（まだ分からない）")],
+  ["refuted", say("Not met", "不成立（満たさない）")], ["rule", say("Part of a rule, with no result of its own", "規則の部品（判定はなし）")],
+].map(([color, text]) => el("li", { className: color }, text)));
+
+/** The diagram is a record of the displayed decision, even if a deadline has since passed. `signIn` makes the link for a visitor whose sign-in would settle it. */
+export function diagramButton(judgement: Judgement, title: string, signIn?: () => HTMLElement) {
   const { diagram, conditions } = judgement;
   if (!diagram) return "";
   const application = conditions.some((c) => c.key === "duplicate");
@@ -32,9 +38,10 @@ export function diagramButton(judgement: Judgement, title: string) {
     const box = el("dialog", { className: "decision", "aria-labelledby": "decision-title" },
       el("header", {}, el("h2", { id: "decision-title" }, heading),
         el("button", { type: "button", className: "secondary", onclick: () => box.close() }, say("Close", "閉じる"))),
-      el("p", {}, title), conditionList(judgement),
+      el("p", {}, title),
+      el("div", { className: `conclusion ${judgement.status}` }, el("p", {}, conclusion(judgement, lang)), signIn?.()),
+      conditionList(judgement),
       !conditions.some((c) => c.key === "seats") && el("p", { className: "note" }, say("Seats are not checked until the gathering reports availability.", "コミュニティから回答が届くまで、残席は判定に含めません。")),
-      conditions.some((c) => c.key === "duplicate" && c.status === "unknown") && el("p", { className: "note" }, say("Sign in to check whether you have already applied.", "申し込み済みかどうかはログインすると分かります。")),
       area, downloads);
     box.addEventListener("close", () => box.remove());
     document.body.append(box);
@@ -53,6 +60,7 @@ export function diagramButton(judgement: Judgement, title: string) {
         zoom.textContent = image.classList.toggle("actual") ? fit : expand;
       } }, expand);
       area.replaceChildren(el("div", { tabIndex: 0 }, image));
+      area.before(legend());
       if (width > area.clientWidth) area.after(zoom);
       downloads.append(el("a", { href: src, download: name + ".svg" }, "SVG"));
     } catch {

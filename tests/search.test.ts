@@ -192,6 +192,25 @@ test("the start page finds sessions without an AI: by subject, by name, and with
   assert.ok(!(await page(`q=${encodeURIComponent('"><script>x')}`)).includes("<script>x"), "the visitor's words are text");
 });
 
+test("a searched list says why each row matches, and hands the search over to the page that asks", async () => {
+  const page = async (query: string) => {
+    const { text } = await run.call(`/?${query}`, { accept: "text/html" });
+    return { fits: text.match(/<ul class="fits".*?<\/ul>/g) || [], searched: JSON.parse(/id="page-data"[^>]*>(.*?)<\/script>/s.exec(text)![1]).searched };
+  };
+  assert.deepEqual(await page(""), { fits: [], searched: {} }, "nobody said what they want");
+  const sample = async (query: string) => (await run.call(`/?${query}`, { accept: "text/html" })).text.includes('id="sample"');
+  assert.deepEqual([await sample(""), await sample("q=TS"), await sample("in=en")], [true, false, false], "the sample is for those who have not searched");
+  const both = await page("q=TS&in=en");
+  assert.equal(both.fits.length, 2);
+  for (const row of both.fits) { assert.match(row, /✓ Subject: TypeScript</); assert.match(row, /✓ Language: English</); }
+  assert.equal(both.searched.subject, "typescript"); assert.equal(both.searched.language, "en");
+  assert.match(both.searched.events["ts-circle"], /^ts-circle-/);
+  const wide = await page("q=go+programming+language");
+  assert.ok(wide.fits.length); for (const row of wide.fits) { assert.match(row, /Close subject: /); assert.ok(!row.includes("✓"), "close is not a match"); }
+  const named = await page("q=type+night");
+  assert.deepEqual(named.fits, []); assert.equal(named.searched.subject, undefined);
+});
+
 test("a shared link has a card: a title, a text and a picture", async () => {
   const site = run.site("ts-circle"), [session] = (await run.call("/api/sessions?id=ts-circle")).json.sessions;
   for (const [url, title, kind] of [["/", /find a gathering/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/ask/ts-circle/", /Ask/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {

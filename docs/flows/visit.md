@@ -22,12 +22,12 @@ sources:
   - id: tests
     resource: "https://github.com/takeshy/ontoshelf/blob/main/tests/relay.test.ts"
     title: "tests/relay.test.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+generated: { by: "claude-code", at: "2026-12-28T03:16:35Z" }
 ---
 
 # 訪問（掲示板の中で開く）
 
-`/visit/<id>/` は、薄い帯の下にコミュニティの本物のサイトを `iframe` で表示する。[^visit] コミュニティごとにAIをつなぎ直さなくて済むようにするため。
+`/visit/<id>/` は、薄い帯の下にコミュニティの本物のサイトを `iframe` で表示する。[^visit] コミュニティごとにAIをつなぎ直さなくて済むようにするため。サイトが表示されるまでは、枠の後ろに「〇〇を開いています…」と出す。[^visit]
 
 ## AIの中継
 

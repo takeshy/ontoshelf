@@ -8,7 +8,7 @@ Built as an entry for [Open Agentic Web](https://github.com/cognizant-ai-labs/ag
 
 > **Key idea — No AI cost for organizers to answer visitors, your choice of AI (or free built-in Nano) for visitors**
 > - **For organizers:** Every gathering gets its own AI assistant for answering visitors, with **no AI API cost to the organizer**. (Drafting minutes from a recording is optional. It uses an OpenAI key on the server, and whoever runs the server pays for it.)
-> - **For visitors** Choose a provider, connect an OpenAI-compatible model server, or use Gemini Nano for free in supported versions of desktop Chrome.
+> - **For visitors:** Choose a provider, connect an OpenAI-compatible model server, or use Gemini Nano for free in supported versions of desktop Chrome.
 > - **Who gets your key?** Agents run in your browser. It sends your AI key directly to the provider you select. OntoShelf and the gatherings you ask never receive it.
 
 ## What It Does

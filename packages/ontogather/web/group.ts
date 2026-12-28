@@ -280,7 +280,7 @@ async function showApply() {
   box.replaceChildren(people.mine?.removed ? el("p", { role: "status" }, say("The organizer cancelled your application.", "主催が、あなたの申し込みを取り消しました。")) : "", full, places, blocked ? el("div", {}, el("p", {}, blocked), people.mine?.invited || (seatsOnly && places) ? present : "")
     : !m.user ? el("div", {}, signInLink(say("Sign in to apply", "ログインして申し込む"), "button"), el("p", { className: "note" }, say("You sign in with a Google account, and come back to this page.", "Googleアカウントでログインすると、このページに戻ります。")))
     : el("button", { type: "button", onclick: joining(wait) }, wait && !canPresent ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")), RECORDED && !blocked ? el("p", { className: "note" }, RECORDED) : "");
-  box.append(diagramButton(judgement, facts.title || facts.event_id));
+  box.append(diagramButton(judgement, facts.title || facts.event_id, m.user || blocked ? undefined : () => signInLink(say("Sign in to apply", "ログインして申し込む"), "button")));
 }
 
 /** The presentations, and the people who take part if the list is public. */

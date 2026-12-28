@@ -22,7 +22,10 @@ sources:
   - id: words
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts"
     title: "shared/web/judgement.ts"
-generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
+  - id: diagram
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/diagram.ts"
+    title: "shared/diagram.ts"
+generated: { by: "claude-code", at: "2026-12-28T03:16:35Z" }
 ---
 
 # 判定の規則
@@ -58,6 +61,17 @@ npx onto-ts test shared/rules/session.md --coverage
 掲示板の質問ページでは、候補カードの「判定の根拠を図で見る」を押す。持ち物の質問に答えたり、コミュニティから残席の回答が届いたりしたら、更新後のカードから新しい図を開ける。各回の申し込み欄では、一般枠について、残席・締め切り・申し込み済みかどうかを確認できる。キャンセル待ちや発表者枠は別に扱う。
 
 図を使う画面では、`withDiagram` を指定し、表示中の判定に使ったスナップショットを保持する。図を開いた時点で `snapshotToMermaid` と Pele がブラウザ内で図を作る。申し込みの図では、残席と締め切りは対象の回の判定を使う。未確定の条件については、条件ごとに `missingFacts` で足りない事実を調べる。[^judge] [^words]
+
+図の上には結論を文で出す（`conclusion`）。未ログインで未確定のときは、席と締め切りが確かめ済みであることを先に書き、ログインのボタンを並べる。「未確定」だけでは、申し込めないと読まれるため。[^judge] [^words]
+
+| 図の色 | 意味 |
+| --- | --- |
+| 緑 | 成立 |
+| 黄 | 未確定 |
+| 赤 | 不成立 |
+| 灰 | 規則の部品。それ自体の判定はない |
+
+凡例は図の上に出す。onto-tsが色を付けるのは判定の対象だけなので、申し込みの図では、対象の回の判定（残席、締め切り、受付条件）の色を `diagram.ts` が足す。[^diagram]
 
 Mermaid と SVG はその時点の判定図。Markdown は共通の規則とテストを収めた `session.md` で、訪問者の回答は含まない。
 
@@ -99,4 +113,5 @@ onto-tsは、書かれていないことを「偽」とせず「不明」とみ�
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^tests]: [tests/judge.test.ts](https://github.com/takeshy/ontoshelf/blob/main/tests/judge.test.ts)
 [^events]: [packages/ontogather/server/events.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/events.ts)
+[^diagram]: [shared/diagram.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/diagram.ts)
 [^words]: [shared/web/judgement.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/judgement.ts)

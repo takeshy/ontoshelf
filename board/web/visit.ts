@@ -35,8 +35,12 @@ export function visit(site: Site, at: string, before?: string) {
   if (new URLSearchParams(location.search).has("back")) src.hash = "signed-in";
   const frame = el("iframe", { title: site.name, src: src.href, referrerPolicy: "strict-origin" });
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+  // The words lie behind the frame, so the site covers them as soon as it draws anything.
+  const loading = el("p", { role: "status" }, say(`Opening ${site.name}…`, `${site.name}を開いています…`));
+  const view = el("div", { className: "visit-frame loading" }, loading, frame);
+  frame.addEventListener("load", () => { loading.remove(); view.classList.remove("loading"); }, { once: true });
   const back = el("a", { href: before || home, onclick: (event: Event) => { if (before) { event.preventDefault(); history.pushState(null, "", before); close?.(); } } }, say("← Back to OntoShelf", "← OntoShelfに戻る"));
-  const layer = el("div", { className: "visit" }, el("div", { className: "visit-bar" }, back, el("span", {}, site.name)), question, frame);
+  const layer = el("div", { className: "visit" }, el("div", { className: "visit-bar" }, back, el("span", {}, site.name)), question, view);
   layer.style.setProperty("--tone", site.tone);
   const ask = () => new Promise<boolean>((resolve) => {
     const answer = (yes: boolean) => { question.hidden = true; resolve(yes); };

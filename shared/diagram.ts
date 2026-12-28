@@ -1,6 +1,6 @@
 import { snapshotToMermaid, type Snapshot } from "onto-ts-core";
 import { languageName, levelName, pick, type Lang } from "./lang.ts";
-import { LEVELS, type MatchRequest } from "./types.ts";
+import { LEVELS, type MatchRequest, type Status } from "./types.ts";
 
 /** The same snapshot as the verdict. Keep personal details and free text out of the diagram. */
 export function sessionDiagram(snapshot: Snapshot, target: string, concept: string, lang: Lang, request: MatchRequest = {}) {
@@ -22,16 +22,21 @@ export function sessionDiagram(snapshot: Snapshot, target: string, concept: stri
     requires: say("Things to bring", "持ち物"), scheduleClash: say("Conflict", "予定の重複"), event: say("Session", "対象の回"),
   };
   // The engine only colors the target's own checks. For an application the seat and
-  // deadline checks belong to the related event, so name their actual results there.
+  // deadline checks belong to the related event, so name and color their actual results there.
+  const colors = new Map<string, Status>();
   if (target === "application") {
     const status = { entailed: say("Met", "成立"), refuted: say("Not met", "不成立"), unknown: say("Unknown", "未確定") };
     for (const name of ["OpenEvent", "HasSeats", "BeforeDeadline"]) {
-      if (snapshot.schema.concepts.has(name)) labels[name] += " · " + status[snapshot.status("event", name)];
+      if (!snapshot.schema.concepts.has(name)) continue;
+      const result = snapshot.status("event", name);
+      labels[name] += " · " + status[result];
+      colors.set(labels[name], result);
     }
   }
   // The label option covers concepts and properties. The enumeration is emitted as literal IDs.
   return snapshotToMermaid(snapshot, target, { concept, lang, labels })
     .replace(/^graph LR/, "graph TD")
+    .replace(/^( *n\d+\["(.*)"\])$/gm, (node, _, label) => (colors.has(label) ? `${node}:::${colors.get(label)}` : node))
     .replace(LEVELS.map((level) => "level_" + level).join(", "), LEVELS.map((level) => levelName(level, lang)).join(say(", ", "・")))
     .replace(/分野 以下を含む ([a-z0-9-]+)/, "分野は $1 またはその下位")
     .replace(/Subject includes ([a-z0-9-]+)/, "Subject is $1 or narrower");

@@ -1,9 +1,16 @@
 import { askTogether, MOST_ASKED } from "../web/handover.ts";
 import { inLang, languageName, levelName } from "../../shared/lang.ts";
+import type { Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "./search.ts";
 import { ASKED, SAMPLES } from "./agentic.ts";
 import { toneOf } from "../../shared/tone.ts";
 import { assistant, BRAND, clock, day, escape, langLink, pick, shell, simplePage, type Lang } from "../../shared/server/pages.ts";
+
+/** What the visitor searched for, as the page that asks takes it. Without a search there is nothing to hand over. */
+function searched({ words, language, result: { subject, groups } }: Finder): Conditions {
+  if (!words && !language) return {};
+  return { ...(subject ? { subject: subject.id } : {}), ...(language ? { language } : {}), events: Object.fromEntries(groups.flatMap((g) => (g.event ? [[g.group, g.event.event_id]] : []))) };
+}
 
 export interface Finder { words: string; language?: string; held: string[]; result: SearchResult }
 
@@ -12,10 +19,14 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const say = pick(lang), { groups, status } = result;
   const again = (q: string) => `/?${new URLSearchParams({ q, ...(language ? { in: language } : {}) })}`;
   const ask = (group: string, name: string) => `<p><a class="ask" href="/ask/${escape(group)}/" aria-label="${escape(say(`Ask ${name}`, `${name}に質問する`))}">${say("Ask with AI", "AIで質問する")}</a></p>`;
+  // Every row matched what was searched for. A broader subject is close, and not what they asked for. A name that matched is in the row.
+  const reasons = [result.subject && (status === "widened" ? `<li class="close">${say("Close subject", "近い分野")}: ${escape(result.subject.name)}</li>` : `<li>✓ ${say("Subject", "分野")}: ${escape(result.subject.name)}</li>`),
+    language && `<li>✓ ${say("Language", "言語")}: ${escape(languageName(language, lang))}</li>`].filter(Boolean);
+  const fits = reasons.length ? `<ul class="fits" aria-label="${say("Why it matches", "一致した条件")}">${reasons.join("")}</ul>` : "";
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
-    if (!event) return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${ask(group, name)}</div></li>`;
+    if (!event) return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${fits}${ask(group, name)}</div></li>`;
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${ask(group, name)}</div></li>`;
+    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${fits}${ask(group, name)}</div></li>`;
   };
   const some = groups.slice(0, MOST_ASKED).map((g) => g.group);
   const heading = !words ? say("Sessions you can join", "参加できるコミュニティ") : say(`Results for “${words}”`, `「${words}」の検索結果`);
@@ -24,6 +35,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const choices = !groups.length ? result.choices?.slice(0, 8) || [] : [];
   return `<form class="search" method="get" action="/" role="search"><input type="text" name="q" value="${escape(words)}" maxlength="80" placeholder="${say("e.g. TypeScript", "例: TypeScript")}" aria-label="${say("What to learn", "学びたいこと")}">
 <select name="in" aria-label="${say("Language", "言語")}"><option value="">${say("Any language", "すべての言語")}</option>${held.map((l) => `<option value="${escape(l)}"${l === language ? " selected" : ""}>${escape(languageName(l, lang))}</option>`).join("")}</select><button>${say("Search", "探す")}</button></form>
+${words || language ? "" : `<section class="sample" id="sample" hidden><p><strong>${say("Sample", "見本")}</strong> ${say("Someone wants a TypeScript session in English for beginners, and has a laptop. Rules check each condition and give the reasons.", "日本語で開く初級のTypeScriptの回を探していて、ノートPCを持っている人の場合。規則で条件を1つずつ確かめ、理由を示します。")}</p></section>`}
 <section id="found"><h2>${escape(heading)}</h2>${note ? `<p>${escape(note)}</p>` : ""}${choices.length ? `<p>${say("Browse by subject", "分野から探す")}: ${choices.map((c) => `<a href="${escape(again(c.name))}">${escape(c.name)}</a>`).join(say(", ", "、"))}</p>` : ""}
 ${groups.length ? `<ul class="sessions">${groups.map(row).join("")}</ul>` : ""}${(words || language) && some.length > 1 ? `<p id="together"><a class="button" href="/ask/${escape(some.join())}/">${askTogether(some.length, groups.length, lang)}</a></p>` : ""}${words || language ? `<p><a href="/">${say("Show all", "すべて表示")}</a></p>` : ""}</section>`;
 }
@@ -33,7 +45,7 @@ export function topPage(lang: Lang, found: Finder, origin?: string) {
   return shell({
     lang, kind: "service", script: "top", title: say("OntoShelf: find a gathering", "OntoShelf：コミュニティを探す"),
     description: say("Online study groups, seminars and other gatherings that meet more than once. Find one, apply, and join from your browser. Each has its own site and assistant.", "勉強会やセミナーなど、くり返し開くオンラインのコミュニティを探して、申し込み、ブラウザから参加できます。コミュニティごとに、専用のサイトとアシスタントがあります。"), origin,
-    page: { lang },
+    page: { lang, searched: searched(found) },
     body: `<header class="bar">${BRAND}<nav><a href="/join">${say("How it works", "使い方")}</a><a href="/host">${say("Run a gathering", "コミュニティを開く")}</a>${langLink(lang)}</nav></header>
 <main class="wide top"><div class="split"><div>
 <h1>${say("What do you want to <mark>learn</mark>?", "何を<mark>学び</mark>たいですか？")}</h1>

@@ -1,7 +1,9 @@
 import { FORMATS, LEVELS, type Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "../server/search.ts";
 import { ask, mount, type Actions } from "../../shared/web/assistant.ts";
-import { api, lang, localTimes, say, when } from "../../shared/web/common.ts";
+import { api, el, lang, localTimes, page, say, when } from "../../shared/web/common.ts";
+import { conditionList, diagramButton, statusText } from "../../shared/web/judgement.ts";
+import { judgeSample } from "./sample.ts";
 import { offerInChat, remover } from "./candidates.ts";
 import { visitLinks } from "./visit.ts";
 import { askTogether, HANDOVER, MOST_ASKED } from "./handover.ts";
@@ -32,10 +34,31 @@ async function searchGroups(input: Search) {
   };
 }
 
-/** Leaves the visitor's conditions for the page that asks, and gives its address. */
+/** Leaves the visitor's conditions for the page that asks. */
+function handOver(groups: string[], conditions: Conditions | undefined) {
+  try { sessionStorage.setItem(HANDOVER, JSON.stringify({ groups, conditions })); } catch { /* storage is off */ }
+}
 function askAbout(ids: string[]) {
-  sessionStorage.setItem(HANDOVER, JSON.stringify({ groups: ids, conditions: last }));
+  handOver(ids, last);
   return `/ask/${ids}/`;
+}
+
+/** The list's own links hand over what the list was searched for, or nothing, so that an earlier search does not stay. */
+function askLinks() {
+  document.getElementById("found")?.addEventListener("click", (event) => {
+    const ids = /^\/ask\/([a-z0-9,-]+)\/$/.exec((event.target as Element).closest<HTMLAnchorElement>("a[href]")?.pathname || "")?.[1];
+    if (ids) handOver(ids.split(","), page.searched);
+  });
+}
+
+/** Shows on the start page how a session is judged, before the visitor has searched for anything. */
+function showSample() {
+  const box = document.getElementById("sample");
+  if (!box) return;
+  const judgement = judgeSample(lang);
+  box.append(el("div", { className: judgement.status }, el("p", { className: "verdict" }, statusText(judgement.status)), conditionList(judgement)),
+    diagramButton(judgement, say("Sample: a TypeScript session for beginners", "見本：初級のTypeScriptの回")));
+  box.hidden = false;
 }
 
 /** Lets the visitor take gatherings off the results, down to the ones to ask at once. */
@@ -72,7 +95,7 @@ export function registerActions(actions: Actions) {
 
 if (typeof document !== "undefined") {
   localTimes(); visitLinks();
-  narrowList();
+  narrowList(); askLinks(); showSample();
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ask]")) button.addEventListener("click", () => ask(button.dataset.ask!));
   void mount({ base: `${location.origin}/`, onDevice: { can: say("It can search for gatherings.", "できるのはコミュニティを探すことです。"), chat: (fill) => onDeviceGuide(fill, () => shown) }, greeting: say("Hi. Tell me what you want to learn, and the language, level or time that suits you.", "こんにちは。学びたいことと、言語やレベル、時期の希望を教えてください。") });
 }
