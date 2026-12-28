@@ -216,7 +216,7 @@ test("a shared link has a card: a title, a text and a picture", async () => {
   for (const [url, title, kind] of [["/", /find a gathering/, "service"], ["/join", /Join/, "service"], ["/visit/ts-circle/", /TypeScript Circle/, "service"], ["/ask/ts-circle/", /Ask/, "service"], ["/run", /Run/, "service"], [`${site}/`, /TypeScript Circle/, "group"], [session.source, /TypeScript Circle/, "group"]] as const) {
     const { text } = await run.call(url, { accept: "text/html" }), of = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)">`).exec(text)?.[1] || "";
     assert.match(of("title"), title, url); assert.ok(of("description").length > 20, url);
-    assert.equal(of("image"), `${new URL(url, BOARD).origin}/assets/card-${kind}.jpg`, url);
+    assert.equal(of("image"), url === session.source ? session.cover_url : `${new URL(url, BOARD).origin}/assets/card-${kind}.jpg`, url);
   }
   assert.equal(plainText("From the **start**, one [idea](https://a.example).\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n~~~ts\nlet x;\n~~~\n\n- Bring `node` & <b>"), "From the start, one idea. Bring node & <b>");
   // A page that only its owner opens has none.

@@ -225,6 +225,7 @@ export class Service {
       ...(languages.length ? { languages } : {}),
       ...(event.format ? { format: event.format } : {}),
       ...(topics && covered.length ? { covered_topics: [...new Set(covered)] } : {}),
+      ...(event.cover ? { cover_url: this.originOf(group) + event.cover } : {}),
       source: this.eventUrl(group, event.id),
     };
   }

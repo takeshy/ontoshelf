@@ -32,6 +32,8 @@ For organizers who take applications with a form and meet on Meet or Zoom.
 3. Put the contents of `site/` in a repository named `<your-name>.github.io` and turn on GitHub Pages. The site has to be at the top of its host, so a folder such as `<your-name>.github.io/club/` does not work. A domain of your own does.
 4. Ask the board to read it once, with the command that is printed.
 
+To add a session cover, put a 16:9 image in `site/assets/covers/` and set the session’s `cover_url` to its full address, such as `https://study.example.com/assets/covers/intro.jpg`. The board needs `Access-Control-Allow-Origin: *` on these images.
+
 Visitors can then find your sessions on the board and ask about past ones with their own AI. After a change, run step 2 again and push. Pages you wrote yourself are never replaced. Everything in `gathering.json` becomes public.
 
 ## Be found

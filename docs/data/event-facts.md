@@ -29,6 +29,7 @@ generated: { by: "claude-code/2.1.357", at: "2026-12-24T13:01:58Z" }
 | --- | --- |
 | `event_id` | 回のID。必須。英小文字、数字、ハイフンで64文字まで |
 | `title` | 題名。80文字まで |
+| `cover_url` | 任意のアイキャッチ画像の絶対URL。回のページと同じオリジンの `/files/` または `/assets/covers/` の公開画像に限る |
 | `starts_at`、`ends_at`、`deadline` | ISO 8601。時差の指定が必須 |
 | `capacity`、`registered` | 定員と申込数。コミュニティのサイトだけが持ち、掲示板には渡さない |
 | `apply_url` | 申し込み先のURL。サイト自身が申し込みを受けないときだけ |

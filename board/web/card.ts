@@ -1,6 +1,6 @@
 import type { Judgement } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
-import { el, say, when } from "../../shared/web/common.ts";
+import { coverImage, el, say, when } from "../../shared/web/common.ts";
 import { visitPath } from "./visit.ts";
 import { conditionList, diagramButton, statusText } from "../../shared/web/judgement.ts";
 
@@ -18,7 +18,7 @@ export function fillCard(card: HTMLElement, group: { id: string; name: string },
   }
   const { facts, judgement } = verdict;
   card.classList.add(judgement.status);
-  card.append(el("p", { className: "verdict" }, statusText(judgement.status)),
+  card.append(coverImage(facts.cover_url), el("p", { className: "verdict" }, statusText(judgement.status)),
     el("p", {}, el("a", { href: visitPath(group.id, facts.source) }, facts.title || facts.event_id), el("br"), when(facts.starts_at, facts.ends_at)));
   const open = judgement.conditions.find((c) => c.key === "requires" && c.status === "unknown")?.items || [];
   const button = (item: string, yes: boolean) => el("button", { type: "button", className: "secondary", onclick: () => answer(item, yes) }, yes ? say("Yes", "はい") : say("No", "いいえ"));

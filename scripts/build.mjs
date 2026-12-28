@@ -45,6 +45,7 @@ if (pick("ontogather")) {
   const { version } = JSON.parse(await readFile("node_modules/@mediapipe/tasks-vision/package.json", "utf8")), vision = `${root}/dist/assets/vision/${version}`;
   if (!(await readFile(`${root}/web/devices.ts`, "utf8")).includes(`/assets/vision/${version}"`)) throw new Error(`web/devices.ts must name MediaPipe ${version}.`);
   await cp(`${root}/web/static/vision`, vision, { recursive: true });
+  await cp(`${root}/web/static/covers`, `${root}/dist/assets/covers`, { recursive: true });
   await cp(`${root}/web/static/backgrounds`, `${root}/dist/assets/backgrounds`, { recursive: true });
   for (const file of ["vision_wasm_internal.js", "vision_wasm_internal.wasm"]) await cp(`node_modules/@mediapipe/tasks-vision/wasm/${file}`, `${vision}/${file}`);
   // Node.js does not run TypeScript from node_modules, so the package carries one JavaScript file.

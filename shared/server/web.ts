@@ -105,7 +105,7 @@ export abstract class WebServer {
       "Cache-Control": "no-store", "Referrer-Policy": "strict-origin-when-cross-origin",
       // The visitor chooses the AI provider, so the browser may connect to any address.
       "Content-Security-Policy": [
-        "default-src 'self'", `script-src 'self'${meeting ? " 'wasm-unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https:${meeting ? " blob:" : ""}`, "connect-src *", "worker-src 'self' blob:", "media-src 'self' blob:",
+        "default-src 'self'", `script-src 'self'${meeting ? " 'wasm-unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https:${this.web.secure ? "" : " http://localhost:* http://*.localhost:* http://127.0.0.1:*"}${meeting ? " blob:" : ""}`, "connect-src *", "worker-src 'self' blob:", "media-src 'self' blob:",
         `frame-src ${["'self'", ...frames].join(" ")}`, "object-src 'none'", "base-uri 'none'", ...(forms ? [`form-action ${forms}`] : []), `frame-ancestors ${framedBy || "'none'"}`,
       ].join("; "),
     });
@@ -121,6 +121,7 @@ export abstract class WebServer {
     send(res, 200, TYPES[path.extname(relative)] || "application/octet-stream", body, {
       // Nine megabytes that change only with the version in their address.
       "Cache-Control": name.startsWith("/assets/vision/") ? "public, max-age=31536000, immutable" : "no-cache",
+      ...(name.startsWith("/assets/covers/") ? { "Access-Control-Allow-Origin": "*" } : {}),
       ...(name === "/runtime/sandbox-worker.js" ? { "Content-Security-Policy": "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" } : {}),
     });
     return true;

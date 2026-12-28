@@ -2,7 +2,7 @@ import { formatName, languageName, levelName } from "../../../shared/lang.ts";
 import { FORMATS, LEVELS } from "../../../shared/types.ts";
 import { onClock, withOffset } from "../../../shared/time.ts";
 import { api, el, lang, page, say, showAccount, when } from "../../../shared/web/common.ts";
-import { markdownEditor } from "./editor.ts";
+import { coverEditor, markdownEditor } from "./editor.ts";
 import { app, field, message, run, subjectPicker, subjects, useSubjects } from "../../../shared/web/form.ts";
 
 const checks = <T extends string>(values: readonly T[], name: (value: T) => string, chosen: readonly string[] = []) => {
@@ -111,6 +111,7 @@ const nextDay = (date: string) => new Date(Date.parse(`${date}T00:00Z`) + 86400_
 function eventForm(group: any, event: any, done: () => void, cancel?: () => void) {
   const zone = group.timeZone, local = (iso?: string) => (iso ? onClock(iso, zone) : "");
   const title = el("input", { type: "text", required: true, maxLength: 80, value: event?.title || "" }), text = markdownEditor(event?.description || "", { files: true });
+  const cover = coverEditor(event?.cover);
   const [date, from] = local(event?.starts_at).split("T"), [, to] = local(event?.ends_at).split("T");
   const day = el("input", { type: "date", required: true, value: date || "" }), start = el("input", { type: "time", required: true, value: from || "" }), end = el("input", { type: "time", required: true, value: to || "" }), deadline = el("input", { type: "datetime-local", value: event?.deadline === event?.ends_at ? "" : local(event?.deadline) });
   const capacity = el("input", { type: "number", min: "1", value: event ? String(event.capacity || "") : "10" }), level = checks(LEVELS, (l) => levelName(l, lang), event?.level), bring = el("textarea", { rows: 2, value: (event?.requires || []).join("\n") });
@@ -127,12 +128,14 @@ function eventForm(group: any, event: any, done: () => void, cancel?: () => void
     const ends = iso(`${end.value < start.value ? nextDay(day.value) : day.value}T${end.value}`);
     const requires = bring.value.split("\n").map((s) => s.trim()).filter(Boolean);
     await api(event ? `/api/manage/events/${event.id}` : "/api/manage/events", {
-      title: title.value, description: text.get(), starts_at: iso(`${day.value}T${start.value}`), ends_at: ends, deadline: iso(deadline.value) || ends, capacity: capacity.value ? Number(capacity.value) : "", presenters: Number(presenters.value) || 0, invited: invited.value.split(/[\s,、]+/).filter(Boolean), openMembers: openMembers.checked, waitingList: waitingList.checked, level: level.get(),
+      title: title.value, description: text.get(), cover: await cover.save(), starts_at: iso(`${day.value}T${start.value}`), ends_at: ends, deadline: iso(deadline.value) || ends, capacity: capacity.value ? Number(capacity.value) : "", presenters: Number(presenters.value) || 0, invited: invited.value.split(/[\s,、]+/).filter(Boolean), openMembers: openMembers.checked, waitingList: waitingList.checked, level: level.get(),
       ...(requires.length || nothing.checked ? { requires } : {}), subjects: picker.get(), languages: languages.get(), format: format.value, share: { seats: share.get().includes("seats"), topics: share.get().includes("topics") },
     });
     done();
   }) }, el("h3", {}, event ? say("Change the session", "回を変更") : say("New session", "新しい回")),
-  field(say("Title", "題名"), title), field(say("Date", "開催日"), day), field(`${say("Start time", "開始時刻")}${there}`, start), field(`${say("End time", "終了時刻")}${there}`, end, say("Earlier than the start means the next day.", "開始より早い時刻は、翌日になります。")),
+  field(say("Title", "題名"), title),
+  field(say("Cover image (optional)", "アイキャッチ画像（任意）"), cover.box, say("JPEG, PNG, WebP or GIF up to 5 MB. The center is cropped to 16:9 and shown on the session page and in public listings.", "JPEG・PNG・WebP・GIF、5MBまで。中央を16:9に切り取り、募集ページと公開一覧に表示します。")),
+  field(say("Date", "開催日"), day), field(`${say("Start time", "開始時刻")}${there}`, start), field(`${say("End time", "終了時刻")}${there}`, end, say("Earlier than the start means the next day.", "開始より早い時刻は、翌日になります。")),
   field(say("Number of people", "定員"), capacity, say("Without a number, nobody can apply.", "空にすると、申し込みを受け付けません。")),
   el("label", { className: "field" }, waitingList, say(" Take a waiting list when it is full", " 満席になったら、キャンセル待ちを受け付ける"), el("small", {}, say("Off: nobody new can wait, and people can apply again when someone cancels. Those already waiting keep their place.", "オフにすると、新しく待つことはできず、取り消しが出たときにまた申し込めます。すでに待っている人の順番は残ります。"))), field(say("What you will do (optional)", "内容（任意）"), text.box),
   el("label", { className: "field" }, openMembers, say(" Show everyone who takes part", " 参加者の一覧を公開する"), el("small", {}, say("Names and comments appear on the session's page. People who applied while it was off stay hidden. Off: only you see them.", "回のページに、名前とひとことが載ります。非公開のあいだに申し込んだ人は、公開に変えても載りません。オフなら、見えるのは主催だけです。"))),
@@ -256,7 +259,7 @@ async function groupView() {
     group.listed && data.listing && !data.listing.ok ? el("p", { className: "panel", role: "status" }, say("The board does not list this gathering yet: ", "掲示板にまだ載っていません："), data.listing.text) : "",
     data.notices.length ? el("section", { className: "panel" }, el("h2", {}, say("Notices", "お知らせ")), el("ul", {}, ...data.notices.slice(0, 10).map((n: any) => el("li", {}, `${when(n.at)}: ${n.text} (${data.events.find((e: any) => e.id === n.event)?.title || n.event})`)))) : "",
     el("section", { ariaLabel: say("Sessions", "回") }, none ? null : el("button", { type: "button", onclick: form() }, say("Add a session", "回を追加")), editing,
-      ...events.map((e: any) => el("article", { className: "card" }, el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}${e.waiting ? say(`, ${e.waiting} waiting`, `、キャンセル待ち${e.waiting}人`) : ""}`), el("p", { className: "state" }, applying(e, data.now)), e.ends_ms > data.now ? invite(new URL(`/events/${e.id}`, location.origin).href, e === events[0]) : null,
+      ...events.map((e: any) => el("article", { className: "card" }, e.cover && el("img", { className: "cover-small", src: e.cover, alt: "", loading: "lazy" }), el("h3", {}, el("a", { href: `/events/${e.id}` }, e.title)), el("p", {}, when(e.starts_at, e.ends_at), ` · ${e.registered}${e.capacity ? ` / ${e.capacity}` : ""} ${say("applied", "人が申し込み")}${e.waiting ? say(`, ${e.waiting} waiting`, `、キャンセル待ち${e.waiting}人`) : ""}`), el("p", { className: "state" }, applying(e, data.now)), e.ends_ms > data.now ? invite(new URL(`/events/${e.id}`, location.origin).href, e === events[0]) : null,
         e.presenters ? el("p", { className: "note" }, say(`Presenters: ${(e.speakers || []).length} of ${e.presenters}.`, `発表者：${e.presenters}人中${(e.speakers || []).length}人が確定。`), unanswered(e).length ? say(` Not confirmed yet: ${unanswered(e).join(", ")}`, `未確定：${unanswered(e).join("、")}`) : "") : null,
         count(e.id).length ? el("details", {}, el("summary", {}, say("Who applied", "申し込んだ人"), ` (${count(e.id).length})`), el("ul", { className: "people" }, ...count(e.id).map((a: any) => person(e, a)))) : null,
         el("div", { className: "actions" }, e.starts_ms <= data.now && e.ends_ms > data.now ? el("a", { className: "button", href: `/meet/${e.id}` }, say("Join the meeting", "会議に入る")) : null, el("button", { type: "button", className: "secondary", onclick: form(e) }, say("Change", "変更"))),

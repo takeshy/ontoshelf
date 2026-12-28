@@ -48,6 +48,8 @@ export interface EventRecord {
   group: string;
   title: string;
   description: string;
+  /** Local public path. null records a deliberate removal, including on seeded sessions. */
+  cover?: string | null;
   starts_at: string;
   ends_at: string;
   capacity?: number;

@@ -57,3 +57,12 @@ test("a link to apply is https, without a name or password", () => {
   const read = (apply_url: unknown) => readFacts({ event_id: "a", apply_url })?.apply_url;
   assert.deepEqual([read("https://forms.gle/x"), read("http://forms.gle/x"), read("javascript:alert(1)"), read("https://bank.example@evil.example/"), read(5)], ["https://forms.gle/x", undefined, undefined, undefined, undefined]);
 });
+
+test("a static session can use a cover hosted alongside its pages", async () => {
+  const input = await example(), url = input.url + "/assets/covers/study.jpg";
+  input.sessions[1].cover_url = url;
+  const files = siteFiles(readSite(input, subjects), subjects, now);
+  for (const name of ["index.html", "sessions/session-2.html", "ontoshelf.json"]) assert.ok(files.get(name)?.includes(url));
+  input.sessions[1].cover_url = "https://other.example/assets/covers/study.jpg";
+  assert.throws(() => readSite(input, subjects), /cover_url/);
+});

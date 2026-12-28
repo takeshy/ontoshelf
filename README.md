@@ -47,7 +47,7 @@ Only audio is recorded (announced before entry and automatically deleted after 3
 <img src="shared/web/static/screens/draft-en.webp" width="520" alt="Draft minutes editor showing full transcript, summary, visibility, and topics covered">
 
 ### 5. Run Your Own Gathering Site
-Organizers write gathering and session descriptions in Markdown using [wysimark-lite](https://www.npmjs.com/package/wysimark-lite), switching freely between WYSIWYG and raw text (attachments up to 5 MB each are stored in the server's database; raw HTML never runs). Each site includes its own AI assistant that answers questions about dates, seats, and past topics.
+Organizers write gathering and session descriptions in Markdown using [wysimark-lite](https://www.npmjs.com/package/wysimark-lite), switching freely between WYSIWYG and raw text (attachments up to 5 MB each are stored in the server's database; raw HTML never runs). Each session can have a cover image that appears in listings, on the session page and in link previews. Each site includes its own AI assistant that answers questions about dates, seats, and past topics.
 
 <img src="board/web/static/lp/site-en.webp" width="600" alt="A gathering's own site with organizer description and built-in AI assistant">
 

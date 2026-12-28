@@ -2,6 +2,7 @@ import { HttpError } from "../../../shared/server/http.ts";
 import { newId } from "../../../shared/server/ids.ts";
 import type { Group, StoredFile } from "../../../shared/server/records.ts";
 import type { Service } from "./service.ts";
+import { isDemoCover } from "./seed.ts";
 
 export const FILE_MAX = 5 * 1024 * 1024;
 const MOST_FILES = 60, DAY = 24 * 3600_000, PART = 700_000;
@@ -11,7 +12,19 @@ const IMAGES: [string, (b: Buffer) => boolean][] = [
   ["image/gif", (b) => /^GIF8[79]a/.test(b.toString("latin1", 0, 6))], ["image/webp", (b) => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP"],
 ];
 
-/** Images and files the organizer puts in a description. They live in the same store as the rest, in parts, because a document there holds 1 MB at most. */
+/** Keep file names out of listings. Only an image belonging to this gathering can be a cover. */
+export async function readCover(service: Service, group: Group, value: unknown): Promise<string | null> {
+  if (value === null || value === "") return null;
+  if (isDemoCover(group, value)) return value;
+  const id = typeof value === "string" && /^\/files\/(f[a-z0-9]+)\/[^/]+$/.exec(value)?.[1];
+  const file = id && await service.store.get("file", id);
+  if (!file || file.group !== group.id || !file.type.startsWith("image/")) {
+    throw new HttpError(400, "Choose an image uploaded to this gathering.", "このコミュニティにアップロードした画像を選んでください。");
+  }
+  return `/files/${file.id}/cover.${file.type === "image/jpeg" ? "jpg" : file.type.slice(6)}`;
+}
+
+/** Images and files the organizer puts in a description or session cover. They live in the same store as the rest, in parts, because a document there holds 1 MB at most. */
 export class Files {
   private readonly service: Service;
   constructor(service: Service) { this.service = service; }
@@ -19,7 +32,7 @@ export class Files {
   async add(group: Group, given: string, body: Buffer): Promise<{ url: string; name: string; image: boolean }> {
     if (!body.length) throw new HttpError(400, "The file is empty.", "ファイルが空です。");
     const { store } = this.service, all = await store.list("file", "group", group.id), most = group.byVisitor ? 10 : 50;
-    if (all.length >= MOST_FILES || all.reduce((sum, f) => sum + f.size, body.length) > most * 1024 * 1024) throw new HttpError(409, `A gathering can keep ${MOST_FILES} files and ${most} MB at most. Files no description uses any more are deleted after a day.`, `1つのコミュニティで置けるファイルは、${MOST_FILES}個、合計${most}MBまでです。どの説明でも使わなくなったファイルは、1日たつと消えます。`);
+    if (all.length >= MOST_FILES || all.reduce((sum, f) => sum + f.size, body.length) > most * 1024 * 1024) throw new HttpError(409, `A gathering can keep ${MOST_FILES} files and ${most} MB at most. Unused files are deleted after a day.`, `1つのコミュニティで置けるファイルは、${MOST_FILES}個、合計${most}MBまでです。使わなくなったファイルは、1日たつと消えます。`);
     const name = given.normalize("NFC").replace(/[\p{Cc}\p{Cf}/\\?#%()[\]<>"'`*|]/gu, "").replace(/\s+/g, "-").replace(/^[.-]+/, "").slice(-80) || "file";
     const type = IMAGES.find(([, is]) => is(body))?.[0] || "application/octet-stream", id = newId("f"), text = body.toString("base64"), parts = Math.ceil(text.length / PART);
     // The parts first: a file that is listed is whole.
@@ -41,11 +54,11 @@ export class Files {
     for (let n = 0; n < file.parts; n += 1) await this.service.store.delete("filePart", `${file.id}_${n}`);
   }
   async clear(group: string) { for (const file of await this.service.store.list("file", "group", group)) await this.delete(file); }
-  /** Deletes what no description uses. A day's grace, because a file is there before the text is saved. */
+  /** Deletes files used by neither a description nor a session cover. A day's grace, because a file is there before the text is saved. */
   async tidy(group: Group) {
     const { store } = this.service, old = (await store.list("file", "group", group.id)).filter((f) => Date.parse(f.at) < this.service.now() - DAY);
     if (!old.length) return;
-    const text = [(await store.get("group", group.id))?.description, ...(await store.list("event", "group", group.id)).map((e) => e.description)].join("\n");
+    const text = [(await store.get("group", group.id))?.description, ...(await store.list("event", "group", group.id)).flatMap((e) => [e.description, e.cover])].join("\n");
     for (const file of old) if (!text.includes(`/files/${file.id}/`)) await this.delete(file);
   }
 }

@@ -9,12 +9,19 @@ export const BRAND = `<a class="brand" href="/">Onto<mark>Shelf</mark></a>`;
 export const escape = (text: unknown) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const data = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
-interface Shell { lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; tone?: string; head?: string; canonical?: string; origin?: string }
+/** Covers are decorative. The adjacent title stays the accessible link. */
+export const sessionImage = (url?: string, href?: string) => {
+  if (!url) return "";
+  const image = `<img class="session-cover" src="${escape(url)}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer"${href ? ' loading="lazy"' : ""}>`;
+  return href ? `<a class="session-thumb" href="${escape(href)}" tabindex="-1" aria-hidden="true">${image}</a>` : image;
+};
+
+interface Shell { image?: string; lang: Lang; title: string; description?: string; script: string; page?: unknown; body: string; kind: "service" | "group"; tone?: string; head?: string; canonical?: string; origin?: string }
 /** What other services show when someone shares the link. Without `origin` the page has no card, since the picture needs a full address. */
-function card({ lang, title, description, kind, canonical, origin }: Shell) {
+function card({ lang, title, description, kind, canonical, origin, image }: Shell) {
   if (!origin) return "";
   const say = pick(lang), meta = (name: string, text: string | undefined) => (text ? `<meta property="og:${name}" content="${escape(text)}">\n` : "");
-  return `${meta("type", "website")}${meta("title", title)}${meta("description", description?.slice(0, 200))}${meta("url", canonical)}${kind === "service" ? meta("site_name", "OntoShelf") : ""}${meta("image", `${origin}/assets/card-${kind}.jpg`)}${meta("image:width", "1200")}${meta("image:height", "630")}${meta("image:alt", say("Find an online gathering, apply, and join from your browser.", "オンラインのコミュニティを探して、申し込み、ブラウザから参加できます。"))}<meta name="twitter:card" content="summary_large_image">`;
+  return `${meta("type", "website")}${meta("title", title)}${meta("description", description?.slice(0, 200))}${meta("url", canonical)}${kind === "service" ? meta("site_name", "OntoShelf") : ""}${meta("image", image || `${origin}/assets/card-${kind}.jpg`)}${image ? "" : meta("image:width", "1200") + meta("image:height", "630")}${meta("image:alt", image ? title : say("Find an online gathering, apply, and join from your browser.", "オンラインのコミュニティを探して、申し込み、ブラウザから参加できます。"))}<meta name="twitter:card" content="summary_large_image">`;
 }
 export function shell(options: Shell): string {
   const { lang, title, description, script, page, body, kind, tone, head, canonical } = options;

@@ -4,7 +4,7 @@ import { isId, isLanguage, isMoment, ITEM_MAX, plainLine, readFacts, TITLE_MAX, 
 import { FEED_PATH, FEED_SESSIONS, siteOrigin, type Feed } from "../../../shared/feed.ts";
 import { languageName, levelName, pick, type Lang } from "../../../shared/lang.ts";
 import { build, GROUP_NETWORK, RULES, type Files } from "../../../shared/server/agentic.ts";
-import { clock, day, escape, shell } from "../../../shared/server/pages.ts";
+import { clock, day, escape, sessionImage, shell } from "../../../shared/server/pages.ts";
 import { BUNDLED } from "../../../shared/server/vocabulary.ts";
 import { toneOf } from "../../../shared/tone.ts";
 import type { EventFacts } from "../../../shared/types.ts";
@@ -22,7 +22,7 @@ export interface StaticSite {
 }
 export class SettingsError extends Error {}
 
-const SESSION = new Set(["id", "title", "description", "starts_at", "ends_at", "deadline", "level", "requires", "subjects", "languages", "format", "apply_url", "covered_topics", "summary", "talks"]);
+const SESSION = new Set(["id", "title", "description", "cover_url", "starts_at", "ends_at", "deadline", "level", "requires", "subjects", "languages", "format", "apply_url", "covered_topics", "summary", "talks"]);
 const SITE = new Set(["url", "board", "id", "name", "description", "lang", "timeZone", "languages", "subjects", "sessions"]);
 
 /** Reads the settings. A mistake stops with its place, or the site would silently say less than the organizer wrote. */
@@ -59,12 +59,13 @@ export function readSite(value: unknown, subjects: Subjects): StaticSite {
     if (s.deadline !== undefined && s.apply_url === undefined) wrong(`${where}: "deadline" needs "apply_url", the link where people apply.`);
     const about = [...new Set([...own, ...topics(s.subjects, `${where}, "subjects"`)])], covered = topics(s.covered_topics, `${where}, "covered_topics"`);
     const given = {
-      event_id: s.id, title: s.title, starts_at: s.starts_at, ends_at: s.ends_at, 
+      event_id: s.id, title: s.title, cover_url: s.cover_url, starts_at: s.starts_at, ends_at: s.ends_at,
       // Without a link nobody can apply here, and without a deadline no page offers it.
       ...(s.apply_url === undefined ? {} : { deadline: s.deadline ?? s.ends_at }), level: s.level, requires: s.requires?.map?.((r: unknown) => plainLine(r, ITEM_MAX)),
       subjects: about, languages: [...new Set([...languages, ...spoken(s.languages, `${where}, "languages"`)])], format: s.format, covered_topics: covered.length ? covered : undefined, apply_url: s.apply_url, source: `${origin}/sessions/${s.id}.html`,
     };
     const facts = readFacts(given, origin)!;
+    if (s.cover_url !== undefined && !facts.cover_url) wrong(`${where}: "cover_url" must point to an image on this site such as ${origin}/assets/covers/session.jpg.`);
     for (const key of ["level", "requires", "format", "apply_url"] as const) if (s[key] !== undefined && facts[key] === undefined && !(Array.isArray(s[key]) && !s[key].length)) wrong(`${where}: "${key}" is not in the right form.${key === "apply_url" ? " It needs an https address." : ""}`);
     const summary = plainLine(s.summary, 1500), talks = Array.isArray(s.talks) ? s.talks.flatMap((t: unknown) => plainLine(t, 300) ?? []) : [];
     return { description: typeof s.description === "string" ? s.description.slice(0, 10_000) : "", kept: { facts, covers: subjects.withAncestors(covered), plans: subjects.withAncestors(about), ...(summary || talks.length ? { notes: { ...(summary ? { summary } : {}), ...(talks.length ? { talks } : {}) } } : {}) } };
@@ -108,23 +109,23 @@ export function siteFiles(site: StaticSite, subjects: Subjects, now: number): Ma
   files.set(".nojekyll", "");
   files.set("_headers", "/*\n  Access-Control-Allow-Origin: *\n");
 
-  const page = (title: string, at: string, description: string, body: string) => shell({
-    lang, kind: "group", tone: toneOf(site.id), script: "static-page", title, description: plainText(description), canonical: `${origin}${at}`, origin, page: { lang }, head: `<meta name="generator" content="${MARK}">`,
+  const page = (title: string, at: string, description: string, body: string, image?: string) => shell({
+    lang, kind: "group", image, tone: toneOf(site.id), script: "static-page", title, description: plainText(description), canonical: `${origin}${at}`, origin, page: { lang }, head: `<meta name="generator" content="${MARK}">`,
     body: `<header class="bar"><a class="brand" href="/">${escape(name)}</a></header><main>${body}</main><footer>${board ? `<p><a href="${escape(board)}/">${say("Find another gathering", "ほかのコミュニティを探す")}</a></p>` : ""}</footer>`,
   });
   const ask = board ? `<section class="assistant ask-away"><div class="assistant-head"><h2>${say(`Ask ${escape(name)}`, `${escape(name)}に質問する`)}</h2><p>${say("Ask with your own AI what past sessions covered.", "過去の回の内容を、自分のAIで質問できます。")}</p></div><p><a class="button" href="${escape(askLink(board, site.id))}">${say("Ask with AI", "AIで質問する")}</a></p></section>` : "";
   const text = (words: string) => (words ? `<div class="text">${markdown(words)}</div>` : ""), names = (ids: string[] | undefined) => (ids || []).map((id) => escape(subjects.label(id, lang))).join(say(", ", "、"));
-  const row = ({ kept: { facts: f } }: StaticSite["sessions"][number]) => `<li>${day(f.starts_at!, lang, timeZone)}<div><h3><a href="/sessions/${f.event_id}.html">${escape(f.title)}</a></h3><p>${clock(f.starts_at!, f.ends_at!)}${over(f) && f.covered_topics ? ` · ${say("Covered", "扱った話題")}: ${names(f.covered_topics)}` : ""}</p></div></li>`;
+  const row = ({ kept: { facts: f } }: StaticSite["sessions"][number]) => `<li>${sessionImage(f.cover_url, `/sessions/${f.event_id}.html`)}${day(f.starts_at!, lang, timeZone)}<div><h3><a href="/sessions/${f.event_id}.html">${escape(f.title)}</a></h3><p>${clock(f.starts_at!, f.ends_at!)}${over(f) && f.covered_topics ? ` · ${say("Covered", "扱った話題")}: ${names(f.covered_topics)}` : ""}</p></div></li>`;
   const coming = all.filter((s) => !over(s.kept.facts)), past = all.filter((s) => over(s.kept.facts)).reverse();
   files.set("index.html", page(name, "/", site.description, `<h1>${escape(name)}</h1>${text(site.description)}
 <section id="coming"><h2>${say("Coming sessions", "これからの回")}</h2><ul class="sessions">${coming.map(row).join("")}</ul><p${coming.length ? " hidden" : ""}>${say("No session is planned yet.", "予定されている回はありません。")}</p></section>
 ${ask}<section id="past"${past.length ? "" : " hidden"}><h2>${say("Past sessions", "これまでの回")}</h2><ul class="sessions past">${past.map(row).join("")}</ul></section>`));
   for (const { kept: { facts: f, notes }, description } of all) {
     const rows = [[say("Level", "対象レベル"), f.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))], [say("Languages", "言語"), f.languages?.map((l) => languageName(l, lang)).join(say(", ", "、"))], [say("Bring", "持ち物"), f.requires?.length ? f.requires.map(escape).join(say(", ", "、")) : f.requires && say("Nothing", "なし")], [say("Covered", "扱った話題"), f.covered_topics && names(f.covered_topics)]].filter(([, v]) => v);
-    files.set(`sessions/${f.event_id}.html`, page(`${f.title} · ${name}`, `/sessions/${f.event_id}.html`, description || f.title!, `<h1>${escape(f.title)}</h1><p><time datetime="${escape(f.starts_at)}" data-end="${escape(f.ends_at)}">${escape(f.starts_at)}</time></p>
+    files.set(`sessions/${f.event_id}.html`, page(`${f.title} · ${name}`, `/sessions/${f.event_id}.html`, description || f.title!, `<h1>${escape(f.title)}</h1>${sessionImage(f.cover_url)}<p><time datetime="${escape(f.starts_at)}" data-end="${escape(f.ends_at)}">${escape(f.starts_at)}</time></p>
 ${f.apply_url ? `<p data-until="${escape(f.deadline)}"><a class="button" href="${escape(f.apply_url)}" target="_blank" rel="noopener">${say("Apply", "申し込む")}</a> <small>${escape(new URL(f.apply_url).host)}</small></p>` : ""}
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${text(description)}
-${notes?.summary ? `<section data-from="${escape(f.ends_at)}"><h2>${say("What we did", "この回の内容")}</h2><p>${escape(notes.summary)}</p></section>` : ""}${ask}`));
+${notes?.summary ? `<section data-from="${escape(f.ends_at)}"><h2>${say("What we did", "この回の内容")}</h2><p>${escape(notes.summary)}</p></section>` : ""}${ask}`, f.cover_url));
   }
   return files;
 }

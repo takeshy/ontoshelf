@@ -3,7 +3,7 @@ import { languageName, levelName } from "../../shared/lang.ts";
 import { judgeApplication, onlyFull, refusal } from "../../shared/judge.ts";
 import type { EventFacts } from "../../shared/types.ts";
 import { whenAnswered } from "../../shared/web/assistant.ts";
-import { el, lang, say, when } from "../../shared/web/common.ts";
+import { coverImage, el, lang, say, when } from "../../shared/web/common.ts";
 import { applyInWindow, type Outcome } from "./apply-window.ts";
 import { askTogether, MOST_ASKED } from "./handover.ts";
 import { open, visitPath } from "./visit.ts";
@@ -68,7 +68,7 @@ export function offerInChat(candidates: Offer[], ask?: (ids: string[]) => void) 
     const one = (offer: Offer) => {
       const { group, facts } = offer, remove = ask && kept.length > 1 ? remover(group.name, () => { kept = kept.filter((k) => k !== offer); draw(); }) : "";
       return facts
-        ? el("section", {}, remove, el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }, asking(group)))
+        ? el("section", {}, remove, coverImage(facts.cover_url), el("p", {}, el("strong", {}, facts.title || facts.event_id), el("br"), `${group.name} · ${when(facts.starts_at)}`, el("br"), el("small", {}, about(facts))), ...choices({ group, facts }, asking(group)))
         : el("section", {}, remove, el("p", {}, el("strong", {}, group.name), el("br"), say("The next session is not planned yet.", "次の回は、まだ決まっていません。")),
           el("div", { className: "actions" }, el("button", { type: "button", className: "secondary", onclick: () => void open(visitPath(group.id)) }, say("Details", "詳しく")), asking(group) || ""));
     };

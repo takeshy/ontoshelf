@@ -5,6 +5,7 @@ import { HttpError } from "../../../shared/server/http.ts";
 import type { Application, EventRecord, Group, Mail, Minutes, User } from "../../../shared/server/records.ts";
 import { userId } from "../../../shared/server/auth.ts";
 import { newId } from "../../../shared/server/ids.ts";
+import { readCover } from "./files.ts";
 import { letter, type Occasion } from "./mail.ts";
 import { placeTopics } from "./openai.ts";
 import type { Service } from "./service.ts";
@@ -40,7 +41,7 @@ export function languageCodes(value: unknown): string[] {
 }
 
 type EventInput = Omit<EventRecord, "id" | "group" | "registered" | "waiting" | "speakers" | "removed" | "recordings" | "starts_ms" | "ends_ms" | "covered_topics">;
-function readEvent(service: Service, input: Record<string, unknown>): EventInput {
+async function readEvent(service: Service, group: Group, input: Record<string, unknown>): Promise<EventInput> {
   const title = plainLine(input.title, TITLE_MAX);
   if (!title) throw new HttpError(400, "Give the session a title.", "回の題名を入力してください。");
   if (!isMoment(input.starts_at) || !isMoment(input.ends_at)) throw new HttpError(400, "Give the start and end with a time zone.", "開始と終了の日時を入力してください。");
@@ -60,6 +61,7 @@ function readEvent(service: Service, input: Record<string, unknown>): EventInput
   if (invited.length > presenters) throw new HttpError(400, "There are more presenters than places for them.", "発表者のメールアドレスが、発表者の人数より多くなっています。");
   const share = (input.share && typeof input.share === "object" ? input.share : {}) as Record<string, unknown>;
   return {
+    ...(input.cover !== undefined ? { cover: await readCover(service, group, input.cover) } : {}),
     title, description: prose(input.description, 10_000), starts_at: input.starts_at, ends_at: input.ends_at,
     ...(given(input.capacity) ? { capacity: input.capacity as number } : {}),
     ...(given(input.deadline) ? { deadline: input.deadline as string } : {}),
@@ -94,7 +96,7 @@ export class Events {
   private timed(event: EventRecord): EventRecord { return { ...event, starts_ms: Date.parse(event.starts_at), ends_ms: Date.parse(event.ends_at) }; }
 
   async create(group: Group, input: Record<string, unknown>, id = newId("s"), lang: "en" | "ja" = "en"): Promise<EventRecord> {
-    const event = this.timed({ ...readEvent(this.service, input), id, group: group.id, registered: 0, recordings: [], starts_ms: 0, ends_ms: 0 });
+    const event = this.timed({ ...await readEvent(this.service, group, input), id, group: group.id, registered: 0, recordings: [], starts_ms: 0, ends_ms: 0 });
     if (!this.service.subjectsOf(group, event).length || !this.service.languagesOf(group, event).length) throw new HttpError(400, "Give the gathering or the session at least one subject and one language.", "コミュニティか回に、分野と言語を1つ以上入れてください。");
     await this.service.store.put("event", id, event);
     await this.invite(group, event, [], lang);
@@ -133,7 +135,7 @@ export class Events {
   }
 
   async update(group: Group, id: string, input: Record<string, unknown>, lang: "en" | "ja" = "en"): Promise<EventRecord> {
-    const read = readEvent(this.service, input);
+    const read = await readEvent(this.service, group, input);
     let before: EventRecord | undefined;
     const event = await this.change(group, id, (current) => {
       before = current;
@@ -141,7 +143,7 @@ export class Events {
       const { id: _, group: owner, registered, waiting, speakers, removed, recordings, covered_topics, minutesError } = current;
       const places = holders({ ...current, invited: read.invited }).size;
       if (places > (read.presenters || 0)) throw new HttpError(409, `${places} presenters are already named or have applied, so there cannot be fewer places.`, `発表者がすでに${places}人いるので、発表者の人数をそれより少なくできません。`);
-      return { ...read, ...(speakers ? { speakers } : {}), ...(removed ? { removed } : {}), id, group: owner, registered, ...(waiting ? { waiting } : {}), recordings, ...(covered_topics ? { covered_topics } : {}), ...(minutesError ? { minutesError } : {}), starts_ms: 0, ends_ms: 0 };
+      return { ...(current.cover !== undefined ? { cover: current.cover } : {}), ...read, ...(speakers ? { speakers } : {}), ...(removed ? { removed } : {}), id, group: owner, registered, ...(waiting ? { waiting } : {}), recordings, ...(covered_topics ? { covered_topics } : {}), ...(minutesError ? { minutesError } : {}), starts_ms: 0, ends_ms: 0 };
     });
     if (before!.starts_ms !== event.starts_ms || before!.ends_ms !== event.ends_ms) await this.tellAll(group, event, "changed");
     await this.invite(group, event, before!.invited || [], lang);

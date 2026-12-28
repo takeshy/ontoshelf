@@ -284,7 +284,7 @@ ${user && !user.demo ? `<p>${ja ? "いまのログインは、デモ用に切り
       if (stored) {
         const { file, body } = await this.files.read(group, stored[1]);
         // Only images open in the page. Anything else is saved to disk, and nothing here can run as a page of this site.
-        send(res, 200, file.type, body, { "Cache-Control": "public, max-age=86400", "Content-Security-Policy": "default-src 'none'; sandbox", ...(file.type.startsWith("image/") ? {} : { "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}` }) });
+        send(res, 200, file.type, body, { "Cache-Control": "public, max-age=86400", "Content-Security-Policy": "default-src 'none'; sandbox", ...(file.type.startsWith("image/") ? { "Access-Control-Allow-Origin": "*" } : { "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}` }) });
         return true;
       }
       const people = /^\/api\/events\/([a-z0-9-]+)\/people$/.exec(at);

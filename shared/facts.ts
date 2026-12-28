@@ -61,6 +61,13 @@ export function readFacts(value: unknown, origin?: string): EventFacts | null {
   const facts: EventFacts = { event_id: raw.event_id };
   const add = <K extends keyof EventFacts>(key: K, item: EventFacts[K] | undefined) => { if (item !== undefined) facts[key] = item; };
   add("title", plainLine(raw.title, TITLE_MAX));
+  // Only the gathering's public image paths, with no credentials, query or fragment.
+  if (source && typeof raw.cover_url === "string") {
+    const base = new URL(source).origin;
+    if (raw.cover_url.startsWith(base) && /^\/(?:files\/f[a-z0-9]+\/cover|assets\/covers\/[a-z0-9_-]{1,80})\.(?:jpe?g|png|webp|gif)$/i.test(raw.cover_url.slice(base.length))) {
+      facts.cover_url = raw.cover_url;
+    }
+  }
   add("starts_at", isMoment(raw.starts_at) ? raw.starts_at : undefined);
   add("ends_at", isMoment(raw.ends_at) ? raw.ends_at : undefined);
   add("capacity", isCount(raw.capacity) ? raw.capacity : undefined);

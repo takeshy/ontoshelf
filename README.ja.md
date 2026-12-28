@@ -47,7 +47,7 @@
 <img src="shared/web/static/screens/draft-ja.webp" width="520" alt="録音から作成された議事録の下書きを編集・確定する画面">
 
 ### 5. コミュニティごとに自分のサイトとアシスタントを持つ
-主催は [wysimark-lite](https://www.npmjs.com/package/wysimark-lite) を使い、見たまま編集と生Markdownを切り替えながらコミュニティや回の説明を書けます（画像・ファイル添付は1件5MBまで、生HTMLは実行されません）。各サイトには専用のAIアシスタントが付き、日時・残席・過去の話題に答えます。
+主催は [wysimark-lite](https://www.npmjs.com/package/wysimark-lite) を使い、見たまま編集と生Markdownを切り替えながらコミュニティや回の説明を書けます（画像・ファイル添付は1件5MBまで、生HTMLは実行されません）。回ごとにアイキャッチ画像を設定すると、募集ページや一覧、リンクの共有時のプレビューに表示されます。各サイトには専用のAIアシスタントが付き、日時・残席・過去の話題に答えます。
 
 <img src="board/web/static/lp/site-ja.webp" width="600" alt="コミュニティ専用のサイト。主催の説明と専用のAIアシスタントが並んでいる">
 

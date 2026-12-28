@@ -49,3 +49,60 @@ export function markdownEditor(value: string, { files, placeholder = "" }: { fil
   })().catch(() => { /* the plain field stays */ });
   return { box, get, set: (text) => { if (editor) editor.setMarkdown(text); else plain.value = text; } };
 }
+
+/** Preview the exact crop. Upload it only on save, without the original name or photo metadata. */
+export function coverEditor(initial?: string | null) {
+  let value = initial, pending: File | undefined;
+  const preview = el("span", { className: "cover-preview" }), problem = el("small", { role: "alert" });
+  const picker = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/gif", hidden: true });
+  const choose = el("button", { type: "button", className: "secondary", onclick: () => picker.click() });
+  const remove = el("button", { type: "button", className: "link", onclick: () => {
+    pending = undefined;
+    value = null;
+    problem.textContent = "";
+    show();
+  } }, say("Remove image", "画像を外す"));
+  function show(image?: HTMLElement) {
+    preview.replaceChildren(...(image ? [image] : value ? [el("img", { src: value, alt: "" })] : []));
+    remove.hidden = !preview.childElementCount;
+    choose.textContent = remove.hidden ? say("Choose image", "画像を選択") : say("Change image", "画像を変更");
+  }
+  show();
+  picker.addEventListener("change", async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    picker.value = "";
+    problem.textContent = "";
+    if (file.size > 5 * 1024 * 1024) { problem.textContent = say("Choose an image up to 5 MB.", "5MB以内の画像を選んでください。"); return; }
+    choose.disabled = remove.disabled = true;
+    try {
+      if (!picker.accept.split(",").includes(file.type)) throw new Error();
+      const image = await createImageBitmap(file);
+      const width = Math.min(1200, image.width, Math.round(image.height * 16 / 9));
+      const canvas = el("canvas", { width, height: Math.round(width * 9 / 16) }), context = canvas.getContext("2d")!;
+      const scale = Math.max(width / image.width, canvas.height / image.height);
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, width, canvas.height);
+      context.drawImage(image, (width - image.width * scale) / 2, (canvas.height - image.height * scale) / 2, image.width * scale, image.height * scale);
+      image.close();
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+      if (!blob) throw new Error();
+      pending = new File([blob], "cover.jpg", { type: blob.type });
+      show(canvas);
+    } catch {
+      problem.textContent = say("Could not read this image. Try a JPEG, PNG, WebP or GIF.", "画像を読み込めません。JPEG・PNG・WebP・GIFを選んでください。");
+    } finally { choose.disabled = remove.disabled = false; }
+  });
+  const save = async () => {
+    if (choose.disabled) throw new Error(say("Wait for the preview before saving.", "プレビューが出てから保存してください。"));
+    if (pending) {
+      choose.disabled = remove.disabled = true;
+      try {
+        value = (await send(pending)).url;
+        pending = undefined;
+      } finally { choose.disabled = remove.disabled = false; }
+    }
+    return value === initial ? undefined : value;
+  };
+  return { box: el("span", { className: "cover-picker" }, preview, choose, remove, picker, problem), save };
+}

@@ -4,7 +4,7 @@ import type { Conditions } from "../../shared/types.ts";
 import type { SearchResult } from "./search.ts";
 import { ASKED, SAMPLES } from "./agentic.ts";
 import { toneOf } from "../../shared/tone.ts";
-import { assistant, BRAND, clock, day, escape, langLink, pick, shell, simplePage, type Lang } from "../../shared/server/pages.ts";
+import { assistant, BRAND, clock, day, escape, langLink, pick, sessionImage, shell, simplePage, type Lang } from "../../shared/server/pages.ts";
 
 /** What the visitor searched for, as the page that asks takes it. Without a search there is nothing to hand over. */
 function searched({ words, language, result: { subject, groups } }: Finder): Conditions {
@@ -26,7 +26,7 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
     if (!event) return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${fits}${ask(group, name)}</div></li>`;
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${fits}${ask(group, name)}</div></li>`;
+    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${sessionImage(event.cover_url, visitPath(group, event.event_id))}${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${fits}${ask(group, name)}</div></li>`;
   };
   const some = groups.slice(0, MOST_ASKED).map((g) => g.group);
   const heading = !words ? say("Sessions you can join", "参加できるコミュニティ") : say(`Results for “${words}”`, `「${words}」の検索結果`);

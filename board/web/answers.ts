@@ -1,7 +1,7 @@
 import type { Details } from "../../shared/web/details.ts";
 import type { Subjects } from "../../shared/vocab.ts";
 import { whenAnswered } from "../../shared/web/assistant.ts";
-import { el, lang, say, when } from "../../shared/web/common.ts";
+import { coverImage, el, lang, say, when } from "../../shared/web/common.ts";
 import { visitPath } from "./visit.ts";
 
 export interface Answered { group: { id: string; name: string }; details?: Details }
@@ -30,7 +30,7 @@ export function showInChat(answers: Answered[], subjects: Subjects) {
       details?.sessions.length ? "" : el("p", {}, details ? say("No such session.", "当てはまる回はありません。") : say("No answer. You can open its site.", "答えはありませんでした。サイトを開いて見られます。")),
       ...(details?.sessions || []).map((f) => {
         const { summary, talks } = details!.notes[f.event_id] || {};
-        return el("div", { className: "answer" },
+        return el("div", { className: "answer" }, coverImage(f.cover_url),
           el("p", {}, el("a", { href: visitPath(group.id, f.source) }, f.title || f.event_id), ` · ${when(f.starts_at)}`),
           f.covered_topics?.length ? el("p", {}, `${say("Covered: ", "扱った話題: ")}${f.covered_topics.map((id) => subjects.label(id, lang)).join(say(", ", "、"))}`) : "",
           f.capacity === undefined || over(f) ? "" : el("p", {}, say(`${f.registered || 0} of ${f.capacity} seats taken`, `${f.capacity}席のうち${f.registered || 0}席が申し込み済み`)),

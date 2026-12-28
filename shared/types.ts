@@ -9,6 +9,8 @@ export type Format = (typeof FORMATS)[number];
 export interface EventFacts {
   event_id: string;
   title?: string;
+  /** Public image on the same site as the session. */
+  cover_url?: string;
   starts_at?: string;
   ends_at?: string;
   capacity?: number;

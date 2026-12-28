@@ -21,6 +21,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props =
   return node;
 }
 
+export const coverImage = (src?: string) => src ? el("img", {
+  className: "cover-small", alt: "", loading: "lazy", crossOrigin: "anonymous", referrerPolicy: "no-referrer", src,
+}) : "";
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;

@@ -27,7 +27,7 @@ async function one(id: string): Promise<EventFacts | string> {
 /** Nobody knows whether a visitor who is not signed in applied before. */
 const duplicateOf = async (id: string) => { const m = await who; return m.user ? !!m.applied?.includes(id) : undefined; };
 
-const forModel = (facts: EventFacts, subjects: Subjects) => ({
+const forModel = ({ cover_url: _, ...facts }: EventFacts, subjects: Subjects) => ({
   ...facts, when: when(facts.starts_at, facts.ends_at), ...(facts.deadline ? { apply_by: when(facts.deadline) } : {}),
   ...(facts.capacity === undefined ? {} : { seats_left: Math.max(0, facts.capacity - (facts.registered || 0)) }),
   subjects: facts.subjects?.map((s) => subjects.label(s, lang)), covered_topics: facts.covered_topics?.map((s) => subjects.label(s, lang)),

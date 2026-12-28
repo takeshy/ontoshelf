@@ -24,7 +24,7 @@ try {
   await serve(["demo"], { ORIGIN: origin });
   const page = await (await fetch(`${origin}/`)).text(), feed = await (await fetch(`${origin}/ontoshelf.json`)).json();
   must(page.includes("TypeScript Circle") && feed.sessions.length, "npx ontogather demo shows the made-up gathering");
-  for (const file of ["/assets/group.js", "/assets/styles.css", "/runtime/action-bridge.js", "/agent-manifest.json", "/bridge/bridge-actions.js", "/assets/vision/0.10.14/vision_wasm_internal.wasm", "/assets/vision/0.10.14/selfie_segmenter.tflite", "/assets/backgrounds/shelf.jpg"]) must((await fetch(origin + file)).ok, file);
+  for (const file of ["/assets/group.js", "/assets/styles.css", "/runtime/action-bridge.js", "/agent-manifest.json", "/bridge/bridge-actions.js", "/assets/vision/0.10.14/vision_wasm_internal.wasm", "/assets/vision/0.10.14/selfie_segmenter.tflite", "/assets/backgrounds/shelf.jpg", "/assets/covers/ts-circle-4.webp"]) must((await fetch(origin + file)).ok, file);
   await stop();
   run("npx --no-install ontogather init"); run("npx --no-install ontogather livekit");
   const env = await readFile(path.join(folder, "livekit/.env"), "utf8");

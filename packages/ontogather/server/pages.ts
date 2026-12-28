@@ -2,7 +2,7 @@ import { markdown, plainText } from "./markdown.ts";
 import type { EventRecord, Group } from "../../../shared/server/records.ts";
 import { isFull } from "../../../shared/facts.ts";
 import { formatName, inLang, languageName, levelName } from "../../../shared/lang.ts";
-import { assistant, clock, data, day, escape, langLink, manualLink, pick, shell, type Lang } from "../../../shared/server/pages.ts";
+import { assistant, clock, data, day, escape, langLink, manualLink, pick, sessionImage, shell, type Lang } from "../../../shared/server/pages.ts";
 import { toneOf } from "../../../shared/tone.ts";
 import type { EventFacts } from "../../../shared/types.ts";
 import type { Subjects } from "../../../shared/vocab.ts";
@@ -34,7 +34,7 @@ const prose = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${escape(p).
 function eventRow(facts: EventFacts, { subjects, lang, group }: GroupView, over = false) {
   const say = pick(lang), left = over || facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const more = facts.covered_topics ? `${say("Covered", "扱った話題")}: ${facts.covered_topics.map((t) => escape(subjects.label(t, lang))).join(say(", ", "、"))}` : over ? "" : facts.level?.map((l) => levelName(l, lang)).join(say(", ", "、"));
-  return `<li>${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && (over || !isFull(facts)) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
+  return `<li>${sessionImage(facts.cover_url, `/events/${facts.event_id}`)}${day(facts.starts_at!, lang, group.timeZone)}<div><h3><a href="/events/${escape(facts.event_id)}">${escape(facts.title)}</a></h3><p>${clock(facts.starts_at!, facts.ends_at!)}${more ? ` · ${more}` : ""}</p></div>${left === undefined && (over || !isFull(facts)) ? "" : left ? `<span class="seats">${say(`${left} ${left === 1 ? "seat" : "seats"} left`, `残り${left}席`)}</span>` : `<span class="seats full">${say("Full", "満席")}</span>`}</li>`;
 }
 
 /** `ask`: the page of the board where anyone can ask this gathering, once the board lists it. */
@@ -73,7 +73,7 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
   const left = facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const ld = {
     "@context": "https://schema.org", "@type": "Event", name: event.title, url, startDate: event.starts_at, endDate: event.ends_at,
-    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled",
+    image: facts.cover_url, eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "VirtualLocation", url }, organizer: { "@type": "Organization", name: group.name, url: `${origin}/` },
     ...(facts.languages ? { inLanguage: facts.languages } : {}),
     ...(facts.subjects ? { about: facts.subjects.map((s) => ({ "@type": "Thing", name: subjects.label(s) })) } : {}),
@@ -81,11 +81,11 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
     isAccessibleForFree: true,
   };
   return shell({
-    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url, origin,
+    lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url, origin, image: facts.cover_url,
     page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board, event: facts, over: event.ends_ms <= now },
     head: `<script type="application/ld+json">${data(ld)}</script>`,
     body: `${groupBar(group, lang)}
-<main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a></p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1></div>
+<main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a></p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1>${sessionImage(facts.cover_url)}</div>
 <div class="split one"><div>
 <div id="apply"></div>
 ${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(event.description)}</div></section>` : ""}
