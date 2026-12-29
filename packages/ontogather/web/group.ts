@@ -140,7 +140,9 @@ export function registerActions(actions: Actions) {
     name: "get_event_facts", effect: "read", availability: "local-only", inputSchema: FACTS_INPUT,
     description: "Read the registered facts of this gathering's sessions: id, title, time, seats (or only whether it is full), deadline, level, things to bring, subjects, language, format, covered topics and source link. A missing field was not registered. Changes nothing.",
     execute: async (input: FactsInput) => {
-      const [answer, subjects] = await Promise.all([read(input), vocabulary]);
+      // A bare lookup is about this page. Explicit searches still span the gathering.
+      const query = page.event && !input.event_id && !input.topic && input.past === undefined ? { event_id: page.event.event_id } : input;
+      const [answer, subjects] = await Promise.all([read(query), vocabulary]);
       return { ...answer, sessions: answer.sessions?.map((f) => forModel(f, subjects)) };
     },
   });
@@ -327,6 +329,14 @@ if (typeof document !== "undefined") {
     for (const link of document.querySelectorAll<HTMLAnchorElement>("a[href^='/manage']")) link.target = "_blank";
   }
   void showAccount(); void showApply(); void showMinutes();
-  // Only the group's own page has the assistant. A session's page has the way to apply instead.
-  if (document.getElementById("assistant")) void mount({ base: `${location.origin}/`, review: reviewApplication, onDevice: { can: say("It can look up sessions, check whether you can join, and start an application.", "できるのは、回を調べること、参加できるか確かめること、申し込みを始めることです。"), chat: (fill) => onDeviceGroup(fill, vocabulary, getFacts, async () => (await who).applied || []) }, greeting: say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`) });
+  if (document.getElementById("assistant")) void mount({
+    base: `${location.origin}/`, review: reviewApplication,
+    greeting: page.event ? say("What would you like to know about this session?", "この回について、何を知りたいですか？")
+      : say(`Ask me about the sessions of ${page.group.name}.`, `${page.group.name}の回について聞いてください。`),
+    context: page.event && `The visitor is viewing event_id "${page.event.event_id}". Use this id for questions and applications unless they specify another session. On this page website_get_event_facts with no fields reads this session. Use past=false to list all coming sessions.`,
+    onDevice: {
+      can: say("It can look up sessions, check whether you can join, and start an application.", "できるのは、回を調べること、参加できるか確かめること、申し込みを始めることです。"),
+      chat: (fill) => onDeviceGroup(fill, vocabulary, getFacts, async () => (await who).applied || [], page.event),
+    },
+  });
 }

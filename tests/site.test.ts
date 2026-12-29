@@ -493,12 +493,13 @@ test("a new group's address: the reason says whether it is taken or badly writte
   }
 });
 
-test("the assistant is on the group's page, not on a session's page", async () => {
+test("the group's assistant also appears alongside the session application", async () => {
   const event = (await run.call(`${TS}/ontoshelf.json`)).json.sessions[0].source;
   assert.ok((await run.call(`${TS}/`, { accept: "text/html" })).text.includes('id="agent-app"'));
   const page = await run.call(event, { accept: "text/html" });
   assert.equal(page.status, 200);
-  assert.ok(page.text.includes('id="apply"') && !page.text.includes('id="agent-app"'));
+  assert.ok(page.text.includes('id="apply"') && page.text.includes('id="agent-app"'));
+  assert.ok(page.text.includes('href="#assistant"'));
 });
 
 test("the demo link signs in a visitor of its own, who can use every group", async () => {
@@ -655,6 +656,9 @@ test("a site without a chat points to the board's page, and its assistant still 
   assert.ok((await page()).includes('id="assistant"'));
   await run.service.saveGroup({ ...group, noChat: true }); await run.service.tellBoard();
   const without = await page(); assert.ok(!without.includes('id="agent-app"')); assert.ok(without.includes(link));
+  const event = (await run.call(`${TS}/ontoshelf.json`)).json.sessions[0].source;
+  const detail = (await run.call(event, { accept: "text/html" })).text;
+  assert.ok(detail.includes('id="apply"') && !detail.includes('id="agent-app"') && !detail.includes('href="#assistant"'));
   assert.equal((await run.call(`${TS}/agent-manifest.json`)).status, 200); assert.equal((await run.call(link, { accept: "text/html" })).status, 200);
   await run.service.saveGroup({ ...group, noChat: true, listed: false }); await run.service.tellBoard();
   assert.ok(!(await page()).includes("ask-away"));

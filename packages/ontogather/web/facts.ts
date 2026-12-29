@@ -8,7 +8,7 @@ export const FACTS_INPUT = {
   properties: {
     event_id: { type: "string", maxLength: 64, description: "One session's id." },
     topic: { type: "string", maxLength: 80, description: "Find the sessions that covered this topic, or will. In the asker's own words." },
-    past: { type: "boolean", description: "true for past sessions, the latest first. Without it, the coming ones." },
+    past: { type: "boolean", description: "true for past sessions, the latest first. false for coming sessions. Omit for a specific session." },
   },
 };
 export function getFacts(input: FactsInput): Promise<FactsAnswer> {

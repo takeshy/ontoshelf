@@ -10,6 +10,12 @@ sources:
   - id: replylanguage
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/reply-language.ts"
     title: "shared/web/reply-language.ts"
+  - id: group
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts"
+    title: "packages/ontogather/web/group.ts"
+  - id: grouppages
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/pages.ts"
+    title: "packages/ontogather/server/pages.ts"
   - id: ondevice
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts"
     title: "shared/web/on-device.ts"
@@ -43,7 +49,7 @@ sources:
   - id: chatja
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/chat-ja.ts"
     title: "shared/web/chat-ja.ts"
-generated: { by: "Codex", at: "2026-12-29T09:43:06Z" }
+generated: { by: "Codex", at: "2026-12-29T11:06:51Z" }
 ---
 
 # アシスタント（ブラウザ内のエージェント）
@@ -52,7 +58,9 @@ generated: { by: "Codex", at: "2026-12-29T09:43:06Z" }
 
 ## 載っているページ
 
-掲示板のトップ（案内役）、質問のページ（質問役）、コミュニティのトップ（その会のアシスタント）の3種類。回のページにはなく、代わりに申し込みの操作がある。
+掲示板のトップには案内役、質問のページには質問役がいる。主催がチャットを有効にすると、コミュニティのトップと各回のページに、そのコミュニティのアシスタントが出る。回のページの申し込み欄は、チャットを無効にしても使える。[^grouppages]
+
+回のページで「空席は？」と聞くと、表示中の回について調べる。ほかの回を指定したり、話題から回を探したりすることもできる。申し込みには、これまでどおり本人の確認が必要。[^group]
 
 サーバーはエージェントを動かさず、定義だけを公開する。`agent-manifest.json` と `<名前>.network.json` に、指示文、使える道具、聞いてよい相手を書く。[^agentic] 道具の一覧は[エージェントの操作](../interfaces/agent-actions.md)。
 
@@ -103,6 +111,8 @@ TypeScriptは使える道具、引数、宛先、定型文を検査する。問�
 
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)
 [^replylanguage]: [shared/web/reply-language.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/reply-language.ts)
+[^group]: [packages/ontogather/web/group.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/web/group.ts)
+[^grouppages]: [packages/ontogather/server/pages.ts](https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/pages.ts)
 [^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^steps]: [shared/web/steps.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steps.ts)
 [^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)

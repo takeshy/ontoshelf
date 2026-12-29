@@ -76,7 +76,7 @@ function verdict(v: Verdict): string {
 const refused = (text: string) => { const why = /Not possible: ([^"\\]+)/.exec(text)?.[1]; return why && plain(why.trim()); };
 
 /** Takes the model's place on a group's site: one form to read, one of the page's actions, one answer in fixed words. */
-export function onDeviceGroup(fill: Fill, vocabulary: Promise<Subjects>, facts: (input: FactsInput) => Promise<FactsAnswer>, applied: () => Promise<string[]> = async () => []) {
+export function onDeviceGroup(fill: Fill, vocabulary: Promise<Subjects>, facts: (input: FactsInput) => Promise<FactsAnswer>, applied: () => Promise<string[]> = async () => [], viewed?: EventFacts) {
   /** The session the talk is about. */
   let current: string | undefined;
   return async (request: ChatRequest) => {
@@ -111,25 +111,32 @@ export function onDeviceGroup(fill: Fill, vocabulary: Promise<Subjects>, facts: 
     const subjects = await vocabulary, said = typeof form.topic === "string" ? form.topic.trim().slice(0, 80) : "";
     const topic = said ? await subjectOf(said, subjects, fill, lang, request.signal) : undefined;
     if (wants === "which_session_covered_a_topic" && topic) return send({ topic });
-    const past = wants === "what_happened_in_it" || which === "last";
-    if (wants === "dates_or_details" && !number && (topic || !which)) return send(topic ? { topic } : {});
+    // The open session can fall outside both short lists. Only an explicit reference overrides it.
+    let session = !number && (!which || (which === "same_as_before" && (!current || current === viewed?.event_id))) ? viewed : undefined;
+    if (wants === "dates_or_details" && !number && (topic || (!session && !which))) return send(topic ? { topic } : {});
     if (wants === "cancel_application") {
       // Each one is read on its own: the list of coming sessions stops after a few.
-      const mine = (await Promise.all((await applied()).slice(-20).map((event_id) => facts({ event_id })))).flatMap((a) => a.sessions || []), open = mine.filter((s) => Date.parse(s.starts_at || "") > Date.now());
+      const ids = (await applied()).filter((id) => !session || id === session.event_id);
+      const mine = (await Promise.all(ids.slice(-20).map((event_id) => facts({ event_id })))).flatMap((a) => a.sessions || []), open = mine.filter((s) => Date.parse(s.starts_at || "") > Date.now());
       return answered(open.length ? say(`You can cancel with the button on the session's page: ${open.map(link).join(", ")}`, `取り消しは、回のページのボタンからできます。申し込み済みの回: ${open.map(link).join("、")}`)
         : say("I see no application you can cancel. If you are not signed in, sign in and open the session's page.", "取り消せる申し込みが見つかりません。ログインしていないときは、ログインして回のページを開いてください。"));
     }
-    if (wants === "who_takes_part" && !number && !which) return send({});
-    const [coming, over] = await Promise.all([facts({}), facts({ past: true })]), sessions = [...(coming.sessions || []), ...(over.sessions || [])];
-    // The list also contains sessions in progress. "Next" means one that has yet to start.
-    const first = !past && which === "next" ? coming.sessions?.find((s) => Date.parse(s.starts_at || "") > Date.parse(coming.today)) : (past ? over : coming).sessions?.[0];
-    const id = number ? numbered(sessions, number)?.event_id : (which === "same_as_before" || !which) && current && sessions.some((s) => s.event_id === current) ? current : first?.event_id;
-    if (!id) return answered(NONE);
+    if (wants === "who_takes_part" && !session && !number && !which) return send({});
+    if (!session) {
+      const past = wants === "what_happened_in_it" || which === "last";
+      const [coming, over] = await Promise.all([facts({}), facts({ past: true })]), sessions = [...(coming.sessions || []), ...(over.sessions || [])];
+      // The list also contains sessions in progress. "Next" means one that has yet to start.
+      const first = !past && which === "next" ? coming.sessions?.find((s) => Date.parse(s.starts_at || "") > Date.parse(coming.today)) : (past ? over : coming).sessions?.[0];
+      const previous = which === "same_as_before" || !which ? sessions.find((s) => s.event_id === current) : undefined;
+      session = number ? numbered(sessions, number) : previous ?? first;
+    }
+    if (!session) return answered(NONE);
+    const id = session.event_id;
     current = id;
     if (wants !== "can_i_join") return send({ event_id: id });
     const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && !!v.trim()).slice(0, 5).map((v) => v.trim().slice(0, 60)) : []);
     // The rules know a thing to bring by its registered name.
-    const bring = sessions.find((s) => s.event_id === id)?.requires || [], fold = (t: string) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), things = (value: unknown) => bring.filter((item) => list(value).some((t) => fold(item).includes(fold(t)) || fold(t).includes(fold(item))));
+    const bring = session.requires || [], fold = (t: string) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), things = (value: unknown) => bring.filter((item) => list(value).some((t) => fold(item).includes(fold(t)) || fold(t).includes(fold(item))));
     const wish = { ...(topic && subjects.current(topic) ? { subject: topic } : {}), ...(one(form.level, LEVELS) ? { level: form.level as Level } : {}), ...(one(form.held_in, SPOKEN) ? { language: form.held_in as string } : {}), ...(things(form.has).length ? { has: things(form.has) } : {}), ...(things(form.lacks).length ? { lacks: things(form.lacks) } : {}) };
     return send({ event_id: id, ...wish }, Object.keys(wish).length > 0);
   };

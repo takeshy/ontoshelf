@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { plainText } from "../packages/ontogather/server/markdown.ts";
+import { boardPath } from "../board/web/handover.ts";
 import { BOARD, start, type Running } from "./helpers.ts";
 
 let run: Running;
@@ -170,6 +171,17 @@ test("the page that asks takes listed groups only, four at most", async () => {
   assert.deepEqual(asks.map((t: any) => t.allow.from_downstream.sly_data), [{ event_details: "details_1" }, { event_details: "details_2" }]);
   assert.ok(!network.text.includes("type-night"));
   assert.deepEqual((await run.call("/agent-manifest.json")).json.allowed_peers, []);
+});
+
+test("returning from Details keeps search filters and can target the selected group on either page", async () => {
+  for (const path of ["/", "/?q=TypeScript&in=en", "/?q=%E5%9E%8B#found", "/ask/ts-circle,type-night/"]) {
+    assert.equal(boardPath(path), path);
+    const page = await run.call(path, { accept: "text/html" });
+    assert.match(page.text, /id="group-ts-circle" data-group="ts-circle"/);
+  }
+  for (const path of [null, "https://other.example/", "//other.example", "/\\other.example", "/auth/login", "/visit/ts-circle/", "/ask/../"]) {
+    assert.equal(boardPath(path), undefined);
+  }
 });
 
 test("a listed group's site opens inside the board, and comes back there after a sign-in", async () => {

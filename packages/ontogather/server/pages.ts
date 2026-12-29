@@ -70,6 +70,10 @@ ${aside ?? assistant(lang, say(`Ask ${group.name}`, `${group.name}に聞く`), s
 
 export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts, now: number, summary?: string) {
   const { group, subjects, lang, origin } = view, say = pick(lang), url = `${origin}/events/${event.id}`;
+  const over = event.ends_ms <= now;
+  const chat = group.noChat ? "" : assistant(lang, say("Ask about this session", "この回について聞く"), over
+    ? say("Ask what was covered or whether minutes are available.", "扱った話題や、読める議事録があるかを質問できます。")
+    : say("Ask about seats, what to bring, or how to apply.", "残席や持ち物、申し込み方法を質問できます。"));
   const left = facts.capacity === undefined ? undefined : Math.max(0, facts.capacity - (facts.registered || 0));
   const ld = {
     "@context": "https://schema.org", "@type": "Event", name: event.title, url, startDate: event.starts_at, endDate: event.ends_at,
@@ -82,17 +86,18 @@ export function eventPage(view: GroupView, event: EventRecord, facts: EventFacts
   };
   return shell({
     lang, kind: "group", tone: toneOf(group.id), script: "group", title: `${event.title} · ${group.name}`, description: plainText(event.description), canonical: url, origin, image: facts.cover_url,
-    page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board, event: facts, over: event.ends_ms <= now },
+    page: { lang, group: { id: group.id, name: group.name }, recorded: view.recorded, board: view.board, event: facts, over },
     head: `<script type="application/ld+json">${data(ld)}</script>`,
     body: `${groupBar(group, lang)}
-<main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a></p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1>${sessionImage(facts.cover_url)}</div>
-<div class="split one"><div>
+<main class="wide"><div class="hero session-head"><p><a href="/">${say("All sessions", "回の一覧")}</a>${chat ? `<a class="jump-chat" href="#assistant">${say("Ask with AI", "AIで質問する")} ↓</a>` : ""}</p>${day(event.starts_at, lang, group.timeZone)}<h1>${escape(event.title)}</h1>${sessionImage(facts.cover_url)}</div>
+<div class="split${chat ? "" : " one"}"><div>
 <div id="apply"></div>
 ${event.description ? `<section class="organizer"><h2>${say("From the organizer", "主催の説明")}</h2><div class="text">${markdown(event.description)}</div></section>` : ""}
 <section id="minutes"${summary ? "" : " hidden"}><h2>${say("Minutes", "議事録")}</h2><div>${summary ? prose(summary) : ""}</div></section>
 <section id="talks" hidden><h2>${say("Presentations", "発表")}</h2><div></div></section>
 <section id="members" hidden><h2>${say("Who takes part", "参加者")}</h2><div></div></section>
-<section><h2>${say("Details", "詳細")}</h2><dl class="facts">${factRows(facts, subjects, lang, event.ends_ms <= now).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section></div>
+<section><h2>${say("Details", "詳細")}</h2><dl class="facts">${factRows(facts, subjects, lang, over).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section></div>
+${chat}
 </div></main>${footer(view)}`,
   });
 }

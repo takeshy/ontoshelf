@@ -6,7 +6,7 @@ import { canResume, profileModel, sameSetup } from "./ai-profiles.ts";
 import type { LocalModel } from "./local-llm.ts";
 import { chosen, development, filler, localModel, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
-import { forVisitor, setReplyLanguage } from "./reply-language.ts";
+import { configureVisitor, forVisitor } from "./reply-language.ts";
 import { steady } from "./steady.ts";
 import { preferLuna, viaResponses } from "./responses.ts";
 import { waitForPartnerWindows } from "./partner-window.ts";
@@ -103,7 +103,7 @@ function dialog(review: Review): Promise<boolean> {
 }
 export const confirmDialog = dialog;
 
-export async function mount(options: { base: string; greeting: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: OnDevice }) {
+export async function mount(options: { base: string; greeting: string; context?: string; review?: (action: string, args: Record<string, unknown>) => Promise<Review>; onDevice?: OnDevice }) {
   const status = document.getElementById("assistant-status")!;
   window.fetch = viaResponses(window.fetch.bind(window));
   try {
@@ -128,7 +128,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
     // Boot can finish a provider sign-in. Discard the previous model before accepting any messages.
     if (local && !sameSetup(active, profiles.loadTabByokSetup())) { location.reload(); return null; }
     waitForPartnerWindows(booted.engine);
-    setReplyLanguage(booted.engine.top.network, lang);
+    configureVisitor(booted.engine.top.network, lang, options.context);
     // The visitor and any peers use the same active setup throughout this page.
     const runtime = booted.engine, compile = runtime._compile.bind(runtime);
     const blocked = !onBoard && !computer?.inUse && !!runtime.byokKey && runtime.byokKey !== "demo"

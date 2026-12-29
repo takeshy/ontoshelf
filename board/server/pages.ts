@@ -24,9 +24,9 @@ function finder(lang: Lang, { words, language, held, result }: Finder) {
     language && `<li>✓ ${say("Language", "言語")}: ${escape(languageName(language, lang))}</li>`].filter(Boolean);
   const fits = reasons.length ? `<ul class="fits" aria-label="${say("Why it matches", "一致した条件")}">${reasons.join("")}</ul>` : "";
   const row = ({ group, name, event }: SearchResult["groups"][number]) => {
-    if (!event) return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${fits}${ask(group, name)}</div></li>`;
+    if (!event) return `<li id="group-${escape(group)}" data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}"><span></span><div><h3><a href="${escape(visitPath(group))}">${escape(name)}</a></h3><p>${say("The next session is not planned yet.", "次の回は、まだ決まっていません。")}</p>${fits}${ask(group, name)}</div></li>`;
     const more = [event.languages?.map((l) => languageName(l, lang)).join(say(", ", "、")), event.level?.map((l) => levelName(l, lang)).join(say(", ", "、"))].filter(Boolean).map((t) => escape(t!)).join(" · ");
-    return `<li data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${sessionImage(event.cover_url, visitPath(group, event.event_id))}${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${fits}${ask(group, name)}</div></li>`;
+    return `<li id="group-${escape(group)}" data-group="${escape(group)}" data-name="${escape(name)}" style="--tone:${toneOf(group)}">${sessionImage(event.cover_url, visitPath(group, event.event_id))}${day(event.starts_at!, lang, "UTC")}<div><h3><a href="${escape(visitPath(group, event.event_id))}">${escape(event.title || name)}</a></h3><p>${escape(name)}</p><p>${clock(event.starts_at!, event.ends_at!)}${more ? ` · ${more}` : ""}</p>${fits}${ask(group, name)}</div></li>`;
   };
   const some = groups.slice(0, MOST_ASKED).map((g) => g.group);
   const heading = !words ? say("Sessions you can join", "参加できるコミュニティ") : say(`Results for “${words}”`, `「${words}」の検索結果`);
@@ -76,7 +76,7 @@ export function askPage(lang: Lang, base: string, groups: AskedGroup[]) {
 <main class="wide"><div class="split"><div>
 <h1>${escape(title)}</h1>
 <section class="samples" aria-label="${say("Sample questions", "質問の例")}"><ul>${ASKED[lang].map((s) => `<li><button type="button" data-ask="${escape(s)}">${escape(s)}</button></li>`).join("")}</ul></section>
-<section id="results" aria-live="polite"><h2>${one ? say("Next session", "次の回") : say("Next sessions", "次の回")}</h2><div id="conditions"></div><div class="${one ? "" : "cards "}asked">${groups.map((g) => `<article class="card" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Checking…", "確かめています…")}</p><p><a href="${escape(visitPath(g.id))}">${say("Open this gathering's site", "このコミュニティのサイトを開く")}</a></p></article>`).join("")}</div></section></div>
+<section id="results" aria-live="polite"><h2>${one ? say("Next session", "次の回") : say("Next sessions", "次の回")}</h2><div id="conditions"></div><div class="${one ? "" : "cards "}asked">${groups.map((g) => `<article class="card" id="group-${escape(g.id)}" data-group="${escape(g.id)}" style="--tone:${toneOf(g.id)}"><h3>${escape(g.name)}</h3><p class="verdict">${say("Checking…", "確かめています…")}</p><p><a href="${escape(visitPath(g.id))}">${say("Open this gathering's site", "このコミュニティのサイトを開く")}</a></p></article>`).join("")}</div></section></div>
 ${assistant(lang, say("Your question", "質問する"), one ? say("The AI asks this gathering's own assistant, with your permission.", "あなたの許可を得て、AIがこのコミュニティのアシスタントに聞きます。") : say("The AI asks each gathering's own assistant. You allow each one.", "AIが、それぞれのコミュニティのアシスタントに聞きます。相手ごとに許可を確かめます。"))}
 </div></main>`,
   });

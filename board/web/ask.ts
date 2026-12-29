@@ -175,7 +175,11 @@ async function start() {
   showConditions();
   onOutcome(showResults);
   reading = Promise.all(groups.map(readListed));
-  void reading.then(() => showResults());
+  void reading.then(() => {
+    showResults();
+    // The browser followed the return anchor while the preceding cards were still placeholders.
+    document.querySelector(".asked .card:target")?.scrollIntoView({ block: "start" });
+  });
   await mount({
     base: page.base,
     onDevice: { can: say("It can ask these gatherings about past sessions and seats, and check their coming sessions against your conditions.", "できるのは、過去の回や参加の状況をたずねることと、これからの回が条件に合うかを確かめることです。"), chat: (fill) => onDeviceAsk(fill, ready.then(() => subjects)) },

@@ -71,6 +71,20 @@ test("on a group's site, each wish leads to one of the page's actions", async ()
   assert.match((await onDeviceGroup(async () => ({ ...blank, wants: "apply", number: 9 }), vocabulary, facts)(user("?"))).content, /no such session/);
 });
 
+test("session chat uses the open session even outside the short lists and respects explicit choices", async () => {
+  const ask = async (form: object, viewed = far) => asked(await onDeviceGroup(async () => ({ ...blank, ...form }), vocabulary, facts, undefined, viewed)(user("?")));
+  const here = { event_id: far.event_id };
+  assert.deepEqual(await ask({}), [["website_get_event_facts", here]]);
+  assert.deepEqual(await ask({ wants: "who_takes_part" }), [["website_get_participation", here]]);
+  assert.deepEqual(await ask({ wants: "can_i_join" }), [["website_check_application", here]]);
+  assert.deepEqual(await ask({ wants: "can_i_join", has: ["laptop"] }), [["website_check_match", { ...here, has: ["Laptop"] }]]);
+  assert.deepEqual(await ask({ wants: "apply", session: "same_as_before" }), [["website_apply_to_event", here]]);
+  assert.deepEqual(await ask({ wants: "what_happened_in_it" }, past[1]), [["website_get_minutes", { event_id: "g-1" }]]);
+  assert.deepEqual(await ask({ session: "next" }), [["website_get_event_facts", { event_id: "g-3" }]]);
+  assert.deepEqual(await ask({ number: 4 }), [["website_get_event_facts", { event_id: "g-4" }]]);
+  assert.deepEqual(await ask({ wants: "which_session_covered_a_topic", topic: "型ガード" }), [["website_get_event_facts", { topic: "type-guards" }]]);
+});
+
 test("the next session skips a meeting already in progress", async () => {
   const now = session(0, -0.05);
   const next = (future: typeof coming) => onDeviceGroup(async () => ({ ...blank, session: "next" }), vocabulary,

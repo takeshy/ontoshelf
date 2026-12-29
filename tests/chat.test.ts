@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { askFiles, topFiles } from "../board/server/agentic.ts";
 import { groupFiles } from "../packages/ontogather/server/agentic.ts";
 import { inJapanese, WORDS } from "../shared/web/chat-ja.ts";
-import { forVisitor, setReplyLanguage } from "../shared/web/reply-language.ts";
+import { configureVisitor, forVisitor } from "../shared/web/reply-language.ts";
 import type { ChatRequest } from "../shared/web/assistant.ts";
 
 const folder = new URL("../vendor/agentic/runtime/", import.meta.url);
@@ -36,9 +36,11 @@ test("the guide, question page and group use the page language even when the que
   for (const files of [topFiles("https://board.example"), askFiles([peer]), group]) {
     for (const [lang, question, language] of [["en", "日本語の回は？", "English"], ["ja", "Any sessions in English?", "Japanese"]] as const) {
       const network = new AgentNetwork(files.network.body, files.network.name), frontMan = network.findFrontMan();
-      setReplyLanguage(network, lang);
+      const context = files === group ? 'The visitor is viewing event_id "ts-9".' : undefined;
+      configureVisitor(network, lang, context);
       const llm = { chat({ messages }: ChatRequest) {
         assert.equal(messages[0].role, "system");
+        assert.equal(String(messages[0].content).includes('event_id "ts-9"'), !!context);
         assert.match(String(messages[0].content), new RegExp(`Reply in ${language}\\b`));
         assert.deepEqual(messages.at(-1), { role: "user", content: question });
         return { content: "OK", toolCalls: [] };

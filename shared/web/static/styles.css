@@ -37,7 +37,9 @@ main.wide { max-width: none; padding: 0; }
 .hero p { margin: 14px 0 0; }
 .session-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 28px; align-items: center; }
 .session-head h1 { font-size: clamp(30px, 4.6vw, 60px); }
-.session-head > p { grid-column: 1 / -1; margin: 0; }
+.session-head > p { grid-column: 1 / -1; margin: 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (width > 960px) { .jump-chat { display: none; } }
+.session-head + .split .assistant { scroll-margin-top: 16px; }
 .split { max-width: 1288px; margin: 0 auto; padding: 44px 24px 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 56px; align-items: start; }
 .split > :first-child > :first-child { margin-top: 0; } .split h1 { margin-bottom: 24px; }
 .top .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .split.one { grid-template-columns: minmax(0, 800px); }
@@ -379,6 +381,7 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 
 /* A group's site inside the board: a thin bar above, and the rest is the group's. */
 .visiting { overflow: hidden; } .visiting > :not(.visit) { visibility: hidden; }
+[data-group]:target { scroll-margin-top: 16px; }
 .visit { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--paper, #fff); }
 .visit-bar { display: flex; align-items: center; gap: 16px; padding: 7px 16px; font-size: 15px; line-height: 1.4; background: #15171c; color: #fff; }
 .visit-bar a { color: #fff; white-space: nowrap; } .visit-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
