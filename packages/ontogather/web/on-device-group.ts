@@ -17,7 +17,7 @@ export const FORM = {
 };
 const SYSTEM = `You read one message that a visitor sent on the site of a study group, and fill in a form. You never answer the message.
 Fill a field only when the message says it. Otherwise use "not_said", 0, "" or [].
-- wants: "dates_or_details" for when a session is, seats left, things to bring or topics planned. "which_session_covered_a_topic" when they look for the session about something. "can_i_join" when they ask whether they can apply, or whether a session suits them. "apply" only when they ask to be signed up. "cancel_application" when they want to take back their application, or can no longer come. "who_takes_part" when they ask whether they already applied, which sessions they applied to, their place in line, how many people come, or what the presenters talk about. "what_happened_in_it" for the minutes, the contents or a summary of a past session. "answer_was_wrong" when they only say that the last answer was wrong or strange. "something_else" for the rest.
+- wants: "dates_or_details" for when a session is, seats left, things to bring or topics planned. "which_session_covered_a_topic" when they look for the session about something. "can_i_join" when they ask whether they can apply, wait, present, or whether a session suits them. Choose this for requests to present too, since only the session page accepts talks. "apply" only when they ask to attend or join the waiting list. "cancel_application" when they want to take back their application, or can no longer come. "who_takes_part" when they ask whether they already applied, which sessions they applied to, their place in line, how many people come, or what the presenters talk about. "what_happened_in_it" for the minutes, the contents or a summary of a past session. "answer_was_wrong" when they only say that the last answer was wrong or strange. "something_else" for the rest.
 - session: "next" for the coming one, "last" for the most recent past one, "same_as_before" for "it" or "that one".
 - number: the number of the session, such as 3 for "session 3" or 第3回. 0 when none is named.
 - topic: the subject they name, in their own words.
@@ -28,6 +28,7 @@ const EXAMPLES = [
   { from: "第2回はどんな内容だった？", to: { ...blank, wants: "what_happened_in_it", number: 2 } },
   { from: "再帰を扱った回は？", to: { ...blank, wants: "which_session_covered_a_topic", topic: "再帰" } },
   { from: "初心者でノートPCがないけど参加できる？", to: { ...blank, wants: "can_i_join", level: "beginner", lacks: ["ノートPC"] } },
+  { from: "第5回は発表者として参加できる？", to: { ...blank, wants: "can_i_join", number: 5 } },
   { from: "Sign me up for session 4.", to: { ...blank, wants: "apply", number: 4 } },
   { from: "それに申し込みたい", to: { ...blank, wants: "apply", session: "same_as_before" } },
   { from: "第4回の申し込みを取り消したい", to: { ...blank, wants: "cancel_application", number: 4 } },
@@ -53,9 +54,16 @@ const taking = (t: Taking) => `- ${link({ title: t.session, source: t.source, ev
 const takingOne = (t: Taking) => [taking(t), t.seats === undefined ? (t.full ? say("- Full.", "- 満席です。") : say("- The number of people is not public.", "- 人数は公開されていません。")) : say(`- ${t.applied} of ${t.seats} seats are taken.`, `- ${t.seats}席のうち${t.applied}席が埋まっています。`),
   ...(t.talks?.length ? [say(`- Talks: ${t.talks.map(plain).join(" / ")}`, `- 発表: ${t.talks.map(plain).join("／")}`)] : []), ...(t.presenter_places_open && !t.over ? [say(`- ${t.presenter_places_open} ${t.presenter_places_open === 1 ? "place" : "places"} open for presenters.`, `- 発表者の空きは${t.presenter_places_open}人分です。`)] : [])].join("\n");
 const WHY: Record<string, string> = { seats: say("it is full", "満席"), deadline: say("applications are closed", "締め切り済み"), duplicate: say("you applied before", "申し込み済み") };
-interface Verdict { ok: boolean; reason?: string; status: string; waiting_list?: string; session?: string; source?: string; not_met: { condition: string; items?: string[] }[]; missing: { condition: string; item?: string }[] }
+interface Verdict { options?: { name: string; status: string; reason: string }[]; ok: boolean; reason?: string; status: string; waiting_list?: boolean; session?: string; source?: string; not_met: { condition: string; items?: string[] }[]; missing: { condition: string; item?: string }[] }
 function verdict(v: Verdict): string {
   const name = link({ title: v.session, source: v.source });
+  if (v.options) {
+    const lines = v.options.map(o => {
+      const status = o.status === "entailed" ? say("available", "申し込み可") : o.status === "refuted" ? say("unavailable", "申し込み不可") : say("undecided", "未確定");
+      return `- ${plain(o.name)}: ${status} (${plain(o.reason)})`;
+    });
+    return [name, ...lines, say("See the session page for details and to apply.", "詳細の確認と申し込みは回のページからできます。")].join("\n");
+  }
   if (v.status === "entailed") return say(`Yes, ${name} fits. To apply, say so here or use the button on its page.`, `${name}に参加できます。申し込むには、ここで「申し込みたい」と書くか、回のページのボタンを押してください。`);
   if (v.status === "refuted") return say(`No, ${name} does not fit: `, `${name}には参加できません。理由: `) + v.not_met.map((c) => (WHY[c.condition] || conditionName(c.condition as never)) + (c.items?.length ? ` (${c.items.map(plain).join(", ")})` : "")).join(say(", ", "、")) + (v.waiting_list ? say(". You can join the waiting list: say that you want to apply.", "。キャンセル待ちには申し込めます。「申し込みたい」と書いてください。") : "");
   const items = [...new Set(v.missing.flatMap((m) => m.item || []))].map(plain);

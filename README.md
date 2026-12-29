@@ -30,6 +30,7 @@ Select **See the decision diagram** on a card to see how each condition contribu
 ### 3. Apply Safely in Person
 Every candidate on the board—whether on a card or under a chat answer—has **Details** and **Apply** buttons. Clicking **Apply** opens a small window of the gathering's own site so you sign in with Google and confirm yourself. The AI never applies on your behalf.
 
+- The session page shows whether you can take a regular seat and explains why. It includes the waiting list and presenter places only when the session offers them.
 - Add a few words when applying (the attendee list is public only if the organizer opts in, and shows only people who were informed when they applied)
 - Optional presenter slots on top of regular capacity—organizers can invite presenters by Google email (hidden from others) or leave slots open for volunteers
 - Full sessions accept waiting-list applications; cancellations before the start automatically promote the next person in line

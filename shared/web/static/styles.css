@@ -143,6 +143,21 @@ button:disabled { opacity: .45; cursor: default; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
 #apply { display: block; margin: 0 0 40px; padding: 22px 24px; border: 2px solid var(--ink); border-radius: 14px; } #apply:empty { display: none; } #apply:has(> p:only-child) { border: 1px solid var(--line); padding: 16px 20px; } #apply > :last-child { margin-bottom: 0; }
 #apply .button, #apply > button { margin: 4px 0 14px; }
+.apply-options { margin: 16px 0 8px; font-size: 15px; }
+.apply-options ul { padding: 0; margin: 0 0 12px; list-style: none; border-bottom: 1px solid var(--line); }
+.apply-options li { display: grid; grid-template-columns: 9em 9em minmax(0, 1fr); align-items: baseline; gap: 2px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.apply-options span { font-weight: 700; }
+.apply-options small { color: var(--soft); font-size: inherit; }
+.apply-options .entailed span { color: var(--yes); }
+.apply-options .refuted span { color: var(--no); }
+.apply-options .unknown span { color: var(--open); }
+.apply-options .entailed span::before { content: "✓ " / ""; }
+.apply-options .refuted span::before { content: "✕ " / ""; }
+.apply-options .unknown span::before { content: "? " / ""; }
+@media (max-width: 640px), (min-width: 961px) and (max-width: 1080px) {
+  .apply-options li { grid-template-columns: auto auto; justify-content: space-between; }
+  .apply-options small { grid-column: 1 / -1; }
+}
 .samples ul { list-style: none; padding: 0; margin: 0 0 20px; border-bottom: 1px solid var(--line); } .samples li { border-top: 1px solid var(--line); } .samples h2 { font-size: 20px; margin: 36px 0 10px; }
 .samples button { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 13px 10px; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 500; text-align: left; } .samples button::after { content: "→" / ""; }
 .signin { list-style: none; padding: 0; } .signin li { border-top: 1px solid var(--line); padding: 14px 0; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }

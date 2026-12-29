@@ -10,7 +10,11 @@ This file is where the rules live. `shared/judge.ts` reads the `jsonld` block be
     npx onto-ts test shared/rules/session.md --coverage
 
 - **MatchesRequest**: does this session fit what the visitor asked for?
-- **AcceptedApplication**: can this application be accepted?
+- **AcceptedApplication**: can this visitor take a regular seat?
+- **WaitlistApplication**: can they join the waiting list? A full session must still be taking applications and allow waiting.
+- **PresenterApplication**: can they present? Until the start, an invitation reserves a place even after the deadline. Otherwise an open presenter place and an open deadline are both required. An attendee or a visitor on the waiting list can switch to presenting.
+
+Each application refers to exactly one session. The runtime closes that link.
 
 `Level` lists every level a session can have. A test with any other level is an error.
 
@@ -162,10 +166,18 @@ The `json` blocks are tests: facts, and the results expected from them.
         "@id": "xsd:boolean"
       }
     },
+    {"@id":"ex:waitingEnabled","@type":["owl:DatatypeProperty","owl:FunctionalProperty"],"rdfs:range":{"@id":"xsd:boolean"}},
+    {"@id":"ex:started","@type":["owl:DatatypeProperty","owl:FunctionalProperty"],"rdfs:range":{"@id":"xsd:boolean"}},
+    {"@id":"ex:presenterAvailable","@type":["owl:DatatypeProperty","owl:FunctionalProperty"],"rdfs:range":{"@id":"xsd:boolean"}},
+    {"@id":"ex:invited","@type":["owl:DatatypeProperty","owl:FunctionalProperty"],"rdfs:range":{"@id":"xsd:boolean"}},
+    {"@id":"ex:presenting","@type":["owl:DatatypeProperty","owl:FunctionalProperty"],"rdfs:range":{"@id":"xsd:boolean"}},
     {
       "@id": "ex:Event",
       "@type": "owl:Class",
       "onto:property": [
+        {"@id":"ex:waitingEnabled"},
+        {"@id":"ex:started"},
+        {"@id":"ex:presenterAvailable"},
         {
           "@id": "ex:seatsLeft"
         },
@@ -196,6 +208,8 @@ The `json` blocks are tests: facts, and the results expected from them.
       "@id": "ex:Application",
       "@type": "owl:Class",
       "onto:property": [
+        {"@id":"ex:invited"},
+        {"@id":"ex:presenting"},
         {
           "@id": "ex:event"
         },
@@ -371,6 +385,43 @@ The `json` blocks are tests: facts, and the results expected from them.
           ]
         }
       }
+    },
+    {
+      "@id": "ex:WaitingOpen", "@type": "owl:Class",
+      "owl:equivalentClass": {"@type":"owl:Class","owl:intersectionOf":{"@list":[
+        {"@type":"owl:Class","owl:complementOf":{"@id":"ex:HasSeats"}},
+        {"@id":"ex:BeforeDeadline"},
+        {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:waitingEnabled"},"owl:hasValue":true}
+      ]}}
+    },
+    {
+      "@id": "ex:WaitlistApplication", "@type": "owl:Class",
+      "owl:equivalentClass": {"@type":"owl:Class","owl:intersectionOf":{"@list":[
+        {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:event"},"owl:someValuesFrom":{"@id":"ex:WaitingOpen"}},
+        {"@id":"ex:FirstApplication"}
+      ]}}
+    },
+    {
+      "@id": "ex:BeforeStart", "@type": "owl:Class",
+      "owl:equivalentClass": {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:started"},"owl:hasValue":false}
+    },
+    {
+      "@id": "ex:PublicPresenterSlot", "@type": "owl:Class",
+      "owl:equivalentClass": {"@type":"owl:Class","owl:intersectionOf":{"@list":[
+        {"@id":"ex:BeforeDeadline"},
+        {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:presenterAvailable"},"owl:hasValue":true}
+      ]}}
+    },
+    {
+      "@id": "ex:PresenterApplication", "@type": "owl:Class",
+      "owl:equivalentClass": {"@type":"owl:Class","owl:intersectionOf":{"@list":[
+        {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:presenting"},"owl:hasValue":false},
+        {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:event"},"owl:someValuesFrom":{"@id":"ex:BeforeStart"}},
+        {"@type":"owl:Class","owl:unionOf":{"@list":[
+          {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:invited"},"owl:hasValue":true},
+          {"@type":"owl:Restriction","owl:onProperty":{"@id":"ex:event"},"owl:someValuesFrom":{"@id":"ex:PublicPresenterSlot"}}
+        ]}}
+      ]}}
     },
     {
       "@id": "ex:MatchesRequest",
@@ -1153,6 +1204,43 @@ The `json` blocks are tests: facts, and the results expected from them.
     "not_said": {
       "NotFull": "unknown"
     }
+  }
+}
+```
+
+The three options are independent. A full session can still have a presenter place, and an invitation survives the regular deadline.
+
+```json
+{
+  "individuals": {
+    "full_talk": {
+      "types": ["Event"],
+      "values": {"seatsLeft": 0, "waitingEnabled": true, "deadlinePassed": false, "started": false, "presenterAvailable": true}
+    },
+    "reserved": {
+      "types": ["Event"],
+      "values": {"seatsLeft": 2, "waitingEnabled": true, "deadlinePassed": true, "started": false, "presenterAvailable": false}
+    },
+    "visitor": {
+      "types": ["Application"],
+      "values": {"event": ["full_talk"], "duplicate": false, "presenting": false, "invited": false},
+      "closed": ["event"]
+    },
+    "named": {
+      "types": ["Application"],
+      "values": {"event": ["reserved"], "duplicate": false, "presenting": false, "invited": true},
+      "closed": ["event"]
+    },
+    "signed_out": {
+      "types": ["Application"],
+      "values": {"event": ["full_talk"]},
+      "closed": ["event"]
+    }
+  },
+  "expected": {
+    "visitor": {"AcceptedApplication": "refuted", "WaitlistApplication": "entailed", "PresenterApplication": "entailed"},
+    "named": {"AcceptedApplication": "refuted", "WaitlistApplication": "refuted", "PresenterApplication": "entailed"},
+    "signed_out": {"AcceptedApplication": "refuted", "WaitlistApplication": "unknown", "PresenterApplication": "unknown"}
   }
 }
 ```

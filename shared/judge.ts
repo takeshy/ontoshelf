@@ -24,8 +24,6 @@ export interface Judgement {
   missing: { condition: ConditionKey; item?: string; message: string }[];
   /** The pages the facts came from. */
   sources: string[];
-  /** The organizer takes no waiting list. */
-  noWaiting?: true;
   /** Only the interactive page retains a snapshot, until the card is replaced. */
   diagram?: () => string;
 }
@@ -64,7 +62,8 @@ function buildSchema(request: MatchRequest, subjects: readonly SubjectData[], se
   for (const name of ["OpenEvent", "MatchesRequest"]) {
     concepts[name] = { ...concepts[name], equivalentTo: parts(name).filter((part) => typeof part !== "string" || !left.has(part)) };
   }
-  for (const key of unused) delete concepts[PART[key]];
+  // WaitingOpen still needs HasSeats. Without any seat facts it stays undecided.
+  for (const key of unused) if (key !== "seats") delete concepts[PART[key]];
   // The file has a few subjects as an example. The real ones take their place, or none when nobody asked for a subject.
   if (!request.subject) {
     delete properties.subject;
@@ -150,16 +149,36 @@ function report(snapshot: Snapshot, target: string, concept: string, keys: Condi
   };
 }
 
-/** 申し込めるか. `duplicate` is left out when nobody knows whether the visitor applied before. */
-export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, options: JudgeOptions = {}): Judgement {
-  const { now = Date.now(), onBoard = false } = options;
+/** Only the gathering knows about invitations. Keep them out of the public feed. */
+export interface PresenterFacts { available: boolean; invited?: boolean; presenting?: boolean }
+export interface ApplicationJudgement extends Judgement {
+  waiting: Status;
+  waitingOpen: Status;
+  presenter: Status;
+}
+
+/** All three options use one snapshot. Without a sign-in we don't know who applied. */
+export function judgeApplication(facts: EventFacts, duplicate: boolean | undefined, options: JudgeOptions & { presenter?: PresenterFacts } = {}): ApplicationJudgement {
+  const { now = Date.now(), onBoard = false, presenter } = options;
   const { schema, matching } = buildSchema({}, [], seatsSeen(facts, onBoard));
   const world = schema.newWorld();
   const items = setEvent(world, facts, {}, now, () => false);
+  const event = world.get(EVENT);
+  event.set("waitingEnabled", !facts.no_waiting);
+  if (facts.starts_at) event.set("started", now >= Date.parse(facts.starts_at));
+  if (presenter) event.set("presenterAvailable", presenter.available);
   const application = world.individual(APPLICATION, { type: "Application" });
   application.set("event", [EVENT]).closeProperty("event");
   if (duplicate !== undefined) application.set("duplicate", duplicate);
-  return { ...report(world.reason(), APPLICATION, "AcceptedApplication", [...matching.filter((k) => k !== "requires"), "duplicate"], items, options), ...(facts.no_waiting ? { noWaiting: true as const } : {}) };
+  if (presenter?.invited !== undefined) application.set("invited", presenter.invited);
+  if (presenter?.presenting !== undefined) application.set("presenting", presenter.presenting);
+  const snapshot = world.reason();
+  return {
+    ...report(snapshot, APPLICATION, "AcceptedApplication", [...matching.filter((k) => k !== "requires"), "duplicate"], items, options),
+    waiting: snapshot.status(APPLICATION, "WaitlistApplication"),
+    waitingOpen: snapshot.status(EVENT, "WaitingOpen"),
+    presenter: snapshot.status(APPLICATION, "PresenterApplication"),
+  };
 }
 
 /** 条件に合うか. */
@@ -173,9 +192,9 @@ export function judgeMatch(facts: EventFacts, request: MatchRequest, subjects: r
   return report(world.reason(), EVENT, "MatchesRequest", matching, items, options, request);
 }
 
-/** Whether a full session is all that stands in the way, so the visitor can join its waiting list, if it has one. */
-export const onlyFull = ({ conditions, noWaiting }: Judgement) => !noWaiting && conditions.some((c) => c.key === "seats" && c.status === "refuted")
-  && conditions.every((c) => c.key === "seats" || (c.key === "deadline" ? c.status === "entailed" : c.status !== "refuted"));
+/** A signed-out visitor may still sign in. The server requires a definite yes before writing. */
+export const onlyFull = (judgement: Judgement) => "waitingOpen" in judgement && judgement.waitingOpen === "entailed"
+  && "waiting" in judgement && judgement.waiting !== "refuted";
 
 /** What the result comes to, in one or two sentences. An undecided one says what is settled, so that it does not read as a refusal. */
 export function conclusion(judgement: Judgement, lang: "en" | "ja"): string {

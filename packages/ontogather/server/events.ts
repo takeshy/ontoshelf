@@ -1,5 +1,5 @@
 import { CAPACITY_MAX, isId, isLanguage, isMoment, ITEM_MAX, plainLine, TITLE_MAX } from "../../../shared/facts.ts";
-import { judgeApplication, onlyFull, refusal, type Judgement } from "../../../shared/judge.ts";
+import { judgeApplication, refusal, type Judgement } from "../../../shared/judge.ts";
 import { FORMATS, LEVELS, type Format, type Level } from "../../../shared/types.ts";
 import { HttpError } from "../../../shared/server/http.ts";
 import type { Application, EventRecord, Group, Mail, Minutes, User } from "../../../shared/server/records.ts";
@@ -176,9 +176,18 @@ export class Events {
       if (!found) throw new HttpError(404, "There is no such session.", "この回は見つかりません。");
       const { removed, ...rest } = found, left = removed?.filter((a) => a !== key), event: EventRecord = { ...rest, ...(left?.length ? { removed: left } : {}) };
       const now = this.service.now();
-      const judgement = judgeApplication(this.service.facts(group, event, false), !!earlier, { now, lang });
-      const full = onlyFull(judgement), application: Application = { id: key, event: id, group: group.id, user: user.id, name: user.name, at: new Date(now).toISOString(), ...(guest ? { demo: true } : {}), ...(words ? { comment: words } : {}), ...(event.openMembers && shown ? { shown: true } : {}), ...(this.service.config.mail && !user.demo ? { email: user.email, lang } : {}) };
-      if (presenter) return this.present(tx, group, event, { ...application, talk: about }, earlier, isInvited(event, user), judgement);
+      const places = { available: openPlaces(event) > 0, invited: isInvited(event, user), presenting: !!earlier?.talk };
+      const judgement = judgeApplication(this.service.facts(group, event, false), !!earlier, { now, lang, presenter: places });
+      const full = judgement.waiting === "entailed", application: Application = { id: key, event: id, group: group.id, user: user.id, name: user.name, at: new Date(now).toISOString(), ...(guest ? { demo: true } : {}), ...(words ? { comment: words } : {}), ...(event.openMembers && shown ? { shown: true } : {}), ...(this.service.config.mail && !user.demo ? { email: user.email, lang } : {}) };
+      if (presenter) {
+        if (judgement.presenter !== "entailed") {
+          if (places.presenting) throw new HttpError(409, "You are a presenter of this session already.", "すでに発表者として申し込み済みです。");
+          if (now >= event.starts_ms) throw new HttpError(409, "This session has started.", "この回は始まっています。", "started");
+          if (!places.invited && !places.available) throw new HttpError(409, "No place for a presenter is left.", "発表者の枠は埋まっています。", "no_place");
+          throw new HttpError(409, "Applications are closed.", "申し込みは締め切られています。");
+        }
+        return this.present(tx, group, event, { ...application, talk: about }, earlier);
+      }
       if (full && wait) {
         const waiting = [...(event.waiting || []), key];
         tx.put("application", key, { ...application, waiting: true });
@@ -195,12 +204,7 @@ export class Events {
   }
 
   /** Gives a presenter's place. Someone who applied before changes over, and their seat becomes free. */
-  private async present(tx: Tx, group: Group, event: EventRecord, application: Application, earlier: Application | undefined, invited: boolean, judgement: Judgement) {
-    if (earlier?.talk) throw new HttpError(409, "You are a presenter of this session already.", "すでに発表者として申し込み済みです。");
-    if (this.service.now() >= event.starts_ms) throw new HttpError(409, "This session has started.", "この回は始まっています。", "started");
-    if (!invited && !openPlaces(event)) throw new HttpError(409, "No place for a presenter is left.", "発表者の枠は埋まっています。", "no_place");
-    // Someone the organizer named can say yes until the start.
-    if (!invited && judgement.conditions.some((c) => c.key === "deadline" && c.status !== "entailed")) throw new HttpError(409, "Applications are closed.", "申し込みは締め切られています。");
+  private async present(tx: Tx, group: Group, event: EventRecord, application: Application, earlier: Application | undefined) {
     const waiting = event.waiting?.filter((a) => a !== application.id), registered = Math.max(0, event.registered - (earlier && !earlier.waiting && !earlier.demo ? 1 : 0));
     await this.seat(tx, group, { ...event, registered, ...(waiting ? { waiting } : {}), ...(application.demo ? {} : { speakers: [...(event.speakers || []), application.id] }) }, () => {
       tx.put("application", application.id, application);

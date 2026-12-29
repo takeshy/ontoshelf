@@ -4,6 +4,7 @@ import { LEVELS, type EventFacts, type Level, type MatchRequest } from "../../..
 import { Subjects } from "../../../shared/vocab.ts";
 import { confirmDialog, mount, whenAnswered, type Actions, type Review } from "../../../shared/web/assistant.ts";
 import { ApiError, api, el, lang, loadSubjects, framed, localTimes, me, page, say, showAccount, signInFramed, signInLink, signInUrl, when, type Me } from "../../../shared/web/common.ts";
+import { applicationOptions, compareApplications } from "./application-options.ts";
 import { onDeviceGroup } from "./on-device-group.ts";
 import { FACTS_INPUT, getFacts, type FactsInput } from "./facts.ts";
 import { conditionName, diagramButton } from "../../../shared/web/judgement.ts";
@@ -33,7 +34,7 @@ const forModel = ({ cover_url: _, ...facts }: EventFacts, subjects: Subjects) =>
   subjects: facts.subjects?.map((s) => subjects.label(s, lang)), covered_topics: facts.covered_topics?.map((s) => subjects.label(s, lang)),
 });
 const verdict = (judgement: Judgement, facts: EventFacts) => ({
-  ok: true, status: judgement.status, ...(onlyFull(judgement) ? { waiting_list: "Full, but the visitor can join the waiting list by applying." } : {}), session: facts.title, source: facts.source,
+  ok: true, status: judgement.status, session: facts.title, source: facts.source,
   not_met: judgement.conditions.filter((c) => c.status === "refuted").map((c) => ({ condition: c.key, items: c.items })),
   missing: judgement.missing.map((m) => (m.condition === "duplicate" ? { condition: "duplicate", message: "Sign in on this site to know whether you applied before." } : { condition: m.condition, item: m.item })),
   explanation: judgement.explanation.slice(0, 1500), session_explanation: judgement.eventExplanation?.slice(0, 1000),
@@ -98,8 +99,8 @@ async function cancel(id: string) {
 }
 
 /** The visitor's own words, and the choice between presenting and just taking part. */
-function joinForm(people: People, wait: boolean, only?: "presenter") {
-  const canPresent = !!only || !!people.mine?.invited || people.open_places > 0, start = !!only || !!people.mine?.invited;
+function joinForm(people: People, wait: boolean, canPresent: boolean, only?: "presenter") {
+  const start = !!only || !!people.mine?.invited;
   const role = (value: string, text: string, checked: boolean) => el("label", {}, el("input", { type: "radio", name: "role", value, checked, onchange: () => show() }), ` ${text}`);
   const roles = el("div", { className: "field roles" }, role("presenter", people.mine?.invited ? say("As a presenter (the organizer named you)", "発表者として参加（主催から指定されています）") : say(`As a presenter (${people.open_places} open)`, `発表者として参加（空き${people.open_places}）`), start),
     role("attend", wait ? say("Just take part (full: waiting list)", "通常参加（満席のため、キャンセル待ち）") : say("Just take part", "通常参加"), !start));
@@ -145,11 +146,14 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "check_application", effect: "read", availability: "local-only",
-    description: "Check by the site's rules whether this visitor can apply to a session: seats, deadline, and an earlier application. Changes nothing.",
+    description: "Check this visitor’s options for a regular seat and any waiting list or presenter places the session offers. The top-level status refers to a regular seat. Changes nothing.",
     inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
     execute: async ({ event_id }: { event_id: string }) => {
       const facts = await one(event_id);
-      return typeof facts === "string" ? { ok: false, reason: facts } : verdict(judgeApplication(facts, await duplicateOf(event_id), { lang }), facts);
+      if (typeof facts === "string") return { ok: false, reason: facts };
+      const [applied, people] = await Promise.all([duplicateOf(event_id), peopleOf(event_id)]);
+      const { judgement, options } = applicationOptions(facts, applied, people);
+      return { ...verdict(judgement, facts), options, ...(judgement.waiting === "entailed" ? { waiting_list: true } : {}) };
     },
   });
   actions.register({
@@ -200,7 +204,7 @@ export function registerActions(actions: Actions) {
   });
   actions.register({
     name: "apply_to_event", effect: "irreversible", availability: "local-only",
-    description: "Apply for the signed-in visitor to one session. The browser asks them to confirm first. For a full session it joins the waiting list instead, and the result says waiting_list. Returns ok true once it is done, or the site's reason.",
+    description: "Apply for the signed-in visitor to one session. The browser asks them to confirm first. For a full session with a waiting list it joins the list instead, and the result says waiting_list. Returns ok true once it is done, or the site's reason.",
     inputSchema: { type: "object", additionalProperties: false, required: ["event_id"], properties: { event_id: id } },
     execute: ({ event_id }: { event_id: string }) => apply(event_id),
   });
@@ -220,7 +224,7 @@ async function participation(id?: string) {
   const people = await peopleOf(id);
   return {
     ok: true, ...about(facts), ...(facts.capacity === undefined ? { ...(facts.full === undefined ? {} : { full: facts.full }), count: "The organizer does not share the number." } : { applied: facts.registered || 0, seats: facts.capacity }),
-    presenter_places_open: people.open_places, talks: people.talks.map((t) => t.talk.slice(0, 300)),
+    ...(people.presenters ? { presenter_places_open: people.open_places, talks: people.talks.map((t) => t.talk.slice(0, 300)) } : {}),
     list_of_people: people.open_members ? "On the session's page, for those who agreed to it." : "Not public.",
   };
 }
@@ -246,10 +250,12 @@ async function showApply() {
   const applied = !!m.applied?.includes(facts.event_id), start = Date.parse(facts.starts_at!), end = Date.parse(facts.ends_at!), now = Date.now();
   const join = el("a", { className: "button", href: `/meet/${facts.event_id}`, ...(framed ? { target: "_blank" } : {}) }, say("Join the meeting", "会議に入る"));
   if (page.over) { box.replaceChildren(el("p", {}, say("This session is over.", "この回は終わりました。"))); return; }
-  const deadline = Date.parse(facts.deadline || ""), canPresent = now < start && !people.mine?.talk && (!!people.mine?.invited || (people.open_places > 0 && now < deadline));
+  const comparison = applicationOptions(facts, m.user ? applied : undefined, people, now, true);
+  const { judgement } = comparison, canPresent = judgement.presenter === "entailed";
+  const choices = compareApplications(comparison);
   /** Opens the form and applies. */
   const joining = (wait: boolean, only?: "presenter") => async () => {
-    const form = joinForm(canPresent ? people : { ...people, open_places: 0 }, wait, only), review = applyReview(facts, m.user!.name, wait && !form.canPresent);
+    const form = joinForm(people, wait, canPresent, only), review = applyReview(facts, m.user!.name, wait && !form.canPresent);
     if (!(await confirmDialog({ ...review, ...(only ? { title: say("Take part as a presenter?", "発表者として参加しますか？") } : {}), fields: form.box }))) return;
     let problem = "";
     try { const result = await apply(facts.event_id, form.read()); if (!result.ok) problem = String(result.reason); }
@@ -263,23 +269,32 @@ async function showApply() {
       ...(now < start ? [el("p", {}, say(`You are number ${place} in line. When a seat becomes free, the first in line gets it at once.`, `いま${place}番目です。席が空くと、先に並んだ人から自動で申し込みが確定します。`)),
         el("p", { className: "note" }, m.mailed?.includes(facts.event_id) ? say("We tell you by mail when you get a seat.", "席が取れたら、メールでお知らせします。") : say("We send no message, so please look here again before the session starts.", "お知らせは送らないので、始まる前にもう一度このページを確かめてください。")), present, cancelButton(facts, say("Leave the waiting list", "キャンセル待ちをやめる"))]
         : [el("p", {}, say("No seat became free.", "席は空きませんでした。"))]));
+    box.append(choices);
     return;
   }
   if (applied || m.organizer) {
     const open = now >= start && now < end;
     box.replaceChildren(el("p", { className: "verdict" }, people.mine?.talk ? say("You take part as a presenter", "発表者として申し込み済みです") : applied ? say("You have applied", "申し込み済みです") : say("You run this gathering", "あなたが主催のコミュニティです")),
       el("p", {}, open ? say("The meeting is open.", "会議が開いています。") : say(`Open this page again at ${when(facts.starts_at)}. The button to join appears here.`, `${when(facts.starts_at)}になったら、このページを開いてください。ここに「会議に入る」ボタンが出ます。`), !open && applied ? (m.mailed?.includes(facts.event_id) ? say(" We tell you by mail if the time changes. We send no reminder, so please note the time.", "日時が変わったときは、メールでお知らせします。開始前のお知らせは送らないので、日時を控えておいてください。") : say(" We send no reminder, so please note the time.", "お知らせのメールは送らないので、日時を控えておいてください。")) : ""), open ? join : "", applied ? present : "", applied && now < start ? cancelButton(facts) : "");
+    if (applied) box.append(choices);
     // Someone who waits on this page sees the button when it is time.
     if (now < start && start - now < 12 * 3600_000) setTimeout(() => void showApply(), start - now + 1000);
     return;
   }
-  const judgement = judgeApplication(facts, m.user ? false : undefined, { lang, withDiagram: true });
-  // Presenters have places of their own, also when every seat is taken.
-  const seatsOnly = judgement.conditions.every((c) => c.key === "seats" || c.status !== "refuted");
-  const wait = onlyFull(judgement), blocked = wait ? "" : refusal(judgement, lang), full = wait ? el("p", {}, say("This session is full. You can join the waiting list.", "満席です。キャンセル待ちに申し込めます。")) : "", places = people.open_places && !people.mine?.invited && canPresent ? el("p", {}, say(`Presenters wanted: ${people.open_places} open.`, `発表者を募集しています（空き${people.open_places}）。`)) : people.mine?.invited && canPresent && !blocked ? el("p", {}, say("The organizer named you as a presenter. Apply here and write what you will talk about.", "主催から発表者に指定されています。下のボタンから、発表の内容を書いて申し込んでください。")) : "";
-  box.replaceChildren(people.mine?.removed ? el("p", { role: "status" }, say("The organizer cancelled your application.", "主催が、あなたの申し込みを取り消しました。")) : "", full, places, blocked ? el("div", {}, el("p", {}, blocked), people.mine?.invited || (seatsOnly && places) ? present : "")
-    : !m.user ? el("div", {}, signInLink(say("Sign in to apply", "ログインして申し込む"), "button"), el("p", { className: "note" }, say("You sign in with a Google account, and come back to this page.", "Googleアカウントでログインすると、このページに戻ります。")))
-    : el("button", { type: "button", onclick: joining(wait) }, wait && !canPresent ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")), RECORDED && !blocked ? el("p", { className: "note" }, RECORDED) : "");
+  const wait = onlyFull(judgement), blocked = wait ? "" : refusal(judgement, lang);
+  const signIn = () => el("div", {}, signInLink(say("Sign in to apply", "ログインして申し込む"), "button"),
+    el("p", { className: "note" }, say("You sign in with a Google account, and come back to this page.", "Googleアカウントでログインすると、このページに戻ります。")));
+  const places = !people.mine?.invited && people.open_places && judgement.presenter !== "refuted" && judgement.conditions.some(c => c.key === "deadline" && c.status === "entailed")
+    ? el("p", {}, say(`Presenters wanted: ${people.open_places} open.`, `発表者を募集しています（空き${people.open_places}）。`)) : "";
+  box.replaceChildren(
+    people.mine?.removed ? el("p", { role: "status" }, say("The organizer cancelled your application.", "主催が、あなたの申し込みを取り消しました。")) : "",
+    wait ? el("p", {}, say("This session is full. The waiting list is open.", "満席です。キャンセル待ちを受け付けています。")) : "",
+    places,
+    canPresent && people.mine?.invited && !blocked ? el("p", {}, say("The organizer named you as a presenter. Apply here and write what you will talk about.", "主催から発表者に指定されています。下のボタンから、発表の内容を書いて申し込んでください。")) : "",
+    blocked ? el("div", {}, el("p", {}, blocked), !m.user && judgement.presenter === "unknown" ? signIn() : present)
+      : !m.user ? signIn()
+      : el("button", { type: "button", onclick: joining(wait) }, wait && !canPresent ? say("Join the waiting list", "キャンセル待ちに申し込む") : say("Apply", "申し込む")),
+    RECORDED && (!blocked || canPresent) ? el("p", { className: "note" }, RECORDED) : "", choices);
   box.append(diagramButton(judgement, facts.title || facts.event_id, m.user || blocked ? undefined : () => signInLink(say("Sign in to apply", "ログインして申し込む"), "button")));
 }
 

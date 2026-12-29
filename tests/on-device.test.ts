@@ -8,6 +8,7 @@ import type { ChatReply, ChatRequest } from "../shared/web/assistant.ts";
 (globalThis as any).document = { getElementById: () => null };
 const { askFor, questionIn, readDetails } = await import("../shared/web/details.ts");
 const { numbered } = await import("../shared/web/steps.ts");
+const { applicationOptions } = await import("../packages/ontogather/web/application-options.ts");
 const { FORM, onDeviceGroup } = await import("../packages/ontogather/web/on-device-group.ts");
 const { onDeviceAsk } = await import("../board/web/on-device-ask.ts");
 const { ANOTHER_AI } = await import("../shared/web/assistant.ts");
@@ -23,6 +24,24 @@ const asked = (reply: ChatReply) => reply.toolCalls.map((c) => [c.function.name,
 const groupTools = ["website_get_event_facts", "website_get_minutes", "website_get_participation", "website_check_match", "website_check_application", "website_apply_to_event"];
 const user = (content: string, ...tools: string[]): ChatRequest => ({ messages: [{ role: "user", content }], tools: (tools.length ? tools : groupTools).map((name) => ({ function: { name } })) });
 const after = (request: ChatRequest, name: string, result: object): ChatRequest => ({ ...request, messages: [...request.messages, { role: "tool", name, content: JSON.stringify({ status: "succeeded", result }) }] });
+
+test("application options omit presenter places only when the session has none", () => {
+  const event = { ...coming[0], capacity: 8, registered: 1, deadline: at(6) };
+  const options = (presenters: number, open_places: number, invited = false) =>
+    applicationOptions(event, false, { presenters, open_places, mine: { invited } }).options;
+  assert.deepEqual(options(0, 0).map(o => o.name), ["Regular seat", "Waiting list"]);
+  assert.equal(options(1, 1)[2].status, "entailed");
+  assert.equal(options(1, 0)[2].status, "refuted");
+  assert.equal(options(1, 0, true)[2].status, "entailed");
+});
+
+test("a disabled waiting list is omitted independently of seat and presenter availability", () => {
+  for (const full of [false, true]) for (const presenters of [0, 1]) {
+    const event = { ...coming[0], deadline: at(6), full, no_waiting: true as const };
+    const { options } = applicationOptions(event, false, { presenters, open_places: presenters, mine: { invited: false } });
+    assert.deepEqual(options.map(o => o.name), presenters ? ["Regular seat", "Presenter"] : ["Regular seat"]);
+  }
+});
 
 test("the number of a session", () => {
   const titled = (title: string, id: string, days: number) => ({ event_id: id, title, starts_at: at(days) });
@@ -84,6 +103,12 @@ test("answers on a group's site repeat what the rules said", async () => {
   const base = { ok: true, session: "S", source: "https://g.example/", not_met: [], missing: [] };
   assert.match(await say("website_check_match", { ...base, status: "unknown", missing: [{ condition: "requires", item: "Laptop" }] }), /fits if you have: Laptop/);
   assert.match(await say("website_check_application", { ...base, status: "refuted", not_met: [{ condition: "seats" }] }), /^No.*it is full/);
+  const comparison = await say("website_check_application", { ...base, status: "refuted", options: [
+    { name: "Regular seat", status: "refuted", reason: "Full" },
+    { name: "Waiting list", status: "unknown", reason: "Sign in" },
+    { name: "Presenter", status: "entailed", reason: "Reserved for you" },
+  ] });
+  assert.match(comparison, /Regular seat: unavailable.*\n- Waiting list: undecided.*\n- Presenter: available/);
   assert.match(await say("website_apply_to_event", { ok: true }), /You have applied/);
   const taking = { event_id: "g-3", session: "S", when: "soon", over: false, visitor: "waiting", place_in_line: 2 };
   assert.match(await say("website_get_participation", { ok: true, sessions: [taking] }), /S: soon, you are number 2 on the waiting list/);

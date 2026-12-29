@@ -220,6 +220,12 @@ test("presenters have places of their own, comments stay with the organizer unle
   assert.deepEqual([(await stored()).registered, (await stored()).speakers, (await people()).open_places], [0, [key("nina")], 0]);
   assert.deepEqual((await people()).talks, [{ talk: "Variance" }], "no name while the list is closed"); assert.deepEqual((await people()).members, []);
   assert.equal((await call("olivia", `/api/manage/events/${id}`, { ...input, presenters: 1 })).status, 409, "places in use stay");
+  // Recheck the current invitation and places in the transaction. Ignore simulated answers.
+  const fake = { presenter: true, talk: "Talk", invited: true, presenterAvailable: true };
+  assert.equal((await call("olivia", `${path}/apply`, fake)).json.code, "no_place");
+  assert.equal((await call("nina", `${path}/apply`, fake)).status, 409, "cannot present twice");
+  own.clock.now = now + 3600_000;
+  assert.equal((await call("max", `${path}/apply`, fake)).json.code, "started");
   // The invited person can say yes after the deadline. Others cannot take that place.
   own.clock.now = now + 2000_000;
   assert.equal((await call("max", `${path}/apply`, { presenter: true, talk: "Inference" })).status, 200);
