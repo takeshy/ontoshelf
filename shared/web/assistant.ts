@@ -2,10 +2,11 @@ import { inLang } from "../lang.ts";
 import { el, framed, lang, say } from "./common.ts";
 import { boardsAi, tellBoard } from "./relay.ts";
 import { arrangeSettings } from "./ai-settings.ts";
-import { canResume } from "./ai-profiles.ts";
+import { canResume, profileModel, sameSetup } from "./ai-profiles.ts";
 import type { LocalModel } from "./local-llm.ts";
-import { chosen, development, filler, localModel, state, useLocal, type Fill } from "./on-device.ts";
+import { chosen, development, filler, localModel, state, type Fill } from "./on-device.ts";
 import { sendOnce } from "./once.ts";
+import { forVisitor, setReplyLanguage } from "./reply-language.ts";
 import { steady } from "./steady.ts";
 import { preferLuna, viaResponses } from "./responses.ts";
 import { waitForPartnerWindows } from "./partner-window.ts";
@@ -114,15 +115,21 @@ export async function mount(options: { base: string; greeting: string; review?: 
     // Inside the board, the AI connected there answers. The key stays there.
     const board = framed ? await boardsAi() : undefined, onBoard = board?.kind === "model";
     const selected = chosen();
+    const active = profiles.loadTabByokSetup();
+    const local = !framed && options.onDevice && selected !== "chrome"
+      ? localModel() ?? profileModel(profiles, providerForApiKey, development()) : undefined;
     const relayed = board?.kind === "on-device" || board?.kind === "local";
     const computer = relayed && options.onDevice ? { state: "available" as const, inUse: "board" as const }
-      : board && board.kind !== "none" ? undefined : model && { state: model, inUse: selected === "local" || model === "available" ? selected : undefined };
+      : board && board.kind !== "none" ? undefined : model && { state: model, inUse: local ? "local" as const : model === "available" ? selected : undefined };
     const booted = await boot("#agent-app", { originUrl: options.base, sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.origin).href,
       // Not a key, and an address no browser can parse or fetch: they only tell the runtime that an AI is there.
       // The model below answers in its place.
       ...(computer?.inUse || onBoard ? { router: "https://[on-device]", byokKey: "on-device" } : {}) });
+    // Boot can finish a provider sign-in. Discard the previous model before accepting any messages.
+    if (local && !sameSetup(active, profiles.loadTabByokSetup())) { location.reload(); return null; }
     waitForPartnerWindows(booted.engine);
-    // A live switch also affects already compiled peers. The runtime never receives the local key.
+    setReplyLanguage(booted.engine.top.network, lang);
+    // The visitor and any peers use the same active setup throughout this page.
     const runtime = booted.engine, compile = runtime._compile.bind(runtime);
     const blocked = !onBoard && !computer?.inUse && !!runtime.byokKey && runtime.byokKey !== "demo"
       && !canResume(profiles.loadTabByokSetup(), runtime.top.llm.baseUrl, providerForApiKey, development());
@@ -130,14 +137,15 @@ export async function mount(options: { base: string; greeting: string; review?: 
     const localChat = (ai: LocalModel) => ai.ontology ? withAdvice(options.onDevice!.chat(ai.fill), ai.model, true) : steady(ai.chat);
     let override: Chat | undefined;
     if (onBoard) override = board.chat;
-    else if (computer?.inUse === "local") override = localChat(localModel()!);
+    else if (local) override = localChat(local);
     else if (computer?.inUse) {
       const fill = relayed ? board.fill : filler();
       override = withAdvice(options.onDevice!.chat(fill), relayed ? "OntoShelf" : "Gemini Nano", board?.kind === "local");
     }
+    const readsForm = relayed || computer?.inUse === "chrome" || local?.ontology;
     const bind = (llm: { chat: Chat }) => {
       const normal = steady(llm.chat.bind(llm));
-      llm.chat = (request) => (override || normal)(request);
+      llm.chat = (request) => (override || normal)(readsForm ? request : forVisitor(request, lang));
     };
     bind(runtime.top.llm);
     runtime._compile = async (...args: unknown[]) => { const made = await compile(...args); bind(made.llm); return made; };
@@ -169,27 +177,11 @@ export async function mount(options: { base: string; greeting: string; review?: 
         ? say(`Questions go directly to ${ai.server.url} for interpretation.`, `質問の読み取りのため、${ai.server.url} に直接送ります。`)
         : say(`Conversation and tool results go directly to ${ai.server.url}.`, `会話とツールの結果を ${ai.server.url} に直接送ります。`);
     }
-    function connectLocal(next: LocalModel) {
-      if (turns) throw new Error("busy");
-      override = localChat(next);
-      runtime.resetHistory();
-      runtime.consent.clear();
-      runtime.agentRunner = null;
-      runtime.byokKey = "on-device";
-      runtime.routerOverride = "https://[on-device]";
-      runtime.modelOverride = next.model;
-      useLocal(next);
-      showLocal(next);
-      const settings = assistant.querySelector<HTMLDetailsElement>(".ns-settings");
-      if (settings) settings.open = false;
-      keepUnsent();
-      assistant.querySelector<HTMLTextAreaElement>("#ns-input")?.focus();
-    }
     if (hasKey()) {
       assistant.classList.toggle("on-board", onBoard || relayed);
       assistant.classList.toggle("on-device", !!computer?.inUse);
       const note = assistant.querySelector(":scope > .note");
-      if (computer?.inUse === "local") showLocal(localModel()!);
+      if (local) showLocal(local);
       else if (onBoard || relayed) {
         status.textContent = say("The assistant uses the AI you connected on OntoShelf.", "OntoShelfでつないだAIを使います。");
         if (note) note.textContent = say("This site never gets your key.", "このサイトにキーは渡りません。");
@@ -213,7 +205,7 @@ export async function mount(options: { base: string; greeting: string; review?: 
     }
     arrangeSettings(document.getElementById("agent-app")!, {
       providers: API_KEY_PROVIDERS, identify: providerForApiKey, profiles, models, isPublishedMockRouter, blocked,
-    }, computer && { ...computer, can: options.onDevice!.can }, window.parent === window ? connectLocal : undefined);
+    }, computer && { ...computer, local, can: options.onDevice!.can });
     if (computer?.inUse) document.querySelector("#agent-app .assistant-panels")!.after(el("p", { className: "another-ai" }, say("Does an answer look wrong?", "回答がおかしいと思ったら"), " ",
       el("button", { type: "button", className: "secondary", onclick: () => { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (framed) tellBoard({ ontoshelf: "connect" }); else if (form) { form.open = true; form.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, say("Connect another AI", "別のAIをつなぐ"))));
     if (location.hash === "#ai") { const form = document.querySelector<HTMLDetailsElement>("#agent-app .ns-settings"); if (form) { form.open = true; form.scrollIntoView({ block: "start" }); } }

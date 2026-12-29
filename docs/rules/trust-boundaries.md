@@ -22,6 +22,9 @@ sources:
   - id: aiforsites
     resource: "https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts"
     title: "board/web/ai-for-sites.ts"
+  - id: settings
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/ai-settings.ts"
+    title: "shared/web/ai-settings.ts"
   - id: localllm
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts"
     title: "shared/web/local-llm.ts"
@@ -49,7 +52,7 @@ sources:
   - id: mail
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/server/mail.ts"
     title: "packages/ontogather/server/mail.ts"
-generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
+generated: { by: "Codex", at: "2026-12-29T09:43:06Z" }
 ---
 
 # 信頼の境界
@@ -58,9 +61,9 @@ generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 
 ## AIのキー
 
-- 訪問者のキーは、訪問者のブラウザから出ない。どのサーバーにも届かない。[^readme]
+- 本番では、ブラウザが訪問者のAPIキーを指定したAIの接続先に直接送る。掲示板やコミュニティのサーバーには送らない。[^readme]
 - 掲示板の中で開いたコミュニティにも渡さない。コミュニティが渡すのは依頼だけで、提供元もモデルも選べない。提供元のエラー文にキーが含まれていれば伏せる。[^aiforsites]
-- ローカルLLMのキーは、開いているページのメモリにだけ置き、指定した接続先にだけ送る。掲示板の中で開いたコミュニティにも渡さない。接続先はHTTPSでキーが必須。HTTPとキーなしは `NODE_ENV=development` のときだけ使える。[^localllm] [^ondevice]
+- 「その他の提供元」でローカルLLMを保存すると、ほかの提供元と同じように接続先とAPIキーをブラウザに保存する。URLを書き換えるとキー欄を空にする。接続先はHTTPSでキーが必須。HTTPとキーなしは `NODE_ENV=development` のときだけ使える。[^settings] [^localllm] [^ondevice]
 - サーバーのOpenAIのキーは、主催を手伝う機能（コミュニティの下書き、分野の提案、議事録）だけに使う。[^openai]
 
 ## 個人と議事録
@@ -95,6 +98,7 @@ generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 [^facts]: [shared/facts.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/facts.ts)
 [^agentic]: [shared/server/agentic.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/server/agentic.ts)
 [^aiforsites]: [board/web/ai-for-sites.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ai-for-sites.ts)
+[^settings]: [shared/web/ai-settings.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/ai-settings.ts)
 [^localllm]: [shared/web/local-llm.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/local-llm.ts)
 [^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^ask]: [board/web/ask.ts](https://github.com/takeshy/ontoshelf/blob/main/board/web/ask.ts)

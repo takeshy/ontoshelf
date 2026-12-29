@@ -1,10 +1,10 @@
 import { el, say } from "./common.ts";
-import { choose, localModel, prepare, type ComputerModel, type state } from "./on-device.ts";
+import { choose, prepare, type ComputerModel, type state } from "./on-device.ts";
 import { modelPanel } from "./local-settings.ts";
-import { checkModel, sameSetup, saveSetup, type Account, type Identify, type Models, type Profiles, type Provider } from "./ai-profiles.ts";
+import { activeProfile, checkModel, prefersOntology, rememberOntology, saveSetup, type Account, type Identify, type Models, type Profiles, type Provider } from "./ai-profiles.ts";
 import type { LocalModel } from "./local-llm.ts";
 
-export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse?: ComputerModel | "board"; can: string }
+export interface Computer { state: Awaited<ReturnType<typeof state>>; inUse?: ComputerModel | "board"; can: string; local?: LocalModel }
 interface Runtime {
   providers: Provider[]; identify: Identify; profiles: Profiles; models: Models; blocked: boolean;
   isPublishedMockRouter(url: string, send: typeof fetch): Promise<boolean>;
@@ -13,31 +13,9 @@ const empty: Account = { id: "", name: "", router: "", model: "", key: "" };
 const button = (id: string, text: string) => el("button", { id, type: "button" }, text);
 const note = () => el("p", { className: "ns-hint", role: "status" });
 
-function localSettings(identify: Identify, connect: (next: LocalModel) => void) {
-  const editor = modelPanel("local", empty, identify);
-  const use = button("ai-local-use", say("Use this model", "このモデルを使う"));
-  const stop = button("ai-local-stop", say("Disconnect", "接続を解除")), error = note();
-  stop.hidden = !localModel();
-  stop.onclick = () => { choose(); location.reload(); };
-  use.onclick = () => {
-    error.textContent = "";
-    const draft = editor.draft();
-    if (!draft) return;
-    try {
-      const next = draft.source.use(draft.model, draft.ontology);
-      connect(next);
-      editor.connected(next);
-      stop.hidden = false;
-      draft.remember();
-    } catch { error.textContent = say("Wait for the current answer before switching.", "回答が終わってから切り替えてください。"); }
-  };
-  editor.panel.append(el("div", { className: "ai-row" }, use, stop), error);
-  return editor.panel;
-}
-
 /** Each provider and each saved setup has a separate draft. The runtime's chat fields
  * keep their applied values until a successful save reloads this tab. */
-export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: Computer, connect?: (next: LocalModel) => void) {
+export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: Computer) {
   const { providers, identify, profiles, models } = runtime;
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector);
   const body = get(".ns-settings-body"), inUse = get("#ns-in-use"), hint = get("#ns-profile-hint");
@@ -47,9 +25,8 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
   if (computer?.inUse || runtime.blocked) clearApplied();
   const active = profiles.loadTabByokSetup();
   const store = profiles.loadByokStore();
-  const current = store.profiles.find(p => p.id === store.selectedId && sameSetup(p, active))
-    ?? store.profiles.find(p => sameSetup(p, active));
-  const providerId = (account: Account) => providers.find(p => p.router === account.router)?.name ?? "custom";
+  const current = activeProfile(store, active);
+  const providerId = (account: Account) => prefersOntology(account.id) || !account.key ? "custom" : providers.find(p => p.router === account.router)?.name ?? "custom";
   const profile = el("select", { id: "ai-profile" }, el("option", { value: "" }, say("New setup", "新しい設定")),
     ...store.profiles.map(p => el("option", { value: p.id }, p.name + " · " + p.model)));
   const remove = button("ai-delete", say("Delete setup", "設定を削除"));
@@ -85,16 +62,9 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
     destination.textContent = !unassigned.value ? prompt : provider ? say("API destination: ", "キーの送信先: ") + provider.router
       : say("Choose a provider above. No key has been sent.", "提供元を選んでください。キーはまだ送信していません。");
   };
-  const advanced = el("details", { className: "ns-settings-advanced" },
-    el("summary", {}, say("Another model, or your own server", "ほかのモデルや、自分のサーバーを使う")));
-  const name = el("input", { id: "ai-name", type: "text", maxLength: 80, autocomplete: "off" });
-  const nameLabel = el("label", {}, say("Setup name (optional)", "設定の名前（任意）"), name);
-  advanced.append(nameLabel);
-  if (computer && connect) advanced.append(localSettings(identify, next => {
-    connect(next);
-    clearApplied();
-    if (selected === "chrome") show("");
-  }));
+  const label = say("Setup name (optional)", "設定の名前（任意）");
+  const name = el("input", { id: "ai-name", type: "text", maxLength: 80, autocomplete: "off", "aria-label": label });
+  const nameLabel = el("details", { className: "ai-name" }, el("summary", {}, label), name);
 
   const drafts = new Map<string, { account: Account; editor: ReturnType<typeof modelPanel>; name: string }>();
   let selected = "", draft: ReturnType<typeof drafts.get>;
@@ -118,7 +88,7 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
       return;
     }
     if (id === "chrome") {
-      const on = !localModel() && computer!.inUse === "chrome";
+      const on = computer!.inUse === "chrome";
       access.textContent = say("Free, no key", "無料・キー不要");
       save.textContent = on ? say("Stop using it", "使うのをやめる") : computer!.state === "available"
         ? say("Use this computer's AI", "このパソコンのAIを使う") : say("Download and use it", "ダウンロードして使う");
@@ -162,9 +132,10 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
     const saved = draft?.account;
     if (!saved?.id || !confirm(say(`Delete “${saved.name}” from this browser?`, `このブラウザから「${saved.name}」を削除しますか？`))) return;
     profiles.deleteByokProfile(saved.id);
+    try { rememberOntology(saved.id, false); } catch { /* The mode alone cannot reconnect a deleted profile. */ }
     if (current?.id === saved.id) {
       profiles.saveTabByokSetup(empty);
-      if (!computer?.inUse && !localModel()) return location.reload();
+      if (computer?.inUse !== "chrome") return location.reload();
     }
     drafts.delete("saved:" + saved.id);
     profile.selectedOptions[0].remove();
@@ -173,9 +144,14 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
   };
   const title = get(".ns-settings > summary");
   if (title) title.textContent = say("AI model settings", "AIモデル設定");
-  body.replaceChildren(inUse, setups, providerField, content, status, hint, save, advanced);
+  body.replaceChildren(inUse, setups, providerField, content, nameLabel, status, hint, save);
   if (computer?.inUse === "chrome") show("chrome");
-  else if (!computer?.inUse && active.key && active.key !== "demo" && active.router) {
+  else if (computer?.local) {
+    const local = computer.local;
+    const saved = current && current.router === local.server.url && current.model === local.model && !!current.key === local.server.authenticated;
+    show("custom", saved ? current : { ...empty, router: local.server.url, model: local.model });
+    get<HTMLInputElement>("#ai-custom-ontology")!.checked = local.ontology;
+  } else if (!computer?.inUse && active.key && active.key !== "demo" && active.router) {
     const saved = current ?? { ...empty, ...active };
     show(providerId(saved), saved);
   } else show("");
@@ -195,7 +171,7 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
     try {
       if (selected === "chrome") {
         body.inert = true;
-        if (computer?.inUse === "chrome" && !localModel()) choose();
+        if (computer?.inUse === "chrome") choose();
         else {
           await prepare(part => { status.textContent = Math.floor(part * 100) + "%"; });
           choose("chrome");
@@ -212,7 +188,8 @@ export function arrangeSettings(root: HTMLElement, runtime: Runtime, computer?: 
         return;
       }
       const model = await checkModel(next.source, next.model, models);
-      saveSetup(profiles, draft!.account, { key: next.key, router: next.url, model }, name.value);
+      const saved = saveSetup(profiles, draft!.account, { key: next.key, router: next.url, model }, name.value);
+      rememberOntology(saved.id, next.ontology);
       next.remember();
       choose();
       location.reload();

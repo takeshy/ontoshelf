@@ -13,28 +13,14 @@ const OPTIONS = { expectedInputs: [{ type: "text", languages: LANGUAGES }], expe
 const CHOICE = "ontoshelf:on-device", PROFILE = "ontoshelf:local-llm";
 export type ComputerModel = "chrome" | "local";
 export const development = () => globalThis.document?.getElementById("page-data")?.dataset?.development === "true";
-let active: LocalModel | undefined;
-
-/** Only a keyless development connection can be resumed without re-entering a key. */
+/** Read a keyless setup from before local models moved to Other provider. */
 export function localModel(): LocalModel | undefined {
   if (window.parent !== window) return;
-  if (active) return active;
   try {
     if (!development() || localStorage.getItem(CHOICE) !== "local") return;
     const saved = JSON.parse(localStorage.getItem(PROFILE) || "null");
-    if (saved?.keyless === true) return active = localServer(saved.url, "", true).use(saved.model, saved.ontology !== false);
+    if (saved?.keyless === true) return localServer(saved.url, "", true).use(saved.model, saved.ontology !== false);
   } catch { /* Invalid or inaccessible storage leaves the model disconnected. */ }
-}
-export function useLocal(next: LocalModel) {
-  active = next;
-  try {
-    localStorage.removeItem(CHOICE);
-    localStorage.removeItem(PROFILE);
-    if (!next.server.authenticated && development()) {
-      localStorage.setItem(PROFILE, JSON.stringify({ url: next.server.url, model: next.model, ontology: next.ontology, keyless: true }));
-      localStorage.setItem(CHOICE, "local");
-    }
-  } catch { /* The connection still works on the current page. */ }
 }
 export function chosen(): ComputerModel | undefined {
   if (localModel()) return "local";
@@ -44,7 +30,6 @@ export function chosen(): ComputerModel | undefined {
   } catch { /* storage is off */ }
 }
 export function choose(next?: "chrome") {
-  active = undefined;
   try {
     localStorage.removeItem(PROFILE);
     if (next) localStorage.setItem(CHOICE, "yes");

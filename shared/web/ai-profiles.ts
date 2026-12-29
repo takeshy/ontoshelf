@@ -18,11 +18,11 @@ export interface Models {
 }
 
 /** The runtime treats port 8003 as a mock and substitutes the site's default router. */
-export function checkedServer(url: string, key: string, identify: Identify, dev: boolean, local: boolean) {
+export function checkedServer(url: string, key: string, identify: Identify, dev: boolean, custom: boolean) {
   const base = endpoint(url, dev), token = key.trim(), owner = identify(token);
-  if (!local && /:8003(\/|$)/.test(base)) throw new Error("mock");
+  if (/:8003(\/|$)/.test(base)) throw new Error("mock");
   if (owner && owner.router !== base) throw new Error("provider");
-  if (!local && (!token || token === "demo")) throw new Error("key");
+  if ((!token && !(custom && dev)) || token === "demo") throw new Error("key");
   return localServer(base, token, dev);
 }
 
@@ -36,6 +36,33 @@ export function canResume(setup: Connection, actual: string, identify: Identify,
 
 export function sameSetup(a: Connection, b: Connection) {
   return a.router === b.router && a.key === b.key && a.model === b.model;
+}
+
+export function activeProfile(store: ReturnType<Profiles["loadByokStore"]>, active: Connection) {
+  return store.profiles.find(p => p.id === store.selectedId && sameSetup(p, active))
+    ?? store.profiles.find(p => sameSetup(p, active));
+}
+
+// The reference profile store only keeps connection fields. Keep the mode separately, never a second key.
+const modeKey = (id: string) => "ontoshelf:ontology:" + id;
+export function prefersOntology(id: string) {
+  try { return !!id && localStorage.getItem(modeKey(id)) === "yes"; } catch { return false; }
+}
+export function rememberOntology(id: string, enabled: boolean) {
+  try {
+    if (enabled) localStorage.setItem(modeKey(id), "yes");
+    else localStorage.removeItem(modeKey(id));
+  } catch { throw new Error("storage"); }
+}
+
+/** Normal keyed chats use the runtime. Form extraction and keyless development use the same saved connection. */
+export function profileModel(profiles: Profiles, identify: Identify, dev: boolean) {
+  const account = activeProfile(profiles.loadByokStore(), profiles.loadTabByokSetup());
+  if (!account?.router || !account.model) return;
+  const ontology = prefersOntology(account.id);
+  if (!ontology && (account.key || !dev)) return;
+  try { return checkedServer(account.router, account.key, identify, dev, true).use(account.model, ontology); }
+  catch { return; }
 }
 
 /** A new URL is a new setup, even if the draft started from a saved one. */

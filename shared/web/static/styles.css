@@ -273,7 +273,7 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 }
 #agent-app .ns-settings summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; margin: 0 4px 3px auto; transform: rotate(45deg); flex: none; }
 #agent-app .ns-settings details[open] > summary::after, #agent-app .ns-settings[open] > summary::after { transform: rotate(225deg); margin-block: 3px 0; }
-#agent-app .ns-settings-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 2px 20px 6px; font: 14px/1.45 var(--text); }
+#agent-app .ns-settings-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 2px 20px 20px; font: 14px/1.45 var(--text); }
 #agent-app .ns-settings-body [hidden], #agent-app .ns-settings-body .ns-hint:empty { display: none; }
 #agent-app .ns-settings-body label { min-width: 0; gap: 6px; margin: 0; font-weight: 600; color: var(--ink); }
 #agent-app .ns-settings-body :is(select, input:not([type=checkbox], [type=radio])) {
@@ -319,13 +319,12 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app #ns-apply { justify-self: start; padding-inline: 20px; }
 #agent-app #ns-apply::after { content: "→"; margin-left: 14px; }
 #agent-app .ns-settings-body .ai-key-note { margin-top: -9px; }
-#agent-app .ns-settings-advanced { border-color: var(--line); margin: 0; }
-#agent-app .ns-settings-advanced > summary { padding: 14px 0; font-size: 14px; color: var(--soft); }
-#agent-app .ns-settings-advanced[open] { padding-bottom: 14px; }
-#agent-app .ai-local { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-#agent-app [hidden] + .ai-local { margin-top: 0; padding-top: 0; border: 0; }
-#agent-app .ai-local h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
-#agent-app .ai-local .ai-priority { display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+#agent-app .ai-name { border: 0; margin: 0; }
+#agent-app .ai-name > summary { justify-content: start; gap: 10px; padding: 2px 0; font-size: 14px; color: var(--soft); }
+#agent-app .ai-name > summary::after { margin-left: 0; }
+#agent-app .ai-name input { margin-top: 8px; }
+#agent-app .ai-editor .ai-priority { display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+#agent-app .ai-priority + .ns-hint { margin-top: -9px; }
 #agent-app .ai-priority input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--ink); }
 #assistant-status { overflow-wrap: anywhere; }
 @media (max-width: 520px) {

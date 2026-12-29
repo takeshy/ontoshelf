@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canResume, checkedServer, checkModel, saveSetup, type Account, type Profiles } from "../shared/web/ai-profiles.ts";
+import { canResume, checkedServer, checkModel, profileModel, rememberOntology, saveSetup, type Account, type Profiles } from "../shared/web/ai-profiles.ts";
 
 const models = await import("../vendor/agentic/runtime/model.js" as string);
 const { providerForApiKey: identify } = await import("../vendor/agentic/runtime/ui.js" as string);
 const groq = "https://api.groq.com/openai/v1", other = "https://models.example/v1";
 const setup: Account = { name: "First", id: "a", key: "example", router: other, model: "one" };
 
-test("both cloud and local settings reject a key for a different provider before any request", (t) => {
+test("both built-in and custom settings reject a key for a different provider before any request", (t) => {
   const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("unexpected request"));
   for (const local of [true, false]) {
     assert.throws(() => checkedServer(other, "gsk_example", identify, true, local), /provider/);
@@ -16,6 +16,41 @@ test("both cloud and local settings reject a key for a different provider before
   assert.throws(() => checkedServer(other, "", identify, true, false), /key/);
   assert.equal(checkedServer(other, "", identify, true, true).authenticated, false);
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("Other provider restores a saved model with its own mode and key, never a different profile's", async (t) => {
+  const prefs = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: prefs.get.bind(prefs), setItem: prefs.set.bind(prefs), removeItem: prefs.delete.bind(prefs),
+  } });
+  t.after(() => { Reflect.deleteProperty(globalThis, "localStorage"); });
+  const direct = { ...setup, id: "b", key: "another" };
+  let active = setup;
+  const profiles: Profiles = {
+    loadByokStore: () => ({ profiles: [direct, setup], selectedId: direct.id }),
+    loadTabByokSetup: () => active,
+    upsertByokProfile: () => assert.fail(), saveTabByokSetup: () => assert.fail(), deleteByokProfile: () => assert.fail(),
+  };
+  rememberOntology(setup.id, true);
+  const model = profileModel(profiles, identify, false)!;
+  assert.equal(model.ontology, true);
+  assert.doesNotMatch(JSON.stringify([...prefs]), /example/);
+  t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
+    assert.equal(url.href, other + "/models");
+    assert.equal(new Headers(init.headers).get("Authorization"), "Bearer example");
+    return Response.json({ data: [{ id: "one" }] });
+  });
+  assert.deepEqual(await model.server.models(), ["one"]);
+  active = direct;
+  assert.equal(profileModel(profiles, identify, false), undefined);
+  active = setup;
+  rememberOntology(setup.id, false);
+  assert.equal(profileModel(profiles, identify, false), undefined);
+  const keyless = { ...setup, router: "http://localhost:8082/v1", key: "" };
+  profiles.loadTabByokSetup = () => keyless;
+  profiles.loadByokStore = () => ({ profiles: [keyless], selectedId: keyless.id });
+  assert.equal(profileModel(profiles, identify, false), undefined);
+  assert.equal(profileModel(profiles, identify, true)?.server.authenticated, false);
 });
 
 test("cloud credentials cannot follow a runtime router change, a legacy default or a port 8003 substitution", () => {

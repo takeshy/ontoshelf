@@ -109,11 +109,11 @@ Start a single model in another terminal. In Windows PowerShell, run this from t
 .\llama-server.exe -hf "empero-ai/Qwen3.8-4B-Distill-GGUF:Q4_K_M" -c 16384 --host 127.0.0.1 --port 8082
 ```
 
-Open **Connect an AI → Another model, or your own server** and enter the base URL under **Local LLM**. Select **Test and list models** to find a model or switch to **Enter ID** to type its name. Select **Use this model** to connect.
+In **AI model settings** select **Other provider** and enter your server's base URL. Select **Refresh models** to choose a model or use **Enter ID** to type its name. Select **Save and start** to save this setup in your browser.
 
-- HTTPS and an API key are required by default. The key stays in page memory. Re-enter it after a reload. Allow CORS from the site origin on your server so the browser can connect directly.
+- HTTPS and an API key are required by default. Saving keeps the key in this browser with the selected URL and model. Changing the URL clears the key field. Allow CORS from the site origin on your server so the browser can connect directly.
 - `npm run dev` sets `NODE_ENV=development`. Only this environment accepts HTTP and an empty key, including for servers on other machines. The example above uses the default development URL `http://127.0.0.1:8082/v1`.
-- **Prefer ontology rules** starts checked. The model fills a JSON Schema form and the [assistant ontology](shared/rules/assistant.md) selects tools and coordinates requests. Uncheck it to send the conversation and tool results to a model that supports tool calls and let it choose tools and write answers.
+- **Prefer ontology rules** is available under **Other provider**. It starts checked for the default development URL. When enabled, the model fills a JSON Schema form and the [assistant ontology](shared/rules/assistant.md) selects tools and coordinates requests. Uncheck it to send the conversation and tool results to a model that supports tool calls and let it choose tools and write answers.
 
 - If port 3000 is busy, run `npm run dev -- 3200` and try “How full are the coming sessions?” on the [demo question page](http://localhost:3200/ask/ts-circle,type-night/#ai).
 - Run `npm run check:local-llm` to check the real model's interpretation, tool selection and handoffs through the display step. The check simulates tool results and needs no demo sites. The regular `npm test` suite runs offline.

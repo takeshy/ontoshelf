@@ -1,7 +1,7 @@
 // Shows a group's own site inside the board, under a thin bar. The page below stays as it was.
 import { api, el, lang, page, say } from "../../shared/web/common.ts";
 import { chosen, development, filler, localModel, state } from "../../shared/web/on-device.ts";
-import { canResume } from "../../shared/web/ai-profiles.ts";
+import { canResume, profileModel } from "../../shared/web/ai-profiles.ts";
 import type { ChatRequest } from "../../shared/web/assistant.ts";
 import type { FromSite, Kind } from "../../shared/web/relay.ts";
 import { type Ai, Permission, serve } from "./ai-for-sites.ts";
@@ -12,14 +12,14 @@ const localPath = (path: unknown) => (typeof path === "string" && /^\/(?![/\\])[
 
 /** The AI connected on this board, in this tab. */
 async function connected(site: Site): Promise<Ai & { kind: Kind }> {
-  const local = localModel();
-  if (local) return local.ontology ? { kind: "local", fill: local.fill }
-    : { kind: "model", chat: (request) => local.chat(request as ChatRequest) };
   if (chosen() === "chrome" && await state() === "available") return { kind: "on-device", fill: filler() };
-  const [{ loadTabByokSetup }, { LlmClient }, { providerForApiKey }] = await Promise.all([
+  const [profiles, { LlmClient }, { providerForApiKey }] = await Promise.all([
     import("/runtime/byok.js" as string), import("/runtime/llm.js" as string), import("/runtime/ui.js" as string),
   ]);
-  const setup = loadTabByokSetup();
+  const setup = profiles.loadTabByokSetup();
+  const local = localModel() ?? profileModel(profiles, providerForApiKey, development());
+  if (local) return local.ontology ? { kind: "local", key: setup.key, fill: local.fill }
+    : { kind: "model", chat: (request) => local.chat(request as ChatRequest) };
   const { key, router, model } = setup;
   if (!key || !canResume(setup, router || site.router, providerForApiKey, development())) return { kind: "none" };
   const client = new LlmClient({ baseUrl: router || site.router, apiKey: key });

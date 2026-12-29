@@ -31,7 +31,7 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/package.json"
     title: "package.json"
-generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
+generated: { by: "Codex", at: "2026-12-29T09:43:06Z" }
 ---
 
 # 手元で動かす
@@ -67,11 +67,11 @@ npm run dev
 
 ## キーなしでエージェントを試す
 
-別の端末で `node scripts/dev-model.mjs` を動かし、AIモデル設定のルーターに `http://localhost:3999/v1` を入れる。キーとモデル名は何でもよい。決まった順に道具を呼ぶだけの代役で、言語モデルではない。[^devmodel]
+別の端末で `node scripts/dev-model.mjs` を動かし、「AIモデル設定」で「その他の提供元」を選び、接続先URLに `http://localhost:3999/v1` を入れる。キーとモデル名は何でもよい。決まった順に道具を呼ぶだけの代役で、言語モデルではない。[^devmodel]
 
 ## ローカルLLMで試す
 
-OpenAI互換のAPIを持つサーバー（`llama-server` など）を手元で動かす。「AIをつなぐ」→「ほかのモデルや、自分のサーバーを使う」を開き、「ローカルLLM」に接続先URLを入れる。[^readme] `npm run dev` では `NODE_ENV` が `development` になり、HTTPとキーなしの接続を使える。最初に入っている接続先は `http://127.0.0.1:8082/v1`。[^localllm]
+OpenAI互換のAPIを持つサーバー（`llama-server` など）を手元で動かす。「AIモデル設定」で「その他の提供元」を選び、接続先URLを入れる。「一覧を更新」でモデルを選び、「保存して始める」を押す。[^readme] `npm run dev` では `NODE_ENV` が `development` になり、HTTPとキーなしの接続を使える。最初に入っている接続先は `http://127.0.0.1:8082/v1`。[^localllm]
 
 実際のモデルが質問を正しく読むかは、`npm run check:local-llm` で確かめる（[確認](checks.md)）。測った結果は[LLMの試行錯誤](llm-trials.md)にある。
 

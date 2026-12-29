@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DEV_URL, localServer } from "../shared/web/local-llm.ts";
-import { choose, chosen, development, localModel, useLocal } from "../shared/web/on-device.ts";
+import { choose, chosen, development, localModel } from "../shared/web/on-device.ts";
 import { shell } from "../shared/server/pages.ts";
 
 const form = {
@@ -35,7 +35,7 @@ test("only an explicit development environment permits HTTP or a missing key, on
   assert.throws(() => localServer(remote, "key\r\nsecret"));
 });
 
-test("the API key stays in memory and a saved development choice cannot enable HTTP in production", () => {
+test("a legacy keyless development choice cannot enable HTTP in production or in a frame", () => {
   const store = new Map(), win = { parent: {} }, dataset = { development: "true" };
   win.parent = win;
   Object.defineProperties(globalThis, {
@@ -43,7 +43,8 @@ test("the API key stays in memory and a saved development choice cannot enable H
     localStorage: { value: { getItem: store.get.bind(store), setItem: store.set.bind(store), removeItem: store.delete.bind(store) } },
   });
   assert.equal(chosen(), undefined);
-  useLocal(localServer("http://lan.example/v1", "", development()).use("qwen", false));
+  store.set("ontoshelf:on-device", "local");
+  store.set("ontoshelf:local-llm", JSON.stringify({ url: "http://lan.example/v1", model: "qwen", ontology: false, keyless: true }));
   assert.equal(chosen(), "local");
   const saved = [...store.entries()];
   choose();
@@ -55,9 +56,6 @@ test("the API key stays in memory and a saved development choice cannot enable H
   win.parent = {};
   assert.equal(localModel(), undefined);
   win.parent = win;
-  useLocal(localServer(remote, "secret").use("model", true));
-  assert.equal(store.size, 0);
-  assert.doesNotMatch(JSON.stringify(localModel()), /secret/);
   choose("chrome");
   assert.equal(chosen(), "chrome");
   choose();

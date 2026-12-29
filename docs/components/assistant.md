@@ -7,6 +7,9 @@ sources:
   - id: assistant
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts"
     title: "shared/web/assistant.ts"
+  - id: replylanguage
+    resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/reply-language.ts"
+    title: "shared/web/reply-language.ts"
   - id: ondevice
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts"
     title: "shared/web/on-device.ts"
@@ -40,7 +43,7 @@ sources:
   - id: chatja
     resource: "https://github.com/takeshy/ontoshelf/blob/main/shared/web/chat-ja.ts"
     title: "shared/web/chat-ja.ts"
-generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
+generated: { by: "Codex", at: "2026-12-29T09:43:06Z" }
 ---
 
 # アシスタント（ブラウザ内のエージェント）
@@ -62,13 +65,13 @@ generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
 | ローカルLLM | OpenAI互換APIの接続先URL、キー、モデルを指定し、ブラウザから直接接続する。[試し方と結果](../operations/llm-trials.md) |
 | 掲示板でつないだAI | 掲示板の中でコミュニティを開いたとき。依頼だけを掲示板に渡す（[訪問](../flows/visit.md)） |
 
-キーの入力や提供元の切り替えだけでは通信しない。「一覧を更新」や「保存して始める」を押したときに接続先を確認する。どこのキーか分からないものは、訪問者が提供元を選ぶまでどこにも送らない。提供元が分かるキーは、別の提供元には送らない。クラウド接続のポート8003は、ランタイムが接続先を書き換えるため使えない。[^settings]
+キーの入力や提供元の切り替えだけでは通信しない。「一覧を更新」や「保存して始める」を押したときに接続先を確認する。どこのキーか分からないものは、訪問者が提供元を選ぶまでどこにも送らない。提供元が分かるキーは、別の提供元には送らない。ポート8003は、ランタイムが接続先を書き換えるため使えない。[^settings]
 
 提供元ごとの入力内容は、チャットが使用中の設定から分けておく。保存した設定は一覧から選択・削除できる。「その他の提供元」で保存済みのURLを書き換えるとキー欄が空になり、新しい設定として保存する。
 
 ## ローカルLLMの接続設定
 
-接続先は通常HTTPSで、APIキーが必要。`NODE_ENV=development` のときだけ、ホスト名にかかわらずHTTPとキーなしを許可する。APIキーは接続先ごとにページのメモリだけに置く。開発時にキーなしで選んだ設定だけは次のページでも使える。
+接続先は通常HTTPSで、APIキーが必要。`NODE_ENV=development` のときだけ、ホスト名にかかわらずHTTPとキーなしを許可する。「その他の提供元」でローカルLLMも選べる。「保存して始める」で接続先とモデル、APIキーをブラウザに保存する。オントロジー優先の選択は設定ごとに記録する。[^settings]
 
 「オントロジーを優先する」を外すと、モデルに会話と操作結果を渡し、使う道具と回答を決めてもらう。どちらのモードでも問い合わせの許可と申し込みの確認を行う。
 
@@ -95,9 +98,11 @@ TypeScriptは使える道具、引数、宛先、定型文を検査する。問�
 - **OpenAIの新しい送り先:** GPT-6以降には、参照実装が使う `/chat/completions` では道具を受け付けないモデルがある。宛先が `api.openai.com` のときだけ、要求を `/responses` の形に直して送り、返事を元の形に戻す。ほかの提供元には手を加えない。OpenAIに会話を保存させない（`store: false`）ので、道具を呼ぶ前に考えた内容は暗号化されたまま受け取り、結果と一緒に送り返す。OpenAIのキーの既定のモデルも、費用を抑えるため参照実装の `gpt-5.5` から `gpt-6-luna` に替える。Lunaには考える深さを `low` で頼む。既定の深さでは、道具の引数に空白を書き続けて時間切れになることがある。[^responses]
 - **メッセージの入力と送信**　入力欄は文章に合わせて広がる。Enterで改行し、Ctrl＋Enter、Macの⌘＋Enter、または送信ボタンで送る。送信直後は発言をすぐ画面に出し、二重送信を防ぐ。[^once]
 - **時間の延長:** 1つの発言には90秒の制限がある。相手の窓で訪問者がログインと確認をしているあいだは、その時計を止める。[^partner]
-- **日本語:** チャット枠の英語を、外側から置き換える。[^chatja]
+- **応答の言語**　訪問者と話すエージェントには、画面で選んだ言語で答えるよう指示する。質問や検索結果の言語に引きずられないよう、モデルへ送る直前に質問のコピーにも回答言語を添える。画面と履歴には元の質問を残す。たとえば、英語の画面で日本語の回を探すと、案内は英語で返す。エージェント同士の定型文は変えない。[^assistant] [^replylanguage]
+- **チャット枠の日本語表示**　参照実装の英語を外側から置き換える。[^chatja]
 
 [^assistant]: [shared/web/assistant.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/assistant.ts)
+[^replylanguage]: [shared/web/reply-language.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/reply-language.ts)
 [^ondevice]: [shared/web/on-device.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/on-device.ts)
 [^steps]: [shared/web/steps.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/web/steps.ts)
 [^routing]: [shared/routing.ts](https://github.com/takeshy/ontoshelf/blob/main/shared/routing.ts)

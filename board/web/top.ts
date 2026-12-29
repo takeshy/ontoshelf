@@ -83,7 +83,7 @@ export function registerActions(actions: Actions) {
       type: "object", additionalProperties: false,
       properties: {
         subject: text("The subject in the visitor's own words, such as TypeScript or 語学, or an id from an earlier result's choices."),
-        language: text("Language the session is held in, as a code: en, ja, de.", 12),
+        language: text("Only if the visitor explicitly asks for sessions held in a particular language. Use a code such as en, ja or de.", 12),
         from: text("Earliest start, ISO 8601 with an offset.", 32), to: text("Latest start, ISO 8601 with an offset.", 32),
         level: { type: "string", enum: [...LEVELS], description: "Who the session is for." },
         format: { type: "string", enum: [...FORMATS], description: "How the session is run." },
