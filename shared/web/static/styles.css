@@ -258,14 +258,80 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app .ns-llmbadge.error { white-space: normal; overflow: visible; max-width: 100%; } #agent-app .ns-llmbadge.error[title]::after { content: attr(title); display: block; font-weight: 400; color: var(--soft); }
 #assistant-status:has(button) { padding-top: 16px; padding-bottom: 16px; font-size: 16px; color: var(--ink); } #assistant-status button { display: block; margin-top: 10px; }
 /* Until an AI is connected there is nothing to watch or to tune. */
-.no-key #agent-app :is(.ns-header, .ns-action-status, .ns-agents, .ns-in-use, .ns-settings-body > label:has(#ns-profile), .ns-settings-body > div:has(> label > #ns-profile)) { display: none; }
-/* The AI settings, in the order arrangeSettings puts them. */
-#agent-app .ai-replaced { display: none; }
-#agent-app .ai-way { display: grid; justify-items: start; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); } #agent-app .ai-way > * { margin: 0; } #agent-app .ai-way h3 { font-size: 16px; }
-#agent-app .ai-way > label { width: 100%; } #agent-app .ai-way fieldset { border: 0; padding: 0; margin: 0; } #agent-app .ai-way legend, #agent-app .ai-step { padding: 0; font-size: 14px; font-weight: 600; }
-#agent-app .ai-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } #agent-app .ai-row label { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: 15px; cursor: pointer; }
-#agent-app .ai-row label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } #agent-app .ai-row small { display: block; color: var(--soft); font-size: 12px; }
-#agent-app .ns-settings .ai-region > summary { display: inline-block; padding: 9px 16px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; list-style: none; } #agent-app .ai-region > p { margin: 8px 0 0; }
+.no-key #agent-app :is(.ns-header, .ns-action-status, .ns-agents, .ns-in-use) { display: none; }
+/* One provider at a time. Keep the local server in the last disclosure. */
+#agent-app .ns-settings { font-family: var(--text); color: var(--ink); }
+#agent-app .ns-settings summary { display: flex; align-items: center; gap: 10px; color: var(--ink); list-style: none; }
+#agent-app .ns-settings summary::-webkit-details-marker { display: none; }
+#agent-app .ns-settings > summary { padding: 16px 20px; font: 700 18px/1.35 var(--display); }
+#agent-app .ns-settings > summary::before {
+  content: ""; flex: none; width: 26px; height: 26px; border-radius: 6px 8px 5px 7px;
+  background: radial-gradient(circle at 10px 10px, var(--ink) 2px, transparent 2.5px),
+    radial-gradient(circle at 16px 16px, var(--ink) 2px, transparent 2.5px),
+    linear-gradient(var(--ink), var(--ink)) center 9px / 14px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center 15px / 14px 2px no-repeat, var(--tone);
+}
+#agent-app .ns-settings summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; margin: 0 4px 3px auto; transform: rotate(45deg); flex: none; }
+#agent-app .ns-settings details[open] > summary::after, #agent-app .ns-settings[open] > summary::after { transform: rotate(225deg); margin-block: 3px 0; }
+#agent-app .ns-settings-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 2px 20px 6px; font: 14px/1.45 var(--text); }
+#agent-app .ns-settings-body [hidden], #agent-app .ns-settings-body .ns-hint:empty { display: none; }
+#agent-app .ns-settings-body label { min-width: 0; gap: 6px; margin: 0; font-weight: 600; color: var(--ink); }
+#agent-app .ns-settings-body :is(select, input:not([type=checkbox], [type=radio])) {
+  width: 100%; min-width: 0; height: 44px; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c9cdd6;
+  border-radius: 8px; font: 16px/1.4 var(--text); background-color: var(--paper); color: var(--ink);
+}
+#agent-app .ns-settings-body select {
+  cursor: pointer; appearance: none; padding-right: 34px; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 48%, var(--ink) 49% 68%, transparent 69%), linear-gradient(-45deg, transparent 48%, var(--ink) 49% 68%, transparent 69%);
+  background-position: right 18px center, right 13px center; background-size: 6px 7px; background-repeat: no-repeat;
+}
+#agent-app .ns-settings-body :is(select, input):focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+#agent-app .ns-settings-body button { font-size: 15px; font-weight: 600; min-height: 44px; padding: 10px 16px; border-radius: 8px; }
+#agent-app .ns-settings-body button.ghost { color: var(--ink); font-size: 14px; font-weight: 500; padding-inline: 12px; }
+#agent-app .ns-settings-body button.ghost:not(:disabled):hover { background: var(--ground); }
+#agent-app .ns-settings-body .ns-hint { margin: 0; overflow-wrap: anywhere; color: var(--soft); font-size: 13px; }
+#agent-app .ns-settings-body .ns-hint.warn { color: var(--no); }
+#agent-app .ns-settings-body .ns-in-use { font-size: 14px; color: var(--soft); }
+#agent-app .ai-editor, #agent-app .ai-provider-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+#agent-app .ai-editor { container-type: inline-size; }
+#agent-app .ai-provider-settings > p, #agent-app .ai-editor > p { margin: 0; }
+#agent-app .ai-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+#agent-app .ai-field > :is(select, input, .ai-model) { grid-column: 1 / -1; grid-row: 2; }
+#agent-app .ai-field > :is(a, .ai-access) { grid-column: 2; grid-row: 1; font-size: 13px; }
+#agent-app .ai-access { color: var(--soft); }
+#agent-app .ai-mode { display: flex; padding: 3px; border-radius: 8px; background: var(--ground); }
+#agent-app .ai-mode label { position: relative; padding: 5px 10px; font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--soft); border-radius: 6px; cursor: pointer; }
+#agent-app .ai-mode label:has(:checked) { background: var(--paper); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px #15171c29; }
+#agent-app .ai-mode label:has(:focus-visible) { outline: 2px solid var(--ink); }
+#agent-app .ai-mode input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+#agent-app .ai-row, #agent-app .ai-setups, #agent-app .ai-model { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+#agent-app .ai-model > :is(select, input), #agent-app .ai-setups > label { flex: 1 1 160px; }
+#agent-app :is(.ai-setups, .ai-model) > button { align-self: end; }
+#agent-app .ai-model button span:first-child { display: none; }
+@container (max-width: 410px) {
+  #agent-app .ai-model button.ghost { width: 44px; padding: 0; }
+  #agent-app .ai-model button span:first-child { display: block; font: 22px/1 system-ui; }
+  #agent-app .ai-model button span:last-child { display: none; }
+}
+#agent-app .ai-or { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 13px; }
+#agent-app .ai-or::before, #agent-app .ai-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+#agent-app .ai-provider-settings > button { justify-self: stretch; }
+#agent-app #ns-apply { justify-self: start; padding-inline: 20px; }
+#agent-app #ns-apply::after { content: "→"; margin-left: 14px; }
+#agent-app .ns-settings-body .ai-key-note { margin-top: -9px; }
+#agent-app .ns-settings-advanced { border-color: var(--line); margin: 0; }
+#agent-app .ns-settings-advanced > summary { padding: 14px 0; font-size: 14px; color: var(--soft); }
+#agent-app .ns-settings-advanced[open] { padding-bottom: 14px; }
+#agent-app .ai-local { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+#agent-app [hidden] + .ai-local { margin-top: 0; padding-top: 0; border: 0; }
+#agent-app .ai-local h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+#agent-app .ai-local .ai-priority { display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+#agent-app .ai-priority input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--ink); }
+#assistant-status { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  #agent-app .ns-settings-body { padding-inline: 16px; }
+  #agent-app #ns-apply { justify-self: stretch; }
+}
 .on-device #agent-app :is(.ns-header, .ns-in-use) { display: none; }
 .another-ai { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 15px; color: var(--soft); } .another-ai button { margin-left: 6px; font-size: 15px; }
 .reading { padding: 14px 20px; border-top: 1px solid var(--line); font-size: 15px; } .reading p { margin: 0 0 8px; }
@@ -290,15 +356,6 @@ dialog { border: 0; border-radius: 16px; padding: 30px 32px; width: min(560px, 9
 #agent-app :is(.ns-agents, .ns-graph, .ns-log) h3 { font: 600 14px/1.4 var(--text); letter-spacing: 0; text-transform: none; color: var(--soft); }
 #agent-app #ns-anodes { display: flex; flex-wrap: wrap; gap: 8px; } #agent-app .ns-anode { padding: 5px 10px; } #agent-app .ns-anode.active { box-shadow: 0 0 0 3px var(--tone); }
 #agent-app .ns-dev { padding: 12px 20px; max-height: 480px; }
-#agent-app .ns-settings summary { padding: 12px 20px; font-size: 16px; color: var(--ink); } #agent-app .ns-settings-body { padding: 4px 20px 16px; font-size: 14px; } #agent-app .ns-settings-body :is(input, select, button) { font-size: 15px; } #agent-app .ns-settings-body .ns-hint { font-size: 13px; }
-#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; } #agent-app .ns-settings-advanced > summary { padding: 8px 0; font-size: 15px; }
-#agent-app input:is([type=checkbox], [type=radio]) { width: auto; }
-#agent-app .ai-local { grid-template-columns: minmax(0, 1fr); }
-#agent-app .ai-local label { display: grid; gap: 5px; }
-#agent-app .ai-local input:not([type=checkbox]) { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--paper); color: var(--ink); }
-#agent-app .ai-local .ai-priority { display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
-#assistant-status, #agent-app .ai-local .ns-hint { overflow-wrap: anywhere; }
-#agent-app .ai-local [hidden], #ai-local-status:empty { display: none; }
 #agent-app .ns-w-choice { color: var(--ink); }
 #agent-app :is(.ns-devtoggle:not(.on), .ns-modal-close):hover { background: var(--ground) !important; }
 #agent-app .ns-consent { background: var(--paper); border: 2px solid var(--ink); } #agent-app .ns-consent-title { font-size: 16px; } #agent-app .ns-consent-req { color: var(--soft); font-size: 14px; } #agent-app .ns-consent-sub { color: var(--soft); }

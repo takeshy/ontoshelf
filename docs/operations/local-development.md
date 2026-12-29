@@ -71,7 +71,7 @@ npm run dev
 
 ## ローカルLLMで試す
 
-OpenAI互換のAPIを持つサーバー（`llama-server` など）を手元で動かし、「AIをつなぐ」→「ローカルLLM」に接続先URLを入れる。[^readme] `npm run dev` では `NODE_ENV` が `development` になり、HTTPとキーなしの接続を使える。最初に入っている接続先は `http://127.0.0.1:8082/v1`。[^localllm]
+OpenAI互換のAPIを持つサーバー（`llama-server` など）を手元で動かす。「AIをつなぐ」→「ほかのモデルや、自分のサーバーを使う」を開き、「ローカルLLM」に接続先URLを入れる。[^readme] `npm run dev` では `NODE_ENV` が `development` になり、HTTPとキーなしの接続を使える。最初に入っている接続先は `http://127.0.0.1:8082/v1`。[^localllm]
 
 実際のモデルが質問を正しく読むかは、`npm run check:local-llm` で確かめる（[確認](checks.md)）。測った結果は[LLMの試行錯誤](llm-trials.md)にある。
 

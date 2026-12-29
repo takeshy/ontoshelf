@@ -109,7 +109,7 @@ Start a single model in another terminal. In Windows PowerShell, run this from t
 .\llama-server.exe -hf "empero-ai/Qwen3.8-4B-Distill-GGUF:Q4_K_M" -c 16384 --host 127.0.0.1 --port 8082
 ```
 
-Under **Connect an AI → Local LLM**, enter the base URL. Select **Test and list models** to find a model or enter its ID directly. Select **Use this model** to connect.
+Open **Connect an AI → Another model, or your own server** and enter the base URL under **Local LLM**. Select **Test and list models** to find a model or switch to **Enter ID** to type its name. Select **Use this model** to connect.
 
 - HTTPS and an API key are required by default. The key stays in page memory. Re-enter it after a reload. Allow CORS from the site origin on your server so the browser can connect directly.
 - `npm run dev` sets `NODE_ENV=development`. Only this environment accepts HTTP and an empty key, including for servers on other machines. The example above uses the default development URL `http://127.0.0.1:8082/v1`.
@@ -119,7 +119,7 @@ Under **Connect an AI → Local LLM**, enter the base URL. Select **Test and lis
 - Run `npm run check:local-llm` to check the real model's interpretation, tool selection and handoffs through the display step. The check simulates tool results and needs no demo sites. The regular `npm test` suite runs offline.
 
 ### Try agents with a stub
-Run the stub model in another terminal, then enter `http://localhost:3999/v1` as the router in **AI model settings** (it calls tools in a fixed order rather than running a real LLM):
+Start the stub in another terminal. In **AI model settings**, choose **Other provider**, enter `http://localhost:3999/v1` and a dummy key, then select **Refresh models** and **Save and start**. The stub calls tools in a fixed order.
 
 ```sh
 node scripts/dev-model.mjs
