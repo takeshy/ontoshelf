@@ -28,12 +28,12 @@ sources:
   - id: package
     resource: "https://github.com/takeshy/ontoshelf/blob/main/packages/ontogather/package.json"
     title: "packages/ontogather/package.json"
-generated: { by: "claude-code", at: "2026-12-25T12:13:01Z" }
+generated: { by: "claude-code", at: "2026-12-30T06:53:25Z" }
 ---
 
 # コミュニティサーバー
 
-コミュニティの正本を持つサーバー。npmパッケージ `ontogather` として公開していて（2026-12-25に0.1.0）、`npx ontogather` で単独でも動く。[^package]
+コミュニティの正本を持つサーバー。npmパッケージ `ontogather` として公開していて（2026-12-30に0.2.0）、`npx ontogather` で単独でも動く。[^package]
 
 ## 2つの動かし方
 
